@@ -53,7 +53,7 @@ class DoctorCommand : CliktCommand(name = "doctor") {
         echo("accounts: ${report.accounts}")
         report.checks.forEach { (key, value) -> echo("$key: $value") }
         if (accounts.isEmpty()) {
-            echo("No accounts configured. Use `account add <id>` or `account import <file.zip>`.")
+            echo("No accounts configured. Use `init`, `account add <id>`, `account import <file.zip>`, or `account import --legacy <path>`.")
         }
     }
 }

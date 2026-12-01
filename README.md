@@ -3,8 +3,8 @@
 Kotlin/JVM rewrite of the Colab-Farm video pipeline. The full product
 specification lives in [PLAN.md](PLAN.md).
 
-This repository is at Phase 0: the Gradle multi-module scaffold, the account
-store, and the first CLI commands.
+This repository is at Phase 1: the Gradle multi-module scaffold, the account
+store, the legacy importer, and the first CLI commands.
 
 ## Requirements
 
@@ -34,6 +34,7 @@ distribution.
 Windows:
 
 ```powershell
+.\gradlew.bat :cli:run --args="init"
 .\gradlew.bat :cli:run --args="version"
 .\gradlew.bat :cli:run --args="doctor"
 .\gradlew.bat :cli:run --args="account list"
@@ -42,6 +43,7 @@ Windows:
 Linux/macOS:
 
 ```bash
+./gradlew :cli:run --args="init"
 ./gradlew :cli:run --args="version"
 ./gradlew :cli:run --args="doctor"
 ./gradlew :cli:run --args="account list"
@@ -66,6 +68,13 @@ accounts/<id>/
   series/<series-id>.yml
 ```
 
+Initialize a workspace in the current directory (creates `accounts/`):
+
+```bash
+./gradlew :cli:run --args="init"
+./gradlew :cli:run --args="init --legacy /path/to/fabrica-guiones"
+```
+
 Create and inspect an account:
 
 ```bash
@@ -82,8 +91,13 @@ Export and import:
 ./gradlew :cli:run --args="account import build/demo.zip"
 ```
 
-Legacy `cuentas.yml` import is planned for Phase 1. The legacy payload remains
-read-only until that importer lands.
+Legacy `cuentas.yml` import maps `cuentas.yml`, `biblias/`, and `series/` into
+the canonical English store and never mutates the source:
+
+```bash
+./gradlew :cli:run --args="account import --legacy /path/to/fabrica-guiones"
+./gradlew :cli:run --args="account import --legacy /path/to/fabrica-guiones --force"
+```
 
 ## Modules
 
@@ -106,6 +120,7 @@ sources; the legacy importer maps them to the canonical English schema.
 ## Status
 
 - Phase 0: scaffold, account store, CLI, tests.
-- Next: legacy importer, script and audio stages, render pipeline, studio UI.
+- Phase 1: workspace `init`, legacy importer, canonical English YAML.
+- Next: script and audio stages, render pipeline, studio UI.
 
 See [PLAN.md](PLAN.md) for the complete roadmap and acceptance criteria.
