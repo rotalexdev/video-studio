@@ -16,6 +16,7 @@ data class Account(
     val label: String,
     val seed: String,
     val variant: String,
+    val personality: String? = null,
     @SerialName("voice") val voiceId: String,
     val recipe: Recipe = Recipe(),
     val band: Band = Band(),

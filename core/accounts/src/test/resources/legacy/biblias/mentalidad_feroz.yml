@@ -1,0 +1,23 @@
+# biblia de estilo — mentalidad_feroz (T14)
+# Calibrada con los 6 guiones oficiales de la matriz (2026-11): describe la voz
+# REAL existente; el linter marca drift, no censura. Patrones sin tildes porque
+# el matching corre sobre texto normalizado.
+cuenta: mentalidad_feroz
+nombre: feroz
+tono: "directo y desafiante: ataca el mito (la motivación, las ganas) y propone estructura operativa. Cero adornos."
+tratamiento: voseo
+max_palabras: 18          # la frase más larga real: 16 ("La disciplina no es un carácter...")
+promedio_max: 12          # real: ~9.5
+vocab_preferido: [estructura, disciplina, registro, friccion, minimo, dato, numero, semana, hora]
+vocab_evitado: [suerte, facil, magico, secreto, garantizado, grind, mindset]
+frases_prohibidas: [hola, bienvenid, que tal, en este video, hoy les traigo,
+                    no olvides, empecemos, obviamente, simplemente, basicamente,
+                    dale like, siguelo para mas]
+cta_patrones: [aplica, elegi, escribilo, arregla, deja, fija, proba, arranca]
+datos_con_numero: true    # cada beat de dato lleva número (92, 9 de cada 10, x2, x4)
+exigir_origen_numeros: false
+notas: |
+  El hook es un dato brutal o el mito dicho de frente ("Te vendieron que alcanza").
+  El CTA es imperativo de acción concreta para HOY, no de seguimiento.
+  La cuenta está contra el lenguaje motivacional: "motivación" y "ganas" solo
+  aparecen como blanco de la crítica, nunca como promesa.
