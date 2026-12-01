@@ -35,3 +35,5 @@ L3 (assistant): The legacy account ids use underscores (`mentalidad_feroz`, `est
 L4 (assistant): Kaml decodes the legacy numeric `params` values (`radius: 0.55`, `dim: 0.45`) into `Map<String, String>` as `"0.55"` and `"0.45"`; the canonical `params` map stores strings and cards parse them. Verified by `LegacyAccountImportTest`.
 
 L5 (assistant): Verification evidence: `gradlew :core:accounts:test --tests '*LegacyAccountImportTest*'` passed (3 tests); `gradlew build` passed; `gradlew :cli:installDist` passed; a temp workspace `account import --legacy <fixtures>` imported all 3 accounts, printed the `bio_por_cuenta` warning, and `account list` showed lowercase `active`.
+
+L6 (assistant): Commit `3043388` on `feat/legacy-import`; PR #1. CI passed on Ubuntu and Windows (`gradlew build`) for runs 46566293684 and 46566327495.
