@@ -1,0 +1,36 @@
+package com.rotalex.videostudio.cli
+
+import com.github.ajalt.clikt.core.CliktCommand
+import com.github.ajalt.clikt.core.main
+import com.github.ajalt.clikt.core.subcommands
+
+fun main(args: Array<String>) {
+    val config = ConfigCommand().subcommands(
+        ConfigListCommand(),
+        ConfigGetCommand(),
+        ConfigSetCommand(),
+        ConfigRemoveCommand(),
+    )
+    val account = AccountCommand().subcommands(
+        AccountListCommand(),
+        AccountShowCommand(),
+        AccountAddCommand(),
+        AccountEditCommand(),
+        AccountRemoveCommand(),
+        AccountValidateCommand(),
+        AccountExportCommand(),
+        AccountImportCommand(),
+        AccountCloneCommand(),
+    )
+    VideoStudioCommand().subcommands(
+        VersionCommand(),
+        DoctorCommand(),
+        config,
+        InspectCommand(),
+        account,
+    ).main(args)
+}
+
+class VideoStudioCommand : CliktCommand(name = "video-studio") {
+    override fun run() = Unit
+}

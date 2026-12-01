@@ -1,0 +1,22 @@
+plugins {
+    alias(rootLibs.plugins.kotlin.jvm)
+    alias(rootLibs.plugins.kotlin.serialization)
+}
+
+kotlin {
+    jvmToolchain(21)
+}
+
+dependencies {
+    implementation(projects.core.domain)
+    implementation(rootLibs.kotlinx.serialization.core)
+    implementation(libs.kaml)
+
+    testImplementation(kotlin("test"))
+    testImplementation(libs.junit.jupiter)
+    testRuntimeOnly(libs.junit.platform.launcher)
+}
+
+tasks.test {
+    useJUnitPlatform()
+}

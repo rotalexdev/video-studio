@@ -1,0 +1,111 @@
+# video-studio
+
+Kotlin/JVM rewrite of the Colab-Farm video pipeline. The full product
+specification lives in [PLAN.md](PLAN.md).
+
+This repository is at Phase 0: the Gradle multi-module scaffold, the account
+store, and the first CLI commands.
+
+## Requirements
+
+- JDK 21 (the Gradle daemon toolchain in `gradle/gradle-daemon-jvm.properties`
+  also targets 21).
+- The checked-in Gradle 9.6.1 wrapper. Do not install a separate Gradle.
+
+## Build
+
+Windows (PowerShell, from the repository root):
+
+```powershell
+.\gradlew.bat build
+```
+
+Linux/macOS:
+
+```bash
+./gradlew build
+```
+
+The build compiles the modules, runs the tests, and produces the CLI
+distribution.
+
+## Run the CLI
+
+Windows:
+
+```powershell
+.\gradlew.bat :cli:run --args="version"
+.\gradlew.bat :cli:run --args="doctor"
+.\gradlew.bat :cli:run --args="account list"
+```
+
+Linux/macOS:
+
+```bash
+./gradlew :cli:run --args="version"
+./gradlew :cli:run --args="doctor"
+./gradlew :cli:run --args="account list"
+```
+
+`gradlew :cli:run` uses the Gradle daemon JDK. The installed scripts under
+`cli/build/install/cli/bin/` use `JAVA_HOME` (or `java` on `PATH`), so point
+`JAVA_HOME` at a JDK 21 when running them directly.
+
+## Accounts
+
+Accounts are **N, zero by default**. A fresh checkout has an empty `accounts/`
+directory and the CLI reports zero accounts; it never invents sample data.
+Tests create accounts only inside temporary directories.
+
+Canonical layout:
+
+```text
+accounts/<id>/
+  account.yml
+  bible.yml
+  series/<series-id>.yml
+```
+
+Create and inspect an account:
+
+```bash
+./gradlew :cli:run --args="account add demo --label Demo"
+./gradlew :cli:run --args="account list"
+./gradlew :cli:run --args="account show demo"
+./gradlew :cli:run --args="account validate demo --gate"
+```
+
+Export and import:
+
+```bash
+./gradlew :cli:run --args="account export demo --out build/demo.zip"
+./gradlew :cli:run --args="account import build/demo.zip"
+```
+
+Legacy `cuentas.yml` import is planned for Phase 1. The legacy payload remains
+read-only until that importer lands.
+
+## Modules
+
+| Module | Responsibility |
+|---|---|
+| `core/domain` | Serializable domain models and the `AccountStore` port |
+| `core/accounts` | File-backed account store, deterministic zip export/import |
+| `core/data` | Workspace detection and configuration |
+| `core/engine` | Pipeline engine boundary (Phase 0 placeholder) |
+| `cli` | Clikt command-line application |
+
+## Language policy
+
+Authored artifacts (code, comments, CLI output, docs, tests, commits) are in
+English. Canonical YAML files use English keys (`voice`, `recipe`, `band`,
+`publication`, `max_words`). Legacy Spanish data and its keys (`voz`, `receta`,
+`banda`, `publicacion`, `max_palabras`) stay untouched in the read-only import
+sources; the legacy importer maps them to the canonical English schema.
+
+## Status
+
+- Phase 0: scaffold, account store, CLI, tests.
+- Next: legacy importer, script and audio stages, render pipeline, studio UI.
+
+See [PLAN.md](PLAN.md) for the complete roadmap and acceptance criteria.

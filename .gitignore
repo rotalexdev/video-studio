@@ -1,0 +1,51 @@
+# Gentle AI local state
+.atl/
+
+# Gradle
+.gradle/
+build/
+**/build/
+!gradle/wrapper/gradle-wrapper.jar
+
+# Kotlin / JVM
+*.class
+*.hprof
+hs_err_pid*
+kotlin-js-store/
+.kotlin/
+
+# IDE
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+.fleet/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Local configuration and secrets
+local.properties
+.env
+*.local
+*.jks
+*.keystore
+secrets.properties
+
+# Generated runtime data
+models/
+cache/
+jobs/
+renders/
+frames/
+previews/
+dist/
+tmp/
+out/
+.fcprobe/
+
+# Logs
+*.log
+logs/
