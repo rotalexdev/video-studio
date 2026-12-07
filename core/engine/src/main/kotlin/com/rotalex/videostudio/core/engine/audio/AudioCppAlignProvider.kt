@@ -8,6 +8,7 @@ import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.doubleOrNull
 import kotlinx.serialization.json.intOrNull
 
@@ -68,7 +69,8 @@ class AudioCppAlignProvider(
             var startS = obj.doubleField("start")
             var endS = obj.doubleField("end")
             if (startS == null || endS == null) {
-                val rate = responseRate ?: wavRateOrNull(req.audio) ?: return@mapNotNull null
+                val rate: Double = responseRate?.toDouble() ?: wavRateOrNull(req.audio)
+                    ?: return@mapNotNull null
                 startS = startS ?: obj.doubleField("start_sample")?.let { it / rate }
                 endS = endS ?: obj.doubleField("end_sample")?.let { it / rate }
             }
