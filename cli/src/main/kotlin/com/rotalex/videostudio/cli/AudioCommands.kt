@@ -13,6 +13,7 @@ import com.rotalex.videostudio.core.domain.HardwareProfile
 import com.rotalex.videostudio.core.domain.TtsRequest
 import com.rotalex.videostudio.core.engine.audio.AudioCache
 import com.rotalex.videostudio.core.engine.audio.AudioCatalogLoader
+import com.rotalex.videostudio.core.engine.audio.AudioCppCliProvider
 import com.rotalex.videostudio.core.engine.audio.AudioTtsService
 import com.rotalex.videostudio.core.engine.audio.BinaryLocator
 import com.rotalex.videostudio.core.engine.audio.HardwareProbe
@@ -82,6 +83,10 @@ class AudioTtsCommand : CliktCommand(name = "tts") {
     private val text by option("--text").required()
     private val out by option("--out").path().required()
     private val provider by option("--provider")
+    private val family by option("--family")
+    private val modelPath by option("--model-path").path()
+    private val backend by option("--backend")
+    private val threads by option("--threads").int()
     private val seed by option("--seed").int()
     private val speed by option("--speed").double()
     private val cacheDir by option("--cache-dir").path()
@@ -110,8 +115,33 @@ class AudioTtsCommand : CliktCommand(name = "tts") {
                 }
                 ZaiCliProvider(binary = binary)
             }
+            "audiocpp" -> {
+                val familyValue = family
+                val modelPathValue = modelPath
+                if (familyValue == null || modelPathValue == null) {
+                    echo("--family and --model-path are required for audiocpp")
+                    throw ProgramResult(5)
+                }
+                val binary = BinaryLocator.locate(
+                    "audiocpp_cli",
+                    configuredPath = System.getenv("AUDIOCPP_CLI")
+                        ?.takeIf { it.isNotBlank() }
+                        ?.let { Path.of(it) },
+                )
+                if (binary == null) {
+                    echo("audiocpp_cli binary not found on PATH or AUDIOCPP_CLI")
+                    throw ProgramResult(5)
+                }
+                AudioCppCliProvider(
+                    family = familyValue,
+                    modelPath = modelPathValue,
+                    binary = binary,
+                    backend = backend ?: "cpu",
+                    threads = threads,
+                )
+            }
             else -> {
-                echo("Unknown provider: $providerName (expected mock or zai)")
+                echo("Unknown provider: $providerName (expected mock, zai, or audiocpp)")
                 throw ProgramResult(5)
             }
         }
@@ -119,6 +149,7 @@ class AudioTtsCommand : CliktCommand(name = "tts") {
             text = text,
             voice = profile,
             provider = providerName,
+            model = if (providerName == "audiocpp") modelPath?.toString() else null,
             speed = speed,
             seed = seed,
         )
