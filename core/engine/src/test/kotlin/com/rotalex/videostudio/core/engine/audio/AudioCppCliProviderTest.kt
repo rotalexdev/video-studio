@@ -30,7 +30,7 @@ class AudioCppCliProviderTest {
 
         override fun run(command: List<String>): CommandOutcome {
             commands += command
-            val outIndex = command.indexOf("-o")
+            val outIndex = command.indexOf("-o").takeIf { it >= 0 } ?: command.indexOf("--out")
             if (outIndex >= 0 && wavBytes != null) {
                 Files.write(Path.of(command[outIndex + 1]), wavBytes)
             }
