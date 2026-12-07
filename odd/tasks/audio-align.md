@@ -18,12 +18,13 @@ S6. No build runs on the recovery machine (see Engram `policy/no-installs-this-m
 
 | ID | Spec | Route | Status | Evidence |
 |---|---|---|---|---|
-| T1 | S2 | inline | pending | `MockProvider` alignment (even split over measured duration) |
-| T2 | S3 | inline | pending | `AudioCppAlignProvider` over shared multipart builder |
-| T3 | S4, S5 | inline | pending | Factory `createAlign` + `audio align` CLI + README |
-| T4 | S1–S6 | inline | pending | Mock/server/factory tests; CI green; merge on green |
+| T1 | S2 | inline | completed | `MockProvider` alignment (even split over measured duration) (commit `5190f29`) |
+| T2 | S3 | inline | completed | `AudioCppAlignProvider` over shared multipart builder (commit `5190f29`) |
+| T3 | S4, S5 | inline | completed | Factory `createAlign` + `audio align` CLI + README (commit `5190f29`) |
+| T4 | S1–S6 | inline | completed | RED run `47861146392`; GREEN run `47862427816` Ubuntu+Windows at `6d23d96` (fix `6d23d96`) |
 
 ## Log
 
 L1 (user, verbatim, 2026-12-07): "segui" — continue Phase 2 under the standing instruction "Hazlo, seguí y no pares a menos que sea necesario".
 L2 (assistant): Contract from the upstream server API reference fetched earlier and re-checked this session: `POST /v1/audio/alignments` takes multipart `{model, file, text, language}`, the model must be configured `task: "align"`, and the `Alignment` response carries `words` (`word`, `start_sample`, `end_sample`, `confidence`) with timestamps in seconds plus sample offsets. The audiocpp CLI align path (`--words-out`) is not documented in the fetched usage guide, so this unit wires the documented server endpoint plus the mock aligner, and refuses the other providers explicitly instead of guessing their output shape.
+L3 (assistant): Tests-first commit observed RED in CI run `47861146392` (unresolved `AudioCppAlignProvider`). Implementation in `5190f29`; one compile fix followed in CI (`6d23d96`: sample-rate value typed as `Double` for the seconds conversion and the missing `contentOrNull` import). GREEN: CI run `47862427816`, `gradlew build` success on Ubuntu and Windows. Mock alignment splits words evenly over the measured WAV duration; server alignment reads `start`/`end` seconds with sample-offset fallback (response `sample_rate`, else the WAV rate). The multipart builder and HTTP failure helper were extracted to shared engine helpers used by both HTTP providers. No local build was run per `policy/no-installs-this-machine`.
