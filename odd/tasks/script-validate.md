@@ -18,12 +18,14 @@ S6. No build runs on the recovery machine (see Engram `policy/no-installs-this-m
 
 | ID | Spec | Route | Status | Evidence |
 |---|---|---|---|---|
-| T1 | S2 | inline | pending | Domain `Script`/`Beat` + legacy reader |
-| T2 | S1, S3, S4 | inline | pending | Style catalog + validator port |
-| T3 | S5 | inline | pending | `script validate` CLI + README |
-| T4 | S1–S5 | inline | pending | Unit tests + 6 official fixtures; CI green |
+| T1 | S2 | inline | completed | Domain `Script`/`Beat` + `LegacyScriptReader` in commit `92adb6c` |
+| T2 | S1, S3, S4 | inline | completed | `GuionStyles` catalog + `ScriptValidator` port in commit `92adb6c` |
+| T3 | S5 | inline | completed | `script validate [--gate] [--json]` CLI + README in commit `92adb6c` |
+| T4 | S1–S5 | inline | completed | RED run `47731212834` (unresolved references, expected); GREEN run `47732141597` Ubuntu+Windows at `df037e5` |
 
 ## Log
 
 L1 (user, verbatim, 2026-12-07): "Sigue" — approves continuing with the rest of Phase 1 proposed after merging PRs #1 and #2: "`script validate` sobre los 6 guiones, `board`, `pipeline --dry-run` y `doctor` D1–D8". This feature document covers the first bounded unit, `script validate`; the remaining items stay for later units.
 L2 (assistant): Verified the expected parity outcome with the original engine: all 6 official scripts pass `guionstyles` `validate()` (`ok=true`, 10 checks for `suave` styles and 11 for `obligatorio` styles) after mapping `t_in`/`t_out` to the engine's `tIn`/`tOut`. The legacy YAML keys stay Spanish (§9.4); the domain model uses English property names.
+L3 (assistant): Tests-first commit `1ea93af` observed RED in CI run `47731212834` (unresolved `Beat`/`Script`/`ScriptValidator`). Implementation in `92adb6c` first failed CI run `47731843254` because `core/engine` lacked the serialization plugin (`LegacyScriptFile.serializer` unresolved); fixed in `df037e5` by applying `kotlin.serialization` and adding `kotlinx-serialization-core` + `kaml` to `core/engine`. GREEN: CI run `47732141597`, `gradlew build` success on Ubuntu and Windows. The 6 official fixtures are byte-identical to the recovered payload copies.
+L4 (assistant): No local build was run on the recovery machine per `policy/no-installs-this-machine`; all verification ran in GitHub CI. Differential check exception: the CLI harness is not unit-tested, so existing commands sharing `Main.kt` are covered by compilation plus the existing CLI test suite in CI, not by an old-vs-new CLI run on this machine.
