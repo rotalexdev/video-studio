@@ -16,9 +16,13 @@ import com.rotalex.videostudio.core.engine.audio.AudioCatalogLoader
 import com.rotalex.videostudio.core.engine.audio.AudioTtsService
 import com.rotalex.videostudio.core.engine.audio.BinaryLocator
 import com.rotalex.videostudio.core.engine.audio.HardwareProbe
+import com.rotalex.videostudio.core.engine.audio.BinaryLocator
 import com.rotalex.videostudio.core.engine.audio.MockProvider
+import com.rotalex.videostudio.core.engine.audio.TtsPort
 import com.rotalex.videostudio.core.engine.audio.VoiceProfileLoader
+import com.rotalex.videostudio.core.engine.audio.ZaiCliProvider
 import java.nio.file.Files
+import java.nio.file.Path
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.encodeToString
@@ -78,6 +82,7 @@ class AudioTtsCommand : CliktCommand(name = "tts") {
     private val voice by option("--voice").required()
     private val text by option("--text").required()
     private val out by option("--out").path().required()
+    private val provider by option("--provider")
     private val seed by option("--seed").int()
     private val speed by option("--speed").double()
     private val cacheDir by option("--cache-dir").path()
@@ -90,14 +95,36 @@ class AudioTtsCommand : CliktCommand(name = "tts") {
             echo("Unknown voice: $voice")
             throw ProgramResult(5)
         }
+        val providerName = provider ?: "mock"
+        val ttsProvider: TtsPort = when (providerName) {
+            "mock" -> MockProvider(voices)
+            "zai" -> {
+                val binary = BinaryLocator.locate(
+                    "z-ai",
+                    configuredPath = System.getenv("ZAI_BIN")
+                        ?.takeIf { it.isNotBlank() }
+                        ?.let { Path.of(it) },
+                )
+                if (binary == null) {
+                    echo("z-ai binary not found on PATH or ZAI_BIN")
+                    throw ProgramResult(5)
+                }
+                ZaiCliProvider(binary = binary)
+            }
+            else -> {
+                echo("Unknown provider: $providerName (expected mock or zai)")
+                throw ProgramResult(5)
+            }
+        }
         val request = TtsRequest(
             text = text,
             voice = profile,
+            provider = providerName,
             speed = speed,
             seed = seed,
         )
         val cacheRoot = cacheDir ?: Workspace.detect().root.resolve("cache").resolve("audio")
-        val service = AudioTtsService(MockProvider(voices), AudioCache(cacheRoot))
+        val service = AudioTtsService(ttsProvider, AudioCache(cacheRoot))
         val outcome = runBlocking { service.synthesize(request, useCache = !noCache) }
 
         out.parent?.let { Files.createDirectories(it) }

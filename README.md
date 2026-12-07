@@ -209,7 +209,9 @@ List the bundled model catalog (roles, candidates, providers):
 
 `audio tts` synthesizes through the mock provider behind the verified
 audio cache (`<workspace>/cache/audio` by default; `--cache-dir` overrides,
-`--no-cache` bypasses). Unknown voices exit with code `5`.
+`--no-cache` bypasses). Unknown voices exit with code `5`. With
+`--provider zai` it instead runs the legacy `z-ai tts` CLI (resolved from
+`ZAI_BIN` or PATH; missing binary exits `5`) behind the same cache.
 
 ```bash
 ./gradlew :cli:run --args="audio doctor"
