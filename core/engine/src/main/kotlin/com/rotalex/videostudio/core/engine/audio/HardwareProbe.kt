@@ -71,25 +71,31 @@ internal object AudiocppDevices {
                 return emptyList()
             }
             val output = process.inputStream.bufferedReader().readText()
-            parse(output)
+            parseDevices(output)
         } catch (error: Exception) {
             emptyList()
         }
     }
 
-    private fun parse(output: String): List<HardwareDevice> {
+    internal fun parseDevices(output: String): List<HardwareDevice> {
         val root = try {
             Json.parseToJsonElement(output)
         } catch (error: Exception) {
             return emptyList()
         }
-        val items = (root as? kotlinx.serialization.json.JsonArray)?.toList().orEmpty()
+        val items = when (root) {
+            is kotlinx.serialization.json.JsonArray -> root.toList()
+            is JsonObject -> (root["devices"] as? kotlinx.serialization.json.JsonArray)?.toList().orEmpty()
+            else -> emptyList()
+        }
         return items.mapNotNull { item ->
             val obj = item as? JsonObject ?: return@mapNotNull null
-            val name = obj.stringField("name").ifEmpty { obj.stringField("id") }
+            val name = obj.stringField("description")
+                .ifEmpty { obj.stringField("name") }
+                .ifEmpty { obj.stringField("id") }
             if (name.isEmpty()) return@mapNotNull null
-            val kind = obj.stringField("kind")
-                .ifEmpty { obj.stringField("type") }
+            val kind = obj.stringField("type")
+                .ifEmpty { obj.stringField("kind") }
                 .ifEmpty { obj.stringField("device_type") }
                 .ifEmpty { "gpu" }
             HardwareDevice(name = name, kind = kind)
