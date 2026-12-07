@@ -18,12 +18,13 @@ import kotlin.math.sqrt
  * exactly as the legacy rounds it.
  */
 class WavAnalyzer {
-    fun analyze(path: Path): WavStats {
-        val bytes = Files.readAllBytes(path)
-        require(bytes.size >= 12) { "Invalid WAV file: $path" }
+    fun analyze(path: Path): WavStats = analyzeBytes(Files.readAllBytes(path))
+
+    fun analyzeBytes(bytes: ByteArray): WavStats {
+        require(bytes.size >= 12) { "Invalid WAV file" }
         val buffer = ByteBuffer.wrap(bytes).order(ByteOrder.LITTLE_ENDIAN)
-        require(String(bytes, 0, 4, Charsets.US_ASCII) == "RIFF") { "Invalid WAV file: $path" }
-        require(String(bytes, 8, 4, Charsets.US_ASCII) == "WAVE") { "Invalid WAV file: $path" }
+        require(String(bytes, 0, 4, Charsets.US_ASCII) == "RIFF") { "Invalid WAV file" }
+        require(String(bytes, 8, 4, Charsets.US_ASCII) == "WAVE") { "Invalid WAV file" }
 
         var channels = 0
         var rate = 0
@@ -47,7 +48,7 @@ class WavAnalyzer {
             }
             offset += 8 + chunkSize + (chunkSize % 2)
         }
-        require(dataOffset >= 0 && rate > 0 && channels >= 1) { "Invalid WAV file: $path" }
+        require(dataOffset >= 0 && rate > 0 && channels >= 1) { "Invalid WAV file" }
         val sampleWidth = bitsPerSample / 8
         require(sampleWidth == 2) { "sample width $sampleWidth != 2" }
 

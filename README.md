@@ -213,7 +213,12 @@ audio cache (`<workspace>/cache/audio` by default; `--cache-dir` overrides,
 `--provider zai` it instead runs the legacy `z-ai tts` CLI (resolved from
 `ZAI_BIN` or PATH; missing binary exits `5`) behind the same cache. With
 `--provider audiocpp --family <family> --model-path <path>` it runs the local
-`audiocpp_cli` (resolved from `AUDIOCPP_CLI` or PATH) the same way.
+`audiocpp_cli` (resolved from `AUDIOCPP_CLI` or PATH) the same way. The HTTP
+providers `--provider audiocpp-server --model <id>` (default
+`http://127.0.0.1:8080`) and `--provider openai` (`OPENAI_BASE_URL` or
+`https://api.openai.com/v1`, key from `--api-key-env`, default
+`OPENAI_API_KEY`) post to the OpenAI-shaped speech endpoints behind the
+same cache.
 
 ```bash
 ./gradlew :cli:run --args="audio doctor"

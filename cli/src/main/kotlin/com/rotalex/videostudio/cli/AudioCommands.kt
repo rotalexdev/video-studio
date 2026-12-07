@@ -14,8 +14,10 @@ import com.rotalex.videostudio.core.domain.TtsRequest
 import com.rotalex.videostudio.core.engine.audio.AudioCache
 import com.rotalex.videostudio.core.engine.audio.AudioCatalogLoader
 import com.rotalex.videostudio.core.engine.audio.AudioCppCliProvider
+import com.rotalex.videostudio.core.engine.audio.AudioCppServerProvider
 import com.rotalex.videostudio.core.engine.audio.AudioTtsService
 import com.rotalex.videostudio.core.engine.audio.BinaryLocator
+import com.rotalex.videostudio.core.engine.audio.OpenAiCompatibleProvider
 import com.rotalex.videostudio.core.engine.audio.HardwareProbe
 import com.rotalex.videostudio.core.engine.audio.MockProvider
 import com.rotalex.videostudio.core.engine.audio.TtsPort
@@ -83,6 +85,9 @@ class AudioTtsCommand : CliktCommand(name = "tts") {
     private val text by option("--text").required()
     private val out by option("--out").path().required()
     private val provider by option("--provider")
+    private val baseUrl by option("--base-url")
+    private val model by option("--model")
+    private val apiKeyEnv by option("--api-key-env")
     private val family by option("--family")
     private val modelPath by option("--model-path").path()
     private val backend by option("--backend")
@@ -140,8 +145,30 @@ class AudioTtsCommand : CliktCommand(name = "tts") {
                     threads = threads,
                 )
             }
+            "audiocpp-server" -> {
+                val modelId = model
+                if (modelId == null) {
+                    echo("--model is required for audiocpp-server")
+                    throw ProgramResult(5)
+                }
+                AudioCppServerProvider(
+                    baseUrl = baseUrl ?: "http://127.0.0.1:8080",
+                    modelId = modelId,
+                )
+            }
+            "openai" -> {
+                val resolvedBaseUrl = baseUrl
+                    ?: System.getenv("OPENAI_BASE_URL")
+                    ?: "https://api.openai.com/v1"
+                val keyEnv = apiKeyEnv ?: "OPENAI_API_KEY"
+                OpenAiCompatibleProvider(
+                    baseUrl = resolvedBaseUrl,
+                    apiKey = System.getenv(keyEnv),
+                    defaultModel = model,
+                )
+            }
             else -> {
-                echo("Unknown provider: $providerName (expected mock, zai, or audiocpp)")
+                echo("Unknown provider: $providerName (expected mock, zai, audiocpp, audiocpp-server, or openai)")
                 throw ProgramResult(5)
             }
         }
@@ -149,7 +176,7 @@ class AudioTtsCommand : CliktCommand(name = "tts") {
             text = text,
             voice = profile,
             provider = providerName,
-            model = if (providerName == "audiocpp") modelPath?.toString() else null,
+            model = if (providerName == "audiocpp") modelPath?.toString() else model,
             speed = speed,
             seed = seed,
         )
