@@ -49,6 +49,19 @@ Linux/macOS:
 ./gradlew :cli:run --args="account list"
 ```
 
+Validate every cross-reference of a legacy payload (D1–D8: series, vault
+manual, bios, dubs, metric slugs, calendar plan, package manifests):
+
+```bash
+./gradlew :cli:run --args="doctor --legacy /path/to/fabrica-guiones"
+./gradlew :cli:run --args="doctor --legacy /path/to/fabrica-guiones --gate"
+./gradlew :cli:run --args="doctor --legacy /path/to/fabrica-guiones --json"
+```
+
+Without `--legacy`, `doctor` keeps the Phase 0 environment checks. A missing
+payload exits with code `5`; `--gate` exits with code `1` when any reference
+finding exists.
+
 `gradlew :cli:run` uses the Gradle daemon JDK. The installed scripts under
 `cli/build/install/cli/bin/` use `JAVA_HOME` (or `java` on `PATH`), so point
 `JAVA_HOME` at a JDK 21 when running them directly.
