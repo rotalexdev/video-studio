@@ -30,6 +30,7 @@ fun main(args: Array<String>) {
         BibleLintCommand(),
     )
     val board = BoardCommand()
+    val status = StatusCommand()
     VideoStudioCommand().subcommands(
         VersionCommand(),
         InitCommand(),
@@ -40,6 +41,7 @@ fun main(args: Array<String>) {
         script,
         bible,
         board,
+        status,
     ).main(args)
 }
 
