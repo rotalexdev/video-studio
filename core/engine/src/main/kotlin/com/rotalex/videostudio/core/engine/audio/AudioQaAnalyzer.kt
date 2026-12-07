@@ -6,6 +6,7 @@ import com.rotalex.videostudio.core.domain.AudioBeatStats
 import com.rotalex.videostudio.core.domain.AudioPackageQa
 import com.rotalex.videostudio.core.domain.AudioQaFinding
 import com.rotalex.videostudio.core.domain.AudioQaReport
+import com.rotalex.videostudio.core.engine.script.LegacyScriptReader
 import java.nio.file.Files
 import java.nio.file.Path
 import java.security.MessageDigest
