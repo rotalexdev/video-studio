@@ -36,7 +36,7 @@ class WordListLoader(
     fun loadText(text: String): WordList {
         val file = yaml.decodeFromString(WordListFile.serializer(), text)
         val entries = file.categories.flatMap { (category, block) ->
-            block.entries.map { entry ->
+            block.entradas.map { entry ->
                 WordEntry(
                     category = category,
                     severity = if (block.severity == "bloqueante") "blocking" else "soft",
