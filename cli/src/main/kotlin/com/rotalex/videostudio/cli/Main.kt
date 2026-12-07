@@ -25,6 +25,9 @@ fun main(args: Array<String>) {
     val script = ScriptCommand().subcommands(
         ScriptValidateCommand(),
     )
+    val bible = BibleCommand().subcommands(
+        BibleLintCommand(),
+    )
     VideoStudioCommand().subcommands(
         VersionCommand(),
         InitCommand(),
@@ -33,6 +36,7 @@ fun main(args: Array<String>) {
         InspectCommand(),
         account,
         script,
+        bible,
     ).main(args)
 }
 
