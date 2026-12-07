@@ -211,6 +211,15 @@ List the bundled model catalog (roles, candidates, providers):
 audio cache (`<workspace>/cache/audio` by default; `--cache-dir` overrides,
 `--no-cache` bypasses). Unknown voices exit with code `5`.
 
+```bash
+./gradlew :cli:run --args="audio doctor"
+./gradlew :cli:run --args="audio doctor --json"
+```
+
+`audio doctor` probes hardware (OS/arch, cores, RAM, audio.cpp devices when
+available) and reports catalog provider presence (binary found on PATH or
+configured endpoint/token env). It is informational and always exits `0`.
+
 The audio foundations (ports, catalog, legacy voice profiles, deterministic
 mock TTS, and the verified audio cache) live in `core/engine`; real
 providers (z-ai, audio.cpp, OpenAI-compatible) land in later Phase 2 units.
