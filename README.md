@@ -309,6 +309,13 @@ Build the legacy caption artifacts from a script's planned windows
 ./gradlew :cli:run --args="captions build <script.yaml> --out-dir <dir>"
 ```
 
+Show a bundled per-account M3 theme pack (36 roles per scheme):
+
+```bash
+./gradlew :cli:run --args="render theme mentalidad_feroz"
+./gradlew :cli:run --args="render theme mentalidad_feroz --dark --json"
+```
+
 Build the publish kit for a package (per-platform captions, schedules, and
 `publish-kit.json`; the package is found by script SHA under `--salidas`):
 
