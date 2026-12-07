@@ -17,11 +17,12 @@ S5. No build runs on the recovery machine (see Engram `policy/no-installs-this-m
 
 | ID | Spec | Route | Status | Evidence |
 |---|---|---|---|---|
-| T1 | S1–S3 | inline | pending | `ModelInstaller` in `core/engine` + domain spec/outcome |
-| T2 | S4 | inline | pending | `audio install` CLI + README |
-| T3 | S1–S5 | inline | pending | Stub-runner tests (argv, verify, mismatch, missing, failure); CI green; merge on green |
+| T1 | S1–S3 | inline | completed | `ModelInstaller` in `core/engine` + domain spec/outcome (commit `4c99550`) |
+| T2 | S4 | inline | completed | `audio install` CLI + README (commit `4c99550`) |
+| T3 | S1–S5 | inline | completed | RED run `47826272936`; GREEN run `47827333660` Ubuntu+Windows at `4c99550` |
 
 ## Log
 
 L1 (user, verbatim, 2026-12-07): "Sigue" — continue Phase 2 under the standing instruction "Hazlo, seguí y no pares a menos que sea necesario".
 L2 (assistant): Contract from the upstream README fetched last unit: native builds provide `audiocpp_model_manager` with `list` and `install <package-id> --models-root <models>` (same downloader as the WebUI). PLAN §12.2 requires the installer to verify sha256 and cache under `models/`; verification here is spec-driven (the caller supplies expected file hashes), because the manager's own package metadata format is upstream-internal and adopting it blind would invent a schema.
+L3 (assistant): Tests-first commit observed RED in CI run `47826272936` (unresolved `ModelInstaller`). Implementation in `4c99550`; GREEN: CI run `47827333660`, `gradlew build` success on Ubuntu and Windows. Stub-runner tests pin the manager argv, spec SHA verification, mismatch and missing-file failures, manager non-zero surfacing, and the missing-binary short-circuit; nothing was downloaded locally. No local build was run per `policy/no-installs-this-machine`.
