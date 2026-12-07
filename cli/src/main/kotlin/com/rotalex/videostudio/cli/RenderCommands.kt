@@ -10,12 +10,20 @@ import com.github.ajalt.clikt.parameters.types.int
 import com.github.ajalt.clikt.parameters.types.path
 import com.rotalex.videostudio.core.domain.FrameChunk
 import com.rotalex.videostudio.core.domain.FramePlan
+import com.rotalex.videostudio.core.accounts.FileAccountStore
+import com.rotalex.videostudio.core.data.Workspace
 import com.rotalex.videostudio.core.engine.render.CaptionsBuilder
 import com.rotalex.videostudio.core.engine.render.ChunkPlanner
 import com.rotalex.videostudio.core.engine.render.FramePlanner
+import com.rotalex.videostudio.core.engine.render.PublishKitBuilder
+import com.rotalex.videostudio.core.engine.script.BibleLintService
 import com.rotalex.videostudio.core.engine.script.LegacyScriptReader
 import java.nio.file.Files
+import java.security.MessageDigest
 import java.util.Locale
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.doubleOrNull
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
@@ -100,4 +108,82 @@ class CaptionsBuildCommand : CliktCommand(name = "build") {
         }
         echo("captions: ${wordCues.size} word cues · ${beatCues.size} beat cues -> $outDir")
     }
+}
+
+class PublishCommand : CliktCommand(name = "publish") {
+    override fun run() = Unit
+}
+
+class PublishKitCommand : CliktCommand(name = "kit") {
+    private val script by argument("script").path()
+    private val salidas by option("--salidas").path().required()
+    private val outDir by option("--out-dir").path()
+    private val json by option("--json").flag()
+
+    override fun run() {
+        val parsed = try {
+            LegacyScriptReader().read(script)
+        } catch (error: IllegalArgumentException) {
+            echo(error.message)
+            throw ProgramResult(5)
+        }
+        val scriptSha = sha256HexOf(script)
+        val packageDir = PublishKitBuilder.findPackageBySha(salidas, scriptSha) ?: run {
+            echo("No package found for script sha $scriptSha in $salidas")
+            throw ProgramResult(1)
+        }
+        val durationS = try {
+            val manifest = Json.parseToJsonElement(
+                Files.readString(packageDir.resolve("manifest.json")),
+            ) as? JsonObject
+            ((manifest?.get("timeline") as? JsonObject)?.get("duracion_s") as? JsonPrimitive)
+                ?.doubleOrNull
+        } catch (error: Exception) {
+            echo("Unreadable manifest in $packageDir: ${error.message}")
+            throw ProgramResult(1)
+        } ?: run {
+            echo("Manifest has no timeline.duracion_s: $packageDir")
+            throw ProgramResult(1)
+        }
+
+        val publication = FileAccountStore(Workspace.detect().root)
+            .get(parsed.account)?.account?.publication
+        val slug = BibleLintService.slugOf(script.fileName.toString())
+        val result = try {
+            PublishKitBuilder().build(
+                script = parsed,
+                slug = slug,
+                scriptSha256 = scriptSha,
+                packageDir = packageDir,
+                durationS = durationS,
+                publication = publication,
+            )
+        } catch (error: IllegalArgumentException) {
+            echo(error.message)
+            throw ProgramResult(1)
+        }
+
+        val targetDir = outDir ?: packageDir.resolve("publish")
+        Files.createDirectories(targetDir)
+        Files.writeString(targetDir.resolve("caption-tiktok.txt"), result.tiktok + "\n")
+        Files.writeString(targetDir.resolve("caption-reels.txt"), result.reels + "\n")
+        Files.writeString(
+            targetDir.resolve("caption-shorts.txt"),
+            "${result.shortsTitle}\n\n${result.shortsDescription}\n",
+        )
+        val kitJson = Json { prettyPrint = true; encodeDefaults = true }
+            .encodeToString(result.kit)
+        Files.writeString(targetDir.resolve("publish-kit.json"), kitJson + "\n")
+
+        if (json) {
+            echo(kitJson)
+        } else {
+            echo("publish kit: ${result.kit.slug} -> $targetDir (3 captions + kit)")
+        }
+    }
+}
+
+private fun sha256HexOf(path: java.nio.file.Path): String {
+    val digest = MessageDigest.getInstance("SHA-256").digest(Files.readAllBytes(path))
+    return digest.joinToString("") { "%02x".format(it) }
 }

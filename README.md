@@ -309,6 +309,18 @@ Build the legacy caption artifacts from a script's planned windows
 ./gradlew :cli:run --args="captions build <script.yaml> --out-dir <dir>"
 ```
 
+Build the publish kit for a package (per-platform captions, schedules, and
+`publish-kit.json`; the package is found by script SHA under `--salidas`):
+
+```bash
+./gradlew :cli:run --args="publish kit <script.yaml> --salidas <salidas-dir>"
+./gradlew :cli:run --args="publish kit <script.yaml> --salidas <salidas-dir> --out-dir <dir> --json"
+```
+
+Caption copy comes only from the script and the account publication data.
+Missing scripts/config exit with code `5`; missing packages and caption
+limit violations exit with code `1`.
+
 ## Modules
 
 | Module | Responsibility |
