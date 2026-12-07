@@ -1,5 +1,6 @@
 plugins {
     alias(rootLibs.plugins.kotlin.jvm)
+    alias(rootLibs.plugins.kotlin.serialization)
 }
 
 kotlin {
@@ -11,6 +12,7 @@ dependencies {
     implementation(projects.core.accounts)
     implementation(projects.core.data)
     implementation(libs.kaml)
+    implementation(rootLibs.kotlinx.serialization.core)
 
     testImplementation(kotlin("test"))
     testImplementation(libs.junit.jupiter)
