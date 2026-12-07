@@ -229,6 +229,14 @@ same cache.
 available) and reports catalog provider presence (binary found on PATH or
 configured endpoint/token env). It is informational and always exits `0`.
 
+Install an audio.cpp model package (runs `audiocpp_model_manager install`;
+with `--spec` every listed file is SHA-256 verified after install):
+
+```bash
+./gradlew :cli:run --args="audio install <package-id> --models-root models"
+./gradlew :cli:run --args="audio install <package-id> --models-root models --spec spec.json --json"
+```
+
 The audio foundations (ports, catalog, legacy voice profiles, deterministic
 mock TTS, and the verified audio cache) live in `core/engine`; real
 providers (z-ai, audio.cpp, OpenAI-compatible) land in later Phase 2 units.
