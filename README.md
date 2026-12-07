@@ -169,6 +169,17 @@ Without `--legacy`, the board reads the workspace root. Missing reports
 degrade to the legacy "no report" state; `--gate` exits with code `1` when
 open FAIL findings exist.
 
+Show the tanda status: every script classified against its package manifest
+by slug or by SHA-256:
+
+```bash
+./gradlew :cli:run --args="status --legacy /path/to/fabrica-guiones"
+./gradlew :cli:run --args="status --legacy /path/to/fabrica-guiones --json"
+```
+
+`status` exits with code `1` when any script is pending (no package or stale
+SHA). Without `--legacy`, it reads the workspace root.
+
 ## Modules
 
 | Module | Responsibility |
