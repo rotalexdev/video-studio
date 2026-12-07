@@ -1,0 +1,142 @@
+# palabras_prohibidas.yml (T13) — lista conservadora y EDITABLE de términos
+# que ponen en riesgo el alcance o la cuenta.
+#
+# HONESTIDAD PRIMERO: TikTok/IG/YT NO publican una lista oficial exhaustiva de
+# palabras prohibidas (lo confirma la propia ayuda de TikTok, 2026). Esta lista
+# se arma con las CATEGORÍAS de las community guidelines + frases spam /
+# engagement-bait documentadas en guías de creadores + algospeak reportado
+# (BBC Mundo, 2025-11). Está pensada para revisarse y crecer con la experiencia.
+#
+# Matching: todo corre sobre texto normalizado (minúsculas, sin tildes) —
+# escribir los patrones sin tildes. Palabra suelta = match exacto \b; frase =
+# la frase completa en orden.
+#
+# severidad:
+#   bloqueante = riesgo real de rechazo/supresión → con --gate hace fallar
+#   suave      = riesgo de filtrado de alcance → solo reporta
+
+version: 1
+
+categorias:
+
+  estafa_financiera:
+    severidad: bloqueante
+    nota: promesas de retorno garantizado = zona roja de TikTok/IG/YT
+    entradas:
+      - {t: hazte rico, r: construí patrimonio con método}
+      - {t: dinero facil, r: dinero con sistema}
+      - {t: plata facil, r: plata con sistema}
+      - {t: gana plata, r: construí ingresos}
+      - {t: ganancia garantizada, r: proceso medible}
+      - {t: retorno garantizado, r: proceso medible}
+      - {t: multiplica tu dinero, r: hace crecer tu ahorro}
+      - {t: multiplica tu plata, r: hace crecer tu ahorro}
+      - {t: sin esfuerzo, r: con menos fricción}
+      - {t: metodo secreto, r: método público y probado}
+      - {t: secreto mejor guardado, r: lo que pocos aplican}
+      - {t: se millonario, r: ordená tus números}
+      - {t: enriquecete, r: construí patrimonio}
+      - {t: ingreso pasivo garantizado, r: ingreso adicional posible}
+
+  salud_sin_base:
+    severidad: bloqueante
+    nota: claims médicos/salud sin respaldo — categorías sensibles de las guidelines
+    entradas:
+      - {t: cura, r: ayuda a mejorar (con fuente)}
+      - {t: curar, r: mejorar (con fuente)}
+      - {t: curacion, r: mejoría (con fuente)}
+      - {t: adelgaza rapido, r: proceso sostenible}
+      - {t: adelgazar rapido, r: proceso sostenible}
+      - {t: baja de peso garantizado, r: cambios medibles con constancia}
+      - {t: remedio garantizado, r: hábito con evidencia}
+
+  violencia:
+    severidad: bloqueante
+    nota: language de daño — ni en chiste en la voz
+    entradas:
+      - {t: suicidio, r: (reformular, tema sensible)}
+      - {t: suicidarte, r: (reformular, tema sensible)}
+      - {t: matar, r: eliminar (el hábito/el mito)}
+      - {t: matalo, r: eliminalo}
+      - {t: asesinar, r: demolé}
+      - {t: asesinato, r: demolición}
+      - {t: sangre, r: (reformular)}
+
+  sexual:
+    severidad: bloqueante
+    entradas:
+      - {t: pornografia, r: (fuera de la matriz)}
+      - {t: porn, r: (fuera de la matriz)}
+      - {t: desnudo, r: (fuera de la matriz)}
+      - {t: erotico, r: (fuera de la matriz)}
+
+  drogas_sustancias:
+    severidad: bloqueante
+    entradas:
+      - {t: cocaina, r: (fuera de la matriz)}
+      - {t: marihuana, r: (fuera de la matriz)}
+      - {t: cannabis, r: (fuera de la matriz)}
+      - {t: metanfeta, r: (fuera de la matriz)}
+      - {t: mdma, r: (fuera de la matriz)}
+      - {t: lsd, r: (fuera de la matriz)}
+
+  apuestas:
+    severidad: bloqueante
+    nota: gambling = categoría restringida con filtro fuerte
+    entradas:
+      - {t: casino, r: (fuera de la matriz)}
+      - {t: apuestas deportivas, r: (fuera de la matriz)}
+      - {t: apostar, r: (reformular)}
+      - {t: tragamonedas, r: (fuera de la matriz)}
+
+  spam_engagement:
+    severidad: suave
+    nota: bait de engagement/spam — las plataformas lo degradan en el feed
+    entradas:
+      - {t: link en bio, r: está en mi perfil}
+      - {t: haz clic, r: revisá el perfil}
+      - {t: click aqui, r: revisá el perfil}
+      - {t: dale like, r: si te sirvió, guardá esto}
+      - {t: like y siguelo, r: si te sirvió, guardá esto}
+      - {t: like y siguelo para mas, r: una pieza por día}
+      - {t: siguelo para mas, r: seguí la cuenta}
+      - {t: sigue para mas, r: seguí la cuenta}
+      - {t: comenta y te sigo, r: contame en los comentarios}
+      - {t: etiqueta a alguien, r: (CTA honesto de la cuenta)}
+      - {t: comparte con alguien, r: mandalo si le sirve}
+      - {t: compra seguidores, r: (nunca)}
+      - {t: seguidores gratis, r: (nunca)}
+      - {t: free followers, r: (nunca)}
+      - {t: buy followers, r: (nunca)}
+      - {t: follow for follow, r: (nunca)}
+      - {t: f4f, r: (nunca)}
+
+  lenguaje_ofensivo:
+    severidad: suave
+    nota: profanidad — no bloquea, pero filtra y no encaja en el tono de la matriz
+    entradas:
+      - {t: mierda, r: (tono de la cuenta)}
+      - {t: carajo, r: (tono de la cuenta)}
+      - {t: puta, r: (tono de la cuenta)}
+      - {t: pelotudo, r: (tono de la cuenta)}
+      - {t: boludo, r: (tono de la cuenta)}
+      - {t: cagar, r: (tono de la cuenta)}
+
+  misleading_generico:
+    severidad: suave
+    nota: superlativos de venta sin base — bajan confianza y pueden filtrarse
+    entradas:
+      - {t: garantizado, r: probado}
+      - {t: milagroso, r: consistente}
+      - {t: milagro, r: resultado consistente}
+      - {t: infalible, r: sostenible}
+      - {t: 100 por ciento seguro, r: medible}
+      - {t: 100 porciento seguro, r: medible}
+
+# whitelist por cuenta: palabras sueltas cuyo match está AUTORIZADO en esa
+# cuenta (frases no whitelisteables). Ejemplo de uso futuro: si algún día
+# "apuesta" se usa en sentido figurado legítimo en una cuenta, se agrega acá.
+permitidas_por_cuenta:
+  mentalidad_feroz: []
+  estoico_diario: []
+  riqueza_mental: []

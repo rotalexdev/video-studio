@@ -6,8 +6,13 @@ import com.github.ajalt.clikt.parameters.arguments.argument
 import com.github.ajalt.clikt.parameters.options.flag
 import com.github.ajalt.clikt.parameters.options.option
 import com.github.ajalt.clikt.parameters.types.path
+import com.rotalex.videostudio.core.domain.WordLintReport
+import com.rotalex.videostudio.core.engine.script.BibleLintService
 import com.rotalex.videostudio.core.engine.script.LegacyScriptReader
 import com.rotalex.videostudio.core.engine.script.ScriptValidator
+import com.rotalex.videostudio.core.engine.script.WordFilter
+import com.rotalex.videostudio.core.engine.script.WordListLoader
+import java.nio.file.Files
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 
@@ -41,6 +46,83 @@ class ScriptValidateCommand : CliktCommand(name = "validate") {
         }
 
         if (gate && !validation.ok) {
+            throw ProgramResult(1)
+        }
+    }
+}
+
+class ScriptLintCommand : CliktCommand(name = "lint") {
+    private val path by argument("path").path()
+    private val words by option("--words").path()
+    private val captionsDir by option("--captions").path()
+    private val gate by option("--gate").flag()
+    private val json by option("--json").flag()
+
+    override fun run() {
+        if (!Files.exists(path)) {
+            echo("Path not found: $path")
+            throw ProgramResult(5)
+        }
+        val files = if (Files.isDirectory(path)) {
+            Files.list(path).use { stream ->
+                stream
+                    .filter { Files.isRegularFile(it) }
+                    .filter {
+                        val name = it.fileName.toString()
+                        name.endsWith(".yaml") || name.endsWith(".yml")
+                    }
+                    .sorted()
+                    .toList()
+            }
+        } else {
+            listOf(path)
+        }
+        if (files.isEmpty()) {
+            echo("No scripts found in $path")
+            throw ProgramResult(5)
+        }
+
+        val loader = WordListLoader()
+        val wordList = try {
+            if (words != null) loader.load(words!!) else loader.loadBundled()
+        } catch (error: IllegalArgumentException) {
+            echo(error.message)
+            throw ProgramResult(5)
+        }
+        val reader = LegacyScriptReader()
+        val scripts = try {
+            files.map { file -> BibleLintService.slugOf(file.fileName.toString()) to reader.read(file) }
+        } catch (error: IllegalArgumentException) {
+            echo(error.message)
+            throw ProgramResult(5)
+        }
+
+        val filter = WordFilter(wordList)
+        val findings = scripts.flatMap { (slug, script) ->
+            val fromScript = filter.scanScript(slug, script)
+            val fromCaptions = captionsDir?.let { filter.scanCaptions(slug, script.account, it) }
+                ?: emptyList()
+            fromScript + fromCaptions
+        }
+        val blocking = findings.count { it.severity == "blocking" }
+        val soft = findings.size - blocking
+
+        if (json) {
+            echo(Json { prettyPrint = true; encodeDefaults = true }.encodeToString(WordLintReport(findings, wordList.entries.size)))
+        } else if (findings.isEmpty()) {
+            echo("Clean: no risky terms found (${wordList.entries.size} terms).")
+        } else {
+            val sorted = findings.sortedWith(compareBy({ it.severity != "blocking" }, { it.slug }))
+            for (finding in sorted) {
+                echo(
+                    "${finding.severity.uppercase()} ${finding.slug} ${finding.beat}/${finding.field} " +
+                        "${finding.category} ${finding.term} -> ${finding.replacement}",
+                )
+            }
+            echo("Result: $blocking blocking, $soft soft findings (${wordList.entries.size} terms)")
+        }
+
+        if (gate && blocking > 0) {
             throw ProgramResult(1)
         }
     }

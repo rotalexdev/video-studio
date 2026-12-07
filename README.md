@@ -116,6 +116,20 @@ maps them to the canonical domain model without modifying the files. Missing
 or malformed files exit with code `5`; `--gate` exits with code `1` when any
 check fails.
 
+Scan scripts against the conservative word list (71 terms; optional publish
+captions under `<salidas-dir>/<slug>/publish/`):
+
+```bash
+./gradlew :cli:run --args="script lint <scripts-dir-or-file>"
+./gradlew :cli:run --args="script lint <scripts-dir> --captions <salidas-dir> --gate"
+./gradlew :cli:run --args="script lint <scripts-dir> --words <wordlist.yml> --json"
+```
+
+Findings carry a `blocking` or `soft` severity and a suggested replacement;
+`--gate` fails only on blocking findings. The bundled list is the legacy
+`palabras_prohibidas.yml`; `--words` accepts an external list in the same
+shape.
+
 Lint scripts against the bibles of their accounts in the workspace store:
 
 ```bash
