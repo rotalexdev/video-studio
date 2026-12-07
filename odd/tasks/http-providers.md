@@ -18,12 +18,13 @@ S6. No build runs on the recovery machine (see Engram `policy/no-installs-this-m
 
 | ID | Spec | Route | Status | Evidence |
 |---|---|---|---|---|
-| T1 | S1, S2 | inline | pending | `HttpTransport` + JDK implementation |
-| T2 | S3, S4 | inline | pending | `OpenAiCompatibleProvider` + `AudioCppServerProvider` |
-| T3 | S5 | inline | pending | `audio tts --provider` wiring + README |
-| T4 | S1–S6 | inline | pending | Stub-transport tests; CI green; merge on green |
+| T1 | S1, S2 | inline | completed | `HttpTransport` + JDK `HttpClient` implementation (commit `4918c5f`) |
+| T2 | S3, S4 | inline | completed | `OpenAiCompatibleProvider` + `AudioCppServerProvider` (commit `4918c5f`) |
+| T3 | S5 | inline | completed | `audio tts --provider audiocpp-server|openai` wiring + README (commit `4918c5f`) |
+| T4 | S1–S6 | inline | completed | RED run `47821237110`; GREEN run `47822074575` Ubuntu+Windows at `4918c5f` |
 
 ## Log
 
 L1 (user, verbatim, 2026-12-07): "Sigue" — continue Phase 2 under the standing instruction "Hazlo, seguí y no pares a menos que sea necesario".
 L2 (assistant): Fetched the upstream audiocpp server API reference (`app/server/api.md`): speech takes `{model, input, voice, seed, speed}` JSON and returns WAV by default; transcriptions accept multipart `{model, file, language}` and return `{text, timing}`; errors are `{error:{message,type}}`. Consulted Context7 for the Java HTTP client API before choosing JDK `java.net.http` behind an injectable transport, avoiding a new HTTP dependency on this low-resource machine.
+L3 (assistant): Tests-first commit observed RED in CI run `47821237110` (unresolved HTTP provider types). Implementation in `4918c5f`; GREEN: CI run `47822074575`, `gradlew build` success on Ubuntu and Windows. Endpoint joining never duplicates `/v1` (server root or API root both accepted, pinned by tests for the OpenAI base). `WavAnalyzer.analyzeBytes()` was extracted so HTTP speech results measure duration without temp files. Stub-transport tests pin speech JSON (seed only for audiocpp, speed only when requested, Bearer only with a key), multipart ASR body shape, HTTP/transport failure surfacing, and the missing-model refusal before any request is sent. No server was contacted and no local build was run per `policy/no-installs-this-machine`.
