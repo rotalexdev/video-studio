@@ -17,12 +17,13 @@ S5. No build runs on the recovery machine (see Engram `policy/no-installs-this-m
 
 | ID | Spec | Route | Status | Evidence |
 |---|---|---|---|---|
-| T1 | S2 | inline | pending | `WavAnalyzer` PCM16 stats in `core/engine` |
-| T2 | S1, S3 | inline | pending | `AudioQaAnalyzer` rules A1–A5 + exceptions |
-| T3 | S4 | inline | pending | `qa audio` CLI + README |
-| T4 | S1–S5 | inline | pending | Per-rule synthetic-WAV tests; CI green; merge on green |
+| T1 | S2 | inline | completed | `WavAnalyzer` PCM16 stats in `core/engine` (commit `63b21ba`) |
+| T2 | S1, S3 | inline | completed | `AudioQaAnalyzer` rules A1–A5 + exceptions (commit `63b21ba`) |
+| T3 | S4 | inline | completed | `qa audio` CLI + README (commit `63b21ba`) |
+| T4 | S1–S5 | inline | completed | RED run `47784786018`; GREEN run `47786335628` Ubuntu+Windows at `46f9ff7` (fixes `200d2f5`, `46f9ff7`) |
 
 ## Log
 
 L1 (user, verbatim, 2026-12-07): "Aigue" (continue), under the standing instruction "Sigue, sin preguntarme las cosas que no sean tan problemáticas".
 L2 (assistant): Read the legacy contract end to end: `qa_audio.py` (273 lines; A1 integrity, A2 autocalibrated truncation with drift warning, A3 abrupt cut, A4 clipping, A5 tail silence; exceptions file downgrades FAIL→ACEPTADA) and the golden `reportes/qa_audio.json` (6 packages, 31 beats, 0 FAIL, 1 ACCEPTED, 9 WARN). The real per-beat WAVs total 8.6 MB, so parity is proven with synthetic WAV fixtures per rule instead of committing megabytes of audio. Noted the legacy `bloque_produccion`-style latent issue does not apply here; `paquetes_vigentes()` skips unreadable manifests entirely, which the port keeps.
+L3 (assistant): Tests-first commit observed RED in CI run `47784786018` (unresolved `WavAnalyzer`). Implementation in `63b21ba`; two compile fixes followed in CI (`200d2f5` missing `LegacyScriptReader` import, `46f9ff7` cross-module smart cast on the finding note). GREEN: CI run `47786335628`, `gradlew build` success on Ubuntu and Windows. Synthetic-WAV tests pin each rule: clean package (ratio 1.0), truncation at 59% FAIL, clipping, integrity mismatch, missing wav, abrupt-cut WARN, stereo mixdown, 8-bit rejection, exception downgrade to ACCEPTED with `OK-accepted` state, and stale-package exclusion/inclusion. Severities are canonical `FAIL`/`WARN`/`ACCEPTED`; the legacy exception matcher (pkg prefix + rule, beat field unused) is preserved. No local build was run per `policy/no-installs-this-machine`.
