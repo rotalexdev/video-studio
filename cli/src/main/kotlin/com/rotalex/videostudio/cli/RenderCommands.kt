@@ -15,7 +15,9 @@ import com.rotalex.videostudio.core.data.Workspace
 import com.rotalex.videostudio.core.engine.render.CaptionsBuilder
 import com.rotalex.videostudio.core.engine.render.ChunkPlanner
 import com.rotalex.videostudio.core.engine.render.FramePlanner
+import com.rotalex.videostudio.core.domain.ThemeTokens
 import com.rotalex.videostudio.core.engine.render.PublishKitBuilder
+import com.rotalex.videostudio.core.engine.render.ThemeTokensLoader
 import com.rotalex.videostudio.core.engine.script.BibleLintService
 import com.rotalex.videostudio.core.engine.script.LegacyScriptReader
 import java.nio.file.Files
@@ -186,4 +188,36 @@ class PublishKitCommand : CliktCommand(name = "kit") {
 private fun sha256HexOf(path: java.nio.file.Path): String {
     val digest = MessageDigest.getInstance("SHA-256").digest(Files.readAllBytes(path))
     return digest.joinToString("") { "%02x".format(it) }
+}
+
+class RenderThemeCommand : CliktCommand(name = "theme") {
+    private val account by argument("account")
+    private val dark by option("--dark").flag()
+    private val json by option("--json").flag()
+
+    override fun run() {
+        val tokens = try {
+            ThemeTokensLoader().loadBundled(account)
+        } catch (error: IllegalArgumentException) {
+            echo(error.message)
+            throw ProgramResult(5)
+        }
+
+        if (json) {
+            echo(Json { prettyPrint = true; encodeDefaults = true }.encodeToString(tokens))
+            return
+        }
+
+        val schemeName = if (dark) "dark" else "light"
+        echo("theme: ${tokens.meta.account} ($schemeName · seed ${tokens.meta.seed} · ${tokens.meta.variant})")
+        for (role in ThemeTokens.SCHEME_ROLES) {
+            echo("- $role: ${tokens.color(role, dark) ?: "(missing)"}")
+        }
+        val missing = tokens.missingRoles(dark)
+        if (missing.isEmpty()) {
+            echo("roles: ${ThemeTokens.SCHEME_ROLES.size}/${ThemeTokens.SCHEME_ROLES.size} present")
+        } else {
+            echo("missing roles: ${missing.joinToString(", ")}")
+        }
+    }
 }
