@@ -18,12 +18,13 @@ S6. No build runs on the recovery machine (see Engram `policy/no-installs-this-m
 
 | ID | Spec | Route | Status | Evidence |
 |---|---|---|---|---|
-| T1 | S1–S3 | inline | pending | `AudioCppCliProvider` behind injectable `CommandRunner` |
-| T2 | S4 | inline | pending | Devices parser to upstream schema |
-| T3 | S5 | inline | pending | `audio tts --provider audiocpp` wiring + README |
-| T4 | S1–S6 | inline | pending | Stub-binary tests; CI green; merge on green |
+| T1 | S1–S3 | inline | completed | `AudioCppCliProvider` behind injectable `CommandRunner` (commit `c34338c`) |
+| T2 | S4 | inline | completed | Devices parser to upstream `{devices:[...]}` schema with array tolerance (commit `c34338c`) |
+| T3 | S5 | inline | completed | `audio tts --provider audiocpp` wiring + README (commit `c34338c`) |
+| T4 | S1–S6 | inline | completed | RED run `47809618977`; GREEN run `47810855989` Ubuntu+Windows at `89181cb` (fix `89181cb`) |
 
 ## Log
 
 L1 (user, verbatim, 2026-12-07): "Sigue" — continue Phase 2 under the standing instruction "Hazlo, seguí y no pares a menos que sea necesario".
 L2 (assistant): The recovered payload contains no audiocpp usage (the legacy farm ran on z-ai), so the contract was taken from upstream documentation fetched this session: audio.cpp README CLI shape (`--task tts|asr --family --model [--backend] [--mode]`) and `docs/usage.md` common options (`--device`, `--threads`, `--seed`, `--language`, `--text`, `--voice-id`, `--voice-ref`, `--out`, `--audio`, `--text-out`) plus the `--list-devices --json` schema (`{schema_version, devices[{backend, name, description, type, …}]}`). That schema also exposed a latent bug in our `AudiocppDevices` parser (it expected a bare array); this unit fixes it to the object schema with array tolerance.
+L3 (assistant): Tests-first commit observed RED in CI run `47809618977` (unresolved `AudioCppCliProvider`). Implementation in `c34338c`; one test-helper fix followed in CI (`89181cb`: stub runner looked for `-o` while audio.cpp uses `--out`, so the WAV was never written). GREEN: CI run `47810855989`, `gradlew build` success on Ubuntu and Windows. Stub tests pin the upstream argv (task/family/model/backend/seed/text/voice-id/out, optional device/threads), result SHA/duration from the produced WAV, missing-binary and non-zero-exit failures, ASR `--text-out` reading with stdout fallback, and both devices-JSON schemas. No local build was run per `policy/no-installs-this-machine`.
