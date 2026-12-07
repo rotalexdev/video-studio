@@ -1,0 +1,44 @@
+# guion — generado por guionstyles v0.1.0
+estilo: objection-chat
+cuenta: riqueza_mental
+duracion: 28
+voz_wpm: 155
+tema: No tengo tiempo de aprender
+beats:
+  - id: comentario
+    rol: La objeción
+    t_in: 0
+    t_out: 2.5
+    on_screen: narrative/chat-play
+    on_text: NO TENGO TIEMPO
+    voz: 'Lu escribe: no tengo tiempo.'
+    broll_cue: a definir
+  - id: respuesta
+    rol: La respuesta
+    t_in: 2.5
+    t_out: 9.866666666666667
+    on_screen: narrative/chat-play
+    on_text: EL TIEMPO SE DECIDE
+    voz: 'La objeción es real, pero apunta al lugar equivocado. Nadie encuentra tiempo: alguien decide qué merece sus quince minutos.'
+  - id: prueba
+    rol: La prueba
+    t_in: 9.866666666666667
+    t_out: 16.1
+    on_screen: data/stat-card
+    on_text: 6 DE CADA 10
+    voz: 'En nuestra encuesta del canal, seis de cada diez aprendieron con quince minutos diarios.'
+    broll_cue: a definir
+  - id: giro
+    rol: Giro interactivo
+    t_in: 16.1
+    t_out: 21.166666666666668
+    on_screen: narrative/quiz-chips
+    on_text: '¿QUÉ DEJÁS DE HACER?'
+    voz: 'La pregunta correcta no es cuándo, es qué dejás de hacer para abrir el hueco.'
+  - id: cta
+    rol: CTA
+    t_in: 21.166666666666668
+    t_out: 28
+    on_screen: host/follow-cta
+    on_text: SEGUÍ LA CUENTA
+    voz: 'Contame en los comentarios qué vas a dejar de hacer, y seguí la cuenta.'

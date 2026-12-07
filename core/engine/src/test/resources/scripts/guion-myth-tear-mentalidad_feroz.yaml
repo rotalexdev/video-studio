@@ -1,0 +1,44 @@
+# guion — generado por guionstyles v0.1.0
+estilo: myth-tear
+cuenta: mentalidad_feroz
+duracion: 26
+voz_wpm: 155
+tema: La motivación no paga facturas
+beats:
+  - id: hook-mito
+    rol: El mito
+    t_in: 0
+    t_out: 2
+    on_screen: text/impact-open
+    on_text: LA MOTIVACIÓN ALCANZA
+    voz: Te vendieron que alcanza.
+    broll_cue: a definir
+  - id: porque-falla
+    rol: Por qué falla
+    t_in: 2
+    t_out: 7.666666666666667
+    on_screen: narrative/duel-split
+    on_text: FUEGO VS ESTRUCTURA
+    voz: 'El primer día tenés fuego. A la semana dos el fuego se apaga solo, sin avisarte.'
+  - id: dato
+    rol: El dato que desmonta
+    t_in: 7.666666666666667
+    t_out: 13.6
+    on_screen: data/unit-grid
+    on_text: 9 DE CADA 10 AL DÍA 15
+    voz: Nueve de cada diez que arrancan por ganas dejan de hacerlo antes del día quince.
+    broll_cue: a definir
+  - id: verdad
+    rol: La verdad operativa
+    t_in: 13.6
+    t_out: 21.166666666666668
+    on_screen: narrative/definition-card
+    on_text: 'DISCIPLINA: ESTRUCTURA QUE NO SE NEGOCIA'
+    voz: 'La disciplina no es un carácter, es una estructura que no se negocia contigo mismo. Fijás hora, mínimo y registro.'
+  - id: cta
+    rol: CTA
+    t_in: 21.166666666666668
+    t_out: 26
+    on_screen: transition/color-slam
+    on_text: ARREGLÁ LA ESTRUCTURA
+    voz: Dejá de buscar ganas y aplicá una estructura esta semana.

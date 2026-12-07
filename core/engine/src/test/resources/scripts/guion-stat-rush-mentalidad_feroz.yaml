@@ -1,0 +1,51 @@
+# guion — generado por guionstyles v0.1.0
+estilo: stat-rush
+cuenta: mentalidad_feroz
+duracion: 28
+voz_wpm: 155
+tema: Los números del abandono
+beats:
+  - id: hook-num
+    rol: Primer dato brutal
+    t_in: 0
+    t_out: 2.8
+    on_screen: transition/color-slam
+    on_text: '92%'
+    voz: El 92 se evapora en 48 horas.
+    broll_cue: a definir
+  - id: dato-2
+    rol: Dato dos
+    t_in: 2.8
+    t_out: 7.567
+    on_screen: data/stat-card
+    on_text: 9 DE CADA 10
+    voz: 'De cada diez que arrancan, nueve no llegan a la semana dos.'
+  - id: dato-3
+    rol: Dato tres
+    t_in: 7.567
+    t_out: 12.333
+    on_screen: data/unit-grid
+    on_text: ×2 CON REGISTRO
+    voz: Quienes registran su progreso duplican la tasa de llegada al día treinta.
+  - id: dato-4
+    rol: Dato cuatro
+    t_in: 12.333
+    t_out: 17.1
+    on_screen: data/counter-roll
+    on_text: ×4 MENOS ABANDONO
+    voz: Con un mínimo viable el riesgo de cortar cae hasta cuatro veces.
+  - id: cierre
+    rol: Qué significa todo esto
+    t_in: 17.1
+    t_out: 23.8
+    on_screen: emphasis/spotlight-dim
+    stack: ['emphasis/spotlight-dim', 'text/keyword-pop']
+    on_text: MENOS FRICCIÓN
+    voz: 'El dato no te motiva, te devuelve el problema a su lugar. No necesitas más ganas, necesitas menos fricción.'
+  - id: cta
+    rol: CTA
+    t_in: 23.8
+    t_out: 28
+    on_screen: transition/color-slam
+    on_text: APLICÁ HOY
+    voz: 'Elegí un número, escribilo y aplicá el registro hoy.'
