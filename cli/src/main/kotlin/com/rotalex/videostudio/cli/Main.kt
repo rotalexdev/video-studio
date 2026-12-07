@@ -46,6 +46,9 @@ fun main(args: Array<String>) {
     val captions = CaptionsCommand().subcommands(
         CaptionsBuildCommand(),
     )
+    val publish = PublishCommand().subcommands(
+        PublishKitCommand(),
+    )
     val voice = VoiceCommand().subcommands(
         VoiceListCommand(),
         VoiceShowCommand(),
@@ -77,6 +80,7 @@ fun main(args: Array<String>) {
         voice,
         render,
         captions,
+        publish,
     ).main(args)
 }
 
