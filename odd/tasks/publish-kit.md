@@ -17,11 +17,12 @@ S5. No build runs on the recovery machine (see Engram `policy/no-installs-this-m
 
 | ID | Spec | Route | Status | Evidence |
 |---|---|---|---|---|
-| T1 | S1–S3 | inline | pending | `PublishKitBuilder` + domain kit types |
-| T2 | S4 | inline | pending | `publish kit` CLI + README |
-| T3 | S1–S5 | inline | pending | Builder/package-finder tests; CI green; merge on green |
+| T1 | S1–S3 | inline | completed | `PublishKitBuilder` + domain kit types (commit `483b5bf`) |
+| T2 | S4 | inline | completed | `publish kit` CLI + README (commit `483b5bf`) |
+| T3 | S1–S5 | inline | completed | RED run `47883637791`; GREEN run `47884972778` Ubuntu+Windows at `483b5bf` |
 
 ## Log
 
 L1 (user, verbatim, 2026-12-07): "sigue" — continue Phase 3 under the standing instruction "Hazlo, seguí y no pares a menos que sea necesario".
 L2 (assistant): Read the legacy contract end to end: `publish_kit.py` (211 lines; `build_kit()` caption shapes, 2200/100 char limits, 30-minute stagger, checklist) and the golden artifacts in `salidas/stat-rush-feroz/publish/` (three caption files + `publish-kit.json` with version/slug/sha/cuenta/estilo/tema/duracion/archivos/plataformas/hashtags/tono/checklist). Canonical inputs already exist in Kotlin: `Script` (reader), `Publication` (schedule/captionTone/hashtags from the account store), and package manifests on disk. The legacy kit `slug` is `slug_of(guion filename)`, preserved here via the shared slug rule even when the package folder name differs.
+L3 (assistant): Tests-first commit observed RED in CI run `47883637791` (unresolved `PublishKitBuilder`). Implementation in `483b5bf`; GREEN: CI run `47884972778`, `gradlew build` success on Ubuntu and Windows. Tests pin the three caption shapes verbatim (hook on-text vs voice, cuerpo from dato first sentence, CTA first sentence, reels appended sentence), midnight-wrapping schedules, publication defaults, the 2200-char rejection naming the file, and package-by-SHA lookup. No local build was run per `policy/no-installs-this-machine`.
