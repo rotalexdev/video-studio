@@ -2,6 +2,7 @@ package com.rotalex.videostudio.cli
 
 import com.github.ajalt.clikt.core.CliktCommand
 import com.github.ajalt.clikt.core.ProgramResult
+import com.github.ajalt.clikt.parameters.arguments.argument
 import com.github.ajalt.clikt.parameters.options.flag
 import com.github.ajalt.clikt.parameters.options.option
 import com.github.ajalt.clikt.parameters.options.required
@@ -19,7 +20,9 @@ import com.rotalex.videostudio.core.engine.audio.AudioTtsService
 import com.rotalex.videostudio.core.engine.audio.BinaryLocator
 import com.rotalex.videostudio.core.engine.audio.OpenAiCompatibleProvider
 import com.rotalex.videostudio.core.engine.audio.HardwareProbe
+import com.rotalex.videostudio.core.domain.ModelInstallSpec
 import com.rotalex.videostudio.core.engine.audio.MockProvider
+import com.rotalex.videostudio.core.engine.audio.ModelInstaller
 import com.rotalex.videostudio.core.engine.audio.TtsPort
 import com.rotalex.videostudio.core.engine.audio.VoiceProfileLoader
 import com.rotalex.videostudio.core.engine.audio.ZaiCliProvider
@@ -27,6 +30,7 @@ import java.nio.file.Files
 import java.nio.file.Path
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.decodeFromString
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 
@@ -276,6 +280,49 @@ class AudioDoctorCommand : CliktCommand(name = "doctor") {
         for (status in statuses) {
             val mark = if (status.available) "available" else "not available"
             echo("- ${status.id} (${status.kind}): $mark — ${status.detail}")
+        }
+    }
+}
+
+class AudioInstallCommand : CliktCommand(name = "install") {
+    private val packageId by argument("package")
+    private val modelsRoot by option("--models-root").path().required()
+    private val specPath by option("--spec").path()
+    private val json by option("--json").flag()
+
+    override fun run() {
+        val spec = specPath?.let { path ->
+            try {
+                Json.decodeFromString<ModelInstallSpec>(Files.readString(path))
+            } catch (error: Exception) {
+                echo("Invalid spec file: ${error.message}")
+                throw ProgramResult(5)
+            }
+        }
+        val binary = BinaryLocator.locate(
+            "audiocpp_model_manager",
+            configuredPath = System.getenv("AUDIOCPP_MODEL_MANAGER")
+                ?.takeIf { it.isNotBlank() }
+                ?.let { Path.of(it) },
+        )
+        if (binary == null) {
+            echo("audiocpp_model_manager binary not found on PATH or AUDIOCPP_MODEL_MANAGER")
+            throw ProgramResult(5)
+        }
+        val outcome = try {
+            ModelInstaller(binary = binary).install(packageId, modelsRoot, spec)
+        } catch (error: IllegalStateException) {
+            echo(error.message)
+            throw ProgramResult(1)
+        }
+
+        if (json) {
+            echo(Json { prettyPrint = true; encodeDefaults = true }.encodeToString(outcome))
+        } else {
+            echo(
+                "installed: ${outcome.packageId} -> ${outcome.modelsRoot} " +
+                    "(${outcome.verifiedFiles} files verified, ${outcome.files.size} files)",
+            )
         }
     }
 }
