@@ -38,6 +38,7 @@ fun main(args: Array<String>) {
         AudioInstallCommand(),
         AudioAsrCommand(),
         AudioBenchCommand(),
+        AudioAlignCommand(),
     )
     val voice = VoiceCommand().subcommands(
         VoiceListCommand(),

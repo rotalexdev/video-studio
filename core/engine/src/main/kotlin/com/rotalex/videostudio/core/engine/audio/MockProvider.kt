@@ -1,5 +1,8 @@
 package com.rotalex.videostudio.core.engine.audio
 
+import com.rotalex.videostudio.core.domain.AlignRequest
+import com.rotalex.videostudio.core.domain.AlignmentResult
+import com.rotalex.videostudio.core.domain.AlignmentSegment
 import com.rotalex.videostudio.core.domain.TtsRequest
 import com.rotalex.videostudio.core.domain.TtsResult
 import com.rotalex.videostudio.core.domain.VoiceProfile
@@ -19,7 +22,7 @@ import kotlin.math.sin
  */
 class MockProvider(
     private val voices: List<VoiceProfile> = VoiceProfileLoader().loadBundled(),
-) : TtsPort, VoicePort {
+) : TtsPort, VoicePort, AlignmentPort {
     override suspend fun synthesize(req: TtsRequest): TtsResult {
         val provider = PROVIDER_ID
         val model = AudioKeys.model(req)
@@ -66,6 +69,25 @@ class MockProvider(
             ),
             audio = audio,
         )
+    }
+
+    override suspend fun align(req: AlignRequest): AlignmentResult {
+        val words = req.text.trim().split(WHITESPACE).filter { it.isNotEmpty() }
+        if (words.isEmpty()) return AlignmentResult(emptyList())
+        val duration = try {
+            WavAnalyzer().analyzeBytes(req.audio).durationS
+        } catch (error: IllegalArgumentException) {
+            throw IllegalStateException("invalid audio: ${error.message}")
+        }
+        val width = duration / words.size
+        val segments = words.mapIndexed { index, word ->
+            AlignmentSegment(
+                text = word,
+                startS = index * width,
+                endS = (index + 1) * width,
+            )
+        }
+        return AlignmentResult(segments)
     }
 
     override suspend fun list(): List<VoiceProfile> = voices

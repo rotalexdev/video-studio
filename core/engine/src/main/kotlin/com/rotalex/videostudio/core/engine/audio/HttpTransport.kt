@@ -1,10 +1,16 @@
 package com.rotalex.videostudio.core.engine.audio
 
+import java.io.ByteArrayOutputStream
 import java.net.URI
 import java.net.http.HttpClient
 import java.net.http.HttpRequest
 import java.net.http.HttpResponse
 import java.time.Duration
+import kotlinx.serialization.SerializationException
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.contentOrNull
 
 /**
  * One HTTP POST to send: full URL, extra headers, raw body, and the
@@ -55,5 +61,57 @@ class JdkHttpTransport(private val timeoutSeconds: Long = 120) : HttpTransport {
             .build()
         val response = client.send(httpRequest, HttpResponse.BodyHandlers.ofByteArray())
         return HttpResult(status = response.statusCode(), body = response.body())
+    }
+}
+
+internal fun endpointUrl(baseUrl: String, path: String): String {
+    val base = baseUrl.trimEnd('/')
+    return if (base.endsWith("/v1")) "$base/$path" else "$base/v1/$path"
+}
+
+internal fun httpFailure(providerId: String, operation: String, result: HttpResult): IllegalStateException {
+    val detail = httpErrorMessage(result.body) ?: result.body.decodeToString().trim().take(200)
+    return IllegalStateException("$providerId $operation failed (HTTP ${result.status}): $detail")
+}
+
+internal fun httpErrorMessage(body: ByteArray): String? {
+    val root = try {
+        Json.parseToJsonElement(body.decodeToString()) as? JsonObject
+    } catch (error: SerializationException) {
+        return null
+    } ?: return null
+    val error = root["error"] as? JsonObject
+    val message = ((error?.get("message")) as? JsonPrimitive)?.contentOrNull
+    return message?.ifEmpty { null } ?: ((root["error"] as? JsonPrimitive)?.contentOrNull)
+}
+
+internal object MultipartBodies {
+    const val BOUNDARY = "----VideoStudioBoundary7MA4YWxkTrZu0gW"
+
+    fun build(
+        fields: List<Pair<String, String>>,
+        fileField: String,
+        filename: String,
+        fileContentType: String,
+        fileBytes: ByteArray,
+        boundary: String = BOUNDARY,
+    ): ByteArray {
+        val out = ByteArrayOutputStream()
+        for ((name, value) in fields) {
+            out.write(
+                "--$boundary\r\nContent-Disposition: form-data; name=\"$name\"\r\n\r\n$value\r\n"
+                    .encodeToByteArray(),
+            )
+        }
+        out.write(
+            (
+                "--$boundary\r\n" +
+                    "Content-Disposition: form-data; name=\"$fileField\"; filename=\"$filename\"\r\n" +
+                    "Content-Type: $fileContentType\r\n\r\n"
+                ).encodeToByteArray(),
+        )
+        out.write(fileBytes)
+        out.write("\r\n--$boundary--\r\n".encodeToByteArray())
+        return out.toByteArray()
     }
 }
