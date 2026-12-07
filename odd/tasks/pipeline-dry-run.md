@@ -17,11 +17,12 @@ S5. No build runs on the recovery machine (see Engram `policy/no-installs-this-m
 
 | ID | Spec | Route | Status | Evidence |
 |---|---|---|---|---|
-| T1 | S1, S2 | inline | pending | `PipelinePlanner` DAG + availability in `core/engine` |
-| T2 | S3, S4 | inline | pending | `pipeline` CLI (default + stage subcommands) + README |
-| T3 | S1–S5 | inline | pending | Planner/count tests; CI green; merge on green |
+| T1 | S1, S2 | inline | completed | `PipelinePlanner` DAG + availability in `core/engine` (commit `e6f34ee`) |
+| T2 | S3, S4 | inline | completed | `pipeline` CLI (default pre-render+daily, stage subcommands, zero-account gate) + README (commit `e6f34ee`) |
+| T3 | S1–S5 | inline | completed | RED run `47759848872`; GREEN run `47760085545` Ubuntu+Windows at `e6f34ee` |
 
 ## Log
 
 L1 (user, verbatim, 2026-12-07): "Segui" — continue with the last Phase 1 unit under the standing instruction "Sigue, sin preguntarme las cosas que no sean tan problemáticas".
 L2 (assistant): Read the legacy contract end to end: `scripts/pipeline.py` (136 lines; PRE_RENDER 6 / DAILY 7 / WEEKLY 9 steps, each run with `--gate`, default mode pre-render+daily, exit 1 iff any step failed) and PLAN §16.1 (same DAG, WEEKLY abbreviated to 6). The executable legacy lists win. Phase 1 already ports filtro (script lint), biblia (bible lint), doctor (--legacy), tablero (board), and tanda_status (status), which the plan marks available; execution orchestration stays Phase 6, so this unit ships the dry-run plan plus the zero-account gate.
+L3 (assistant): Tests-first commit observed RED in CI run `47759848872` (unresolved `PipelinePlanner`). Implementation in `e6f34ee`; GREEN: CI run `47760085545`, `gradlew build` success on Ubuntu and Windows. CLI options are declared per concrete command (repo pattern) instead of inherited delegates, since no local run can verify Clikt inheritance on the recovery machine. With this merge, Phase 1 delivery is complete: scaffold, accounts, legacy import, `init`, `script validate`, `script lint`, `bible lint`, `doctor` D1–D8, `board`, `status`, and `pipeline --dry-run`. No local build was run per `policy/no-installs-this-machine`.
