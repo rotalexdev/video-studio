@@ -40,6 +40,9 @@ fun main(args: Array<String>) {
         AudioBenchCommand(),
         AudioAlignCommand(),
     )
+    val render = RenderCommand().subcommands(
+        RenderPlanCommand(),
+    )
     val voice = VoiceCommand().subcommands(
         VoiceListCommand(),
         VoiceShowCommand(),
@@ -69,6 +72,7 @@ fun main(args: Array<String>) {
         audio,
         qa,
         voice,
+        render,
     ).main(args)
 }
 

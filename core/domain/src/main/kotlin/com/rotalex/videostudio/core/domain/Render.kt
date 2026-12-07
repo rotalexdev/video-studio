@@ -1,0 +1,40 @@
+package com.rotalex.videostudio.core.domain
+
+import kotlinx.serialization.Serializable
+
+/**
+ * One planned frame: index, time in seconds, its beat, and the cue
+ * states (on-screen card, on-screen text, and stack) for that instant.
+ */
+@Serializable
+data class FrameSpec(
+    val index: Int,
+    val t: Double,
+    val beatId: String,
+    val onScreen: String?,
+    val onText: String,
+    val stack: List<String> = emptyList(),
+)
+
+/**
+ * The deterministic frame plan of one script at 30 fps.
+ */
+@Serializable
+data class FramePlan(
+    val slug: String,
+    val durationS: Double,
+    val fps: Int = 30,
+    val totalFrames: Int,
+    val hookFrames: Int,
+    val frames: List<FrameSpec>,
+)
+
+/**
+ * One render chunk: a contiguous frame range rendered as one unit.
+ */
+@Serializable
+data class FrameChunk(
+    val index: Int,
+    val startFrame: Int,
+    val frameCount: Int,
+)
