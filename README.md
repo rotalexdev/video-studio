@@ -286,6 +286,21 @@ Without `--legacy`, QA reads the workspace root. Stale packages (script hash
 mismatch) are skipped unless `--all` is given; `--gate` exits with code `1`
 when any FAIL finding exists.
 
+## Render (Phase 3 foundations)
+
+Plan a script into the deterministic 30 fps frame layout and render chunks
+(no rendering yet — frame generation and the fast-compose/ffmpeg stages land
+in later Phase 3 units):
+
+```bash
+./gradlew :cli:run --args="render plan <script.yaml> --slug <slug>"
+./gradlew :cli:run --args="render plan <script.yaml> --slug <slug> --chunk-size 120 --json"
+```
+
+Beat boundaries are cumulative (`round(t_out * 30)`), the last beat absorbs
+rounding, and chunk size must stay within 60–240 frames. Missing or
+malformed scripts and out-of-range chunk sizes exit with code `5`.
+
 ## Modules
 
 | Module | Responsibility |
