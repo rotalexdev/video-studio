@@ -10,9 +10,11 @@ import com.github.ajalt.clikt.parameters.types.int
 import com.github.ajalt.clikt.parameters.types.path
 import com.rotalex.videostudio.core.domain.FrameChunk
 import com.rotalex.videostudio.core.domain.FramePlan
+import com.rotalex.videostudio.core.engine.render.CaptionsBuilder
 import com.rotalex.videostudio.core.engine.render.ChunkPlanner
 import com.rotalex.videostudio.core.engine.render.FramePlanner
 import com.rotalex.videostudio.core.engine.script.LegacyScriptReader
+import java.nio.file.Files
 import java.util.Locale
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.encodeToString
@@ -65,5 +67,37 @@ class RenderPlanCommand : CliktCommand(name = "plan") {
             val name = String.format(Locale.ROOT, "chunk-%03d", chunk.index)
             echo("- $name: frames ${chunk.startFrame}-${chunk.startFrame + chunk.frameCount - 1} (${chunk.frameCount})")
         }
+    }
+}
+
+class CaptionsCommand : CliktCommand(name = "captions") {
+    override fun run() = Unit
+}
+
+class CaptionsBuildCommand : CliktCommand(name = "build") {
+    private val script by argument("script").path()
+    private val outDir by option("--out-dir").path().required()
+
+    override fun run() {
+        val parsed = try {
+            LegacyScriptReader().read(script)
+        } catch (error: IllegalArgumentException) {
+            echo(error.message)
+            throw ProgramResult(5)
+        }
+        val builder = CaptionsBuilder()
+        val beatCues = builder.beatCues(parsed)
+        val wordCues = builder.wordCues(parsed)
+        val files = mapOf(
+            "captions.srt" to builder.formatSrt(wordCues),
+            "captions.ass" to builder.formatAss(wordCues),
+            "subs-beats.srt" to builder.formatSrt(beatCues),
+            "subs-beats.vtt" to builder.formatVtt(beatCues),
+        )
+        Files.createDirectories(outDir)
+        for ((name, content) in files) {
+            Files.writeString(outDir.resolve(name), content)
+        }
+        echo("captions: ${wordCues.size} word cues · ${beatCues.size} beat cues -> $outDir")
     }
 }

@@ -38,3 +38,14 @@ data class FrameChunk(
     val startFrame: Int,
     val frameCount: Int,
 )
+
+/**
+ * One caption cue: a timed text span belonging to a beat.
+ */
+@Serializable
+data class CaptionCue(
+    val beatId: String,
+    val startS: Double,
+    val endS: Double,
+    val text: String,
+)
