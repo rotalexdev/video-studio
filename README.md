@@ -156,6 +156,19 @@ forbidden phrases, avoided vocabulary, treatment, sentence length and
 average, CTA pattern, numbered data beats, and number sources). A script
 whose account is not in the store reports a single failing `account` check.
 
+Show the 9-block board aggregated from disk reports (matrix, series, datos,
+vault, radar, protection, production, metrics, and the T26–T45 layer):
+
+```bash
+./gradlew :cli:run --args="board --legacy /path/to/fabrica-guiones"
+./gradlew :cli:run --args="board --legacy /path/to/fabrica-guiones --gate"
+./gradlew :cli:run --args="board --legacy /path/to/fabrica-guiones --json"
+```
+
+Without `--legacy`, the board reads the workspace root. Missing reports
+degrade to the legacy "no report" state; `--gate` exits with code `1` when
+open FAIL findings exist.
+
 ## Modules
 
 | Module | Responsibility |

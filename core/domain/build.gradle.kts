@@ -9,6 +9,7 @@ kotlin {
 
 dependencies {
     implementation(rootLibs.kotlinx.serialization.core)
+    implementation(rootLibs.kotlinx.serialization.json)
 
     testImplementation(kotlin("test"))
     testImplementation(libs.junit.jupiter)
