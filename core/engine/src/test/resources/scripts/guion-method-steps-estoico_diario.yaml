@@ -1,0 +1,43 @@
+# guion — generado por guionstyles v0.1.0
+estilo: method-steps
+cuenta: estoico_diario
+duracion: 34
+voz_wpm: 155
+tema: Rutina mínima en 7 días
+beats:
+  - id: promesa
+    rol: Promesa
+    t_in: 0
+    t_out: 2
+    on_screen: text/impact-open
+    on_text: RUTINA EN 7 DÍAS
+    voz: Una rutina que sobrevive.
+    broll_cue: a definir
+  - id: paso-1
+    rol: Paso 1
+    t_in: 2
+    t_out: 9.966666666666667
+    on_screen: data/step-line
+    on_text: 1. FIJÁ LA HORA
+    voz: 'Paso uno: fijá la hora. Siempre la misma, anclada a algo que ya hacés. La rutina hereda la constancia del café.'
+  - id: paso-2
+    rol: Paso 2
+    t_in: 9.966666666666667
+    t_out: 17.933333333333334
+    on_screen: narrative/definition-card
+    on_text: 2. MÍNIMO VIABLE
+    voz: 'Paso dos: definí el mínimo viable. La versión que hacés incluso en tu peor día, con energía en el piso.'
+  - id: paso-3
+    rol: Paso 3
+    t_in: 17.933333333333334
+    t_out: 25.966666666666665
+    on_screen: text/banner-tip
+    on_text: 3. MARCÁ EL DÍA
+    voz: 'Paso tres: marcá el día en un calendario visible. La cadena de marcas hace el trabajo que la voluntad no puede.'
+  - id: cierre-cta
+    rol: Cierre + CTA
+    t_in: 25.966666666666665
+    t_out: 34
+    on_screen: data/progress-ring
+    on_text: DÍA 7
+    voz: 'Al séptimo día mirá la cadena: la sostuviste sin ánimo. Si la respuesta es sí, arrancá la semana dos.'

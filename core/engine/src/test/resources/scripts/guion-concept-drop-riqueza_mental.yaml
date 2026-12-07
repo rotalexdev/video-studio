@@ -1,0 +1,43 @@
+# guion — generado por guionstyles v0.1.0
+estilo: concept-drop
+cuenta: riqueza_mental
+duracion: 30
+voz_wpm: 155
+tema: Interés compuesto de la atención
+beats:
+  - id: definicion
+    rol: Definición
+    t_in: 0
+    t_out: 2.5
+    on_screen: narrative/definition-card
+    on_text: INTERÉS COMPUESTO DE LA ATENCIÓN
+    voz: Interés compuesto de la atención.
+    broll_cue: a definir
+  - id: porque
+    rol: Por qué nadie te lo cuenta
+    t_in: 2.5
+    t_out: 11.266666666666666
+    on_screen: text/keyword-pop
+    on_text: NO ES CAPACIDAD. ES RÉDITO.
+    voz: 'La atención que un hábito libera se invierte en el siguiente. Por eso los primeros días pesan tanto: todavía no hay rédito.'
+  - id: aplicacion
+    rol: Aplicación de hoy
+    t_in: 11.266666666666666
+    t_out: 19.433333333333334
+    on_screen: text/typewriter
+    on_text: REINVERTÍ LA ATENCIÓN
+    voz: 'Aplicalo hoy: elegí una decisión que repetís todos los días y convertila en regla fija. El tiempo mental que queda, reinvertilo.'
+  - id: eco
+    rol: Eco final
+    t_in: 19.433333333333334
+    t_out: 25.166666666666668
+    on_screen: text/quote-card
+    on_text: 'MENOS CARGA, MÁS RÉDITO'
+    voz: Un hábito que libera atención paga el próximo hábito. Así compone el carácter.
+  - id: cta
+    rol: CTA suave
+    t_in: 25.166666666666668
+    t_out: 30
+    on_screen: host/follow-cta
+    on_text: SEGUÍ LA CUENTA
+    voz: 'Si el concepto te sirvió, seguí la cuenta: un concepto por día.'

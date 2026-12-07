@@ -1,0 +1,44 @@
+# guion — generado por guionstyles v0.1.0
+estilo: story-turn
+cuenta: estoico_diario
+duracion: 30
+voz_wpm: 155
+tema: El piloto que repasa la falla
+beats:
+  - id: hook
+    rol: Hook de escena
+    t_in: 0
+    t_out: 2.5
+    on_screen: text/impact-open
+    on_text: NOCHE DE VIERNES
+    voz: Un piloto repasa la falla.
+    broll_cue: a definir
+  - id: tension
+    rol: Tensión
+    t_in: 2.5
+    t_out: 11.066666666666666
+    on_screen: emphasis/spotlight-dim
+    stack: ['emphasis/spotlight-dim', 'camera/slow-push']
+    on_text: 'UNA POR UNA, SIN PIEDAD'
+    voz: 'No revisa el motor ni el clima. Revisa la lista de decisiones que tomó mal, una por una, sin piedad.'
+  - id: turn
+    rol: Giro
+    t_in: 11.066666666666666
+    t_out: 16.566666666666666
+    on_screen: emphasis/hand-circle
+    on_text: '¿QUÉ REGLA SALE DE ESTO?'
+    voz: 'El giro no es castigo: convierte un error vivido en una regla escrita.'
+  - id: lesson
+    rol: Lección
+    t_in: 16.566666666666666
+    t_out: 25.133333333333333
+    on_screen: text/word-rise
+    on_text: LO QUE SE ESCRIBE NO SE REPITE
+    voz: La bitácora de errores vale más que la memoria del buen día. Lo que se escribe no se repite.
+  - id: cta
+    rol: CTA suave
+    t_in: 25.133333333333333
+    t_out: 30
+    on_screen: host/follow-cta
+    on_text: SEGUÍ LA CUENTA
+    voz: 'Si la idea te sirvió, seguí la cuenta: una pieza por día.'
