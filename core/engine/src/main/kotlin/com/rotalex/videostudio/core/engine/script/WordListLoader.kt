@@ -18,9 +18,16 @@ import kotlinx.serialization.decodeFromString
  * (`categorias` with `severidad`/`entradas`, plus
  * `permitidas_por_cuenta`) can replace it. Terms are normalized for
  * matching; replacements and category names stay verbatim.
+ *
+ * Decoding is non-strict: four bundled entries carry unquoted commas
+ * inside flow mappings, which the legacy YAML loader also reads as an
+ * extra key with a truncated replacement. Ignoring unknown keys keeps
+ * those entries loading with the same values the legacy produces.
  */
 class WordListLoader(
-    private val yaml: Yaml = Yaml(configuration = YamlConfiguration(encodeDefaults = true)),
+    private val yaml: Yaml = Yaml(
+        configuration = YamlConfiguration(encodeDefaults = true, strictMode = false),
+    ),
 ) {
     fun loadBundled(): WordList {
         val text = javaClass.getResourceAsStream(BUNDLED_RESOURCE)?.bufferedReader()?.use { it.readText() }
