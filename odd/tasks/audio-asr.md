@@ -17,11 +17,12 @@ S5. No build runs on the recovery machine (see Engram `policy/no-installs-this-m
 
 | ID | Spec | Route | Status | Evidence |
 |---|---|---|---|---|
-| T1 | S2 | inline | pending | `AudioProviderFactory` + config in `core/engine` |
-| T2 | S3, S4 | inline | pending | `audio asr` CLI, `audio tts` on the factory, README |
-| T3 | S1–S5 | inline | pending | Factory tests; CI green; merge on green |
+| T1 | S2 | inline | completed | `AudioProviderFactory` + config in `core/engine` (commit `986bd92`) |
+| T2 | S3, S4 | inline | completed | `audio asr` CLI, `audio tts` on the factory, README (commit `986bd92`) |
+| T3 | S1–S5 | inline | completed | RED run `47829703618`; GREEN run `47831517479` Ubuntu+Windows at `986bd92` |
 
 ## Log
 
 L1 (user, verbatim, 2026-12-07): "Sigue" — continue Phase 2 under the standing instruction "Hazlo, seguí y no pares a menos que sea necesario".
 L2 (assistant): All four real providers already implement `AsrPort` (z-ai CLI, audio.cpp CLI, audio.cpp server, OpenAI-compatible — each stub-tested in its own unit), and `audio tts` inlines its provider selection in the CLI. This unit extracts that selection into a testable engine factory used by both commands, and adds the missing `audio asr` command on top. The mock deliberately has no ASR: factory ASR resolution for `mock` is a configuration error, not a silent empty transcript.
+L3 (assistant): Tests-first commit observed RED in CI run `47829703618` (unresolved `AudioProviderFactory`). Implementation in `986bd92`; GREEN: CI run `47831517479`, `gradlew build` success on Ubuntu and Windows. Factory tests pin mock/zai/audiocpp/audiocpp-server/openai resolution, missing-binary and missing-config errors, mock-ASR refusal, and unknown-provider errors through an injected locator. `audio tts` now resolves through the same factory (its behavior is covered by the existing service/provider suites staying green in the same build). No local build was run per `policy/no-installs-this-machine`.
