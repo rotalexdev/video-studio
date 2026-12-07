@@ -29,6 +29,7 @@ fun main(args: Array<String>) {
     val bible = BibleCommand().subcommands(
         BibleLintCommand(),
     )
+    val board = BoardCommand()
     VideoStudioCommand().subcommands(
         VersionCommand(),
         InitCommand(),
@@ -38,6 +39,7 @@ fun main(args: Array<String>) {
         account,
         script,
         bible,
+        board,
     ).main(args)
 }
 
