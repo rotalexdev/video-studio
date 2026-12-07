@@ -24,6 +24,7 @@ fun main(args: Array<String>) {
     )
     VideoStudioCommand().subcommands(
         VersionCommand(),
+        InitCommand(),
         DoctorCommand(),
         config,
         InspectCommand(),
