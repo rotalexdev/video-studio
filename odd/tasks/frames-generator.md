@@ -17,11 +17,12 @@ S5. No build runs on the recovery machine (see Engram `policy/no-installs-this-m
 
 | ID | Spec | Route | Status | Evidence |
 |---|---|---|---|---|
-| T1 | S1–S3 | inline | pending | `FramesGenerator` deterministic source generation |
-| T2 | S4 | inline | pending | `render frames` CLI + README |
-| T3 | S1–S5 | inline | pending | Exact-content tests; CI green; merge on green |
+| T1 | S1–S3 | inline | completed | `FramesGenerator` deterministic source generation (commit `57f5e2f`) |
+| T2 | S4 | inline | completed | `render frames` CLI + README (commit `57f5e2f`) |
+| T3 | S1–S5 | inline | completed | RED run `47892349939`; GREEN run `47949056460` Ubuntu+Windows at `57f5e2f` |
 
 ## Log
 
 L1 (user, verbatim, 2026-12-07): "sigue" — continue Phase 3 under the standing instruction "Hazlo, seguí y no pares a menos que sea necesario".
 L2 (assistant): Scoped from PLAN §13.4 verbatim. The generated preview files will only compile once the cards unit defines `Scene`/`SceneCue`/`CardRegistry`/`SceneRenderer`; this unit pins the generated text contract now (package, imports, provider indices, preview annotations, embedded scene data) so the fast-compose runner unit can consume the files unchanged.
+L3 (assistant): Tests-first commit observed RED in CI run `47892349939` (unresolved `FramesGenerator`; the run was interrupted by a server restart and resumed from the pushed RED commit without repeating it). Implementation in `57f5e2f`; GREEN: CI run `47949056460`, `gradlew build` success on Ubuntu and Windows. Tests pin the generated package/imports/preview annotations, provider indices 0–119, embedded scene cues with escaped literals (`\"`, `\$`, `\\`), generateAll chunk keys, determinism, and the beyond-plan chunk rejection. No local build was run per `policy/no-installs-this-machine`.
