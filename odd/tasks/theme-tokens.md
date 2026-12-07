@@ -17,11 +17,12 @@ S5. No build runs on the recovery machine (see Engram `policy/no-installs-this-m
 
 | ID | Spec | Route | Status | Evidence |
 |---|---|---|---|---|
-| T1 | S1–S3 | inline | pending | Domain `ThemeTokens` + loader + contrast helpers |
-| T2 | S4 | inline | pending | `render theme` CLI + README |
-| T3 | S1–S5 | inline | pending | Bundled-pack/missing-role/contrast tests; CI green; merge on green |
+| T1 | S1–S3 | inline | completed | Domain `ThemeTokens` + loader + contrast helpers (commit `f5ec877`) |
+| T2 | S4 | inline | completed | `render theme` CLI + README (commit `f5ec877`) |
+| T3 | S1–S5 | inline | completed | RED run `47887948958`; GREEN run `47889435139` Ubuntu+Windows at `f5ec877` |
 
 ## Log
 
 L1 (user, verbatim, 2026-12-07): "sigue" — continue Phase 3 under the standing instruction "Hazlo, seguí y no pares a menos que sea necesario".
 L2 (assistant): Inspected the recovered packs: each `tokens.json` has `meta` + `light`/`dark` with exactly 36 roles (primary…surface-container-highest) plus a 6-key × 13-tone `refPalette`, generated deterministically by mcu 0.3.0. The three packs (24 KB total) ship byte-identical as engine resources. Regenerating palettes from seeds (the m3kit.js MCU engine) is deliberately out of scope: this unit loads, validates, and measures the authoritative packs.
+L3 (assistant): Tests-first commit observed RED in CI run `47887948958` (unresolved `ThemeTokens`). Implementation in `f5ec877`; GREEN: CI run `47889435139`, `gradlew build` success on Ubuntu and Windows. Tests pin the bundled packs (meta seeds/variants, 36+36 roles present, primary colors, refPalette tone 40), missing-role reporting in canonical order, WCAG contrast (21.0 black/white, 4.54 for `#767676` on white), malformed-hex rejection, and unknown-field tolerance. No local build was run per `policy/no-installs-this-machine`.
