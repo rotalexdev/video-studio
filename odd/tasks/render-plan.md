@@ -17,11 +17,12 @@ S5. No build runs on the recovery machine (see Engram `policy/no-installs-this-m
 
 | ID | Spec | Route | Status | Evidence |
 |---|---|---|---|---|
-| T1 | S1, S2 | inline | pending | Domain `FramePlan`/`FrameChunk` + `FramePlanner`/`ChunkPlanner` |
-| T2 | S3 | inline | pending | `render plan` CLI + README |
-| T3 | S1–S5 | inline | pending | Planner tests (boundaries, hook, chunks, ranges); CI green; merge on green |
+| T1 | S1, S2 | inline | completed | Domain `FramePlan`/`FrameChunk` + `FramePlanner`/`ChunkPlanner` (commit `8037cd9`) |
+| T2 | S3 | inline | completed | `render plan` CLI + README (commit `8037cd9`) |
+| T3 | S1–S5 | inline | completed | RED run `47872655525`; GREEN run `47873845044` Ubuntu+Windows at `8037cd9` |
 
 ## Log
 
 L1 (user, verbatim, 2026-12-07): "sigue" — continue Phase 3 under the standing instruction "Hazlo, seguí y no pares a menos que sea necesario".
 L2 (assistant): Scoped from PLAN §13.2–13.3 and the invariant `FPS = 30`, `SPF = 800` with audio as the duration truth (§3). The legacy `concept-drop` script windows (0–2.5–11.267–19.433–25.167–30 s) give the golden boundary case: 900 frames, hook 75 ≤ 90, last beat absorbing rounding. Real rendering (fast-compose/ffmpeg binaries) stays out: this machine must not install toolchains, and PLAN §13.4+ lands in later units.
+L3 (assistant): Tests-first commit observed RED in CI run `47872655525` (unresolved `FramePlanner`). Implementation in `8037cd9`; GREEN: CI run `47873845044`, `gradlew build` success on Ubuntu and Windows. Golden boundaries reproduce exactly (75/263/245/172/145 = 900, hook 75), non-monotonic beat ends clamp with the last beat absorbing to the total, and chunk ranges/sizes are pinned (default 120, valid 60–240). No local build was run per `policy/no-installs-this-machine`.
