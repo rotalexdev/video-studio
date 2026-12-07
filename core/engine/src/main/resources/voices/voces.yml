@@ -1,0 +1,82 @@
+# voces.yml — tabla AUTORITATIVA de voces de la matriz (colab-farm).
+#
+# Fuente de verdad para: qué voz TTS usa cada cuenta, a qué velocidad, y cuál
+# es la tasa de planificación (wpm_est) que guionstyles usa al validar copy.
+# guionstyles/enigne tiene una copia de referencia (DEFAULT_WPM + VOICES), pero
+# si esta tabla y ese engine difieren, manda ESTA tabla.
+#
+# Reconstrucción 2026-11-11: los ids de voz (em_alex / em_santa / ef_dora) y
+# sus wpm de planificación son verbatim del handoff (sección voces de la
+# matriz). El proveedor, las velocidades y las mediciones son de la pasada de
+# calibración propia de hoy (scripts/colabfarm/calibrate.mjs).
+
+version: 1
+
+provedor:
+  cli: 'z-ai tts -i <texto> -o <wav> -v <voz> -s <velocidad>'
+  formato: wav
+  sample_rate_hz: 24000
+
+# Mediciones 2026-11-11 (frase de referencia de 15 palabras escritas / 17
+# habladas: "El 92 por ciento de los que empiezan lo abandona antes de la
+# semana ocho.", sintetizada con z-ai tts + duración por ffprobe).
+#
+#   tongtong s=1.2 -> 12.727 s | tongtong s=1.3 -> 11.246 s | tongtong s=1.4 -> 10.448 s
+#   tongtong s=1.5 ->  9.756 s | tongtong s=2.0 ->  7.315 s | xiaochen s=1.5 ->  8.775 s
+#
+# La tasa efectiva depende de las pausas de cláusula: frase corta de hook
+# (12 palabras habladas) -> 4.703 s a speed 1.4 (~153 ppm habladas); frases
+# largas multi-oración rinden 90-105 ppm habladas al mismo speed.
+# s=2.0 se descartó como default: el round-trip ASR muestra pronunciación
+# degradada ("empiezan" ininteligible).
+mediciones:
+  fecha: '2026-11-11'
+  referencia: 'El 92 por ciento de los que empiezan lo abandona antes de la semana ocho.'
+  palabras_escritas: 15
+  palabras_habladas: 17
+  hook_corto:
+    texto: 'El 92 por ciento abandona antes de la semana ocho.'
+    palabras_habladas: 12
+    speed: 1.4
+    duracion_s: 4.703
+
+voces:
+  em_alex:
+    label: 'Alex — feroz'
+    zai_voice: tongtong
+    speed: 1.5
+    wpm_est: 166          # planificación de guiones (banda guionstyles)
+    medido:
+      duracion_s: 9.756
+      wpm_habladas: 105
+      wpm_escritas: 92
+
+  em_santa:
+    label: 'Santa — estoica'
+    zai_voice: tongtong
+    speed: 1.3
+    wpm_est: 150
+    medido:
+      duracion_s: 11.246
+      wpm_habladas: 91
+      wpm_escritas: 80
+
+  ef_dora:
+    label: 'Dora — riqueza'
+    zai_voice: tongtong
+    speed: 1.4
+    wpm_est: 156
+    medido:
+      duracion_s: 10.448
+      wpm_habladas: 98
+      wpm_escritas: 86
+
+# mapeo cuenta -> voz (la personalidad de la cuenta elige la voz y su ritmo:
+# feroz corre más, estoica respira más lento)
+cuentas:
+  mentalidad_feroz:
+    voz: em_alex
+  estoico_diario:
+    voz: em_santa
+  riqueza_mental:
+    voz: ef_dora

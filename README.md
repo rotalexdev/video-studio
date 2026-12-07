@@ -194,6 +194,20 @@ plan exits with code `5` and a hint to add or import an account. Real
 pipeline execution is not available yet and exits with code `5` naming the
 individually available tools.
 
+## Audio (Phase 2 foundations)
+
+List the bundled model catalog (roles, candidates, providers):
+
+```bash
+./gradlew :cli:run --args="audio models"
+./gradlew :cli:run --args="audio models --catalog <models.yml> --json"
+```
+
+The audio foundations (ports, catalog, legacy voice profiles, deterministic
+mock TTS, and the verified audio cache) live in `core/engine`; real
+providers (z-ai, audio.cpp, OpenAI-compatible) land in later Phase 2 units.
+No model or binary is downloaded by these commands.
+
 ## Modules
 
 | Module | Responsibility |

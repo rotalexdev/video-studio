@@ -1,0 +1,20 @@
+version: 1
+roles:
+  tts.es.narrative:
+    candidates: [audiocpp:kokoro-es, openai:gpt-4o-mini-tts, zai:tongtong]
+    constraints: {language: es, commercial: true}
+    default: audiocpp:kokoro-es
+providers:
+  - id: audiocpp
+    kind: audiocpp-cli
+    binary: audiocpp_cli
+    priority: 10
+  - id: openai
+    kind: openai-compatible
+    base_url: ${OPENAI_BASE_URL}
+    token_env: OPENAI_API_KEY
+    priority: 20
+  - id: zai
+    kind: zai-cli
+    binary: z-ai
+    priority: 30
