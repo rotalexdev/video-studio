@@ -248,6 +248,14 @@ Transcribe a WAV through any ASR-capable provider (`zai`, `audiocpp`,
 Missing input or provider configuration exits with code `5`; a provider
 failure exits with code `1`.
 
+Benchmark a TTS provider (wall time, duration, and RTF per run; provider is
+called directly, bypassing the cache):
+
+```bash
+./gradlew :cli:run --args="audio bench --voice em_alex --text \"Hola mundo\" --runs 3"
+./gradlew :cli:run --args="audio bench --provider zai --voice em_alex --text \"Hola mundo\" --json"
+```
+
 The audio foundations (ports, catalog, legacy voice profiles, deterministic
 mock TTS, and the verified audio cache) live in `core/engine`. No model or
 binary is downloaded by these commands except `audio install`, which runs

@@ -12,6 +12,7 @@ import com.github.ajalt.clikt.parameters.types.path
 import com.rotalex.videostudio.core.data.Workspace
 import com.rotalex.videostudio.core.domain.HardwareProfile
 import com.rotalex.videostudio.core.domain.TtsRequest
+import com.rotalex.videostudio.core.engine.audio.AudioBench
 import com.rotalex.videostudio.core.engine.audio.AudioCache
 import com.rotalex.videostudio.core.engine.audio.AudioCatalogLoader
 import com.rotalex.videostudio.core.engine.audio.AudioTtsService
@@ -325,6 +326,79 @@ class AudioAsrCommand : CliktCommand(name = "asr") {
             echo(Json { prettyPrint = true; encodeDefaults = true }.encodeToString(result))
         } else {
             echo(result.text)
+        }
+    }
+}
+
+class AudioBenchCommand : CliktCommand(name = "bench") {
+    private val provider by option("--provider")
+    private val voice by option("--voice").required()
+    private val text by option("--text").required()
+    private val runsOption by option("--runs").int()
+    private val family by option("--family")
+    private val modelPath by option("--model-path").path()
+    private val backend by option("--backend")
+    private val threads by option("--threads").int()
+    private val baseUrl by option("--base-url")
+    private val model by option("--model")
+    private val apiKeyEnv by option("--api-key-env")
+    private val seed by option("--seed").int()
+    private val speed by option("--speed").double()
+    private val json by option("--json").flag()
+
+    override fun run() {
+        val voices = VoiceProfileLoader().loadBundled()
+        val profile = voices.firstOrNull { it.id == voice } ?: run {
+            echo("Unknown voice: $voice")
+            throw ProgramResult(5)
+        }
+        val providerName = provider ?: "mock"
+        val config = AudioProviderConfig(
+            family = family,
+            modelPath = modelPath,
+            backend = backend ?: "cpu",
+            threads = threads,
+            baseUrl = baseUrl,
+            model = model,
+            apiKey = System.getenv(apiKeyEnv ?: "OPENAI_API_KEY"),
+        )
+        val ttsProvider = try {
+            AudioProviderFactory(voices).createTts(providerName, config)
+        } catch (error: IllegalArgumentException) {
+            echo(error.message)
+            throw ProgramResult(5)
+        }
+        val request = TtsRequest(
+            text = text,
+            voice = profile,
+            provider = providerName,
+            model = if (providerName == "audiocpp") modelPath?.toString() else model,
+            speed = speed,
+            seed = seed,
+        )
+        val report = try {
+            runBlocking { AudioBench().bench(ttsProvider, request, runs = runsOption ?: 3) }
+        } catch (error: IllegalArgumentException) {
+            echo(error.message)
+            throw ProgramResult(5)
+        } catch (error: IllegalStateException) {
+            echo(error.message)
+            throw ProgramResult(1)
+        }
+
+        if (json) {
+            echo(Json { prettyPrint = true; encodeDefaults = true }.encodeToString(report))
+        } else {
+            for (run in report.runs) {
+                echo(
+                    "run ${run.run}: ${run.durationS}s · ${run.wallMs}ms · " +
+                        "RTF ${String.format(java.util.Locale.ROOT, "%.2f", run.rtf)}",
+                )
+            }
+            echo(
+                "median: RTF ${String.format(java.util.Locale.ROOT, "%.2f", report.medianRtf)} · " +
+                    "${report.medianDurationS}s (provider ${report.provider})",
+            )
         }
     }
 }
