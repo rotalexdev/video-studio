@@ -180,6 +180,20 @@ by slug or by SHA-256:
 `status` exits with code `1` when any script is pending (no package or stale
 SHA). Without `--legacy`, it reads the workspace root.
 
+Preview the pipeline plan (dry-run; the default is pre-render + daily):
+
+```bash
+./gradlew :cli:run --args="pipeline --dry-run"
+./gradlew :cli:run --args="pipeline pre-render --dry-run --legacy /path/to/fabrica-guiones"
+./gradlew :cli:run --args="pipeline weekly --dry-run --json"
+```
+
+Each step is marked `available` (already ported: `script lint`, `bible lint`,
+`doctor --legacy`, `board`, `status`) or `planned`. With zero accounts the
+plan exits with code `5` and a hint to add or import an account. Real
+pipeline execution is not available yet and exits with code `5` naming the
+individually available tools.
+
 ## Modules
 
 | Module | Responsibility |
