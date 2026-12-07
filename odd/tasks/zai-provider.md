@@ -17,11 +17,12 @@ S5. No build runs on the recovery machine (see Engram `policy/no-installs-this-m
 
 | ID | Spec | Route | Status | Evidence |
 |---|---|---|---|---|
-| T1 | S1–S3 | inline | pending | `ZaiCliProvider` + injectable `CommandRunner` |
-| T2 | S4 | inline | pending | `audio tts --provider` wiring + README |
-| T3 | S1–S5 | inline | pending | Stub-binary tests (args, sha, failures, ASR parse); CI green; merge on green |
+| T1 | S1–S3 | inline | completed | `ZaiCliProvider` + injectable `CommandRunner` (commit `a6b59f4`) |
+| T2 | S4 | inline | completed | `audio tts --provider mock|zai` wiring + README (commit `a6b59f4`) |
+| T3 | S1–S5 | inline | completed | RED run `47802237441`; GREEN run `47804295431` Ubuntu+Windows at `96c4be9` (fixes `620ab8d`, `96c4be9`) |
 
 ## Log
 
 L1 (user, verbatim, 2026-12-07): "Hazlo, seguí y no pares a menos que sea necesario" — execute Phase 2 continuation without stopping for non-problematic decisions.
 L2 (assistant): Captured the exact legacy invocations: `calibrate.mjs`/`voz_huella.py`/`dub_probe.mjs` all run `z-ai tts -i <text> -o <wav> -v <voice> -s <speed> -f wav` (timeout 120 s in voz_huella), and `voz_huella.asr_de()` runs `z-ai asr -f <wav>` parsing the stdout JSON object's `text`/`result`. The provider takes an injectable command runner so tests pin the argv contract with a stub binary file writer instead of needing the real `z-ai` installed.
+L3 (assistant): Tests-first commit observed RED in CI run `47802237441` (unresolved `ZaiCliProvider`). Implementation in `a6b59f4`; two fixes followed in CI (`620ab8d` duplicate `BinaryLocator` import in CLI, `96c4be9` platform-independent binary path assertion that failed only on Windows). GREEN: CI run `47804295431`, `gradlew build` success on Ubuntu and Windows. Stub tests pin the exact argv (including speed formatting `1.5`/`1.2`), result SHA/duration measured from the produced WAV, non-zero-exit and 429 failures, missing-binary short-circuit, and ASR stdout JSON parsing (`text`, `result` fallback, garbage → empty). Real `z-ai` byte parity remains pending a machine with the binary installed. No local build was run per `policy/no-installs-this-machine`.
