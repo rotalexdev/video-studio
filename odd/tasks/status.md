@@ -17,12 +17,13 @@ S5. No build runs on the recovery machine (see Engram `policy/no-installs-this-m
 
 | ID | Spec | Route | Status | Evidence |
 |---|---|---|---|---|
-| T1 | S1, S2 | inline | pending | `TandaStatusChecker` in `core/engine` |
-| T2 | S3 | inline | pending | Golden + classification tests |
-| T3 | S4 | inline | pending | `status` CLI + README |
-| T4 | S1–S5 | inline | pending | CI green; merge on green |
+| T1 | S1, S2 | inline | completed | `TandaStatusChecker` in `core/engine` (commit `76583d1`) |
+| T2 | S3 | inline | completed | Golden (6 up to date, 0 pending/warnings) + classification tests |
+| T3 | S4 | inline | completed | `status [--legacy] [--json]` CLI + README (commit `76583d1`) |
+| T4 | S1–S5 | inline | completed | RED run `47752399109`; GREEN run `47752623984` Ubuntu+Windows at `76583d1` |
 
 ## Log
 
 L1 (user, verbatim, 2026-12-07): "Bueno" — acknowledgement to continue Phase 1 under the standing instruction "Sigue, sin preguntarme las cosas que no sean tan problemáticas". PR #7 (`board`) was merged to `main` (`629d021`) under it, with main CI run `47751976346` green.
 L2 (assistant): Read the legacy contract end to end: `tanda_status.py` (76 lines, no report file — printed summary, exit 1 iff pendientes), and verified the recovered manifests: every `salidas/*/manifest.json` `guion.sha256` equals the SHA-256 of its script file, five folders are historical theme-only names (SHA fallback path) and `stat-rush-feroz` matches by slug with timeline `{duracion_s: 34.333…, frames: 1030, fps: 30}`. Remaining Phase 1 work after this unit: `pipeline --dry-run`.
+L3 (assistant): Tests-first commit observed RED in CI run `47752399109` (unresolved `TandaStatusChecker`). Implementation in `76583d1`; GREEN: CI run `47752623984`, `gradlew build` success on Ubuntu and Windows. The golden test writes manifests with the real SHA-256 of each copied official script (five historical folders via SHA fallback, `stat-rush-feroz` by slug with timeline detail) and reproduces 6 up to date / 0 pending / 0 warnings. Classification details are English; unreadable slug manifests count as stale with empty manifest SHA, as in the legacy. No local build was run per `policy/no-installs-this-machine`.
