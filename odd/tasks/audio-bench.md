@@ -16,11 +16,12 @@ S4. No build runs on the recovery machine (see Engram `policy/no-installs-this-m
 
 | ID | Spec | Route | Status | Evidence |
 |---|---|---|---|---|
-| T1 | S2 | inline | pending | `AudioBench` engine service + domain report |
-| T2 | S3 | inline | pending | `audio bench` CLI + README |
-| T3 | S1–S4 | inline | pending | Fake-provider/ticker tests; CI green; merge on green |
+| T1 | S2 | inline | completed | `AudioBench` engine service + domain report (commit `5fe294d`) |
+| T2 | S3 | inline | completed | `audio bench` CLI + README (commit `5fe294d`) |
+| T3 | S1–S4 | inline | completed | RED run `47858887513`; GREEN run `47859391979` Ubuntu+Windows at `5fe294d` |
 
 ## Log
 
 L1 (user, verbatim, 2026-12-07): "segui" — continue Phase 2 under the standing instruction "Hazlo, seguí y no pares a menos que sea necesario".
 L2 (assistant): Scoped from PLAN §10 (`audio …/bench`) and the audiocpp server timing definitions fetched last unit (`rtf` = inference wall time ÷ audio duration, `wall_ms`/`audio_duration_ms` response headers). Bench bypasses the cache on purpose (it measures the provider) and takes an injectable ticker so tests are deterministic without any real synthesis.
+L3 (assistant): Tests-first commit observed RED in CI run `47858887513` (unresolved `AudioBench`). Implementation in `5fe294d`; GREEN: CI run `47859391979`, `gradlew build` success on Ubuntu and Windows. Fake-provider/ticker tests pin per-run wall/RTF math, upper medians, runs validation, and failure propagation. With this merge every `audio` subcommand in the PLAN tree except `align` exists. No local build was run per `policy/no-installs-this-machine`.
