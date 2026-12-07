@@ -18,12 +18,13 @@ S6. CLI: `audio models [--catalog <file>] [--json]` lists roles (default + candi
 
 | ID | Spec | Route | Status | Evidence |
 |---|---|---|---|---|
-| T1 | S1–S3 | inline | pending | Domain audio types + ports + catalog/voice loaders |
-| T2 | S4, S5 | inline | pending | `MockProvider` deterministic WAV + `AudioCache` |
-| T3 | S6 | inline | pending | `audio models` CLI + README |
-| T4 | S1–S6 | inline | pending | Unit tests (bundled catalog/voices, mock determinism, cache verify/tamper); CI green; merge on green |
+| T1 | S1–S3 | inline | completed | Domain audio types + suspend ports + catalog/voice loaders (commit `49ec799`); `kotlinx-coroutines-core` 1.10.2 in local catalog |
+| T2 | S4, S5 | inline | completed | `MockProvider` deterministic WAV + verified `AudioCache` (commit `49ec799`) |
+| T3 | S6 | inline | completed | `audio models` CLI + README (commit `49ec799`) |
+| T4 | S1–S6 | inline | completed | RED run `47761809712`; GREEN run `47762829676` Ubuntu+Windows at `9699017` (fixes `0a164ac`, `9699017`) |
 
 ## Log
 
 L1 (user, verbatim, 2026-12-07): "Bueno seguimos" — continue with Phase 2 under the standing instruction "Sigue, sin preguntarme las cosas que no sean tan problemáticas".
 L2 (assistant): Scoped Phase 2 from PLAN §12/§9.8 and the recovered payload: `skills/colab-farm/voces.yml` is the authoritative legacy voice table (em_alex/em_santa/ef_dora over z-ai `tongtong`, 24 kHz); no `model_specs` or catalog files exist in the payload, so the catalog starts from the PLAN §9.8 shape. First slice is foundations only — ports, catalog, voices, mock, cache — because real providers need external binaries/models that this low-resource recovery machine must not install or download. `kotlinx-coroutines-core` is added to the local version catalog for the suspend ports and `runBlocking` tests.
+L3 (assistant): Tests-first commit observed RED in CI run `47761809712` (unresolved audio types). Implementation in `49ec799`; two compile fixes followed in CI (`0a164ac` ByteArray default, `9699017` missing test import). GREEN: CI run `47762829676`, `gradlew build` success on Ubuntu and Windows. Bundled catalog matches PLAN §9.8 (role `tts.es.narrative`, providers 10/20/30); bundled voices parse the byte-identical legacy table; mock synthesis is byte-deterministic with a valid 24 kHz PCM16 WAV header; cache hits verify SHA-256 and tampered entries miss. No local build was run per `policy/no-installs-this-machine`.
