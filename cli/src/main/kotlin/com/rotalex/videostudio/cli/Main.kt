@@ -33,6 +33,12 @@ fun main(args: Array<String>) {
     val status = StatusCommand()
     val audio = AudioCommand().subcommands(
         AudioModelsCommand(),
+        AudioTtsCommand(),
+    )
+    val voice = VoiceCommand().subcommands(
+        VoiceListCommand(),
+        VoiceShowCommand(),
+        VoiceTestCommand(),
     )
     val qa = QaCommand().subcommands(
         QaAudioCommand(),
@@ -57,6 +63,7 @@ fun main(args: Array<String>) {
         pipeline,
         audio,
         qa,
+        voice,
     ).main(args)
 }
 

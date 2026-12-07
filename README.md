@@ -201,7 +201,15 @@ List the bundled model catalog (roles, candidates, providers):
 ```bash
 ./gradlew :cli:run --args="audio models"
 ./gradlew :cli:run --args="audio models --catalog <models.yml> --json"
+./gradlew :cli:run --args="voice list"
+./gradlew :cli:run --args="voice show em_alex"
+./gradlew :cli:run --args="voice test em_alex"
+./gradlew :cli:run --args="audio tts --voice em_alex --text \"Hola mundo\" --out build/hola.wav"
 ```
+
+`audio tts` synthesizes through the mock provider behind the verified
+audio cache (`<workspace>/cache/audio` by default; `--cache-dir` overrides,
+`--no-cache` bypasses). Unknown voices exit with code `5`.
 
 The audio foundations (ports, catalog, legacy voice profiles, deterministic
 mock TTS, and the verified audio cache) live in `core/engine`; real
