@@ -4,7 +4,6 @@ import com.rotalex.videostudio.core.domain.AsrRequest
 import com.rotalex.videostudio.core.domain.AsrResult
 import com.rotalex.videostudio.core.domain.TtsRequest
 import com.rotalex.videostudio.core.domain.TtsResult
-import java.io.ByteArrayOutputStream
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
@@ -126,51 +125,20 @@ open class OpenAiCompatibleProvider(
         return result
     }
 
-    private fun failure(result: HttpResult, operation: String): IllegalStateException {
-        val detail = errorMessage(result.body) ?: result.body.decodeToString().trim().take(200)
-        return IllegalStateException(
-            "$providerId $operation failed (HTTP ${result.status}): $detail",
+    private fun failure(result: HttpResult, operation: String): IllegalStateException =
+        httpFailure(providerId, operation, result)
+
+    private fun endpoint(path: String): String = endpointUrl(baseUrl, path)
+
+    private fun multipartBody(boundary: String, model: String, req: AsrRequest): ByteArray =
+        MultipartBodies.build(
+            fields = listOf("model" to model, "language" to req.language),
+            fileField = "file",
+            filename = "audio.wav",
+            fileContentType = "audio/wav",
+            fileBytes = req.audio,
+            boundary = boundary,
         )
-    }
-
-    private fun errorMessage(body: ByteArray): String? {
-        val root = try {
-            Json.parseToJsonElement(body.decodeToString()) as? JsonObject
-        } catch (error: SerializationException) {
-            return null
-        } ?: return null
-        val error = root["error"] as? JsonObject
-        return error.stringField("message").ifEmpty {
-            (root["error"] as? JsonPrimitive)?.contentOrNull
-        }
-    }
-
-    private fun endpoint(path: String): String {
-        val base = baseUrl.trimEnd('/')
-        return if (base.endsWith("/v1")) "$base/$path" else "$base/v1/$path"
-    }
-
-    private fun multipartBody(boundary: String, model: String, req: AsrRequest): ByteArray {
-        val out = ByteArrayOutputStream()
-        fun field(name: String, value: String) {
-            out.write(
-                "--$boundary\r\nContent-Disposition: form-data; name=\"$name\"\r\n\r\n$value\r\n"
-                    .encodeToByteArray(),
-            )
-        }
-        field("model", model)
-        field("language", req.language)
-        out.write(
-            (
-                "--$boundary\r\n" +
-                    "Content-Disposition: form-data; name=\"file\"; filename=\"audio.wav\"\r\n" +
-                    "Content-Type: audio/wav\r\n\r\n"
-                ).encodeToByteArray(),
-        )
-        out.write(req.audio)
-        out.write("\r\n--$boundary--\r\n".encodeToByteArray())
-        return out.toByteArray()
-    }
 
     private fun wordCount(text: String): Int =
         text.trim().split(WHITESPACE).filter { it.isNotEmpty() }.size

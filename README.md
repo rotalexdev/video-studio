@@ -256,6 +256,17 @@ called directly, bypassing the cache):
 ./gradlew :cli:run --args="audio bench --provider zai --voice em_alex --text \"Hola mundo\" --json"
 ```
 
+Align known text to a WAV (`mock` splits evenly over the measured duration;
+`audiocpp-server` posts to `/v1/audio/alignments`):
+
+```bash
+./gradlew :cli:run --args="audio align speech.wav --provider mock --text \"Hola mundo\""
+./gradlew :cli:run --args="audio align speech.wav --provider audiocpp-server --model qwen3-align --text \"Hola mundo\" --json"
+```
+
+Missing input or provider configuration exits with code `5`; a provider
+failure exits with code `1`.
+
 The audio foundations (ports, catalog, legacy voice profiles, deterministic
 mock TTS, and the verified audio cache) live in `core/engine`. No model or
 binary is downloaded by these commands except `audio install`, which runs

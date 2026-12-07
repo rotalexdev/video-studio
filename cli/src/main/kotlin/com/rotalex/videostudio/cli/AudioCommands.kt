@@ -18,6 +18,7 @@ import com.rotalex.videostudio.core.engine.audio.AudioCatalogLoader
 import com.rotalex.videostudio.core.engine.audio.AudioTtsService
 import com.rotalex.videostudio.core.engine.audio.AudioProviderConfig
 import com.rotalex.videostudio.core.engine.audio.AudioProviderFactory
+import com.rotalex.videostudio.core.domain.AlignRequest
 import com.rotalex.videostudio.core.domain.AsrRequest
 import com.rotalex.videostudio.core.engine.audio.BinaryLocator
 import com.rotalex.videostudio.core.engine.audio.HardwareProbe
@@ -399,6 +400,54 @@ class AudioBenchCommand : CliktCommand(name = "bench") {
                 "median: RTF ${String.format(java.util.Locale.ROOT, "%.2f", report.medianRtf)} · " +
                     "${report.medianDurationS}s (provider ${report.provider})",
             )
+        }
+    }
+}
+
+class AudioAlignCommand : CliktCommand(name = "align") {
+    private val input by argument("input").path()
+    private val provider by option("--provider").required()
+    private val text by option("--text").required()
+    private val model by option("--model")
+    private val baseUrl by option("--base-url")
+    private val language by option("--language")
+    private val json by option("--json").flag()
+
+    override fun run() {
+        if (!Files.isRegularFile(input)) {
+            echo("Input file not found: $input")
+            throw ProgramResult(5)
+        }
+        val config = AudioProviderConfig(baseUrl = baseUrl, model = model)
+        val alignProvider = try {
+            AudioProviderFactory().createAlign(provider, config)
+        } catch (error: IllegalArgumentException) {
+            echo(error.message)
+            throw ProgramResult(5)
+        }
+        val result = try {
+            runBlocking {
+                alignProvider.align(
+                    AlignRequest(
+                        text = text,
+                        audio = Files.readAllBytes(input),
+                        language = language ?: "es",
+                    ),
+                )
+            }
+        } catch (error: IllegalStateException) {
+            echo(error.message)
+            throw ProgramResult(1)
+        }
+
+        if (json) {
+            echo(Json { prettyPrint = true; encodeDefaults = true }.encodeToString(result))
+        } else {
+            for (segment in result.segments) {
+                val start = String.format(java.util.Locale.ROOT, "%.3f", segment.startS)
+                val end = String.format(java.util.Locale.ROOT, "%.3f", segment.endS)
+                echo("$start-$end ${segment.text}")
+            }
         }
     }
 }

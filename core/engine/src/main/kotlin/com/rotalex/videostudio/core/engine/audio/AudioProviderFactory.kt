@@ -51,6 +51,25 @@ class AudioProviderFactory(
             else -> throw unknown(name)
         }
 
+    fun createAlign(name: String, config: AudioProviderConfig = AudioProviderConfig()): AlignmentPort =
+        when (name) {
+            "mock" -> MockProvider(voices)
+            "audiocpp-server" -> audiocppAlign(config)
+            "zai", "audiocpp", "openai" -> throw IllegalArgumentException(
+                "$name provider does not support alignment; use mock or audiocpp-server",
+            )
+            else -> throw unknown(name)
+        }
+
+    private fun audiocppAlign(config: AudioProviderConfig): AudioCppAlignProvider {
+        val modelId = config.model
+            ?: throw IllegalArgumentException("--model is required for audiocpp-server")
+        val baseUrl = config.baseUrl
+            ?: System.getenv("AUDIOCPP_BASE_URL")
+            ?: "http://127.0.0.1:8080"
+        return AudioCppAlignProvider(baseUrl = baseUrl, modelId = modelId)
+    }
+
     private fun unknown(name: String): IllegalArgumentException = IllegalArgumentException(
         "Unknown provider: $name (expected mock, zai, audiocpp, audiocpp-server, or openai)",
     )

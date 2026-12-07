@@ -150,6 +150,7 @@ data class AsrResult(
 data class AlignRequest(
     val text: String,
     val audio: ByteArray,
+    val language: String = "es",
 )
 
 /**
