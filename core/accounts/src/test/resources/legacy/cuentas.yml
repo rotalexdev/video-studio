@@ -1,0 +1,112 @@
+# fabrica-guiones/cuentas.yml — reconstruido verbatim desde el handoff (2026-11-09).
+# Fuente: sección 2 del handoff (matriz de cuentas con seeds, variantes M3 y voces).
+# T4: bloque `receta` por cuenta — el studio v2 lo hornea al construir
+# (build_studio.py -> window.CUELIB_RECETAS) y "aplicar receta" hace en UNA edición:
+#   tema    = seed/variant de la cuenta + contrast/dark del bloque tema
+#   retiming= gap_s (hueco uniforme entre ventanas de beat), hook_plus_s (estira el
+#             primer beat, el resto se corre), cta_plus_s (estira el último beat).
+#             Las DURACIONES de ventana se preservan: la voz de cada beat siempre entra.
+#   apilar  = cards por defecto apiladas en ventanas de beat. `en` = beat exacto o
+#             prefijo ("dato" matchea "dato-2"), o "primer"/"ultimo". `todos: true`
+#             apila en todas las coincidencias (default solo la primera). Si la card
+#             o el beat no están en el paquete, se omite con aviso (nunca falla).
+# T7: bloque `banda` — música de fondo + SFX sintetizados (T7, cero assets).
+#   estilo  = percusion | pad | piano — loop 8s generado por PRNG determinista
+#             (seed = id de cuenta + estilo): misma cuenta, mismo loop SIEMPRE.
+#   gain_db = nivel del loop (−20 = música discreta bajo la voz, escala PCM).
+#   duck_db = cuánto baja EXTRA la música mientras hay voz (ducking automático;
+#             en los huecos entre beats la música sube a su nivel base).
+#   sfx_db  = nivel de los SFX sintetizados.
+#   sfx     = beats con SFX (misma resolución que apilar: exacto/prefijo/primer/ultimo).
+cuentas:
+  - id: mentalidad_feroz
+    seed: "#C62828"
+    variant: vibrant
+    voz: em_alex
+    personalidad: "directo, rojo vibrante"
+    receta:
+      nombre: feroz
+      tema: { contrast: 0, dark: false }
+      retiming: { gap_s: 0.33, hook_plus_s: 0.6, cta_plus_s: 0.9 }
+      apilar:
+        - { en: dato, card: emphasis/spotlight-dim, params: { radius: 0.55, dim: 0.45 } }
+      banda:
+        estilo: percusion
+        gain_db: -18
+        duck_db: -4
+        sfx_db: -12
+        sfx: [hook, cta]
+
+  - id: estoico_diario
+    seed: "#4A635D"
+    variant: neutral
+    voz: em_santa
+    personalidad: "reflexivo, salvia"
+    receta:
+      nombre: estoico
+      tema: { contrast: 0, dark: false }
+      retiming: { gap_s: 0.4, hook_plus_s: 0.4, cta_plus_s: 1.1 }
+      apilar:
+        - { en: primer, card: camera/slow-push, params: { to: 1.08, pushDur: 3.0 } }
+      banda:
+        estilo: pad
+        gain_db: -20
+        duck_db: -3
+        sfx_db: -16
+        sfx: [primer]
+
+  - id: riqueza_mental
+    seed: "#8C6D1F"
+    variant: fidelity
+    voz: ef_dora
+    personalidad: "aspiracional, dorado"
+    receta:
+      nombre: riqueza
+      tema: { contrast: 0, dark: false }
+      retiming: { gap_s: 0.36, hook_plus_s: 0.5, cta_plus_s: 1.3 }
+      apilar:
+        - { en: ultimo, card: text/keyword-pop, params: { size: 5.4 } }
+      banda:
+        estilo: piano
+        gain_db: -19
+        duck_db: -3.5
+        sfx_db: -14
+        sfx: [ultimo]
+
+# T8: bloque `publicacion` — alimenta publish_kit.py (kit de publicación por
+# paquete). hashtags sin "#" (el kit los formatea por plataforma), horario = hora
+# base de publicación sugerida (America/Argentina/Buenos_Aires); el kit escalona
+# TikTok/reels/shorts en +0/+30/+60 min sobre esa base. tono_caption orienta la
+# redacción del caption (el kit no inventa texto: usa hook/voz/cta del guion).
+publicacion_por_cuenta:
+  mentalidad_feroz:
+    horario: "07:30"
+    tono_caption: "directo y desafiante"
+    hashtags: [mentalidadferoz, disciplina, estructura, motivacionreal, sinexcusas]
+  estoico_diario:
+    horario: "12:00"
+    tono_caption: "calmo y reflexivo"
+    hashtags: [estoicismo, sabidiaria, filosofia, calma, diariestoico]
+  riqueza_mental:
+    horario: "18:30"
+    tono_caption: "aspiracional"
+    hashtags: [riquezamental, abundancia, finanzaspersonales, mentalidad, valor]
+
+# T25: bloque `bio` — alimenta link_bio.py (página link-in-bio por cuenta).
+# handle = handle PLANEADO a registrar (son creativos, no cuentas existentes:
+# si al registrar cambia, editar acá y regenerar). oferta = texto del botón
+# primario. Los links de plataforma se derivan del patrón estándar
+# (tiktok.com/@handle, instagram.com/handle, youtube.com/@handle).
+bio_por_cuenta:
+  mentalidad_feroz:
+    handle: "mentalidad.feroz"
+    bio: "La estructura paga. Desmontamos mitos de motivación y dejamos sistemas que funcionan sin ganas."
+    oferta: "Seguí la serie: La estructura paga"
+  estoico_diario:
+    handle: "estoico.diario"
+    bio: "Una pieza por día. Rutinas mínimas que sobreviven a tu peor día."
+    oferta: "Arrancá el Diario estoico desde el EP1"
+  riqueza_mental:
+    handle: "riqueza.mental"
+    bio: "Atención, tiempo y hábitos tratados como capital. Un concepto por día."
+    oferta: "Seguí las Señales de riqueza mental"

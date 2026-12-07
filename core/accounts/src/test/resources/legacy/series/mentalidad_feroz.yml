@@ -1,0 +1,28 @@
+# fabrica-guiones/series/mentalidad_feroz.yml — serie por cuenta (T16).
+#
+# El contenido episódico convierte: el que termina un EP y quiere el siguiente
+# se vuelve SEGUIDOR, no espectador (por eso la serie, no videos sueltos).
+# Cada episodio declara tema + ángulo; el estado NO se escribe acá: series_plan
+# lo DERIVA del disco (brief → guion → paquete → publicado si publicado: true).
+# guion_slug se completa a mano cuando el guion entra a guiones/.
+
+cuenta: mentalidad_feroz
+id: la-estructura-paga
+nombre: "La estructura paga"
+premisa: >-
+  Cada episodio desmonta una creencia motivacional (las ganas, la disciplina
+  de hierro, el talento) y deja en su lugar una estructura operativa que
+  funciona sin energía mental. El hilo conductor: la estructura > la fuerza.
+episodios:
+  - n: 1
+    tema: "La motivación no paga facturas"
+    angulo: "El mito de origen de la cuenta: las ganas se agotan, el sistema no."
+    guion_slug: myth-tear-feroz
+  - n: 2
+    tema: "Los números del abandono"
+    angulo: "El dato duro que respalda el EP1: casi todos cortan antes de la semana dos, y la fricción —no la voluntad— explica el corte."
+    guion_slug: stat-rush-feroz
+  - n: 3
+    tema: "El calendario hace lo que las ganas no"
+    angulo: "Cerrar el arco con el fix: registrar en el calendario vence a recordar con fuerza. Formato de pasos, cierre con número."
+    estilo_sugerido: method-steps

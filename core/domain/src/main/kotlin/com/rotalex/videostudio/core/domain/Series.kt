@@ -16,7 +16,9 @@ data class Series(
 data class Episode(
     val id: String,
     val title: String,
+    val angle: String? = null,
     val status: String = "planned",
     @SerialName("script_path") val scriptPath: String? = null,
     @SerialName("package_path") val packagePath: String? = null,
+    @SerialName("suggested_style") val suggestedStyle: String? = null,
 )

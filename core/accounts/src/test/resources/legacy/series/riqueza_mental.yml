@@ -1,0 +1,25 @@
+# fabrica-guiones/series/riqueza_mental.yml — serie por cuenta (T16).
+# Estado derivado del disco por series_plan (brief → guion → paquete →
+# publicado); guion_slug se completa a mano al entrar el guion a guiones/.
+
+cuenta: riqueza_mental
+id: senales-de-riqueza
+nombre: "Señales de riqueza mental"
+premisa: >-
+  Cada episodio toma un concepto de riqueza que no aparece en el resumen del
+  banco (tiempo, atención, decisión) y lo aterriza contra una objeción real
+  del día a día. El hilo conductor: la riqueza empieza en cómo se usa la
+  atención, no en cuánto entra.
+episodios:
+  - n: 1
+    tema: "Interés compuesto de la atención"
+    angulo: "El concepto fundacional: dónde ponés la atención hoy rinde mañana, como un capital."
+    guion_slug: concept-drop-mental
+  - n: 2
+    tema: "No tengo tiempo de aprender"
+    angulo: "La objeción que llega siempre a esta cuenta, respondida con el mismo concepto del EP1: el tiempo no falta, está invertido en otra parte."
+    guion_slug: objection-chat-mental
+  - n: 3
+    tema: "El precio de la distracción"
+    angulo: "Cerrar el arco con números: qué cuesta por semana la distracción acumulada. Formato de datos con la voz aspiracional de la cuenta."
+    estilo_sugerido: stat-rush

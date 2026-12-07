@@ -3,6 +3,7 @@ package com.rotalex.videostudio.cli
 import com.github.ajalt.clikt.core.CliktCommand
 import com.github.ajalt.clikt.core.ProgramResult
 import com.github.ajalt.clikt.parameters.arguments.argument
+import com.github.ajalt.clikt.parameters.arguments.optional
 import com.github.ajalt.clikt.parameters.options.flag
 import com.github.ajalt.clikt.parameters.options.option
 import com.github.ajalt.clikt.parameters.options.required
@@ -32,10 +33,10 @@ class AccountListCommand : CliktCommand(name = "list") {
             return
         }
         if (accounts.isEmpty()) {
-            echo("No accounts configured. Use `account add <id>` or `account import <file.zip>`.")
+            echo("No accounts configured. Use `account add <id>`, `account import <file.zip>`, or `account import --legacy <path>`.")
             return
         }
-        accounts.forEach { echo("${it.id}\t${it.label}\t${it.status}") }
+        accounts.forEach { echo("${it.id}\t${it.label}\t${it.status.name.lowercase()}") }
     }
 }
 
@@ -214,17 +215,35 @@ class AccountExportCommand : CliktCommand(name = "export") {
 }
 
 class AccountImportCommand : CliktCommand(name = "import") {
-    private val file by argument("file").path()
+    private val file by argument("file").path().optional()
+    private val legacy by option("--legacy").path()
     private val force by option("--force").flag()
 
     override fun run() {
-        if (!Files.isRegularFile(file)) {
-            echo("File not found: $file")
+        val store = FileAccountStore(Workspace.detect().root)
+        val legacyPath = legacy
+        if (legacyPath != null) {
+            val result = try {
+                store.importLegacy(legacyPath, force)
+            } catch (error: IllegalArgumentException) {
+                echo(error.message)
+                throw ProgramResult(5)
+            }
+            result.accounts.forEach { echo("imported: ${it.account.id}") }
+            result.warnings.forEach { echo("warning: $it") }
+            return
+        }
+
+        val source = file ?: run {
+            echo("Provide a bundle file or --legacy <path>")
+            throw ProgramResult(2)
+        }
+        if (!Files.isRegularFile(source)) {
+            echo("File not found: $source")
             throw ProgramResult(5)
         }
-        val store = FileAccountStore(Workspace.detect().root)
         val bundle = try {
-            store.importBundle(Files.readAllBytes(file), force)
+            store.importBundle(Files.readAllBytes(source), force)
         } catch (error: IllegalArgumentException) {
             echo(error.message)
             throw ProgramResult(5)

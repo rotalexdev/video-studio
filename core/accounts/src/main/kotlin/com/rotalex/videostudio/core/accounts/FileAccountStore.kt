@@ -2,9 +2,11 @@ package com.rotalex.videostudio.core.accounts
 
 import com.charleskorn.kaml.Yaml
 import com.charleskorn.kaml.YamlConfiguration
+import com.rotalex.videostudio.core.accounts.legacy.LegacyAccountReader
 import com.rotalex.videostudio.core.domain.Account
 import com.rotalex.videostudio.core.domain.AccountBundle
 import com.rotalex.videostudio.core.domain.AccountValidation
+import com.rotalex.videostudio.core.domain.LegacyImportResult
 import com.rotalex.videostudio.core.domain.Series
 import com.rotalex.videostudio.core.domain.StyleBible
 import com.rotalex.videostudio.core.domain.ports.AccountStore
@@ -37,7 +39,7 @@ class FileAccountStore(private val root: Path) : AccountStore {
     private val yaml = Yaml(
         configuration = YamlConfiguration(encodeDefaults = true),
     )
-    private val slug = Regex("^[a-z0-9][a-z0-9-]{1,62}[a-z0-9]$")
+    private val slug = Regex("^[a-z0-9][a-z0-9_-]{1,62}[a-z0-9]$")
 
     override fun list(): List<Account> {
         if (!Files.isDirectory(accountsDir)) return emptyList()
@@ -136,6 +138,27 @@ class FileAccountStore(private val root: Path) : AccountStore {
             }
         }
         return out.toByteArray()
+    }
+
+    override fun importLegacy(payload: Path, force: Boolean): LegacyImportResult {
+        val result = LegacyAccountReader(yaml).read(payload)
+        val errors = result.accounts.flatMap { bundle ->
+            validate(bundle).errors.map { "${bundle.account.id}: $it" }
+        }
+        require(errors.isEmpty()) {
+            "Invalid legacy payload: ${errors.joinToString("; ")}"
+        }
+
+        result.accounts.forEach { bundle ->
+            val dir = accountDir(bundle.account.id)
+            if (Files.exists(dir)) {
+                require(force) { "Account already exists: ${bundle.account.id} (use --force)" }
+                update(bundle.account.id, bundle)
+            } else {
+                create(bundle)
+            }
+        }
+        return LegacyImportResult(accounts = result.accounts, warnings = result.warnings)
     }
 
     override fun importBundle(bytes: ByteArray, force: Boolean): AccountBundle {

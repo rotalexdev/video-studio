@@ -3,6 +3,8 @@ package com.rotalex.videostudio.core.domain.ports
 import com.rotalex.videostudio.core.domain.Account
 import com.rotalex.videostudio.core.domain.AccountBundle
 import com.rotalex.videostudio.core.domain.AccountValidation
+import com.rotalex.videostudio.core.domain.LegacyImportResult
+import java.nio.file.Path
 
 /**
  * Persistence boundary for accounts.
@@ -26,4 +28,6 @@ interface AccountStore {
     fun exportBundle(id: String): ByteArray
 
     fun importBundle(bytes: ByteArray, force: Boolean = false): AccountBundle
+
+    fun importLegacy(payload: Path, force: Boolean = false): LegacyImportResult
 }

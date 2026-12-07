@@ -258,13 +258,13 @@ video-studio/
 
 | Type | Fields |
 |---|---|
-| `Account` | `id`, `label`, `seed`, `variant`, `voiceId`, `recipe`, `band`, `publication?`, `status` (`active`/`paused`), `theme?`, `assets?` |
+| `Account` | `id`, `label`, `seed`, `variant`, `personality?`, `voiceId`, `recipe`, `band`, `publication?`, `status` (`active`/`paused`/`archived`), `theme?`, `assets?` |
 | `AccountBundle` | `account`, `bible`, `series[]`, `theme?`, `assets[]`, `manifest` |
 | `AccountValidation` | `valid`, `errors[]`, `warnings[]` |
 | `AccountStore` (port) | `list`, `get`, `create`, `update`, `delete`, `validate`, `exportBundle`, `importBundle`, `importLegacy` |
 | `StyleBible` | `account`, `name`, `tone`, `treatment`, `maxWords`, `averageMax`, `preferredVocab`, `avoidedVocab`, `forbiddenPhrases`, `ctaPatterns`, `numbersRequireData`, `requireNumberSource`, `notes` |
 | `Series` | `account`, `id`, `name`, `premise`, `episodes[]` |
-| `Episode` | `id`, `title`, `status` (derived), `scriptPath?`, `packagePath?` |
+| `Episode` | `id`, `title`, `status` (derived), `angle?`, `scriptPath?`, `packagePath?`, `suggestedStyle?` |
 | `Script` | `style`, `account`, `duration`, `voiceWpm`, `topic`, `beats[]` |
 | `Beat` | `id`, `role`, `tIn`, `tOut`, `onScreen`, `stack`, `onText`, `voice`, `brollCue?` |
 | `Cue` | `id`, `cardId`, `params`, `window`, `text`, `layer` |
@@ -304,11 +304,11 @@ accounts/<id>/
 ```
 
 - `accounts/` is empty by default; the repo ships with `.gitkeep` only. The CLI starts with zero accounts.
-- Account ids are slugs (`^[a-z0-9][a-z0-9-]{1,62}[a-z0-9]$`), unique, immutable after creation.
-- `account.yml` canonical fields: `id`, `label`, `seed`, `variant`, `voice`, `recipe` (`name`, `theme`, `retiming`, `stacking`), `band` (`style`, `gain_db`, `duck_db`, `sfx_db`, `sfx`), `publication?`, `status`.
-- Canonical `bible.yml` fields: `account`, `name`, `tone`, `treatment`, `max_words`, `average_max`, `preferred_vocab`, `avoided_vocab`, `extra_rules`, `notes`.
-- Canonical `series/*.yml` fields: `account`, `id`, `name`, `premise`, `episodes[]` (`id`, `title`, `status`, `script_path`, `package_path`).
-- Legacy import maps the Spanish keys (`voz`, `receta`, `banda`, `publicacion`, `max_palabras`, `promedio_max`, `vocab_preferido`, `vocab_evitar`, `reglas_extra`, `cuenta`, `nombre`, `premisa`, `episodios`) to the canonical English schema.
+- Account ids are slugs (`^[a-z0-9][a-z0-9_-]{1,62}[a-z0-9]$`), unique, immutable after creation; underscores are preserved for legacy parity.
+- `account.yml` canonical fields: `id`, `label`, `seed`, `variant`, `personality?`, `voice`, `recipe` (`name`, `theme`, `retiming`, `stacking`), `band` (`style`, `gain_db`, `duck_db`, `sfx_db`, `sfx`), `publication?`, `status`.
+- Canonical `bible.yml` fields: `account`, `name`, `tone`, `treatment`, `max_words`, `average_max`, `preferred_vocab`, `avoided_vocab`, `forbidden_phrases`, `cta_patterns`, `numbers_require_data`, `require_number_source`, `extra_rules`, `notes`.
+- Canonical `series/*.yml` fields: `account`, `id`, `name`, `premise`, `episodes[]` (`id`, `title`, `angle?`, `status`, `script_path`, `package_path`, `suggested_style?`).
+- Legacy import maps the Spanish keys (`voz`, `personalidad`, `receta`, `banda`, `publicacion`, `max_palabras`, `promedio_max`, `vocab_preferido`, `vocab_evitado`, `frases_prohibidas`, `cta_patrones`, `datos_con_numero`, `exigir_origen_numeros`, `cuenta`, `nombre`, `premisa`, `episodios`, `angulo`, `guion_slug`, `estilo_sugerido`) to the canonical English schema.
 - Legacy import: `account import --legacy <payload>` reads `cuentas.yml`, `biblias/*.yml`, and `series/*.yml`, maps each account to `accounts/<id>/`, and validates the result. It never overwrites an existing id without `--force`.
 - Export/import: `account export <id> --out <file.zip>` produces a deterministic bundle (`account.yml`, `bible.yml`, `series/`, `theme/`, `assets/`, `manifest.json`); `account import <file.zip>` validates and writes it. `account export --all --out <file.zip>` bundles every account; `account import --all <file.zip>` imports them.
 - `cuentas.yml` is a **read-only legacy import source**, not the canonical store. A compatibility export (`account export --format legacy`) regenerates `cuentas.yml` + `biblias/` + `series/` for the legacy tools.
