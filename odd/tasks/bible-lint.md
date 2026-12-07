@@ -18,12 +18,13 @@ S6. No build runs on the recovery machine (see Engram `policy/no-installs-this-m
 
 | ID | Spec | Route | Status | Evidence |
 |---|---|---|---|---|
-| T1 | S1–S3 | inline | pending | `BibleLinter` port in `core/engine` |
-| T2 | S4 | inline | pending | Domain reports + `BibleLintService` over `AccountStore` |
-| T3 | S5 | inline | pending | `bible lint` CLI + README |
-| T4 | S1–S6 | inline | pending | Unit tests + golden integration; CI green |
+| T1 | S1–S3 | inline | completed | `BibleLinter` port in `core/engine` (commit `dc30001`) |
+| T2 | S4 | inline | completed | Domain reports + `BibleLintService` over `AccountStore` (commit `dc30001`) |
+| T3 | S5 | inline | completed | `bible lint` CLI + README (commit `dc30001`) |
+| T4 | S1–S6 | inline | completed | RED run `47734260138` (unresolved references, expected); GREEN run `47734459724` Ubuntu+Windows at `dc30001` |
 
 ## Log
 
 L1 (user, verbatim, 2026-12-07): "Si y luego sigue" — approves merging PR #3 (`script validate`) and continuing with the next Phase 1 unit. This document covers `bible lint` (T14); remaining Phase 1 items are `board`, `status`, `pipeline --dry-run`, `doctor` D1–D8, and `script lint` (T13).
 L2 (assistant): Read the legacy contract end to end: `scripts/biblia_estilo.py` `check_guion()` (9 checks), `scripts/matriz_lib.py` `normalizar()` (lowercase + NFD strip marks + `[^a-z0-9ñ%]+` collapse), and the golden `reportes/biblia_estilo.json` (6 scripts × 9 checks, all OK). The canonical `StyleBible` already carries every field the linter consumes via the legacy importer.
+L3 (assistant): Tests-first commit observed RED in CI run `47734260138` (unresolved `BibleCheck`/`BibleLinter`/`BibleLintService`). Implementation in `dc30001`; GREEN: CI run `47734459724`, `gradlew build` success on Ubuntu and Windows. The golden integration test imports the legacy fixtures (byte-identical to the recovered payload) into a temp workspace, lints the 6 official scripts, and reproduces the legacy report: 54/54 checks OK and the six `promedio_alto` averages 6.6/6.1/9.3/8.4/10.1/7.7. No local build was run on the recovery machine per `policy/no-installs-this-machine`.
