@@ -42,8 +42,9 @@ class QaAudioCommand : CliktCommand(name = "audio") {
             }
             for (finding in report.findings) {
                 echo("- [${finding.severity}] ${finding.rule}: ${finding.detail}")
-                if (finding.severity == "ACCEPTED" && !finding.note.isNullOrEmpty()) {
-                    echo("  - operator note: ${finding.note.take(200)}")
+                val note = finding.note
+                if (finding.severity == "ACCEPTED" && !note.isNullOrEmpty()) {
+                    echo("  - operator note: ${note.take(200)}")
                 }
             }
             if (gate) {
