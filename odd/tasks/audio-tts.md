@@ -17,12 +17,13 @@ S5. No build runs on the recovery machine (see Engram `policy/no-installs-this-m
 
 | ID | Spec | Route | Status | Evidence |
 |---|---|---|---|---|
-| T1 | S3, S4 | inline | pending | `AudioTtsService` + cache result reconstruction in `core/engine` |
-| T2 | S2 | inline | pending | `voice list/show/test` CLI |
-| T3 | S3 | inline | pending | `audio tts` CLI + README |
-| T4 | S1–S5 | inline | pending | Service tests (hit/miss/bypass); CI green; merge on green |
+| T1 | S3, S4 | inline | completed | `AudioTtsService` + cache result reconstruction in `core/engine` (commit `a314627`) |
+| T2 | S2 | inline | completed | `voice list/show/test` CLI (commit `a314627`) |
+| T3 | S3 | inline | completed | `audio tts` CLI + README (commit `a314627`) |
+| T4 | S1–S5 | inline | completed | RED run `47793588878`; GREEN run `47795700142` Ubuntu+Windows at `67160c5` (fix `67160c5`) |
 
 ## Log
 
 L1 (user, verbatim, 2026-12-07): "Continue" — continue Phase 2 under the standing instruction "Sigue, sin preguntarme las cosas que no sean tan problemáticas".
 L2 (assistant): Scoped from PLAN §10 (voice list/show/test; audio tts/asr/align/doctor/models/install/bench), §12.3 (MockProvider), §12.4 step 6 (result always carries provider/model/seed/sha256/durationS/metrics), and §12.5 (cache hit reuses without calling the provider). Real providers stay blocked on the external-binary decision, so this unit wires mock + cache end to end and exposes the voice catalog commands.
+L3 (assistant): Tests-first commit observed RED in CI run `47793588878` (unresolved `AudioTtsService`). Implementation in `a314627`; one compile fix followed in CI (`67160c5`, missing `options.required` import). GREEN: CI run `47795700142`, `gradlew build` success on Ubuntu and Windows. Service tests pin hit-without-provider-call (counting stub), `--no-cache` bypass, and tampered-entry re-synthesis; `AudioCache.getResult()` reconstructs provider/model/seed/sha256/duration from metadata after SHA verification. No local build was run per `policy/no-installs-this-machine`.
