@@ -10,6 +10,7 @@ dependencies {
     implementation(projects.core.domain)
     implementation(projects.core.accounts)
     implementation(projects.core.data)
+    implementation(libs.kaml)
 
     testImplementation(kotlin("test"))
     testImplementation(libs.junit.jupiter)

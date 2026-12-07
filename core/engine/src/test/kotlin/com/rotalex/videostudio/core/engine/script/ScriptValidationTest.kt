@@ -8,6 +8,7 @@ import java.nio.file.Path
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import org.junit.jupiter.api.Test
 
@@ -21,7 +22,7 @@ class ScriptValidationTest {
         assertTrue(result.ok)
         assertEquals(10, result.checks.size)
         assertTrue(result.checks.all { it.ok })
-        assertEquals(null, result.checks.firstOrNull { it.id == "cta" })
+        assertNull(result.checks.firstOrNull { it.id == "cta" })
     }
 
     @Test

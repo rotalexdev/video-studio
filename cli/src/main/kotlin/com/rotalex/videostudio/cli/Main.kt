@@ -22,6 +22,9 @@ fun main(args: Array<String>) {
         AccountImportCommand(),
         AccountCloneCommand(),
     )
+    val script = ScriptCommand().subcommands(
+        ScriptValidateCommand(),
+    )
     VideoStudioCommand().subcommands(
         VersionCommand(),
         InitCommand(),
@@ -29,6 +32,7 @@ fun main(args: Array<String>) {
         config,
         InspectCommand(),
         account,
+        script,
     ).main(args)
 }
 

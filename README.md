@@ -99,6 +99,23 @@ the canonical English store and never mutates the source:
 ./gradlew :cli:run --args="account import --legacy /path/to/fabrica-guiones --force"
 ```
 
+## Scripts
+
+Validate a script file against its style (temporal coverage, hook, duration,
+CTA, voice density, sentence length, hygiene, and b-roll):
+
+```bash
+./gradlew :cli:run --args="script validate <file.yaml>"
+./gradlew :cli:run --args="script validate <file.yaml> --gate"
+./gradlew :cli:run --args="script validate <file.yaml> --json"
+```
+
+Script files use the legacy shape (`estilo`, `cuenta`, `duracion`, `voz_wpm`,
+`beats[]` with `t_in`, `t_out`, `on_screen`, `voz`, `broll_cue`); the reader
+maps them to the canonical domain model without modifying the files. Missing
+or malformed files exit with code `5`; `--gate` exits with code `1` when any
+check fails.
+
 ## Modules
 
 | Module | Responsibility |
@@ -106,7 +123,7 @@ the canonical English store and never mutates the source:
 | `core/domain` | Serializable domain models and the `AccountStore` port |
 | `core/accounts` | File-backed account store, deterministic zip export/import |
 | `core/data` | Workspace detection and configuration |
-| `core/engine` | Pipeline engine boundary (Phase 0 placeholder) |
+| `core/engine` | Pipeline engine boundary and script validation |
 | `cli` | Clikt command-line application |
 
 ## Language policy
@@ -120,7 +137,7 @@ sources; the legacy importer maps them to the canonical English schema.
 ## Status
 
 - Phase 0: scaffold, account store, CLI, tests.
-- Phase 1: workspace `init`, legacy importer, canonical English YAML.
-- Next: script and audio stages, render pipeline, studio UI.
+- Phase 1: workspace `init`, legacy importer, canonical English YAML, `script validate`.
+- Next: remaining Phase 1 core commands, then audio and render stages, studio UI.
 
 See [PLAN.md](PLAN.md) for the complete roadmap and acceptance criteria.
