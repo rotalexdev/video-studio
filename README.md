@@ -208,6 +208,20 @@ mock TTS, and the verified audio cache) live in `core/engine`; real
 providers (z-ai, audio.cpp, OpenAI-compatible) land in later Phase 2 units.
 No model or binary is downloaded by these commands.
 
+Run package audio QA over `salidas/` manifests and per-beat WAVs (integrity,
+truncation, abrupt cuts, clipping; operator exceptions in
+`reportes/qa_audio_excepciones.yml` downgrade FAILs to ACCEPTED):
+
+```bash
+./gradlew :cli:run --args="qa audio --legacy /path/to/fabrica-guiones"
+./gradlew :cli:run --args="qa audio --legacy /path/to/fabrica-guiones --all --gate"
+./gradlew :cli:run --args="qa audio --legacy /path/to/fabrica-guiones --json"
+```
+
+Without `--legacy`, QA reads the workspace root. Stale packages (script hash
+mismatch) are skipped unless `--all` is given; `--gate` exits with code `1`
+when any FAIL finding exists.
+
 ## Modules
 
 | Module | Responsibility |
