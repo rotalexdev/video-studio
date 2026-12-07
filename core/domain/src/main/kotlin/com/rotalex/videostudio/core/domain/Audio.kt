@@ -120,7 +120,7 @@ data class TtsResult(
     val sha256: String,
     val durationS: Double,
     val metrics: Map<String, String> = emptyMap(),
-    val audio: ByteArray = emptyByteArray(),
+    val audio: ByteArray = ByteArray(0),
 )
 
 /**
