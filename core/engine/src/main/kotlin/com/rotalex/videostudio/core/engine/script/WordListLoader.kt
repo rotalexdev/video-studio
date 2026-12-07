@@ -58,6 +58,7 @@ class WordListLoader(
 
 @Serializable
 private data class WordListFile(
+    val version: Int? = null,
     @SerialName("categorias") val categories: Map<String, WordCategoryFile>,
     @SerialName("permitidas_por_cuenta") val whitelistByAccount: Map<String, List<String>> = emptyMap(),
 )
