@@ -23,7 +23,9 @@ class AudioCache(private val root: Path) {
 
     fun pathFor(key: String): Path = root.resolve(key.take(2)).resolve("$key.wav")
 
-    fun get(req: TtsRequest): ByteArray? {
+    fun get(req: TtsRequest): ByteArray? = getResult(req)?.audio
+
+    fun getResult(req: TtsRequest): TtsResult? {
         val key = key(req)
         val wavPath = pathFor(key)
         val metadataPath = metadataPathFor(key)
@@ -34,7 +36,19 @@ class AudioCache(private val root: Path) {
             return null
         }
         val bytes = Files.readAllBytes(wavPath)
-        return if (sha256Hex(bytes) == metadata.sha256) bytes else null
+        if (sha256Hex(bytes) != metadata.sha256) return null
+        return TtsResult(
+            provider = metadata.provider,
+            model = metadata.model,
+            seed = metadata.seed,
+            sha256 = metadata.sha256,
+            durationS = metadata.durationS,
+            metrics = mapOf(
+                "format" to metadata.format,
+                "sampleRate" to metadata.sampleRate.toString(),
+            ),
+            audio = bytes,
+        )
     }
 
     fun put(req: TtsRequest, result: TtsResult) {

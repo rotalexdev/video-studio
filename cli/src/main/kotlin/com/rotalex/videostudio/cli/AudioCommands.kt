@@ -4,8 +4,20 @@ import com.github.ajalt.clikt.core.CliktCommand
 import com.github.ajalt.clikt.core.ProgramResult
 import com.github.ajalt.clikt.parameters.options.flag
 import com.github.ajalt.clikt.parameters.options.option
+import com.github.ajalt.clikt.parameters.options.required
+import com.github.ajalt.clikt.parameters.types.double
+import com.github.ajalt.clikt.parameters.types.int
 import com.github.ajalt.clikt.parameters.types.path
+import com.rotalex.videostudio.core.data.Workspace
+import com.rotalex.videostudio.core.domain.TtsRequest
+import com.rotalex.videostudio.core.engine.audio.AudioCache
 import com.rotalex.videostudio.core.engine.audio.AudioCatalogLoader
+import com.rotalex.videostudio.core.engine.audio.AudioTtsService
+import com.rotalex.videostudio.core.engine.audio.MockProvider
+import com.rotalex.videostudio.core.engine.audio.VoiceProfileLoader
+import java.nio.file.Files
+import kotlinx.coroutines.runBlocking
+import kotlinx.serialization.Serializable
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 
@@ -44,6 +56,64 @@ class AudioModelsCommand : CliktCommand(name = "models") {
             val target = provider.binary ?: provider.baseUrl ?: provider.model ?: ""
             val targetSuffix = if (target.isEmpty()) "" else " $target"
             echo("${provider.id} (${provider.kind})$targetSuffix priority=${provider.priority}")
+        }
+    }
+}
+
+@Serializable
+private data class AudioTtsOutput(
+    val provider: String,
+    val model: String,
+    val seed: Int,
+    val sha256: String,
+    val durationS: Double,
+    val out: String,
+    val cacheHit: Boolean,
+)
+
+class AudioTtsCommand : CliktCommand(name = "tts") {
+    private val voice by option("--voice").required()
+    private val text by option("--text").required()
+    private val out by option("--out").path().required()
+    private val seed by option("--seed").int()
+    private val speed by option("--speed").double()
+    private val cacheDir by option("--cache-dir").path()
+    private val noCache by option("--no-cache").flag()
+    private val json by option("--json").flag()
+
+    override fun run() {
+        val voices = VoiceProfileLoader().loadBundled()
+        val profile = voices.firstOrNull { it.id == voice } ?: run {
+            echo("Unknown voice: $voice")
+            throw ProgramResult(5)
+        }
+        val request = TtsRequest(
+            text = text,
+            voice = profile,
+            speed = speed,
+            seed = seed,
+        )
+        val cacheRoot = cacheDir ?: Workspace.detect().root.resolve("cache").resolve("audio")
+        val service = AudioTtsService(MockProvider(voices), AudioCache(cacheRoot))
+        val outcome = runBlocking { service.synthesize(request, useCache = !noCache) }
+
+        out.parent?.let { Files.createDirectories(it) }
+        Files.write(out, outcome.result.audio)
+
+        val output = AudioTtsOutput(
+            provider = outcome.result.provider,
+            model = outcome.result.model,
+            seed = outcome.result.seed,
+            sha256 = outcome.result.sha256,
+            durationS = outcome.result.durationS,
+            out = out.toString(),
+            cacheHit = outcome.cacheHit,
+        )
+        if (json) {
+            echo(Json { prettyPrint = true; encodeDefaults = true }.encodeToString(output))
+        } else {
+            val cacheLabel = if (outcome.cacheHit) "hit" else "miss"
+            echo("wrote: $out (sha256 ${output.sha256} · ${output.durationS}s · cache $cacheLabel)")
         }
     }
 }
