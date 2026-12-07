@@ -1,10 +1,14 @@
 package com.rotalex.videostudio.cli
 
 import com.github.ajalt.clikt.core.CliktCommand
+import com.github.ajalt.clikt.core.ProgramResult
 import com.github.ajalt.clikt.parameters.options.flag
 import com.github.ajalt.clikt.parameters.options.option
+import com.github.ajalt.clikt.parameters.types.path
 import com.rotalex.videostudio.core.accounts.FileAccountStore
 import com.rotalex.videostudio.core.data.Workspace
+import com.rotalex.videostudio.core.domain.DoctorFinding
+import com.rotalex.videostudio.core.engine.doctor.ReferenceDoctor
 import java.nio.file.Files
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.encodeToString
@@ -21,12 +25,25 @@ data class DoctorReport(
     val accounts: Int,
     val accountsConfigured: Boolean,
     val checks: Map<String, String>,
+    val referenceFindings: List<DoctorFinding> = emptyList(),
+    val legacyScripts: Int = 0,
+    val legacyAccounts: Int = 0,
 )
 
 class DoctorCommand : CliktCommand(name = "doctor") {
     private val json by option("--json").flag()
+    private val gate by option("--gate").flag()
+    private val legacy by option("--legacy").path()
 
     override fun run() {
+        val referenceReport = legacy?.let { legacyPath ->
+            try {
+                ReferenceDoctor().check(legacyPath)
+            } catch (error: IllegalArgumentException) {
+                echo(error.message)
+                throw ProgramResult(5)
+            }
+        }
         val workspace = Workspace.detect()
         val accounts = FileAccountStore(workspace.root).list()
         val checks = linkedMapOf(
@@ -40,20 +57,36 @@ class DoctorCommand : CliktCommand(name = "doctor") {
             accounts = accounts.size,
             accountsConfigured = accounts.isNotEmpty(),
             checks = checks,
+            referenceFindings = referenceReport?.findings.orEmpty(),
+            legacyScripts = referenceReport?.scripts ?: 0,
+            legacyAccounts = referenceReport?.accounts ?: 0,
         )
 
         if (json) {
             echo(Json { prettyPrint = true; encodeDefaults = true }.encodeToString(report))
-            return
+        } else {
+            echo("video-studio ${report.version}")
+            echo("java: ${report.java} (${report.os}/${report.arch})")
+            echo("workspace: ${report.workspace}")
+            echo("accounts: ${report.accounts}")
+            report.checks.forEach { (key, value) -> echo("$key: $value") }
+            if (accounts.isEmpty()) {
+                echo("No accounts configured. Use `init`, `account add <id>`, `account import <file.zip>`, or `account import --legacy <path>`.")
+            }
+            if (referenceReport != null) {
+                if (referenceReport.findings.isEmpty()) {
+                    echo("Reference graph is consistent.")
+                } else {
+                    for (finding in referenceReport.findings) {
+                        echo("FAIL ${finding.rule} — ${finding.detail}")
+                    }
+                    echo("FAIL: ${referenceReport.findings.size} · WARN: 0")
+                }
+            }
         }
 
-        echo("video-studio ${report.version}")
-        echo("java: ${report.java} (${report.os}/${report.arch})")
-        echo("workspace: ${report.workspace}")
-        echo("accounts: ${report.accounts}")
-        report.checks.forEach { (key, value) -> echo("$key: $value") }
-        if (accounts.isEmpty()) {
-            echo("No accounts configured. Use `init`, `account add <id>`, `account import <file.zip>`, or `account import --legacy <path>`.")
+        if (gate && referenceReport != null && referenceReport.findings.isNotEmpty()) {
+            throw ProgramResult(1)
         }
     }
 }

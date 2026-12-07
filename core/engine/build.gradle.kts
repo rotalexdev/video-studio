@@ -13,6 +13,7 @@ dependencies {
     implementation(projects.core.data)
     implementation(libs.kaml)
     implementation(rootLibs.kotlinx.serialization.core)
+    implementation(rootLibs.kotlinx.serialization.json)
 
     testImplementation(kotlin("test"))
     testImplementation(libs.junit.jupiter)
