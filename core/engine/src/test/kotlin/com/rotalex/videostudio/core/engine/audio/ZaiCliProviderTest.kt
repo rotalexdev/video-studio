@@ -56,7 +56,7 @@ class ZaiCliProviderTest {
 
         val command = stub.commands.single()
         assertEquals(12, command.size)
-        assertEquals("/fake/z-ai", command[0])
+        assertEquals(Path.of("/fake/z-ai").toString(), command[0])
         assertEquals("tts", command[1])
         assertEquals("-i", command[2])
         assertEquals("Hola mundo", command[3])
