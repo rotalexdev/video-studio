@@ -1,0 +1,24 @@
+# biblia de estilo — riqueza_mental (T14)
+# Calibrada con los 6 guiones oficiales de la matriz (2026-11). Describe la voz
+# REAL; el linter marca drift. Patrones sin tildes (matching normalizado).
+cuenta: riqueza_mental
+nombre: riqueza
+tono: "aspiracional y conceptual: ideas elegantes sobre atención, tiempo y hábitos como capital. Nada de promesas de plata rápida."
+tratamiento: voseo
+max_palabras: 18          # la frase más larga real: 14 ("Aplicalo hoy: elegí una decisión que repetís...")
+promedio_max: 12          # real: ~10.5
+vocab_preferido: [atencion, redito, habito, concepto, regla, inverti, reinverti, tiempo, decision]
+vocab_evitado: [pobreza, culpa, lujo, cripto, forex, garantizado, rico, millonario, trading, apuesta]
+frases_prohibidas: [hola, bienvenid, que tal, en este video, hoy les traigo,
+                    no olvides, empecemos, obviamente, simplemente, basicamente,
+                    hazte rico, dinero facil, gana plata]
+cta_patrones: [segui, contame, reinverti, aplicalo, elegi, convertila]
+datos_con_numero: false
+exigir_origen_numeros: true   # todo número lleva origen: "en nuestra encuesta del canal", "según..."
+notas: |
+  Es la única cuenta con datos numéricos propios: la regla es que el número
+  siempre declara su origen (encuesta del canal) o cita fuente externa
+  (el verificador de datos, T12, se encarga de la fuente web).
+  El CTA cierra en modo serie ("seguí la cuenta: un concepto por día") y a
+  veces abre conversación ("contame en los comentarios").
+  Prohibido el registro vendedor: nada de promesas de retorno garantizado.

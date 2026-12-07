@@ -1,0 +1,22 @@
+# biblia de estilo — estoico_diario (T14)
+# Calibrada con los 6 guiones oficiales de la matriz (2026-11). Describe la voz
+# REAL; el linter marca drift. Patrones sin tildes (matching normalizado).
+cuenta: estoico_diario
+nombre: estoico
+tono: "calmo y reflexivo: promesa alcanzable, pasos concretos, cierre que deja imagen. Nada de urgencia agresiva."
+tratamiento: voseo
+max_palabras: 18          # la frase más larga real: 13 ("La versión que hacés incluso en tu peor día...")
+promedio_max: 12          # real: ~9.5
+vocab_preferido: [rutina, minimo, cadena, regla, dia, constancia, bitacora, orden, hora]
+vocab_evitado: [extremo, grind, milagro, hack, atajo, transformacion, guerrero, titan]
+frases_prohibidas: [hola, bienvenid, que tal, en este video, hoy les traigo,
+                    no olvides, empecemos, obviamente, simplemente, basicamente,
+                    dejalo todo, sin excusas]
+cta_patrones: [arranca, mira, fija, marca, segui, proba, anota, escribi]
+datos_con_numero: false
+exigir_origen_numeros: false
+notas: |
+  Cada guion ancla una imagen concreta y cotidiana (el café, la cadena de marcas,
+  la bitácora del piloto): la abstracción siempre aterriza en un objeto.
+  El CTA es suave y de serie: "una pieza por día", "arrancá la semana dos".
+  La emoción que persigue es alivio y orden, no adrenalina.

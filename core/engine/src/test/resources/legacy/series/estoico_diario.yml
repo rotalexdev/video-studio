@@ -1,0 +1,24 @@
+# fabrica-guiones/series/estoico_diario.yml — serie por cuenta (T16).
+# Estado derivado del disco por series_plan (brief → guion → paquete →
+# publicado); guion_slug se completa a mano al entrar el guion a guiones/.
+
+cuenta: estoico_diario
+id: diario-estoico
+nombre: "Diario estoico"
+premisa: >-
+  Una práctica operable por episodio, sin teología: qué hizo un estoico,
+  por qué funciona y cómo se aplica hoy en tres pasos. El hilo conductor:
+  la calma es una habilidad entrenable, no un temperamento.
+episodios:
+  - n: 1
+    tema: "Rutina mínima en 7 días"
+    angulo: "La práctica fundacional de la serie: siete días, un gesto por día."
+    guion_slug: method-steps-diario
+  - n: 2
+    tema: "El piloto que repasa la falla"
+    angulo: "La revisión posterior al error como práctica diaria; arco de historia, no lección seca."
+    guion_slug: story-turn-diario
+  - n: 3
+    tema: "El diario de la noche"
+    angulo: "Cerrar el día por escrito antes de dormir; tres preguntas, cinco minutos. Misma estructura de pasos del EP1."
+    estilo_sugerido: method-steps
