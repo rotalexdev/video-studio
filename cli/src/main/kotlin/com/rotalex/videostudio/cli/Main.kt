@@ -31,6 +31,9 @@ fun main(args: Array<String>) {
     )
     val board = BoardCommand()
     val status = StatusCommand()
+    val audio = AudioCommand().subcommands(
+        AudioModelsCommand(),
+    )
     val pipeline = PipelineCommand().subcommands(
         PipelinePreRenderCommand(),
         PipelineDailyCommand(),
@@ -49,6 +52,7 @@ fun main(args: Array<String>) {
         board,
         status,
         pipeline,
+        audio,
     ).main(args)
 }
 
