@@ -24,6 +24,7 @@ fun main(args: Array<String>) {
     )
     val script = ScriptCommand().subcommands(
         ScriptValidateCommand(),
+        ScriptLintCommand(),
     )
     val bible = BibleCommand().subcommands(
         BibleLintCommand(),

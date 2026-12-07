@@ -3,7 +3,6 @@ package com.rotalex.videostudio.core.engine.script
 import com.rotalex.videostudio.core.domain.BibleCheck
 import com.rotalex.videostudio.core.domain.Script
 import com.rotalex.videostudio.core.domain.StyleBible
-import java.text.Normalizer
 import java.util.Locale
 
 /**
@@ -24,7 +23,7 @@ class BibleLinter {
         val checks = mutableListOf<BibleCheck>()
 
         val first = beats.first()
-        val hookNormalized = normalize("${first.voice} ${first.onText}")
+        val hookNormalized = normalizeLegacyText("${first.voice} ${first.onText}")
         val greeting = SALUDOS.firstOrNull { greeting ->
             hookNormalized.startsWith(greeting) || " $greeting " in " $hookNormalized "
         }
@@ -40,21 +39,21 @@ class BibleLinter {
 
         val samples = mutableListOf<TextSample>()
         if (script.topic.isNotEmpty()) {
-            samples += TextSample(beatId = "-", field = "topic", normalized = normalize(script.topic))
+            samples += TextSample(beatId = "-", field = "topic", normalized = normalizeLegacyText(script.topic))
         }
         for (beat in beats) {
             val beatId = beat.id.ifEmpty { "-" }
             if (beat.voice.isNotEmpty()) {
-                samples += TextSample(beatId = beatId, field = "voice", normalized = normalize(beat.voice))
+                samples += TextSample(beatId = beatId, field = "voice", normalized = normalizeLegacyText(beat.voice))
             }
             if (beat.onText.isNotEmpty()) {
-                samples += TextSample(beatId = beatId, field = "on_text", normalized = normalize(beat.onText))
+                samples += TextSample(beatId = beatId, field = "on_text", normalized = normalizeLegacyText(beat.onText))
             }
         }
 
         val forbiddenHits = mutableListOf<String>()
         for (sample in samples) {
-            for (pattern in bible.forbiddenPhrases.map { normalize(it) }) {
+            for (pattern in bible.forbiddenPhrases.map { normalizeLegacyText(it) }) {
                 if (boundaryMatches(pattern, sample.normalized)) {
                     forbiddenHits += "\"$pattern\" in ${sample.beatId}/${sample.field}"
                 }
@@ -69,7 +68,7 @@ class BibleLinter {
         val avoidedHits = mutableListOf<String>()
         for (sample in samples) {
             for (word in bible.avoidedVocab) {
-                if (boundaryMatches(normalize(word), sample.normalized)) {
+                if (boundaryMatches(normalizeLegacyText(word), sample.normalized)) {
                     avoidedHits += "\"$word\" in ${sample.beatId}/${sample.field}"
                 }
             }
@@ -122,8 +121,8 @@ class BibleLinter {
         )
 
         val last = beats.last()
-        val ctaNormalized = normalize("${last.voice} ${last.onText}")
-        val ctaPatterns = bible.ctaPatterns.map { normalize(it) }
+        val ctaNormalized = normalizeLegacyText("${last.voice} ${last.onText}")
+        val ctaPatterns = bible.ctaPatterns.map { normalizeLegacyText(it) }
         val usedPatterns = ctaPatterns.filter { boundaryMatches(it, ctaNormalized) }
         val lastIsCta = "cta" in last.id.lowercase(Locale.ROOT) || "cta" in last.role.lowercase(Locale.ROOT)
         if (lastIsCta && ctaPatterns.isNotEmpty()) {
@@ -147,7 +146,7 @@ class BibleLinter {
         if (bible.numbersRequireData) {
             val withoutNumber = beats
                 .filter { DATO_ROLE.containsMatchIn(it.role.lowercase(Locale.ROOT)) }
-                .filter { !hasNumber(normalize("${it.voice} ${it.onText}")) }
+                .filter { !hasNumber(normalizeLegacyText("${it.voice} ${it.onText}")) }
                 .map { it.id }
             checks += BibleCheck(
                 check = "dato_sin_numero",
@@ -161,7 +160,7 @@ class BibleLinter {
         if (bible.requireNumberSource) {
             val withoutSource = beats
                 .filter { beat ->
-                    val normalized = normalize("${beat.voice} ${beat.onText}")
+                    val normalized = normalizeLegacyText("${beat.voice} ${beat.onText}")
                     isClaim(normalized) && ORIGEN.none { origin -> origin in normalized }
                 }
                 .map { it.id }
@@ -182,15 +181,6 @@ class BibleLinter {
         val field: String,
         val normalized: String,
     )
-
-    private fun normalize(text: String): String {
-        val decomposed = Normalizer.normalize(text.lowercase(Locale.ROOT), Normalizer.Form.NFD)
-        val withoutMarks = decomposed.filter { Character.getType(it) != Character.NON_SPACING_MARK.toInt() }
-        return withoutMarks
-            .replace(NON_WORD, " ")
-            .replace(WHITESPACE, " ")
-            .trim()
-    }
 
     private fun boundaryMatches(pattern: String, text: String): Boolean {
         if (pattern.isEmpty()) return false
@@ -285,7 +275,6 @@ class BibleLinter {
             "\\b(duplica|triplica|cuadruplica)\\b",
         )
         val DATO_ROLE = Regex("\\bdato")
-        val NON_WORD = Regex("[^a-z0-9ñ%]+")
         val WHITESPACE = Regex("\\s+")
         val SENTENCE_SPLIT = Regex("[.!?:]+")
     }
