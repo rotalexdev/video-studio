@@ -43,6 +43,9 @@ fun main(args: Array<String>) {
     val render = RenderCommand().subcommands(
         RenderPlanCommand(),
     )
+    val captions = CaptionsCommand().subcommands(
+        CaptionsBuildCommand(),
+    )
     val voice = VoiceCommand().subcommands(
         VoiceListCommand(),
         VoiceShowCommand(),
@@ -73,6 +76,7 @@ fun main(args: Array<String>) {
         qa,
         voice,
         render,
+        captions,
     ).main(args)
 }
 

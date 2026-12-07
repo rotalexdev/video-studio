@@ -301,6 +301,14 @@ Beat boundaries are cumulative (`round(t_out * 30)`), the last beat absorbs
 rounding, and chunk size must stay within 60–240 frames. Missing or
 malformed scripts and out-of-range chunk sizes exit with code `5`.
 
+Build the legacy caption artifacts from a script's planned windows
+(word-karaoke `captions.srt`/`captions.ass` plus per-beat
+`subs-beats.srt`/`subs-beats.vtt`):
+
+```bash
+./gradlew :cli:run --args="captions build <script.yaml> --out-dir <dir>"
+```
+
 ## Modules
 
 | Module | Responsibility |
