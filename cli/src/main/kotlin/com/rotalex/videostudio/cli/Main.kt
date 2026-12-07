@@ -31,6 +31,12 @@ fun main(args: Array<String>) {
     )
     val board = BoardCommand()
     val status = StatusCommand()
+    val pipeline = PipelineCommand().subcommands(
+        PipelinePreRenderCommand(),
+        PipelineDailyCommand(),
+        PipelineWeeklyCommand(),
+        PipelineAllCommand(),
+    )
     VideoStudioCommand().subcommands(
         VersionCommand(),
         InitCommand(),
@@ -42,6 +48,7 @@ fun main(args: Array<String>) {
         bible,
         board,
         status,
+        pipeline,
     ).main(args)
 }
 
