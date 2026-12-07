@@ -116,6 +116,19 @@ maps them to the canonical domain model without modifying the files. Missing
 or malformed files exit with code `5`; `--gate` exits with code `1` when any
 check fails.
 
+Lint scripts against the bibles of their accounts in the workspace store:
+
+```bash
+./gradlew :cli:run --args="bible lint <scripts-dir-or-file>"
+./gradlew :cli:run --args="bible lint <scripts-dir> --account <id> --gate"
+./gradlew :cli:run --args="bible lint <scripts-dir> --json"
+```
+
+`bible lint` runs the nine legacy bible checks per script (greeting hook,
+forbidden phrases, avoided vocabulary, treatment, sentence length and
+average, CTA pattern, numbered data beats, and number sources). A script
+whose account is not in the store reports a single failing `account` check.
+
 ## Modules
 
 | Module | Responsibility |
