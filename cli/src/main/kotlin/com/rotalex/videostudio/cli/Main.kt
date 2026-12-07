@@ -36,6 +36,7 @@ fun main(args: Array<String>) {
         AudioTtsCommand(),
         AudioDoctorCommand(),
         AudioInstallCommand(),
+        AudioAsrCommand(),
     )
     val voice = VoiceCommand().subcommands(
         VoiceListCommand(),

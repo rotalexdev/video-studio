@@ -237,10 +237,21 @@ with `--spec` every listed file is SHA-256 verified after install):
 ./gradlew :cli:run --args="audio install <package-id> --models-root models --spec spec.json --json"
 ```
 
+Transcribe a WAV through any ASR-capable provider (`zai`, `audiocpp`,
+`audiocpp-server`, `openai`):
+
+```bash
+./gradlew :cli:run --args="audio asr speech.wav --provider zai"
+./gradlew :cli:run --args="audio asr speech.wav --provider openai --model whisper-1 --json"
+```
+
+Missing input or provider configuration exits with code `5`; a provider
+failure exits with code `1`.
+
 The audio foundations (ports, catalog, legacy voice profiles, deterministic
-mock TTS, and the verified audio cache) live in `core/engine`; real
-providers (z-ai, audio.cpp, OpenAI-compatible) land in later Phase 2 units.
-No model or binary is downloaded by these commands.
+mock TTS, and the verified audio cache) live in `core/engine`. No model or
+binary is downloaded by these commands except `audio install`, which runs
+the configured model manager.
 
 Run package audio QA over `salidas/` manifests and per-beat WAVs (integrity,
 truncation, abrupt cuts, clipping; operator exceptions in

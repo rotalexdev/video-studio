@@ -14,18 +14,16 @@ import com.rotalex.videostudio.core.domain.HardwareProfile
 import com.rotalex.videostudio.core.domain.TtsRequest
 import com.rotalex.videostudio.core.engine.audio.AudioCache
 import com.rotalex.videostudio.core.engine.audio.AudioCatalogLoader
-import com.rotalex.videostudio.core.engine.audio.AudioCppCliProvider
-import com.rotalex.videostudio.core.engine.audio.AudioCppServerProvider
 import com.rotalex.videostudio.core.engine.audio.AudioTtsService
+import com.rotalex.videostudio.core.engine.audio.AudioProviderConfig
+import com.rotalex.videostudio.core.engine.audio.AudioProviderFactory
+import com.rotalex.videostudio.core.domain.AsrRequest
 import com.rotalex.videostudio.core.engine.audio.BinaryLocator
-import com.rotalex.videostudio.core.engine.audio.OpenAiCompatibleProvider
 import com.rotalex.videostudio.core.engine.audio.HardwareProbe
 import com.rotalex.videostudio.core.domain.ModelInstallSpec
 import com.rotalex.videostudio.core.engine.audio.MockProvider
 import com.rotalex.videostudio.core.engine.audio.ModelInstaller
-import com.rotalex.videostudio.core.engine.audio.TtsPort
 import com.rotalex.videostudio.core.engine.audio.VoiceProfileLoader
-import com.rotalex.videostudio.core.engine.audio.ZaiCliProvider
 import java.nio.file.Files
 import java.nio.file.Path
 import kotlinx.coroutines.runBlocking
@@ -109,72 +107,20 @@ class AudioTtsCommand : CliktCommand(name = "tts") {
             throw ProgramResult(5)
         }
         val providerName = provider ?: "mock"
-        val ttsProvider: TtsPort = when (providerName) {
-            "mock" -> MockProvider(voices)
-            "zai" -> {
-                val binary = BinaryLocator.locate(
-                    "z-ai",
-                    configuredPath = System.getenv("ZAI_BIN")
-                        ?.takeIf { it.isNotBlank() }
-                        ?.let { Path.of(it) },
-                )
-                if (binary == null) {
-                    echo("z-ai binary not found on PATH or ZAI_BIN")
-                    throw ProgramResult(5)
-                }
-                ZaiCliProvider(binary = binary)
-            }
-            "audiocpp" -> {
-                val familyValue = family
-                val modelPathValue = modelPath
-                if (familyValue == null || modelPathValue == null) {
-                    echo("--family and --model-path are required for audiocpp")
-                    throw ProgramResult(5)
-                }
-                val binary = BinaryLocator.locate(
-                    "audiocpp_cli",
-                    configuredPath = System.getenv("AUDIOCPP_CLI")
-                        ?.takeIf { it.isNotBlank() }
-                        ?.let { Path.of(it) },
-                )
-                if (binary == null) {
-                    echo("audiocpp_cli binary not found on PATH or AUDIOCPP_CLI")
-                    throw ProgramResult(5)
-                }
-                AudioCppCliProvider(
-                    family = familyValue,
-                    modelPath = modelPathValue,
-                    binary = binary,
-                    backend = backend ?: "cpu",
-                    threads = threads,
-                )
-            }
-            "audiocpp-server" -> {
-                val modelId = model
-                if (modelId == null) {
-                    echo("--model is required for audiocpp-server")
-                    throw ProgramResult(5)
-                }
-                AudioCppServerProvider(
-                    baseUrl = baseUrl ?: "http://127.0.0.1:8080",
-                    modelId = modelId,
-                )
-            }
-            "openai" -> {
-                val resolvedBaseUrl = baseUrl
-                    ?: System.getenv("OPENAI_BASE_URL")
-                    ?: "https://api.openai.com/v1"
-                val keyEnv = apiKeyEnv ?: "OPENAI_API_KEY"
-                OpenAiCompatibleProvider(
-                    baseUrl = resolvedBaseUrl,
-                    apiKey = System.getenv(keyEnv),
-                    defaultModel = model,
-                )
-            }
-            else -> {
-                echo("Unknown provider: $providerName (expected mock, zai, audiocpp, audiocpp-server, or openai)")
-                throw ProgramResult(5)
-            }
+        val providerConfig = AudioProviderConfig(
+            family = family,
+            modelPath = modelPath,
+            backend = backend ?: "cpu",
+            threads = threads,
+            baseUrl = baseUrl,
+            model = model,
+            apiKey = System.getenv(apiKeyEnv ?: "OPENAI_API_KEY"),
+        )
+        val ttsProvider = try {
+            AudioProviderFactory(voices).createTts(providerName, providerConfig)
+        } catch (error: IllegalArgumentException) {
+            echo(error.message)
+            throw ProgramResult(5)
         }
         val request = TtsRequest(
             text = text,
@@ -323,6 +269,62 @@ class AudioInstallCommand : CliktCommand(name = "install") {
                 "installed: ${outcome.packageId} -> ${outcome.modelsRoot} " +
                     "(${outcome.verifiedFiles} files verified, ${outcome.files.size} files)",
             )
+        }
+    }
+}
+
+class AudioAsrCommand : CliktCommand(name = "asr") {
+    private val input by argument("input").path()
+    private val provider by option("--provider").required()
+    private val family by option("--family")
+    private val modelPath by option("--model-path").path()
+    private val backend by option("--backend")
+    private val threads by option("--threads").int()
+    private val baseUrl by option("--base-url")
+    private val model by option("--model")
+    private val apiKeyEnv by option("--api-key-env")
+    private val language by option("--language")
+    private val json by option("--json").flag()
+
+    override fun run() {
+        if (!Files.isRegularFile(input)) {
+            echo("Input file not found: $input")
+            throw ProgramResult(5)
+        }
+        val config = AudioProviderConfig(
+            family = family,
+            modelPath = modelPath,
+            backend = backend ?: "cpu",
+            threads = threads,
+            baseUrl = baseUrl,
+            model = model,
+            apiKey = System.getenv(apiKeyEnv ?: "OPENAI_API_KEY"),
+        )
+        val asrProvider = try {
+            AudioProviderFactory().createAsr(provider, config)
+        } catch (error: IllegalArgumentException) {
+            echo(error.message)
+            throw ProgramResult(5)
+        }
+        val result = try {
+            runBlocking {
+                asrProvider.transcribe(
+                    AsrRequest(
+                        audio = Files.readAllBytes(input),
+                        language = language ?: "es",
+                        model = model,
+                    ),
+                )
+            }
+        } catch (error: IllegalStateException) {
+            echo(error.message)
+            throw ProgramResult(1)
+        }
+
+        if (json) {
+            echo(Json { prettyPrint = true; encodeDefaults = true }.encodeToString(result))
+        } else {
+            echo(result.text)
         }
     }
 }
