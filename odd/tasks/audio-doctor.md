@@ -18,12 +18,13 @@ S6. No build runs on the recovery machine (see Engram `policy/no-installs-this-m
 
 | ID | Spec | Route | Status | Evidence |
 |---|---|---|---|---|
-| T1 | S2, S4 | inline | pending | `HardwareProbe` + `BinaryLocator` (+ audiocpp device listing) |
-| T2 | S3 | inline | pending | `DevicePlanner` pure rules |
-| T3 | S5 | inline | pending | `audio doctor` CLI + README |
-| T4 | S1–S6 | inline | pending | Unit tests; CI green; merge on green |
+| T1 | S2, S4 | inline | completed | `HardwareProbe` + `BinaryLocator` + tolerante audiocpp listing (commit `27cab78`) |
+| T2 | S3 | inline | completed | `DevicePlanner` pure rules (commit `27cab78`) |
+| T3 | S5 | inline | completed | `audio doctor` CLI + README (commit `27cab78`) |
+| T4 | S1–S6 | inline | completed | RED run `47799236145`; GREEN run `47800044143` Ubuntu+Windows at `27cab78` |
 
 ## Log
 
 L1 (user, verbatim, 2026-12-07): "Hazlo, seguí y no pares a menos que sea necesario" — execute Phase 2 continuation without stopping for non-problematic decisions.
 L2 (assistant): Scoped from PLAN §12.2 (HardwareProbe via `audiocpp_cli --list-devices --json` + MXBean RAM/CPU; DevicePlanner respects `minRamGb`/`minVramGb` and explains `DevicePlan.reason`) and §8 (`HardwareProfile`, `DevicePlan` fields). Also captured the exact legacy z-ai invocation for the next unit from `scripts/colabfarm/calibrate.mjs`: `z-ai tts -i <text> -o <wav> -v <voice> -s <speed> -f wav`.
+L3 (assistant): Tests-first commit observed RED in CI run `47799236145` (unresolved `DevicePlanner`/`HardwareProbe`/`BinaryLocator`). Implementation in `27cab78`; GREEN: CI run `47800044143`, `gradlew build` success on Ubuntu and Windows. Planner rules are pure and pinned by tests (GPU choice, `best` expansion, spec order, insufficient-RAM CPU fallback, no-GPU CPU); the probe tolerates missing/failing audiocpp binaries (empty device list, never a crash) and `audio doctor` reports provider presence from the catalog without ever executing a provider binary. No local build was run per `policy/no-installs-this-machine`.
