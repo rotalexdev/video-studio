@@ -4,6 +4,7 @@ import com.rotalex.videostudio.core.domain.Beat
 import com.rotalex.videostudio.core.domain.FrameIndex
 import com.rotalex.videostudio.core.domain.Script
 import com.rotalex.videostudio.core.domain.TtsRequest
+import com.rotalex.videostudio.core.engine.audio.BinaryLocator
 import com.rotalex.videostudio.core.engine.audio.MockProvider
 import com.rotalex.videostudio.core.engine.audio.VoiceProfileLoader
 import java.nio.file.Files
@@ -79,11 +80,17 @@ class RealRenderAcceptanceTest {
             ?: toolsBin.takeIf { Files.isExecutable(it) }
         assumeTrue(located != null, "FAST_COMPOSE_BIN not set to an executable — real acceptance skipped")
         assumeTrue(
-            FfmpegEncoder.locateDefaultBinary() != null,
+            BinaryLocator.locate(
+                "ffmpeg",
+                configuredPath = System.getenv("FFMPEG_BIN")?.let { Path.of(it) },
+            ) != null,
             "ffmpeg not found (PATH or FFMPEG_BIN) — real acceptance skipped",
         )
         assumeTrue(
-            RenderQa.locateDefaultBinary("ffprobe", "FFPROBE_BIN") != null,
+            BinaryLocator.locate(
+                "ffprobe",
+                configuredPath = System.getenv("FFPROBE_BIN")?.let { Path.of(it) },
+            ) != null,
             "ffprobe not found (PATH or FFPROBE_BIN) — real acceptance skipped",
         )
     }

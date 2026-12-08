@@ -42,7 +42,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: tools/fast-compose
-          key: fast-compose-0.3.0-linux-x64-ed1ddfec55f7531a1c52c5e2a5155f2e26b8aeb38597949d95557f42b6561db2
+          key: fast-compose-0.3.0-linux-x64-ed1ddfec55f7531a1c52c5e2a5155f2e26b8aeb38597949d95557f42b6561db2-v2
       - name: Download fast-compose 0.3.0 (sha256 pinned)
         if: steps.cache-fast-compose.outputs.cache-hit != 'true'
         run: |
@@ -54,8 +54,9 @@ jobs:
           unzip -q "$ZIP" -d /tmp/fast-compose-extract
           BIN_DIR="$(find /tmp/fast-compose-extract -type d -name bin | head -n 1)"
           test -n "$BIN_DIR"
-          mkdir -p tools/fast-compose/bin
-          cp -a "$BIN_DIR/." tools/fast-compose/bin/
+          APP_DIR="$(dirname "$BIN_DIR")"
+          mkdir -p tools/fast-compose
+          cp -a "$APP_DIR/." tools/fast-compose/
           chmod +x tools/fast-compose/bin/fast-compose
       - name: Verify fast-compose, ffmpeg and ffprobe
         run: |
