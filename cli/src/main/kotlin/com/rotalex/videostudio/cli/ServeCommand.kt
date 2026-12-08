@@ -8,6 +8,7 @@ import com.github.ajalt.clikt.parameters.types.int
 import com.rotalex.videostudio.core.data.Workspace
 import com.rotalex.videostudio.studio.server.StudioServer
 import com.rotalex.videostudio.studio.server.generateStudioToken
+import java.nio.file.Files
 
 /**
  * `serve [--port] [--token] [--public]` — starts the studio server
@@ -30,11 +31,32 @@ class ServeCommand : CliktCommand(name = "serve") {
         if (generated) {
             echo("studio token: $resolvedToken")
         }
+        val assetsDir = findWebAssets(Workspace.detect().root)
+        if (assetsDir != null) {
+            echo("studio web: $assetsDir")
+        }
         StudioServer(
             projectsDir = projectsDir,
             port = port,
             host = host,
             authToken = resolvedToken,
+            assetsDir = assetsDir,
         ).start()
+    }
+}
+
+/**
+ * Locates the built web shell distribution (`index.html` under
+ * `studio/web/build/dist`) when present; null in API-only mode.
+ */
+private fun findWebAssets(workspaceRoot: java.nio.file.Path): java.nio.file.Path? {
+    val dist = workspaceRoot.resolve("studio/web/build/dist")
+    if (!Files.isDirectory(dist)) return null
+    return Files.walk(dist).use { stream ->
+        stream
+            .filter { Files.isRegularFile(it) && it.fileName.toString() == "index.html" }
+            .findFirst()
+            .orElse(null)
+            ?.parent
     }
 }
