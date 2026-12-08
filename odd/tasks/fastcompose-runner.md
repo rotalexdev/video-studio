@@ -17,11 +17,12 @@ S5. No build runs on the recovery machine (see Engram `policy/no-installs-this-m
 
 | ID | Task | Route | Status | Evidence |
 |---|---|---|---|---|
-| T1 | S1–S3 | inline | pending | `FastComposeRunner` + result types |
-| T2 | S4 | inline | pending | `FrameAssembler` + `frames/index.json` |
-| T3 | S1–S5 | inline | pending | Stub-runner/assembler tests; CI green; merge on green |
+| T1 | S1–S3 | inline | completed | `FastComposeRunner` + result types (commit `4b46a87`) |
+| T2 | S4 | inline | completed | `FrameAssembler` + `frames/index.json` (commit `4b46a87`) |
+| T3 | S1–S5 | inline | completed | RED run `47950514568`; GREEN run `47951740838` Ubuntu+Windows at `e49280d` (fixes `e09900a`, `e49280d`) |
 
 ## Log
 
 L1 (user, verbatim, 2026-12-07): "sigue" — continue Phase 3 under the standing instruction "Hazlo, seguí y no pares a menos que sea necesario".
 L2 (assistant): Scoped from PLAN §13.5–13.6 verbatim. The runner reuses the injectable `CommandRunner` from the audio providers, so the exact argv, retries, log file, and PNG validation are pinned by a stub runner that writes synthetic PNGs — the real binary is neither installed nor executed on this machine. Assembler validation (count, duplicates) runs before any output is written, per §13.6 "fails with diagnostics".
+L3 (assistant): Tests-first commit observed RED in CI run `47950514568` (unresolved `FastComposeRunner`). Implementation in `4b46a87`; two fixes followed in CI (`e09900a` stub inner class + missing import in tests, `e49280d` binary resolution falls through env → PATH → tools instead of returning null for a non-executable env path). GREEN: CI run `47951740838`, `gradlew build` success on Ubuntu and Windows. Stub tests pin the exact render argv, retry bound, log file, JSON/count/dimension validation, resolution order, and assembler rename/index/duplicate behavior. No local build was run per `policy/no-installs-this-machine`.
