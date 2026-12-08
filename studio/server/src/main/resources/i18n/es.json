@@ -1,0 +1,13 @@
+{
+  "title": "Video Studio",
+  "projects": "Proyectos",
+  "emptyProjects": "Todavía no hay proyectos. Creá tu primer proyecto para empezar.",
+  "createProject": "Nuevo proyecto",
+  "loading": "Cargando…",
+  "tokenLabel": "Token de acceso",
+  "tokenSave": "Guardar token",
+  "tokenRequired": "Ingresá tu token del estudio para cargar los proyectos.",
+  "unauthorized": "Token rechazado. Revisalo e intentá de nuevo.",
+  "loadFailed": "No se pudieron cargar los proyectos.",
+  "language": "Idioma"
+}

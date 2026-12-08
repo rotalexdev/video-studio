@@ -11,6 +11,7 @@ import io.ktor.http.ContentType
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.contentType
 import io.ktor.server.testing.testApplication
+import java.nio.file.Files
 import java.nio.file.Path
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -101,6 +102,59 @@ class StudioServerTest {
         assertEquals(64, first.length)
         assertTrue(first.all { it in '0'..'9' || it in 'a'..'f' })
         assertTrue(first != second)
+    }
+
+    @Test
+    fun `serves shell and assets from the web distribution dir`() = testApplication {
+        val assets = temp.resolve("dist")
+        Files.createDirectories(assets)
+        Files.writeString(assets.resolve("index.html"), "<html>shell-marker</html>")
+        Files.writeString(assets.resolve("app.js"), "console.log(1)")
+        Files.writeString(temp.resolve("secret.txt"), "secret-marker")
+        application {
+            registerStudioRoutes(ProjectStore(temp.resolve("projects")), assetsDir = assets)
+        }
+
+        val home = client.get("/")
+        assertEquals(HttpStatusCode.OK, home.status)
+        assertTrue(home.bodyAsText().contains("shell-marker"))
+
+        val js = client.get("/assets/app.js")
+        assertEquals(HttpStatusCode.OK, js.status)
+        assertTrue(js.bodyAsText().contains("console.log"))
+
+        val traversal = client.get("/assets/../secret.txt")
+        assertEquals(HttpStatusCode.NotFound, traversal.status)
+        assertTrue(!traversal.bodyAsText().contains("secret-marker"))
+    }
+
+    @Test
+    fun `serves i18n resources and rejects unknown languages`() = testApplication {
+        application {
+            registerStudioRoutes(ProjectStore(temp.resolve("projects")))
+        }
+
+        val es = client.get("/assets/i18n/es.json")
+        assertEquals(HttpStatusCode.OK, es.status)
+        assertTrue(es.bodyAsText().contains("Proyectos"))
+
+        val en = client.get("/assets/i18n/en.json")
+        assertEquals(HttpStatusCode.OK, en.status)
+        assertTrue(en.bodyAsText().contains("Projects"))
+
+        assertEquals(HttpStatusCode.NotFound, client.get("/assets/i18n/fr.json").status)
+    }
+
+    @Test
+    fun `shell missing answers JSON 404`() = testApplication {
+        application {
+            registerStudioRoutes(
+                ProjectStore(temp.resolve("projects")),
+                assetsDir = temp.resolve("no-dist"),
+            )
+        }
+
+        assertEquals(HttpStatusCode.NotFound, client.get("/").status)
     }
 
     @Test
