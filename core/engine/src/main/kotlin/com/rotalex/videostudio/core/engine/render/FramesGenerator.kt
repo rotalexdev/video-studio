@@ -41,6 +41,7 @@ class FramesGenerator {
         return buildString {
             appendLine("package com.rotalex.videostudio.render.generated")
             appendLine()
+            appendLine("import androidx.compose.runtime.Composable")
             appendLine("import androidx.compose.ui.tooling.preview.Preview")
             appendLine("import androidx.compose.ui.tooling.preview.PreviewParameter")
             appendLine("import androidx.compose.ui.tooling.preview.PreviewParameterProvider")
@@ -71,6 +72,7 @@ class FramesGenerator {
             appendLine("}")
             appendLine()
             appendLine("@Preview(widthDp = 270, heightDp = 480, showBackground = true)")
+            appendLine("@Composable")
             appendLine("private fun ChunkPreview(@PreviewParameter(ChunkFramesProvider::class) frameIndex: Int) {")
             appendLine("    SceneRenderer.render(scene = chunkScene, frameIndex = frameIndex, registry = CardRegistry)")
             appendLine("}")

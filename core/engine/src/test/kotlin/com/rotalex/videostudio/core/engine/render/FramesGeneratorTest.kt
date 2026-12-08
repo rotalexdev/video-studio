@@ -52,6 +52,8 @@ class FramesGeneratorTest {
         )
 
         assertTrue(content.startsWith("package com.rotalex.videostudio.render.generated\n"), content)
+        assertTrue(content.contains("import androidx.compose.runtime.Composable"))
+        assertTrue(content.contains("@Composable\nprivate fun ChunkPreview"))
         assertTrue(content.contains("import androidx.compose.ui.tooling.preview.Preview"))
         assertTrue(content.contains("import androidx.compose.ui.tooling.preview.PreviewParameter"))
         assertTrue(content.contains("import androidx.compose.ui.tooling.preview.PreviewParameterProvider"))

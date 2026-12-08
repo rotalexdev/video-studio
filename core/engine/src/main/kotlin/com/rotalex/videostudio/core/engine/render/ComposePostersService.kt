@@ -36,12 +36,19 @@ class ComposePostersService(
         Files.writeString(sourceFile, source)
         val renderDir = workDir.resolve("render")
         val size = if (kind == PosterKind.QUOTE_POSTER) "270x270" else "270x480"
+        val cardSourcesDir = outDir.resolve(".poster-src").resolve("sources")
+        val sourceRoots = if (CardSources.extractTo(cardSourcesDir)) {
+            listOf(cardSourcesDir)
+        } else {
+            emptyList()
+        }
         val result = runner.render(
             framesFile = sourceFile,
             outputDir = renderDir,
             chunk = FrameChunk(index = 0, startFrame = 0, frameCount = 1),
             density = 4,
             size = size,
+            sourceRoots = sourceRoots,
         )
         val pngName = result.files.firstOrNull()
             ?: throw IllegalStateException("fast-compose produced no PNG for ${kind.fileName}")

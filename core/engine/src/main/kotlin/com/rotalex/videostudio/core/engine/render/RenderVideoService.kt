@@ -78,6 +78,12 @@ class RenderVideoService(
                 Files.writeString(target, content)
             }
 
+            val cardSourcesDir = framesDir.resolve("sources")
+            val sourceRoots = if (CardSources.extractTo(cardSourcesDir)) {
+                listOf(cardSourcesDir)
+            } else {
+                emptyList()
+            }
             val sources = mutableListOf<Pair<FrameChunk, Path>>()
             for (chunk in chunks) {
                 val chunkDirName = String.format(Locale.ROOT, "chunk-%03d", chunk.index)
@@ -89,6 +95,7 @@ class RenderVideoService(
                         chunk = chunk,
                         density = req.density,
                         size = req.size,
+                        sourceRoots = sourceRoots,
                     )
                 }
                 sources += chunk to chunkDir

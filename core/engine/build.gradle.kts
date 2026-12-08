@@ -16,6 +16,7 @@ dependencies {
     implementation(rootLibs.kotlinx.serialization.json)
     implementation(libs.kotlinx.coroutines.core)
 
+    testImplementation(projects.render.cards)
     testImplementation(kotlin("test"))
     testImplementation(libs.junit.jupiter)
     testRuntimeOnly(libs.junit.platform.launcher)
