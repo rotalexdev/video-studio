@@ -131,3 +131,29 @@ data class RenderVideoOutcome(
     val encode: FfmpegResult,
     val qa: RenderQaReport,
 )
+
+/**
+ * The on-disk state of one render chunk directory.
+ */
+@Serializable
+data class RenderChunkStatus(
+    val chunk: String,
+    val framesFile: Boolean,
+    val pngCount: Int,
+)
+
+/**
+ * The derived status of one render package: chunk sources/PNGs,
+ * assembled index, MP4, and the QA report when present.
+ */
+@Serializable
+data class RenderStatus(
+    val packageDir: String,
+    val state: String,
+    val chunks: List<RenderChunkStatus>,
+    val assembledFrames: Int?,
+    val hasMp4: Boolean,
+    val mp4Bytes: Long,
+    val report: RenderQaReport?,
+    val reportError: String?,
+)
