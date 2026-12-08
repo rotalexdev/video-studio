@@ -11,6 +11,8 @@ import io.ktor.server.engine.embeddedServer
 import io.ktor.server.request.receiveText
 import io.ktor.server.response.respond
 import io.ktor.server.response.respondText
+import io.ktor.server.response.respondFile
+import java.nio.file.Files
 import io.ktor.http.ContentType
 import io.ktor.server.routing.delete
 import io.ktor.server.routing.get
@@ -56,12 +58,47 @@ private data class Health(val status: String = "ok")
  * (constant-time comparison, §14.6); health stays public. Jobs/SSE,
  * accounts, and static assets land in later Phase 4 units.
  */
-fun Application.registerStudioRoutes(store: ProjectStore, authToken: String? = null) {
+fun Application.registerStudioRoutes(store: ProjectStore, authToken: String? = null, assetsDir: Path? = null) {
     val json = Json {
         ignoreUnknownKeys = true
         encodeDefaults = true
     }
     routing {
+        get("/assets/i18n/{lang}.json") {
+            val lang = call.parameters["lang"].orEmpty()
+            val known = lang == "en" || lang == "es"
+            val text = if (known) {
+                StudioServer::class.java.classLoader.getResourceAsStream("/i18n/$lang.json")
+                    ?.bufferedReader()?.use { it.readText() }
+            } else {
+                null
+            }
+            if (text == null) {
+                call.respondText(json.encodeToString(ApiError("unknown language: $lang")), ContentType.Application.Json, HttpStatusCode.NotFound)
+            } else {
+                call.respondText(text, ContentType.Application.Json)
+            }
+        }
+        if (assetsDir != null) {
+            get("/") {
+                val index = assetsDir.resolve("index.html")
+                if (Files.isRegularFile(index)) {
+                    call.respondFile(index.toFile())
+                } else {
+                    call.respondText(json.encodeToString(ApiError("studio web shell not built yet")), ContentType.Application.Json, HttpStatusCode.NotFound)
+                }
+            }
+            get("/assets/{path...}") {
+                val relative = call.parameters.getAll("path")?.joinToString("/").orEmpty()
+                val root = assetsDir.toAbsolutePath().normalize()
+                val target = root.resolve(relative).normalize()
+                if (!target.startsWith(root) || !Files.isRegularFile(target)) {
+                    call.respondText(json.encodeToString(ApiError("asset not found: $relative")), ContentType.Application.Json, HttpStatusCode.NotFound)
+                } else {
+                    call.respondFile(target.toFile())
+                }
+            }
+        }
         get("/api/health") {
             call.respondText(json.encodeToString(Health()), ContentType.Application.Json)
         }
@@ -143,11 +180,12 @@ class StudioServer(
     private val port: Int = DEFAULT_PORT,
     private val host: String = DEFAULT_HOST,
     private val authToken: String? = null,
+    private val assetsDir: Path? = null,
 ) {
     fun start() {
         val store = ProjectStore(projectsDir)
         embeddedServer(CIO, port = port, host = host) {
-            registerStudioRoutes(store, authToken)
+            registerStudioRoutes(store, authToken, assetsDir)
         }.start(wait = true)
     }
 
