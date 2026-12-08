@@ -114,6 +114,55 @@ class CardModuleTest {
     }
 
     @Test
+    fun rendererResolvesMainThenStackLayers() {
+        val cue = SceneCue(
+            beatId = "b1",
+            onScreen = "text/impact-open",
+            onText = "hola",
+            stack = listOf("emphasis/hand-circle", "host/lower-third"),
+            startFrame = 0,
+            endFrame = 29,
+        )
+        val scene = Scene(
+            slug = "s",
+            account = "mentalidad_feroz",
+            themeAccount = "mentalidad_feroz",
+            cues = listOf(cue),
+        )
+
+        val layers = SceneRenderer.layers(scene, frameIndex = 12)
+
+        assertEquals(
+            listOf("text/impact-open", "emphasis/hand-circle", "host/lower-third"),
+            layers.map { it.onScreen },
+        )
+        assertTrue(layers.all { it.onText == "hola" && it.beatId == "b1" })
+        assertTrue(layers.drop(1).all { it.stack.isEmpty() })
+    }
+
+    @Test
+    fun rendererLayersEmptyOutsideCuesAndWithoutMainCard() {
+        val scene = Scene(
+            slug = "s",
+            account = "mentalidad_feroz",
+            themeAccount = "mentalidad_feroz",
+            cues = listOf(
+                SceneCue(
+                    beatId = "b1",
+                    onScreen = null,
+                    onText = "",
+                    stack = listOf("host/lower-third"),
+                    startFrame = 0,
+                    endFrame = 29,
+                ),
+            ),
+        )
+
+        assertEquals(emptyList(), SceneRenderer.layers(scene, frameIndex = 12))
+        assertEquals(emptyList(), SceneRenderer.layers(scene, frameIndex = 99))
+    }
+
+    @Test
     fun paletteFromRolesMapsSubsetAndFallsBackPerRole() {
         val palette = CardPalette.fromRoles(
             mapOf(
