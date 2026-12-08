@@ -8,6 +8,7 @@ kotlin {
 }
 
 dependencies {
+    implementation(projects.core.accounts)
     implementation(projects.core.domain)
     implementation(projects.core.engine)
     implementation(libs.ktor.server.core)

@@ -2,6 +2,7 @@ package com.rotalex.videostudio.studio.server
 
 import com.rotalex.videostudio.core.domain.StudioProject
 import com.rotalex.videostudio.core.domain.StudioProjectDraft
+import com.rotalex.videostudio.core.domain.ports.AccountStore
 import io.ktor.http.ContentType
 import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
@@ -70,6 +71,7 @@ fun Application.registerStudioRoutes(
     assetsDir: Path? = null,
     jobs: JobService? = null,
     workspaceRoot: Path? = null,
+    accountStore: AccountStore? = null,
 ) {
     val json = Json {
         ignoreUnknownKeys = true
