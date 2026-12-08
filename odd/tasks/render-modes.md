@@ -16,12 +16,13 @@ S4. No build runs on the recovery machine (see Engram `policy/no-installs-this-m
 
 | ID | Spec | Route | Status | Evidence |
 |---|---|---|---|---|
-| T1 | S2, S4 | inline | in progress | Draft-dims service test first; RED observed in CI |
-| T2 | S1, S2 | inline | pending | Service derives QA dims from size × density |
-| T3 | S1, S3 | inline | pending | CLI `--draft`/`--final` flags + README |
-| T4 | S1–S4 | inline | pending | CI green Ubuntu+Windows; PR; merge on green |
+| T1 | S2, S4 | inline | completed | RED run `48030991764` (draft-dims test failed: QA still expected 1080x1920) |
+| T2 | S1, S2 | inline | completed | Service derives QA dims from size × density; malformed size rejected (commit `fc57ad0`) |
+| T3 | S1, S3 | inline | completed | CLI `--draft`/`--final` flags (exit `2` on conflict) + README (commit `fc57ad0`) |
+| T4 | S1–S4 | inline | completed | GREEN run `48031320462` Ubuntu+Windows first try at `fc57ad0` |
 
 ## Log
 
 L1 (user, verbatim, 2026-12-08): "Sigue y por favor no pares más a cada rato, sigue trabajando hasta terminar yoda la fase completa, no pares" — keep going until Phase 3 is complete.
 L2 (assistant): Explored first: `RenderVideoRequest` already carries `density` and `size`, the runner validates PNG dimensions from them, but `RenderVideoService` called QA with the 1080x1920 defaults — so any non-final render could never pass QA. Fix is deriving expected dims in the service plus CLI mode flags; the stub runner/probe helpers become size-configurable in the test commit.
+L3 (assistant): Tests-first commit observed RED in CI run `48030991764` (draft-dims test failed as expected: QA gate false under the hardcoded 1080x1920 expectation). Implementation in `fc57ad0`: service parses `size` (malformed → `IllegalArgumentException`) and passes size × density to QA; CLI adds `--draft` (240x427@3 = 720x1281) / `--final` (270x480@4, default), exit `2` when both are given, explicit `--density` still wins over the mode default. GREEN: CI run `48031320462`, `gradlew build` success on Ubuntu and Windows on the first run. No local build was run per `policy/no-installs-this-machine`.
