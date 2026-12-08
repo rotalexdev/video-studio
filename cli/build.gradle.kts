@@ -1,3 +1,5 @@
+import org.gradle.api.file.DuplicatesStrategy
+
 plugins {
     alias(rootLibs.plugins.kotlin.jvm)
     alias(rootLibs.plugins.kotlin.serialization)
@@ -10,6 +12,16 @@ kotlin {
 
 application {
     mainClass.set("com.rotalex.videostudio.cli.MainKt")
+}
+
+// Compose desktop transitive jars can arrive under the same file
+// name from two versions; keep the first copy in distributions.
+distributions {
+    main {
+        contents {
+            duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+        }
+    }
 }
 
 dependencies {
