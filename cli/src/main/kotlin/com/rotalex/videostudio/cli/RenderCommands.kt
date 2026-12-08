@@ -280,6 +280,8 @@ class RenderVideoCommand : CliktCommand(name = "video") {
     private val outDir by option("--out-dir").path().required()
     private val chunkSize by option("--chunk-size").int()
     private val density by option("--density").int()
+    private val draft by option("--draft").flag()
+    private val final by option("--final").flag()
     private val themeAccount by option("--theme-account")
     private val resume by option("--resume").flag()
     private val json by option("--json").flag()
@@ -291,6 +293,12 @@ class RenderVideoCommand : CliktCommand(name = "video") {
             echo(error.message)
             throw ProgramResult(5)
         }
+        if (draft && final) {
+            echo("--draft and --final cannot be used together")
+            throw ProgramResult(2)
+        }
+        val resolvedDensity = density ?: if (draft) 3 else 4
+        val resolvedSize = if (draft) "240x427" else "270x480"
         val outcome = try {
             RenderVideoService(Workspace.detect().root).renderVideo(
                 RenderVideoRequest(
@@ -299,7 +307,8 @@ class RenderVideoCommand : CliktCommand(name = "video") {
                     narrationWav = narration,
                     packageDir = outDir,
                     chunkSize = chunkSize ?: ChunkPlanner.DEFAULT_CHUNK_SIZE,
-                    density = density ?: 4,
+                    density = resolvedDensity,
+                    size = resolvedSize,
                     themeAccount = themeAccount,
                     resume = resume,
                 ),
