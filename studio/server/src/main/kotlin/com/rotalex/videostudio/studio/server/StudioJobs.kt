@@ -150,8 +150,8 @@ class JobService(
         val job = StudioJob(id = id, slug = spec.slug, status = StudioJob.QUEUED)
         save(job)
         scope.launch {
-            update(id) { it.copy(status = StudioJob.RUNNING, progress = 0.05, message = "starting") }
             try {
+                update(id) { it.copy(status = StudioJob.RUNNING, progress = 0.05, message = "starting") }
                 val artifacts = runner.run(spec, jobDir(id).resolve("package")) { progress, message ->
                     updateIfRunning(id) {
                         it.copy(progress = progress.coerceIn(0.0, 1.0), message = message)
@@ -235,9 +235,22 @@ class JobService(
         val dir = jobDir(job.id)
         Files.createDirectories(dir)
         val target = dir.resolve("job.json")
-        val temp = dir.resolve("job.json.tmp")
+        // Windows blocks MoveFileEx while a reader holds the target
+        // without delete sharing; SSE polls read continuously, so
+        // retry briefly instead of failing the job coroutine.
+        val temp = dir.resolve("job.json.${UUID.randomUUID().toString().take(8)}.tmp")
         Files.writeString(temp, json.encodeToString(job) + "\n")
-        Files.move(temp, target, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE)
+        var attempt = 0
+        while (true) {
+            try {
+                Files.move(temp, target, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE)
+                return
+            } catch (error: java.nio.file.AccessDeniedException) {
+                attempt++
+                if (attempt >= 40) throw error
+                Thread.sleep(10)
+            }
+        }
     }
 
     private fun read(file: Path): StudioJob = try {
