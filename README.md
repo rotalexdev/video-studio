@@ -319,6 +319,18 @@ The 35 frame cards live in the isolated `:render:cards` Compose module
 index to its cue, `CardPalette` mapping M3 theme roles). Generated
 chunk sources import that render-package contract unchanged.
 
+Inspect a render package without touching it (derived state from the
+chunk sources/PNGs, assembled index, MP4, and QA report on disk):
+
+```bash
+./gradlew :cli:run --args="render status <package-dir>"
+./gradlew :cli:run --args="render status <package-dir> --json"
+```
+
+States: `empty` → `planned` → `rendering` → `assembled` → `encoded` →
+`passed`/`failed` (by the report gate). Missing packages exit with
+code `5`; a failed gate or malformed report exits with code `1`.
+
 Build the legacy caption artifacts from a script's planned windows
 (word-karaoke `captions.srt`/`captions.ass` plus per-beat
 `subs-beats.srt`/`subs-beats.vtt`):

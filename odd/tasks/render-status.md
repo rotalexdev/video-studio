@@ -17,12 +17,13 @@ S5. No build runs on the recovery machine (see Engram `policy/no-installs-this-m
 
 | ID | Spec | Route | Status | Evidence |
 |---|---|---|---|---|
-| T1 | S3, S5 | inline | in progress | Service tests first; RED observed in CI |
-| T2 | S2, S3 | inline | pending | Domain `RenderStatus`/`RenderChunkStatus` + `RenderStatusService` |
-| T3 | S1, S4 | inline | pending | CLI `render status` + registration + README |
-| T4 | S1–S5 | inline | pending | CI green Ubuntu+Windows; PR; merge on green |
+| T1 | S3, S5 | inline | completed | RED run `47983193295` (unresolved `RenderStatusService`) |
+| T2 | S2, S3 | inline | completed | Domain `RenderStatus`/`RenderChunkStatus` + `RenderStatusService` (commit `8b3e7c8`) |
+| T3 | S1, S4 | inline | completed | CLI `render status <package-dir> [--json]` + registration + README (commit `8b3e7c8`) |
+| T4 | S1–S5 | inline | completed | GREEN run `47983452838` Ubuntu+Windows first try at `8b3e7c8` |
 
 ## Log
 
 L1 (user, verbatim, 2026-12-08): "sigue" — continue Phase 3 with the next unit (`render status`).
 L2 (assistant): Explored first: `RenderVideoService`/`FrameAssembler` layout and the `RenderQaReport` shape are pinned, so status is a pure read derivation over them. Chose the state precedence in S3 and exit codes in S4; lock/resume from the legacy `render_gestor.py` row stay out of scope for this read-only unit and are recorded as later manager work.
+L3 (assistant): Tests-first commit observed RED in CI run `47983193295` (unresolved `RenderStatusService`). Implementation in `8b3e7c8`: domain `RenderStatus`/`RenderChunkStatus`, engine `RenderStatusService` (chunk scan, `FrameIndex` count, typed report decode with `ignoreUnknownKeys`, malformed report → `reportError` without masking), CLI `render status` with human/JSON output and exit codes `5`/`1`/`0`. GREEN: CI run `47983452838`, `gradlew build` success on Ubuntu and Windows on the first run, including the 8 service tests covering every state, the malformed-report path, and the missing-directory failure. No local build was run per `policy/no-installs-this-machine`.
