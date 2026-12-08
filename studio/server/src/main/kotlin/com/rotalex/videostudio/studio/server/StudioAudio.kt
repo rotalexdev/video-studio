@@ -14,6 +14,7 @@ import com.rotalex.videostudio.core.engine.audio.AudioTtsService
 import com.rotalex.videostudio.core.engine.audio.VoiceProfileLoader
 import io.ktor.http.ContentType
 import io.ktor.http.HttpStatusCode
+import io.ktor.server.application.ApplicationCall
 import io.ktor.server.application.call
 import io.ktor.server.request.receiveText
 import io.ktor.server.response.respondText
@@ -163,8 +164,8 @@ fun Route.studioAudioRoutes(
     authToken: String?,
     json: Json,
 ) {
-    suspend fun error(status: HttpStatusCode, message: String) {
-        call.respondText(
+    suspend fun ApplicationCall.respondError(status: HttpStatusCode, message: String) {
+        respondText(
             json.encodeToString(ApiError(message)),
             ContentType.Application.Json,
             status,
@@ -186,22 +187,22 @@ fun Route.studioAudioRoutes(
         val request = try {
             json.decodeFromString<TtsApiRequest>(call.receiveText())
         } catch (decodeError: Exception) {
-            error(HttpStatusCode.BadRequest, "invalid tts request: ${decodeError.message}")
+            call.respondError(HttpStatusCode.BadRequest, "invalid tts request: ${decodeError.message}")
             return@post
         }
         if (request.text.isBlank()) {
-            error(HttpStatusCode.BadRequest, "text is required")
+            call.respondError(HttpStatusCode.BadRequest, "text is required")
             return@post
         }
         val voice = request.voice ?: run {
             val voiceId = request.voiceId
             if (voiceId == null) {
-                error(HttpStatusCode.BadRequest, "voiceId or voice is required")
+                call.respondError(HttpStatusCode.BadRequest, "voiceId or voice is required")
                 return@post
             }
             val resolved = audio.voices().firstOrNull { it.id == voiceId }
             if (resolved == null) {
-                error(HttpStatusCode.BadRequest, "unknown voice: $voiceId")
+                call.respondError(HttpStatusCode.BadRequest, "unknown voice: $voiceId")
                 return@post
             }
             resolved
@@ -209,10 +210,10 @@ fun Route.studioAudioRoutes(
         val result = try {
             audio.synthesize(request, voice)
         } catch (providerError: IllegalArgumentException) {
-            error(HttpStatusCode.BadRequest, providerError.message ?: "invalid tts provider")
+            call.respondError(HttpStatusCode.BadRequest, providerError.message ?: "invalid tts provider")
             return@post
         } catch (providerError: Exception) {
-            error(HttpStatusCode.BadGateway, providerError.message ?: "tts provider failed")
+            call.respondError(HttpStatusCode.BadGateway, providerError.message ?: "tts provider failed")
             return@post
         }
         call.respondText(
@@ -237,26 +238,26 @@ fun Route.studioAudioRoutes(
         val request = try {
             json.decodeFromString<AsrApiRequest>(call.receiveText())
         } catch (decodeError: Exception) {
-            error(HttpStatusCode.BadRequest, "invalid asr request: ${decodeError.message}")
+            call.respondError(HttpStatusCode.BadRequest, "invalid asr request: ${decodeError.message}")
             return@post
         }
         val audioBytes = try {
             Base64.getDecoder().decode(request.audioBase64)
         } catch (decodeError: IllegalArgumentException) {
-            error(HttpStatusCode.BadRequest, "invalid audioBase64: ${decodeError.message}")
+            call.respondError(HttpStatusCode.BadRequest, "invalid audioBase64: ${decodeError.message}")
             return@post
         }
         if (audioBytes.isEmpty()) {
-            error(HttpStatusCode.BadRequest, "audio is required")
+            call.respondError(HttpStatusCode.BadRequest, "audio is required")
             return@post
         }
         val result = try {
             audio.transcribe(request, audioBytes)
         } catch (providerError: IllegalArgumentException) {
-            error(HttpStatusCode.BadRequest, providerError.message ?: "invalid asr provider")
+            call.respondError(HttpStatusCode.BadRequest, providerError.message ?: "invalid asr provider")
             return@post
         } catch (providerError: Exception) {
-            error(HttpStatusCode.BadGateway, providerError.message ?: "asr provider failed")
+            call.respondError(HttpStatusCode.BadGateway, providerError.message ?: "asr provider failed")
             return@post
         }
         call.respondText(json.encodeToString(result), ContentType.Application.Json)
