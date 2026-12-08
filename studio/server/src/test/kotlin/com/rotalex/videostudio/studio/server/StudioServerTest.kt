@@ -35,8 +35,9 @@ class StudioServerTest {
             contentType(ContentType.Application.Json)
             setBody("""{"name":"Demo","account":"mentalidad_feroz","cues":[]}""")
         }
-        assertEquals(HttpStatusCode.Created, created.status)
-        assertTrue(created.bodyAsText().contains("\"demo\""))
+        val createdBody = created.bodyAsText()
+        assertEquals(HttpStatusCode.Created, created.status, "create response: $createdBody")
+        assertTrue(createdBody.contains("\"demo\""), "create body: $createdBody")
 
         val fetched = client.get("/api/projects/demo")
         assertEquals(HttpStatusCode.OK, fetched.status)
@@ -46,12 +47,14 @@ class StudioServerTest {
             contentType(ContentType.Application.Json)
             setBody("""{"id":"demo","name":"Demo 2","account":"mentalidad_feroz","cues":[]}""")
         }
-        assertEquals(HttpStatusCode.OK, saved.status)
-        assertTrue(saved.bodyAsText().contains("Demo 2"))
+        val savedBody = saved.bodyAsText()
+        assertEquals(HttpStatusCode.OK, saved.status, "put response: $savedBody")
+        assertTrue(savedBody.contains("Demo 2"), "put body: $savedBody")
 
         val list = client.get("/api/projects")
-        assertEquals(HttpStatusCode.OK, list.status)
-        assertTrue(list.bodyAsText().contains("Demo 2"))
+        val listBody = list.bodyAsText()
+        assertEquals(HttpStatusCode.OK, list.status, "list response: $listBody")
+        assertTrue(listBody.contains("Demo 2"), "list body: $listBody")
 
         assertEquals(HttpStatusCode.NoContent, client.delete("/api/projects/demo").status)
         assertEquals(HttpStatusCode.NotFound, client.get("/api/projects/demo").status)

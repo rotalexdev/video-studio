@@ -26,6 +26,9 @@ jobs:
         run: chmod +x gradlew
       - name: Build
         run: ${{ matrix.command }}
+      - name: Dump test reports on failure
+        if: failure()
+        run: find . -path "*/test-results/test/*.xml" -exec cat {} +
 
   acceptance:
     runs-on: ubuntu-latest
