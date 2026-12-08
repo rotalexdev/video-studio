@@ -17,13 +17,14 @@ S5. No build runs on the recovery machine (see Engram `policy/no-installs-this-m
 
 | ID | Spec | Route | Status | Evidence |
 |---|---|---|---|---|
-| T1 | S4, S5 | inline | in progress | Palette/generator/service tests first; RED observed in CI |
-| T2 | S2, S4 | inline | pending | `CardPalette` container roles + six Compose templates with previews |
-| T3 | S3 | inline | pending | `PosterSourceGenerator` + `ComposePostersService`; covers/posters CLI switched; AWT builders removed |
-| T4 | S5 | inline | pending | MCP render of the six production previews; images shown |
-| T5 | S1–S5 | inline | pending | CI green Ubuntu+Windows; PR; merge on green |
+| T1 | S4, S5 | inline | completed | RED run `48036451585` (unresolved palette roles/generator/service) |
+| T2 | S2, S4 | inline | completed | `CardPalette` container roles + `toColorScheme()`; six Compose templates themed via `MaterialTheme` (commits `370fdf1`, `7770b04`) |
+| T3 | S3 | inline | completed | `PosterSourceGenerator` + `ComposePostersService`; covers/posters CLI switched (exit `4` without binary); AWT builders removed (`370fdf1`) |
+| T4 | S5 | inline | completed | MCP rendered all six production previews (0 errors); scaffold stacking bug found and fixed (`f28359d`, `4be1c10`) |
+| T5 | S1–S5 | inline | completed | GREEN run `48039604279` Ubuntu+Windows at `7770b04` |
 
 ## Log
 
 L1 (user, verbatim, 2026-12-08): "pero podés utilizar el mismo motor de fast con post para esos también si esto funciona lo de fast con vos podés utilizar también para me entiendes" — posters must use the same fast-compose engine as the cards.
 L2 (assistant): The AWT builders lived in `core/engine` because of the §7.2 isolation rule (Compose only in `render/`) and zero-binary exports. The user explicitly overrides that trade-off for posters: same generated-source + runner path as frames, binary required (exit `4` when missing, like `render video`). Engine stays dependency-clean by generating sources (like `FramesGenerator`) instead of depending on `:render:cards`; field derivation from the script moves into the engine service.
+L3 (assistant): Tests-first commit observed RED in CI run `48036451585` (unresolved container palette roles/`PosterSourceGenerator`/`ComposePostersService`). Implementation `370fdf1` went GREEN (`48036907677`), but MCP renders of the production previews exposed a scaffold bug: template content was passed as direct `Box` children, so siblings stacked instead of flowing (`f28359d` wraps content in a `Column`; `4be1c10` drops a leftover argument). At the user's direction the templates were then refactored to the idiomatic Material3 pattern (material-3 + compose-agent skills, Context7 official docs): `MaterialTheme(colorScheme = palette.toColorScheme(), typography = posterTypography())` with role-based colors/typography, and Canvas colors hoisted to composition (reading `colorScheme` inside draw lambdas errors). All six previews re-rendered clean via MCP. Final GREEN: CI run `48039604279` at `7770b04`. AWT builders and their tests are deleted; covers/posters now require the fast-compose binary (exit `4`), matching `render video`.
