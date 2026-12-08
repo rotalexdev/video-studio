@@ -30,6 +30,7 @@ dependencies {
     implementation(projects.core.data)
     implementation(projects.core.engine)
     implementation(projects.render.cards)
+    implementation(projects.studio.server)
     implementation(libs.clikt)
     implementation(libs.kotlinx.coroutines.core)
     implementation(rootLibs.kotlinx.serialization.core)
