@@ -18,6 +18,8 @@ import com.rotalex.videostudio.core.engine.render.FramePlanner
 import com.rotalex.videostudio.core.engine.render.FramesGenerator
 import com.rotalex.videostudio.core.domain.ThemeTokens
 import com.rotalex.videostudio.core.engine.render.PublishKitBuilder
+import com.rotalex.videostudio.core.engine.render.RenderVideoRequest
+import com.rotalex.videostudio.core.engine.render.RenderVideoService
 import com.rotalex.videostudio.core.engine.render.ThemeTokensLoader
 import com.rotalex.videostudio.core.engine.script.BibleLintService
 import com.rotalex.videostudio.core.engine.script.LegacyScriptReader
@@ -259,5 +261,57 @@ class RenderFramesCommand : CliktCommand(name = "frames") {
             Files.writeString(target, content)
         }
         echo("frames: ${files.size} chunk files -> $outDir")
+    }
+}
+
+class RenderVideoCommand : CliktCommand(name = "video") {
+    private val script by argument("script").path()
+    private val slug by option("--slug").required()
+    private val narration by option("--narration").path().required()
+    private val outDir by option("--out-dir").path().required()
+    private val chunkSize by option("--chunk-size").int()
+    private val density by option("--density").int()
+    private val themeAccount by option("--theme-account")
+    private val json by option("--json").flag()
+
+    override fun run() {
+        val parsed = try {
+            LegacyScriptReader().read(script)
+        } catch (error: IllegalArgumentException) {
+            echo(error.message)
+            throw ProgramResult(5)
+        }
+        val outcome = try {
+            RenderVideoService(Workspace.detect().root).renderVideo(
+                RenderVideoRequest(
+                    script = parsed,
+                    slug = slug,
+                    narrationWav = narration,
+                    packageDir = outDir,
+                    chunkSize = chunkSize ?: ChunkPlanner.DEFAULT_CHUNK_SIZE,
+                    density = density ?: 4,
+                    themeAccount = themeAccount,
+                ),
+            )
+        } catch (error: IllegalArgumentException) {
+            echo(error.message)
+            throw ProgramResult(5)
+        } catch (error: IllegalStateException) {
+            echo(error.message)
+            throw ProgramResult(1)
+        }
+
+        if (json) {
+            echo(Json { prettyPrint = true; encodeDefaults = true }.encodeToString(outcome))
+        } else {
+            echo(
+                "render: ${outcome.qa.slug} -> ${outDir.resolve("render.mp4")} " +
+                    "(${outcome.plan.totalFrames} frames · QA ${if (outcome.qa.gate) "PASS" else "FAIL"})",
+            )
+        }
+
+        if (!outcome.qa.gate) {
+            throw ProgramResult(1)
+        }
     }
 }

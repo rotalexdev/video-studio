@@ -306,7 +306,13 @@ embedded scene data):
 
 ```bash
 ./gradlew :cli:run --args="render frames <script.yaml> --slug <slug> --out-dir <dir>"
+./gradlew :cli:run --args="render video <script.yaml> --slug <slug> --narration narration.wav --out-dir <package-dir>"
 ```
+
+`render video` runs the full chain (plan → chunk sources → fast-compose →
+assembly → ffmpeg encode → QA) writing `render.mp4` and
+`render_report.json` into the package directory. QA failures exit with
+code `1` after the report is written.
 
 Build the legacy caption artifacts from a script's planned windows
 (word-karaoke `captions.srt`/`captions.ass` plus per-beat

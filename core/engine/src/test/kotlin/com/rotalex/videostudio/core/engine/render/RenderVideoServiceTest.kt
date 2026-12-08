@@ -1,0 +1,215 @@
+package com.rotalex.videostudio.core.engine.render
+
+import com.rotalex.videostudio.core.domain.Beat
+import com.rotalex.videostudio.core.domain.Script
+import com.rotalex.videostudio.core.domain.TtsRequest
+import com.rotalex.videostudio.core.engine.audio.CommandOutcome
+import com.rotalex.videostudio.core.engine.audio.CommandRunner
+import com.rotalex.videostudio.core.engine.audio.MockProvider
+import com.rotalex.videostudio.core.engine.audio.VoiceProfileLoader
+import com.rotalex.videostudio.core.engine.audio.WavAnalyzer
+import java.nio.ByteBuffer
+import java.nio.ByteOrder
+import java.nio.file.Files
+import java.nio.file.Path
+import java.util.Locale
+import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
+import kotlinx.coroutines.runBlocking
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonObject
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.io.TempDir
+
+class RenderVideoServiceTest {
+    @TempDir
+    lateinit var temp: Path
+
+    private inner class ScriptedRunner(
+        var pngCount: Int = 120,
+        var probeJson: String = "{}",
+        var volumeStderr: String = "mean_volume: -24.1 dB",
+    ) : CommandRunner {
+        val commands = mutableListOf<List<String>>()
+
+        override fun run(command: List<String>): CommandOutcome {
+            commands += command
+            return when {
+                command.any { it.contains("ffprobe") } ->
+                    CommandOutcome(exitCode = 0, stdout = probeJson, stderr = "")
+                command.any { it.contains("volumedetect") } ->
+                    CommandOutcome(exitCode = 0, stdout = "", stderr = volumeStderr)
+                command.any { it == "-framerate" } -> {
+                    Files.write(Path.of(command.last()), "fake-mp4".encodeToByteArray())
+                    CommandOutcome(exitCode = 0, stdout = "", stderr = "")
+                }
+                command[1] == "render" -> {
+                    val outDir = Path.of(command[command.indexOf("-o") + 1])
+                    Files.createDirectories(outDir)
+                    repeat(pngCount) { index ->
+                        Files.write(
+                            outDir.resolve("frame-%03d.png".format(index)),
+                            pngBytes(1080, 1920),
+                        )
+                    }
+                    CommandOutcome(exitCode = 0, stdout = "{}", stderr = "")
+                }
+                else -> CommandOutcome(exitCode = 0, stdout = "", stderr = "")
+            }
+        }
+    }
+
+    private fun pngBytes(width: Int, height: Int): ByteArray {
+        val buffer = ByteBuffer.allocate(33).order(ByteOrder.BIG_ENDIAN)
+        buffer.put(byteArrayOf(137.toByte(), 80, 78, 71, 13, 10, 26, 10))
+        buffer.putInt(13)
+        buffer.put("IHDR".encodeToByteArray())
+        buffer.putInt(width)
+        buffer.putInt(height)
+        buffer.put(byteArrayOf(8, 2, 0, 0, 0))
+        buffer.putInt(0)
+        return buffer.array()
+    }
+
+    private fun script(): Script = Script(
+        style = "concept-drop",
+        account = "riqueza_mental",
+        duration = 4.0,
+        voiceWpm = 155,
+        topic = "Atención",
+        beats = listOf(
+            Beat(
+                id = "definicion",
+                role = "Definición",
+                tIn = 0.0,
+                tOut = 2.5,
+                onScreen = "narrative/definition-card",
+                onText = "EL 92",
+                voice = "El noventa y dos por ciento abandona antes temprano",
+            ),
+            Beat(
+                id = "porque",
+                role = "Por qué",
+                tIn = 2.5,
+                tOut = 4.0,
+                onScreen = "text/keyword-pop",
+                onText = "NO ES CAPACIDAD",
+                voice = "Solo tres de diez",
+            ),
+        ),
+    )
+
+    private fun narration(): Pair<Path, Double> {
+        val voice = VoiceProfileLoader().loadBundled().first()
+        val bytes = runBlocking {
+            MockProvider(listOf(voice)).synthesize(
+                TtsRequest(text = "uno dos tres cuatro cinco seis", voice = voice),
+            ).audio
+        }
+        val path = temp.resolve("narration.wav")
+        Files.write(path, bytes)
+        return path to WavAnalyzer().analyzeBytes(bytes).durationS
+    }
+
+    private fun probeJson(duration: Double, nbFrames: String = "120"): String {
+        val formatted = String.format(Locale.ROOT, "%.6f", duration)
+        return """
+            {"streams":[
+              {"codec_type":"video","codec_name":"h264","width":1080,"height":1920,
+               "r_frame_rate":"30/1","nb_frames":"$nbFrames","duration":"$formatted","pix_fmt":"yuv420p"},
+              {"codec_type":"audio","codec_name":"aac","sample_rate":"48000","duration":"$formatted"}
+            ],"format":{"bit_rate":"1450000","duration":"$formatted"}}
+        """.trimIndent()
+    }
+
+    private fun service(stub: ScriptedRunner): RenderVideoService = RenderVideoService(
+        fastCompose = FastComposeRunner(
+            workspaceRoot = temp,
+            envFastComposeBin = "/fake/fast-compose",
+            pathEntries = emptyList(),
+            runner = stub,
+        ),
+        encoder = FfmpegEncoder(binary = Path.of("/fake/ffmpeg"), runner = stub),
+        qa = RenderQa(
+            ffprobeBinary = Path.of("/fake/ffprobe"),
+            ffmpegBinary = Path.of("/fake/ffmpeg"),
+            runner = stub,
+        ),
+    )
+
+    @Test
+    fun `end to end render writes frames video and report`() {
+        val (narrationWav, duration) = narration()
+        val stub = ScriptedRunner(pngCount = 120, probeJson = probeJson(duration))
+        val packageDir = temp.resolve("pkg")
+
+        val outcome = service(stub).renderVideo(
+            RenderVideoRequest(
+                script = script(),
+                slug = "concept-drop-mental",
+                narrationWav = narrationWav,
+                packageDir = packageDir,
+                chunkSize = 120,
+            ),
+        )
+
+        assertEquals(120, outcome.plan.totalFrames)
+        assertEquals(1, outcome.chunks.size)
+        assertEquals(120, outcome.assembled.size)
+        assertEquals(0, outcome.assembled.first().frame)
+        assertEquals(119, outcome.assembled.last().frame)
+        assertTrue(outcome.encode.executed)
+        assertTrue(outcome.qa.gate, "${outcome.qa.items}")
+
+        assertTrue(Files.isRegularFile(packageDir.resolve("frames").resolve("chunk-000").resolve("Frames.kt")))
+        assertTrue(Files.isRegularFile(packageDir.resolve("frames").resolve("00000.png")))
+        assertTrue(Files.isRegularFile(packageDir.resolve("frames").resolve("00119.png")))
+        assertTrue(Files.isRegularFile(packageDir.resolve("frames").resolve("index.json")))
+        assertTrue(Files.isRegularFile(packageDir.resolve("render.mp4")))
+        assertTrue(Files.isRegularFile(packageDir.resolve("render_report.json")))
+
+        val index = Json.parseToJsonElement(
+            Files.readString(packageDir.resolve("frames").resolve("index.json")),
+        ).jsonObject
+        assertEquals(120, index["frames"]?.jsonArray?.size)
+    }
+
+    @Test
+    fun `qa gate failure returns the outcome instead of throwing`() {
+        val (narrationWav, duration) = narration()
+        val stub = ScriptedRunner(pngCount = 120, probeJson = probeJson(duration, nbFrames = "999"))
+
+        val outcome = service(stub).renderVideo(
+            RenderVideoRequest(
+                script = script(),
+                slug = "s",
+                narrationWav = narrationWav,
+                packageDir = temp.resolve("pkg"),
+                chunkSize = 120,
+            ),
+        )
+
+        assertFalse(outcome.qa.gate)
+        assertTrue(Files.isRegularFile(temp.resolve("pkg").resolve("render_report.json")))
+    }
+
+    @Test
+    fun `missing narration is rejected up front`() {
+        val stub = ScriptedRunner()
+
+        assertFailsWith<IllegalArgumentException> {
+            service(stub).renderVideo(
+                RenderVideoRequest(
+                    script = script(),
+                    slug = "s",
+                    narrationWav = temp.resolve("missing.wav"),
+                    packageDir = temp.resolve("pkg"),
+                ),
+            )
+        }
+        assertTrue(stub.commands.isEmpty())
+    }
+}

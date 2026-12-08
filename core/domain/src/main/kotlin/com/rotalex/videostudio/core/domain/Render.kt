@@ -119,3 +119,15 @@ data class RenderQaReport(
     val gate: Boolean,
     val items: List<RenderQaItem>,
 )
+
+/**
+ * The full outcome of one render-video run.
+ */
+@Serializable
+data class RenderVideoOutcome(
+    val plan: FramePlan,
+    val chunks: List<FrameChunk>,
+    val assembled: List<AssembledFrame>,
+    val encode: FfmpegResult,
+    val qa: RenderQaReport,
+)
