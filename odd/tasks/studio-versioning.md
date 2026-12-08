@@ -22,12 +22,16 @@ S6. No regressions: health, projects, jobs, accounts, theme, audio, assets/i18n,
 
 | ID | Specs | Route | Status | Evidence |
 |---|---|---|---|---|
-| T1 | S2–S4 | inline | pending | RED: script tests + `AppVersion` reference fail (absent) |
-| T2 | S2–S4 | inline | pending | `scripts/next-version.sh` + tests, `AppVersion`, resource plumbing, literal removal |
-| T3 | S1–S6 | inline | pending | `release.yml`, PLAN Phase 7 record, CI green; docs; PR; merge on green |
+| T1 | S2–S4 | inline | completed | RED run `48165221193`: next-version step fails with missing script (exit 127) |
+| T2 | S2–S4 | inline | completed | `scripts/next-version.sh` (7/7 local cases green), `version.txt`/`AppVersion`, literals removed (commits `170cf33`, `7bbd577`) |
+| T3 | S1–S6 | inline | completed | CI green `48166186367` (Ubuntu+Windows+acceptance); `release.yml`; PLAN Phase 7; README |
 
 ## Log
 
 L1 (user): "Si, hazlo, y ve por el script propio" — register the versioning decision in Phase 7 (like the queue/security decisions) and implement the own-script option rather than a third-party action.
 
 L2 (assistant): Pre-1.0 policy keeps breaking changes on minor bumps while major is 0; the script encodes that so the policy is executable, not prose. Squash PR titles are already Conventional Commits, which is the script's input.
+
+L3 (assistant): GREEN `48166186367` after one fix: `filesMatching`+`expand` closures are incompatible with the enabled configuration cache, so the resource filter became an Ant `ReplaceTokens` filter at task level (safe: `:cli` ships only `version.txt` as a resource). The release workflow is `workflow_dispatch` with `dry_run` defaulting to true, so nothing tags automatically.
+
+L4 (assistant, SNAPSHOT lifecycle): we do not stay on `0.1.0-SNAPSHOT` forever. It is the in-progress label for work toward the first release. The release build overrides it with the computed version (`-PappVersion=0.1.0`); right after releasing, the `appVersion` default in `gradle.properties` is bumped by one line to the next target (e.g. `0.2.0-SNAPSHOT`) so local/CI builds announce the upcoming version again. Manual one-line bump chosen for now; deriving the snapshot dynamically from the last tag is a later refinement.

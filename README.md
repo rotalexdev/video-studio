@@ -29,6 +29,13 @@ Linux/macOS:
 The build compiles the modules, runs the tests, and produces the CLI
 distribution.
 
+The application version reported by `version` and `doctor` comes from
+the `appVersion` Gradle property (default `0.1.0-SNAPSHOT`, the
+in-progress marker for work toward the first release). A plain build
+always embeds that snapshot value; only a release build overrides it.
+Release numbers are computed automatically from Conventional Commits
+with the repo-owned `scripts/next-version.sh` (see "Releases" below).
+
 ## Run the CLI
 
 Windows:
@@ -492,6 +499,19 @@ English. Canonical YAML files use English keys (`voice`, `recipe`, `band`,
 `publication`, `max_words`). Legacy Spanish data and its keys (`voz`, `receta`,
 `banda`, `publicacion`, `max_palabras`) stay untouched in the read-only import
 sources; the legacy importer maps them to the canonical English schema.
+
+## Releases
+
+Releases are cut manually from `main` via the **Release** workflow
+(`workflow_dispatch`, `dry_run` on by default). It computes the next
+SemVer from Conventional Commits since the last `v*` tag
+(`scripts/next-version.sh`: `feat` minor, `fix`/`perf` patch, breaking
+major — minor while still on `0.x`), builds with that version
+embedded (`-PappVersion=<version>`), and only when dry-run is off
+creates the annotated tag `v<version>` and the GitHub Release with
+generated notes. After a release, bump the `appVersion` default in
+`gradle.properties` to `<next-target>-SNAPSHOT` so local and CI builds
+keep announcing the in-progress version rather than the shipped one.
 
 ## Status
 
