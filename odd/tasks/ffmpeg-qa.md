@@ -16,11 +16,12 @@ S4. No build runs on the recovery machine (see Engram `policy/no-installs-this-m
 
 | ID | Spec | Route | Status | Evidence |
 |---|---|---|---|---|
-| T1 | S1 | inline | pending | `FfmpegEncoder` (exact argv, dry-run, output verification) |
-| T2 | S2, S3 | inline | pending | `RenderQa` probe checks + report |
-| T3 | S1–S4 | inline | pending | Stub-runner tests; CI green; merge on green |
+| T1 | S1 | inline | completed | `FfmpegEncoder` (exact argv, dry-run, output verification) (commit `43530f5`) |
+| T2 | S2, S3 | inline | completed | `RenderQa` probe checks + report (commit `43530f5`) |
+| T3 | S1–S4 | inline | completed | RED run `47953349009`; GREEN run `47953652683` Ubuntu+Windows at `43530f5` |
 
 ## Log
 
 L1 (user, verbatim, 2026-12-07): "sigue" — continue Phase 3 under the standing instruction "Hazlo, seguí y no pares a menos que sea necesario".
 L2 (assistant): Read PLAN §13.7–13.8 and the legacy `scripts/farmrender/render_package.py` QA section (checks, thresholds 0.05 s/0.2 s, bitrate 3e5–40e6, volumedetect mean > −60 dB) plus the golden `render_report.json` item list from `salidas/stat-rush-feroz/`. The legacy encoder does encode+mux in two passes; PLAN §13.7 prescribes the single-pass command above for Kotlin, so the encoder follows the PLAN argv while QA thresholds follow the legacy implementation. Neither ffmpeg nor ffprobe exists on this machine (`command not found` verified), so both are exercised only through the injectable `CommandRunner`.
+L3 (assistant): Tests-first commit observed RED in CI run `47953349009` (unresolved `FfmpegEncoder`). Implementation in `43530f5`; GREEN: CI run `47953652683`, `gradlew build` success on Ubuntu and Windows. Stub tests pin the exact PLAN argv, dry-run without execution, missing-output failure, all ten QA checks on the happy path (report fields, SHA, gate), frame-count and low-energy failures, unreadable probe JSON, and the missing-ffprobe short-circuit. `WavAnalyzer.analyzeBytes()` was extracted so QA narration duration needs no temp file. No local build was run per `policy/no-installs-this-machine`.
