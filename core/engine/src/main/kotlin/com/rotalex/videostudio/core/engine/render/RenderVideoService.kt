@@ -51,11 +51,16 @@ class RenderVideoService(
         val chunks = chunkPlanner.plan(plan.totalFrames, chunkSize = req.chunkSize)
         val framesDir = req.packageDir.resolve("frames")
 
+        val resolvedThemeAccount = req.themeAccount ?: req.script.account
+        val themeRoles = ThemeTokensLoader.paletteRoles(
+            ThemeTokensLoader().loadBundled(resolvedThemeAccount),
+        )
         val files = framesGenerator.generateAll(
             plan,
             chunks,
             account = req.script.account,
-            themeAccount = req.themeAccount ?: req.script.account,
+            themeAccount = resolvedThemeAccount,
+            themeRoles = themeRoles,
         )
         for ((relativePath, content) in files) {
             val target = framesDir.resolve(relativePath)

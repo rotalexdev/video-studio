@@ -240,6 +240,13 @@ class RenderFramesCommand : CliktCommand(name = "frames") {
             echo(error.message)
             throw ProgramResult(5)
         }
+        val resolvedTheme = themeAccount ?: parsed.account
+        val themeRoles = try {
+            ThemeTokensLoader.paletteRoles(ThemeTokensLoader().loadBundled(resolvedTheme))
+        } catch (error: IllegalArgumentException) {
+            echo(error.message)
+            throw ProgramResult(5)
+        }
         val plan = FramePlanner().plan(parsed, slug = slug)
         val chunks = try {
             ChunkPlanner().plan(
@@ -254,7 +261,8 @@ class RenderFramesCommand : CliktCommand(name = "frames") {
             plan,
             chunks,
             account = parsed.account,
-            themeAccount = themeAccount ?: parsed.account,
+            themeAccount = resolvedTheme,
+            themeRoles = themeRoles,
         )
         for ((relativePath, content) in files) {
             val target = outDir.resolve(relativePath)

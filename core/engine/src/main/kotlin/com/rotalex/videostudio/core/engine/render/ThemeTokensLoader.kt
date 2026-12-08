@@ -43,5 +43,14 @@ class ThemeTokensLoader(
         )
 
         fun bundledAccounts(): List<String> = BUNDLED_ACCOUNTS
+
+        /**
+         * The dark-scheme palette subset embedded in generated render
+         * scenes, in canonical role order, skipping missing roles.
+         */
+        fun paletteRoles(tokens: ThemeTokens): Map<String, String> =
+            FramesGenerator.PALETTE_ROLES.mapNotNull { role ->
+                tokens.color(role, dark = true)?.let { role to it }
+            }.toMap()
     }
 }

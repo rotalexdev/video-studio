@@ -40,6 +40,7 @@ data class Scene(
     val account: String,
     val themeAccount: String,
     val cues: List<SceneCue>,
+    val themeRoles: Map<String, String> = emptyMap(),
 )
 
 /**

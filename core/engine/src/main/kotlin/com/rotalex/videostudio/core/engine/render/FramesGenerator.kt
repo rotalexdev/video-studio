@@ -19,6 +19,7 @@ class FramesGenerator {
         chunk: FrameChunk,
         account: String,
         themeAccount: String,
+        themeRoles: Map<String, String> = emptyMap(),
     ): String {
         require(chunk.startFrame < plan.totalFrames) {
             "Chunk starts beyond the plan: startFrame=${chunk.startFrame}, totalFrames=${plan.totalFrames}"
@@ -53,6 +54,13 @@ class FramesGenerator {
             appendLine("    slug = ${literal(plan.slug)},")
             appendLine("    account = ${literal(account)},")
             appendLine("    themeAccount = ${literal(themeAccount)},")
+            val embeddedRoles = PALETTE_ROLES.mapNotNull { role ->
+                themeRoles[role]?.let { role to it }
+            }
+            val rolesLiteral = embeddedRoles.joinToString(", ") { (role, hex) ->
+                "${literal(role)} to ${literal(hex)}"
+            }
+            appendLine("    themeRoles = mapOf($rolesLiteral),")
             appendLine("    cues = listOf(")
             for (line in cueLines) appendLine(line)
             appendLine("    ),")
@@ -74,13 +82,26 @@ class FramesGenerator {
         chunks: List<FrameChunk>,
         account: String,
         themeAccount: String,
+        themeRoles: Map<String, String> = emptyMap(),
     ): Map<String, String> {
         val files = linkedMapOf<String, String>()
         for (chunk in chunks) {
             val dirName = String.format(Locale.ROOT, "chunk-%03d", chunk.index)
-            files["$dirName/Frames.kt"] = generate(plan, chunk, account, themeAccount)
+            files["$dirName/Frames.kt"] =
+                generate(plan, chunk, account, themeAccount, themeRoles)
         }
         return files
+    }
+
+    companion object {
+        val PALETTE_ROLES: List<String> = listOf(
+            "surface",
+            "on-surface",
+            "on-surface-variant",
+            "primary",
+            "on-primary",
+            "surface-container-high",
+        )
     }
 
     private fun literal(raw: String): String {

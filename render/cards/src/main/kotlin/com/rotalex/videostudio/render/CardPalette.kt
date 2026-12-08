@@ -27,17 +27,25 @@ data class CardPalette(
             panel = Color(0xFF3A2420),
         )
 
-        fun from(tokens: ThemeTokens, dark: Boolean): CardPalette = CardPalette(
-            bg = tokens.colorOrDefault("surface", dark, Default.bg),
-            onBg = tokens.colorOrDefault("on-surface", dark, Default.onBg),
-            muted = tokens.colorOrDefault("on-surface-variant", dark, Default.muted),
-            accent = tokens.colorOrDefault("primary", dark, Default.accent),
-            onAccent = tokens.colorOrDefault("on-primary", dark, Default.onAccent),
-            panel = tokens.colorOrDefault("surface-container-high", dark, Default.panel),
+        fun from(tokens: ThemeTokens, dark: Boolean): CardPalette =
+            fromRoles(if (dark) tokens.dark else tokens.light)
+
+        /**
+         * Builds a palette from raw role hex values (e.g. the subset
+         * embedded in a generated scene), falling back per role to
+         * [Default] for missing or malformed values.
+         */
+        fun fromRoles(roles: Map<String, String>): CardPalette = CardPalette(
+            bg = roles.parseOrDefault("surface", Default.bg),
+            onBg = roles.parseOrDefault("on-surface", Default.onBg),
+            muted = roles.parseOrDefault("on-surface-variant", Default.muted),
+            accent = roles.parseOrDefault("primary", Default.accent),
+            onAccent = roles.parseOrDefault("on-primary", Default.onAccent),
+            panel = roles.parseOrDefault("surface-container-high", Default.panel),
         )
 
-        private fun ThemeTokens.colorOrDefault(role: String, dark: Boolean, fallback: Color): Color =
-            color(role, dark)?.let { parseHexColor(it) } ?: fallback
+        private fun Map<String, String>.parseOrDefault(role: String, fallback: Color): Color =
+            this[role]?.let { parseHexColor(it) } ?: fallback
 
         private fun parseHexColor(hex: String): Color? {
             if (hex.length != 7 || hex[0] != '#') return null
