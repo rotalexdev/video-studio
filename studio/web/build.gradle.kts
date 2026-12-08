@@ -5,12 +5,14 @@ plugins {
 
 kotlin {
     js {
-        // Library binaries: `build` compile-verifies the shell
-        // without the webpack/Node.js setup, which conflicts with
-        // the settings repositories mode. The executable
-        // distribution (webpack) lands with the `studio build`
-        // packaging unit.
-        binaries.library()
+        browser {
+            // Emit a single named bundle so the shell's index.html
+            // can load it from /assets/studio.js.
+            commonWebpackConfig {
+                outputFileName = "studio.js"
+            }
+        }
+        binaries.executable()
     }
 
     sourceSets {

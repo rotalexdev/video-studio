@@ -8,16 +8,17 @@ import com.github.ajalt.clikt.parameters.types.int
 import com.rotalex.videostudio.core.data.Workspace
 import com.rotalex.videostudio.studio.server.StudioServer
 import com.rotalex.videostudio.studio.server.generateStudioToken
-import java.nio.file.Files
 
 /**
  * `serve [--port] [--token] [--public]` — starts the studio server
  * (blocking) with a per-session auth token (§14.6): supplied via
  * `--token` or generated and printed once. `--public` binds all
  * interfaces (tunnel support lands in a later Phase 4 unit) and
- * always resolves a token.
+ * always resolves a token. When a web distribution was built
+ * (`studio build`), its assets directory is served at `/` and
+ * `/assets/*`.
  */
-class ServeCommand : CliktCommand(name = "serve") {
+open class ServeCommand(name: String = "serve") : CliktCommand(name = name) {
     private val port by option("--port").int().default(StudioServer.DEFAULT_PORT)
     private val token by option("--token")
     private val public by option("--public").flag()
@@ -31,7 +32,7 @@ class ServeCommand : CliktCommand(name = "serve") {
         if (generated) {
             echo("studio token: $resolvedToken")
         }
-        val assetsDir = findWebAssets(Workspace.detect().root)
+        val assetsDir = StudioBuild.findAssets(Workspace.detect().root)
         if (assetsDir != null) {
             echo("studio web: $assetsDir")
         }
@@ -46,17 +47,7 @@ class ServeCommand : CliktCommand(name = "serve") {
 }
 
 /**
- * Locates the built web shell distribution (`index.html` under
- * `studio/web/build/dist`) when present; null in API-only mode.
+ * `studio serve` — same server as the top-level `serve` command,
+ * grouped under `studio` per the §10.1 command tree.
  */
-private fun findWebAssets(workspaceRoot: java.nio.file.Path): java.nio.file.Path? {
-    val dist = workspaceRoot.resolve("studio/web/build/dist")
-    if (!Files.isDirectory(dist)) return null
-    return Files.walk(dist).use { stream ->
-        stream
-            .filter { Files.isRegularFile(it) && it.fileName.toString() == "index.html" }
-            .findFirst()
-            .orElse(null)
-            ?.parent
-    }
-}
+class StudioServeCommand : ServeCommand("serve")

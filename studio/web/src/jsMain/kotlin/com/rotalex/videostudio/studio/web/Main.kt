@@ -78,6 +78,7 @@ private suspend fun loadStrings(lang: String): Map<String, String> = try {
 
 private fun renderShell(strings: Map<String, String>, scope: CoroutineScope) {
     val body = document.body ?: return
+    document.title = strings["title"] ?: FALLBACK_EN.getValue("title")
     body.innerHTML = ""
     body.append {
         div {
