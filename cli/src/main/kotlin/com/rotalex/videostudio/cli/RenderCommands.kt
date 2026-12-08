@@ -281,6 +281,7 @@ class RenderVideoCommand : CliktCommand(name = "video") {
     private val chunkSize by option("--chunk-size").int()
     private val density by option("--density").int()
     private val themeAccount by option("--theme-account")
+    private val resume by option("--resume").flag()
     private val json by option("--json").flag()
 
     override fun run() {
@@ -300,6 +301,7 @@ class RenderVideoCommand : CliktCommand(name = "video") {
                     chunkSize = chunkSize ?: ChunkPlanner.DEFAULT_CHUNK_SIZE,
                     density = density ?: 4,
                     themeAccount = themeAccount,
+                    resume = resume,
                 ),
             )
         } catch (error: IllegalArgumentException) {
