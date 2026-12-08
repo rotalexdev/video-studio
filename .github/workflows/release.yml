@@ -1,0 +1,52 @@
+name: Release
+
+# Manual release: computes the next SemVer from Conventional Commits
+# since the last v* tag (scripts/next-version.sh), builds with that
+# version embedded, and — only when dry_run is unset — tags main and
+# publishes the GitHub Release. The tag on main is the source of truth.
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Compute and build only; do not tag or publish"
+        type: boolean
+        default: true
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Compute next version
+        id: version
+        run: |
+          NEXT="$(bash scripts/next-version.sh)"
+          VERSION="${NEXT%% *}"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "next version: $NEXT (dry_run=${{ inputs.dry_run }})"
+      - name: Build with the computed version
+        run: ./gradlew build -PappVersion="${{ steps.version.outputs.version }}"
+      - name: Tag and publish the release
+        if: ${{ !inputs.dry_run }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git tag -a "v$VERSION" -m "video-studio $VERSION"
+          git push origin "v$VERSION"
+          gh release create "v$VERSION" --title "video-studio $VERSION" --generate-notes

@@ -14,6 +14,18 @@ application {
     mainClass.set("com.rotalex.videostudio.cli.MainKt")
 }
 
+val appVersion = providers.gradleProperty("appVersion").getOrElse("0.1.0-SNAPSHOT")
+
+// ReplaceTokens (not an expand closure) keeps processResources
+// compatible with the configuration cache; the cli module ships a
+// single text resource, so filtering the whole task is safe.
+tasks.processResources {
+    inputs.property("appVersion", appVersion)
+    filter<org.apache.tools.ant.filters.ReplaceTokens>(
+        "tokens" to mapOf("appVersion" to appVersion),
+    )
+}
+
 // Compose desktop transitive jars can arrive under the same file
 // name from two versions; keep the first copy in distributions.
 distributions {
