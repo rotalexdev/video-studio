@@ -1,7 +1,7 @@
 package com.rotalex.videostudio.studio.web
 
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Main
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.await
 import kotlinx.coroutines.launch
 import kotlinx.html.ButtonType
@@ -162,12 +162,12 @@ private suspend fun refreshProjects(strings: Map<String, String>) {
         val headers = Headers()
         headers.append(TOKEN_HEADER, token)
         val response = window.fetch("/api/projects", RequestInit(headers = headers)).await()
-        if (response.status == 401) {
+        if (response.status.toInt() == 401) {
             status?.textContent = strings["unauthorized"]
             list?.innerHTML = ""
             return
         }
-        if (response.status != 200) {
+        if (response.status.toInt() != 200) {
             status?.textContent = strings["loadFailed"]
             return
         }
@@ -178,7 +178,7 @@ private suspend fun refreshProjects(strings: Map<String, String>) {
         } else {
             status?.textContent = ""
             projects.forEach { item ->
-                val name = (item as? JsonObject)?.get("name")?.contentOrNull ?: ""
+                val name = ((item as? JsonObject)?.get("name") as? JsonPrimitive)?.contentOrNull ?: ""
                 val li = document.createElement("li")
                 li.textContent = name
                 list?.appendChild(li)
@@ -190,7 +190,7 @@ private suspend fun refreshProjects(strings: Map<String, String>) {
 }
 
 fun main() {
-    val scope = CoroutineScope(Main)
+    val scope = CoroutineScope(Dispatchers.Main)
     scope.launch {
         val lang = detectLanguage()
         val strings = loadStrings(lang)
