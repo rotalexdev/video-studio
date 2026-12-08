@@ -1,0 +1,117 @@
+package com.rotalex.videostudio.core.engine.render
+
+import com.rotalex.videostudio.core.domain.CardSpec
+import com.rotalex.videostudio.core.domain.RenderedFrame
+import com.rotalex.videostudio.core.domain.Scene
+import com.rotalex.videostudio.core.domain.SceneCue
+
+/**
+ * Resolves one frame index of a [Scene] to what is on screen.
+ */
+fun interface SceneRenderer {
+    fun renderFrame(scene: Scene, frameIndex: Int): RenderedFrame
+}
+
+/**
+ * Pure [SceneRenderer]: the first cue whose frame range contains the
+ * index wins; frames outside every cue resolve to no beat/card.
+ */
+object SimpleSceneRenderer : SceneRenderer {
+    override fun renderFrame(scene: Scene, frameIndex: Int): RenderedFrame {
+        val cue = scene.cues.firstOrNull { frameIndex in it.startFrame..it.endFrame }
+            ?: return RenderedFrame(
+                frameIndex = frameIndex,
+                beatId = null,
+                cardId = null,
+                onText = "",
+                stack = emptyList(),
+            )
+        return RenderedFrame(
+            frameIndex = frameIndex,
+            beatId = cue.beatId,
+            cardId = cue.onScreen,
+            onText = cue.onText,
+            stack = cue.stack,
+        )
+    }
+}
+
+/**
+ * The 35-card registry (PLAN §13.9 categories and ids).
+ *
+ * `textSlots` marks which cards consume on-screen text today; detailed
+ * per-card parameters are refined by the card implementation units
+ * porting each cuelib card.
+ */
+object CardRegistry {
+    private fun spec(id: String, category: String, text: Boolean): CardSpec = CardSpec(
+        id = id,
+        category = category,
+        textSlots = if (text) listOf("text") else emptyList(),
+    )
+
+    val specs: List<CardSpec> = listOf(
+        spec("bg/quiet-stage", "bg", text = false),
+        spec("camera/slow-push", "camera", text = false),
+        spec("data/bar-rise", "data", text = true),
+        spec("data/counter-roll", "data", text = true),
+        spec("data/progress-ring", "data", text = true),
+        spec("data/slider-stat", "data", text = true),
+        spec("data/sparkline-metric", "data", text = true),
+        spec("data/stat-card", "data", text = true),
+        spec("data/step-line", "data", text = true),
+        spec("data/unit-grid", "data", text = true),
+        spec("emphasis/hand-circle", "emphasis", text = true),
+        spec("emphasis/highlight-sweep", "emphasis", text = true),
+        spec("emphasis/spotlight-dim", "emphasis", text = false),
+        spec("emphasis/strike-swap", "emphasis", text = true),
+        spec("host/corner-bubble", "host", text = true),
+        spec("host/follow-cta", "host", text = true),
+        spec("host/lower-third", "host", text = true),
+        spec("host/side-panel", "host", text = true),
+        spec("narrative/chat-play", "narrative", text = true),
+        spec("narrative/definition-card", "narrative", text = true),
+        spec("narrative/duel-split", "narrative", text = true),
+        spec("narrative/list-pop", "narrative", text = true),
+        spec("narrative/myth-switch", "narrative", text = true),
+        spec("narrative/poll-chips", "narrative", text = true),
+        spec("narrative/quiz-chips", "narrative", text = true),
+        spec("text/banner-tip", "text", text = true),
+        spec("text/impact-open", "text", text = true),
+        spec("text/keyword-pop", "text", text = true),
+        spec("text/quote-card", "text", text = true),
+        spec("text/typewriter", "text", text = true),
+        spec("text/word-rise", "text", text = true),
+        spec("transition/black-slam", "transition", text = false),
+        spec("transition/color-slam", "transition", text = false),
+        spec("transition/shape-wipe", "transition", text = false),
+        spec("transition/theme-flip", "transition", text = false),
+    )
+
+    private val byId: Map<String, CardSpec> = specs.associateBy { it.id }
+
+    fun find(id: String): CardSpec? = byId[id]
+
+    fun validateScene(scene: Scene): List<String> = scene.cues.flatMap { validateCue(it) }
+
+    fun validateCue(cue: SceneCue): List<String> {
+        val errors = mutableListOf<String>()
+        val onScreen = cue.onScreen
+        if (onScreen == null) {
+            errors += "cue ${cue.beatId}: no onScreen card"
+        } else {
+            val spec = find(onScreen)
+            if (spec == null) {
+                errors += "cue ${cue.beatId}: unknown card $onScreen"
+            } else if (spec.textSlots.isNotEmpty() && cue.onText.isBlank()) {
+                errors += "cue ${cue.beatId}: card $onScreen requires text"
+            }
+        }
+        for (entry in cue.stack) {
+            if (find(entry) == null) {
+                errors += "cue ${cue.beatId}: unknown stack card $entry"
+            }
+        }
+        return errors
+    }
+}
