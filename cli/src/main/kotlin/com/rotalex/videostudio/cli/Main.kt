@@ -56,6 +56,9 @@ fun main(args: Array<String>) {
     val covers = CoversCommand().subcommands(
         CoversBuildCommand(),
     )
+    val posters = PostersCommand().subcommands(
+        PostersBuildCommand(),
+    )
     val voice = VoiceCommand().subcommands(
         VoiceListCommand(),
         VoiceShowCommand(),
@@ -89,6 +92,7 @@ fun main(args: Array<String>) {
         captions,
         publish,
         covers,
+        posters,
     ).main(args)
 }
 

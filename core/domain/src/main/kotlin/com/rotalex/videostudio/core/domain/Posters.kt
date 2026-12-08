@@ -10,12 +10,22 @@ import kotlinx.serialization.Serializable
 enum class PosterKind {
     STATEMENT,
     ENDCARD_FOLLOW,
+    COVER_STATEMENT,
+    COVER_QUESTION,
+    STAT_HERO,
+    QUOTE_POSTER,
+    ENDCARD_LIST,
     ;
 
     val fileName: String
         get() = when (this) {
             STATEMENT -> "cover-stat.png"
             ENDCARD_FOLLOW -> "endcard-follow.png"
+            COVER_STATEMENT -> "cover-statement.png"
+            COVER_QUESTION -> "cover-question.png"
+            STAT_HERO -> "stat-hero.png"
+            QUOTE_POSTER -> "quote-poster.png"
+            ENDCARD_LIST -> "endcard-list.png"
         }
 }
 
