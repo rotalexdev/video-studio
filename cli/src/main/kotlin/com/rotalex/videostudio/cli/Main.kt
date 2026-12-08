@@ -73,6 +73,10 @@ fun main(args: Array<String>) {
         PipelineWeeklyCommand(),
         PipelineAllCommand(),
     )
+    val studio = StudioCommand().subcommands(
+        StudioBuildCommand(),
+        StudioServeCommand(),
+    )
     VideoStudioCommand().subcommands(
         VersionCommand(),
         InitCommand(),
@@ -94,6 +98,7 @@ fun main(args: Array<String>) {
         covers,
         posters,
         ServeCommand(),
+        studio,
     ).main(args)
 }
 

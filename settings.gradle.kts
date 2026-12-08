@@ -7,11 +7,12 @@ pluginManagement {
 }
 
 dependencyResolutionManagement {
-    // PREFER_SETTINGS (not FAIL_ON_PROJECT_REPOS): the Kotlin/JS
-    // plugin registers the Node.js distribution Ivy repository on
-    // the project, which FAIL_ON_PROJECT_REPOS rejects. Declaring
-    // the same repository here lets Node resolution use settings.
-    repositoriesMode.set(RepositoriesMode.PREFER_SETTINGS)
+    // Settings repositories are the fallback for project modules;
+    // no repositories-mode restriction is set because Gradle 9
+    // rejects the Kotlin/JS plugin's Node.js distribution repository
+    // as "added by unknown code" under PREFER_SETTINGS and
+    // FAIL_ON_PROJECT_REPOS. The plugin's project-level repository
+    // resolves Node with the default mode.
     repositories {
         google()
         mavenCentral()
