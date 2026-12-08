@@ -320,7 +320,8 @@ index to its cue, `CardPalette` mapping M3 theme roles). Generated
 chunk sources import that render-package contract unchanged. Generated
 scenes embed the account's dark palette roles, so cards render in the
 account theme (unknown accounts fail `render frames`/`render video`
-with code `5`).
+with code `5`). Cue stack cards draw as overlays above the main card,
+in order.
 
 Inspect a render package without touching it (derived state from the
 chunk sources/PNGs, assembled index, MP4, and QA report on disk):
