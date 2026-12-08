@@ -301,6 +301,13 @@ Beat boundaries are cumulative (`round(t_out * 30)`), the last beat absorbs
 rounding, and chunk size must stay within 60–240 frames. Missing or
 malformed scripts and out-of-range chunk sizes exit with code `5`.
 
+Generate one preview source file per chunk (`chunk-<NNN>/Frames.kt` with the
+embedded scene data):
+
+```bash
+./gradlew :cli:run --args="render frames <script.yaml> --slug <slug> --out-dir <dir>"
+```
+
 Build the legacy caption artifacts from a script's planned windows
 (word-karaoke `captions.srt`/`captions.ass` plus per-beat
 `subs-beats.srt`/`subs-beats.vtt`):

@@ -43,6 +43,7 @@ fun main(args: Array<String>) {
     val render = RenderCommand().subcommands(
         RenderPlanCommand(),
         RenderThemeCommand(),
+        RenderFramesCommand(),
     )
     val captions = CaptionsCommand().subcommands(
         CaptionsBuildCommand(),

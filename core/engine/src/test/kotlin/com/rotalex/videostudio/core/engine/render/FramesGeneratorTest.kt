@@ -1,0 +1,144 @@
+package com.rotalex.videostudio.core.engine.render
+
+import com.rotalex.videostudio.core.domain.Beat
+import com.rotalex.videostudio.core.domain.FrameChunk
+import com.rotalex.videostudio.core.domain.Script
+import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
+import kotlin.test.assertTrue
+import org.junit.jupiter.api.Test
+
+class FramesGeneratorTest {
+    private val generator = FramesGenerator()
+
+    private fun script(): Script = Script(
+        style = "concept-drop",
+        account = "riqueza_mental",
+        duration = 4.0,
+        voiceWpm = 155,
+        topic = "Atención",
+        beats = listOf(
+            Beat(
+                id = "definicion",
+                role = "Definición",
+                tIn = 0.0,
+                tOut = 2.5,
+                onScreen = "narrative/definition-card",
+                onText = "El \"92%\" cuesta $5\\hoy",
+                voice = "El noventa y dos por ciento abandona antes temprano",
+            ),
+            Beat(
+                id = "porque",
+                role = "Por qué",
+                tIn = 2.5,
+                tOut = 4.0,
+                onScreen = "text/keyword-pop",
+                stack = listOf("emphasis/hand-circle"),
+                onText = "NO ES CAPACIDAD",
+                voice = "Solo tres de diez",
+            ),
+        ),
+    )
+
+    private fun plan() = FramePlanner().plan(script(), slug = "concept-drop-mental")
+
+    @Test
+    fun `generated file carries package imports preview and scene`() {
+        val content = generator.generate(
+            plan = plan(),
+            chunk = FrameChunk(index = 0, startFrame = 0, frameCount = 120),
+            account = "riqueza_mental",
+            themeAccount = "riqueza_mental",
+        )
+
+        assertTrue(content.startsWith("package com.rotalex.videostudio.render.generated\n"), content)
+        assertTrue(content.contains("import androidx.compose.ui.tooling.preview.Preview"))
+        assertTrue(content.contains("import androidx.compose.ui.tooling.preview.PreviewParameter"))
+        assertTrue(content.contains("import androidx.compose.ui.tooling.preview.PreviewParameterProvider"))
+        assertTrue(content.contains("import com.rotalex.videostudio.render.CardRegistry"))
+        assertTrue(content.contains("import com.rotalex.videostudio.render.Scene"))
+        assertTrue(content.contains("import com.rotalex.videostudio.render.SceneRenderer"))
+        assertTrue(content.contains("class ChunkFramesProvider : PreviewParameterProvider<Int>"))
+        assertTrue(content.contains("@Preview(widthDp = 270, heightDp = 480, showBackground = true)"))
+        assertTrue(content.contains("(@PreviewParameter(ChunkFramesProvider::class) frameIndex: Int)"))
+        assertTrue(content.contains("SceneRenderer.render(scene = chunkScene, frameIndex = frameIndex, registry = CardRegistry)"))
+    }
+
+    @Test
+    fun `provider yields exactly the chunk frame indices`() {
+        val content = generator.generate(
+            plan = plan(),
+            chunk = FrameChunk(index = 0, startFrame = 0, frameCount = 120),
+            account = "riqueza_mental",
+            themeAccount = "riqueza_mental",
+        )
+
+        assertTrue(content.contains("sequenceOf(0, 1, 2,"), content)
+        assertTrue(content.contains(", 118, 119)"), content)
+    }
+
+    @Test
+    fun `scene cues are embedded with escaped literals`() {
+        val content = generator.generate(
+            plan = plan(),
+            chunk = FrameChunk(index = 0, startFrame = 0, frameCount = 120),
+            account = "riqueza_mental",
+            themeAccount = "riqueza_mental",
+        )
+
+        assertTrue(content.contains("slug = \"concept-drop-mental\""), content)
+        assertTrue(content.contains("account = \"riqueza_mental\""), content)
+        assertTrue(content.contains("themeAccount = \"riqueza_mental\""), content)
+        assertTrue(
+            content.contains(
+                """SceneCue(beatId = "definicion", onScreen = "narrative/definition-card", """ +
+                    """onText = "El \"92%\" cuesta \$5\\hoy", stack = listOf(), startFrame = 0, endFrame = 74)""",
+            ),
+            content,
+        )
+        assertTrue(
+            content.contains(
+                """SceneCue(beatId = "porque", onScreen = "text/keyword-pop", """ +
+                    """onText = "NO ES CAPACIDAD", stack = listOf("emphasis/hand-circle"), startFrame = 75, endFrame = 119)""",
+            ),
+            content,
+        )
+    }
+
+    @Test
+    fun `generation is deterministic`() {
+        val chunk = FrameChunk(index = 0, startFrame = 0, frameCount = 120)
+
+        assertEquals(
+            generator.generate(plan(), chunk, "riqueza_mental", "riqueza_mental"),
+            generator.generate(plan(), chunk, "riqueza_mental", "riqueza_mental"),
+        )
+    }
+
+    @Test
+    fun `generateAll keys files per chunk directory`() {
+        val fullPlan = FramePlanner().plan(
+            script().copy(duration = 30.0),
+            slug = "concept-drop-mental",
+        )
+        val chunks = ChunkPlanner().plan(fullPlan.totalFrames)
+
+        val files = generator.generateAll(fullPlan, chunks, "riqueza_mental", "riqueza_mental")
+
+        assertEquals(8, files.size)
+        assertEquals("chunk-000/Frames.kt", files.keys.first())
+        assertEquals("chunk-007/Frames.kt", files.keys.last())
+    }
+
+    @Test
+    fun `chunk beyond the plan is rejected`() {
+        assertFailsWith<IllegalArgumentException> {
+            generator.generate(
+                plan = plan(),
+                chunk = FrameChunk(index = 0, startFrame = 120, frameCount = 10),
+                account = "riqueza_mental",
+                themeAccount = "riqueza_mental",
+            )
+        }
+    }
+}

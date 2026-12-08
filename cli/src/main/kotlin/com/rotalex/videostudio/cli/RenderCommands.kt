@@ -15,6 +15,7 @@ import com.rotalex.videostudio.core.data.Workspace
 import com.rotalex.videostudio.core.engine.render.CaptionsBuilder
 import com.rotalex.videostudio.core.engine.render.ChunkPlanner
 import com.rotalex.videostudio.core.engine.render.FramePlanner
+import com.rotalex.videostudio.core.engine.render.FramesGenerator
 import com.rotalex.videostudio.core.domain.ThemeTokens
 import com.rotalex.videostudio.core.engine.render.PublishKitBuilder
 import com.rotalex.videostudio.core.engine.render.ThemeTokensLoader
@@ -219,5 +220,44 @@ class RenderThemeCommand : CliktCommand(name = "theme") {
         } else {
             echo("missing roles: ${missing.joinToString(", ")}")
         }
+    }
+}
+
+class RenderFramesCommand : CliktCommand(name = "frames") {
+    private val script by argument("script").path()
+    private val slug by option("--slug").required()
+    private val outDir by option("--out-dir").path().required()
+    private val chunkSize by option("--chunk-size").int()
+    private val themeAccount by option("--theme-account")
+
+    override fun run() {
+        val parsed = try {
+            LegacyScriptReader().read(script)
+        } catch (error: IllegalArgumentException) {
+            echo(error.message)
+            throw ProgramResult(5)
+        }
+        val plan = FramePlanner().plan(parsed, slug = slug)
+        val chunks = try {
+            ChunkPlanner().plan(
+                plan.totalFrames,
+                chunkSize = chunkSize ?: ChunkPlanner.DEFAULT_CHUNK_SIZE,
+            )
+        } catch (error: IllegalArgumentException) {
+            echo(error.message)
+            throw ProgramResult(5)
+        }
+        val files = FramesGenerator().generateAll(
+            plan,
+            chunks,
+            account = parsed.account,
+            themeAccount = themeAccount ?: parsed.account,
+        )
+        for ((relativePath, content) in files) {
+            val target = outDir.resolve(relativePath)
+            Files.createDirectories(target.parent)
+            Files.writeString(target, content)
+        }
+        echo("frames: ${files.size} chunk files -> $outDir")
     }
 }
