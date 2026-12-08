@@ -52,7 +52,7 @@ internal object CardSources {
     }
 
     private fun extractFromJar(jarUrl: String, targetDir: Path): Boolean {
-        val connection = JarURLConnection(JarConnectionFactory.connect(jarUrl))
+        val connection = JarConnectionFactory.connect(jarUrl)
         val jarPath = Path.of(connection.jarFileURL.toURI())
         var found = false
         JarFile(jarPath.toFile()).use { jar ->
