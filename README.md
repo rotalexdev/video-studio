@@ -322,6 +322,17 @@ Build the legacy caption artifacts from a script's planned windows
 ./gradlew :cli:run --args="captions build <script.yaml> --out-dir <dir>"
 ```
 
+Build the statement cover and follow endcard posters for a script
+(1080x1920 PNGs in the bundled account theme):
+
+```bash
+./gradlew :cli:run --args="covers build <script.yaml> --theme-account mentalidad_feroz --out-dir <dir>"
+```
+
+`covers build` writes `cover-stat.png` and `endcard-follow.png` into
+the output directory. Missing or malformed scripts and unknown theme
+accounts exit with code `5`.
+
 Show a bundled per-account M3 theme pack (36 roles per scheme):
 
 ```bash
