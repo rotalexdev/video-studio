@@ -24,7 +24,8 @@ open class ServeCommand(name: String = "serve") : CliktCommand(name = name) {
     private val public by option("--public").flag()
 
     override fun run() {
-        val projectsDir = Workspace.detect().root.resolve("projects")
+        val workspaceRoot = Workspace.detect().root
+        val projectsDir = workspaceRoot.resolve("projects")
         val host = if (public) "0.0.0.0" else StudioServer.DEFAULT_HOST
         val generated = token == null
         val resolvedToken = token ?: generateStudioToken()
@@ -32,12 +33,12 @@ open class ServeCommand(name: String = "serve") : CliktCommand(name = name) {
         if (generated) {
             echo("studio token: $resolvedToken")
         }
-        val assetsDir = StudioBuild.findAssets(Workspace.detect().root)
+        val assetsDir = StudioBuild.findAssets(workspaceRoot)
         if (assetsDir != null) {
             echo("studio web: $assetsDir")
         }
         StudioServer(
-            projectsDir = projectsDir,
+            workspaceRoot = workspaceRoot,
             port = port,
             host = host,
             authToken = resolvedToken,

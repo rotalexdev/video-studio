@@ -193,7 +193,7 @@ class StudioJobsTest {
 
         val events = client.get("/api/jobs/job-missing/events")
         assertEquals(HttpStatusCode.NotFound, events.status)
-        assertEquals(ContentType.Application.Json, events.contentType()?.withoutParameters())
+        assertTrue(events.contentType()?.match(ContentType.Application.Json) == true)
     }
 
     @Test
