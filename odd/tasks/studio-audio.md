@@ -24,12 +24,14 @@ S7. No regressions: health, projects, jobs, accounts, theme, assets/i18n, engine
 
 | ID | Specs | Route | Status | Evidence |
 |---|---|---|---|---|
-| T1 | S1–S6 | inline | pending | RED: `StudioAudioTest` fails with 404 (routes absent) |
-| T2 | S1–S6 | inline | pending | `StudioAudio.kt` routes + DTOs + `StudioAudioServices.defaults()`, wiring |
-| T3 | S1–S7 | inline | pending | CI green Ubuntu+Windows+acceptance; docs; PR; merge on green |
+| T1 | S1–S6 | inline | completed | RED run `48149526508`: unresolved `TtsApiRequest`/`AsrApiRequest` (routes absent) |
+| T2 | S1–S6 | inline | completed | `StudioAudio.kt` routes + DTOs + `StudioAudioServices.defaults()`, wiring (commits `7ec5ea4`, `f62d034`) |
+| T3 | S1–S7 | inline | completed | CI green `48150915041` (Ubuntu+Windows+acceptance); README audio API |
 
 ## Log
 
 L1 (assistant): The browser cannot call local provider binaries, and `audiocpp_server` must never be exposed (§14.6), so audio crosses only this Ktor boundary. TTS answers JSON metadata plus base64 audio (mirroring `audio tts --json`) instead of a raw stream, because the shell needs sha256/duration alongside the bytes and deterministic tests need the exact shape.
 
 L2 (assistant): Provider selection reuses `AudioProviderFactory` unchanged, including its env-based config (baseUrl/api key) and its `IllegalArgumentException` messages, mapped to `400`.
+
+L3 (assistant): GREEN `48150915041` after one compile fix: the local error helper needed an `ApplicationCall` receiver (same pattern as accounts). Tests pin the wire shapes with fakes (voice resolution, explicit profile wins, base64 audio `AQID`, ASR language passthrough, factory `400`) and one defaults smoke test against the bundled catalog/voices. No provider binary runs in CI.
