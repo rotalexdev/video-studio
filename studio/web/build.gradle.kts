@@ -4,7 +4,7 @@ plugins {
 }
 
 kotlin {
-    js(BROWSER) {
+    js {
         browser()
         binaries.executable()
     }
