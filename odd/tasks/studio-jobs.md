@@ -24,13 +24,17 @@ S7. No regressions: health, projects CRUD, auth, static/i18n routes, and the acc
 
 | ID | Specs | Route | Status | Evidence |
 |---|---|---|---|---|
-| T1 | S1–S5 | inline | pending | RED tests: job success/failure, auth, path validation, SSE, artifacts, traversal |
-| T2 | S2–S4 | inline | pending | `StudioJob`, `JobService`, `RenderSpec`/`RenderRunner`, routes, SSE |
-| T3 | S5, S6 | inline | pending | Artifact serving + `LocalRenderRunner` wired into `StudioServer` |
-| T4 | S1–S7 | inline | pending | CI green Ubuntu+Windows+acceptance; docs; PR; merge on green |
+| T1 | S1–S5 | inline | completed | RED run `48123482669` (unresolved `RenderSpec`, `JobService`, missing `jobs`/`workspaceRoot` params) |
+| T2 | S2–S4 | inline | completed | `StudioJob`, `JobService`, `RenderSpec`/`RenderRunner`/`RenderRequests`, routes, SSE (commit `28bc978`) |
+| T3 | S5, S6 | inline | completed | Artifact serving + `LocalRenderRunner`; `serve` now passes the workspace root (commit `28bc978`) |
+| T4 | S1–S7 | inline | completed | CI green `48125047091` (Ubuntu+Windows+acceptance); README; PR |
 
 ## Log
 
 L1 (assistant): Jobs next because the shell already lists projects and every later studio feature (render, export, download) needs the job contract. Kept the runner injectable so HTTP/state/SSE behavior is unit-tested without fast-compose, and the real Phase 3 pipeline plugs in behind `LocalRenderRunner`.
 
 L2 (assistant): Request paths are workspace-confined (absolute or relative, normalized, must stay under the workspace root and exist); this keeps the local internet-exposed `--public` mode from turning the render route into an arbitrary file reader.
+
+L3 (assistant): First GREEN attempt (`48124516370`) showed the behavior working but the test assertions expected pretty-printed JSON while `respondText` emits compact JSON; fixed the assertions in `6ecaee4`, then CI `48125047091` went fully green. Lesson: assert on compact JSON (`"status":"done"`) for HTTP bodies, `prettyPrint` is for persisted files only.
+
+L4 (assistant): The `feat/studio-build` docs commit `90b95f5` had never been pushed, so PR #44 merged without the README/odd evidence updates. Recovered it onto this branch with `git cherry-pick 90b95f5`; both documents now land with this PR.

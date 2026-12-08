@@ -408,7 +408,30 @@ when the Gradle build fails. `serve` (or `studio serve`) discovers
 the built distribution under `studio/web/build/dist` and serves the
 shell at `GET /` with its static assets under `GET /assets/*`;
 without a build, `/` answers a JSON 404 and the API still works.
-Tunnel support and engine copies land in later Phase 4 units.
+
+Render jobs run the Phase 3 pipeline behind the API:
+
+```bash
+# enqueue (script/narration paths are workspace-relative)
+curl -X POST http://127.0.0.1:8080/api/render \
+  -H 'X-Studio-Token: <token>' -H 'Content-Type: application/json' \
+  -d '{"slug":"demo","script":"scripts/demo.yaml","narration":"audio/demo.wav"}'
+
+# status, SSE progress, artifact download
+curl -H 'X-Studio-Token: <token>' http://127.0.0.1:8080/api/jobs/<id>
+curl -H 'X-Studio-Token: <token>' http://127.0.0.1:8080/api/jobs/<id>/events
+curl -H 'X-Studio-Token: <token>' -o render.mp4 \
+  http://127.0.0.1:8080/api/jobs/<id>/artifacts/render.mp4
+```
+
+`POST /api/render` answers `202` with the queued job and runs the
+render in the background; job state persists under
+`jobs/<id>/job.json` and the render package under
+`jobs/<id>/package/`. Request paths must stay inside the workspace
+(root-relative or absolute) or the API answers `400`. SSE emits
+`event: job` frames until `done` or `failed`. `--draft` density/size
+defaults mirror `render video`. Tunnel support and engine copies
+land in later Phase 4 units.
 
 Show a bundled per-account M3 theme pack (36 roles per scheme):
 
