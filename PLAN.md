@@ -956,6 +956,13 @@ Recorded during Phase 4 for later implementation; they do not block the current 
 - Checksums and release notes.
 - `doctor` green on all 3 platforms.
 - Migration documentation and command reference.
+- Automatic versioning: the release number is computed from Conventional Commits since the last `v*` tag by the repo-owned `scripts/next-version.sh` (no third-party tag/release actions); the tag on `main` is the source of truth and the compiled-in version is fed from it (`-PappVersion=`), never hardcoded.
+
+#### Versioning decision recorded (2026-12-08, pulled forward from Phase 7)
+
+- **Own script chosen** over `mathieudutour/github-tag-action` (a third-party action holding write access to the repo) and `release-please` (permanent release-PR machinery). The script implements SemVer over Conventional Commits — `feat:` minor, `fix:`/`perf:` patch, breaking (`!:`/`BREAKING CHANGE:`) major, with the pre-1.0 rule that while major is 0 breaking also bumps minor. Squash PR titles are the input signal, so the existing squash flow needs no change.
+- Releases are manual by design: `.github/workflows/release.yml` runs on `workflow_dispatch` with `dry_run` defaulting to true; only an explicit non-dry run creates the annotated tag on `main` and the GitHub Release (notes generated from PRs/commits). Builds embed the computed version via the `appVersion` Gradle property → `version.txt` resource → `AppVersion.VERSION`, consumed by `version` and `doctor` from one place.
+- If a `dev` integration branch is adopted later (§18 Phase 4 deferred decisions), the same script computes over the accumulated `dev` commits and the `dev → main` promotion still squashes into one commit per release on `main`.
 
 ---
 

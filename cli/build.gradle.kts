@@ -14,6 +14,15 @@ application {
     mainClass.set("com.rotalex.videostudio.cli.MainKt")
 }
 
+val appVersion = providers.gradleProperty("appVersion").getOrElse("0.1.0-SNAPSHOT")
+
+tasks.processResources {
+    inputs.property("appVersion", appVersion)
+    filesMatching("version.txt") {
+        expand(mapOf("appVersion" to appVersion))
+    }
+}
+
 // Compose desktop transitive jars can arrive under the same file
 // name from two versions; keep the first copy in distributions.
 distributions {

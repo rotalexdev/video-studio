@@ -17,7 +17,7 @@ import kotlinx.serialization.json.Json
 @Serializable
 data class DoctorReport(
     val tool: String = "video-studio",
-    val version: String = "0.1.0",
+    val version: String = AppVersion.VERSION,
     val java: String = System.getProperty("java.version"),
     val os: String = System.getProperty("os.name"),
     val arch: String = System.getProperty("os.arch"),
