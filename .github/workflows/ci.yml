@@ -24,6 +24,9 @@ jobs:
       - name: Make wrapper executable
         if: runner.os != 'Windows'
         run: chmod +x gradlew
+      - name: Verify next-version script
+        shell: bash
+        run: bash scripts/next-version-test.sh
       - name: Build
         run: ${{ matrix.command }}
       - name: Verify web distribution
