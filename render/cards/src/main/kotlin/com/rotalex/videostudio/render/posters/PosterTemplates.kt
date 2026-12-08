@@ -270,7 +270,7 @@ fun EndcardListPoster(
 ) {
     PosterScaffold(palette, deco = false, kicker = "", handle = handle, tag = "RECAP") {
         Column(modifier = Modifier.fillMaxWidth()) {
-            DisplayText(title, palette, fontSize = 28.sp, lineHeight = 34.sp)
+            DisplayText(title, palette, fontSize = 28.sp)
             Spacer(modifier = Modifier.height(20.dp))
             items.take(3).forEachIndexed { index, item ->
                 Row(
