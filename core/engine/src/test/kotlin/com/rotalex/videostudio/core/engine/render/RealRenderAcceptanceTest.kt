@@ -33,10 +33,10 @@ class RealRenderAcceptanceTest {
     @TempDir
     lateinit var temp: Path
 
-    private fun script(): Script = Script(
+    private fun script(durationS: Double): Script = Script(
         style = "concept-drop",
         account = "riqueza_mental",
-        duration = 3.0,
+        duration = durationS,
         voiceWpm = 155,
         topic = "Atención",
         beats = listOf(
@@ -44,7 +44,7 @@ class RealRenderAcceptanceTest {
                 id = "definicion",
                 role = "Definición",
                 tIn = 0.0,
-                tOut = 1.5,
+                tOut = durationS / 2,
                 onScreen = "narrative/definition-card",
                 onText = "EL 92",
                 voice = "El noventa y dos por ciento abandona antes temprano",
@@ -52,8 +52,8 @@ class RealRenderAcceptanceTest {
             Beat(
                 id = "porque",
                 role = "Por qué",
-                tIn = 1.5,
-                tOut = 3.0,
+                tIn = durationS / 2,
+                tOut = durationS,
                 onScreen = "text/keyword-pop",
                 onText = "NO ES CAPACIDAD",
                 voice = "Solo tres de diez lo sostienen cada semana",
@@ -61,7 +61,7 @@ class RealRenderAcceptanceTest {
         ),
     )
 
-    private fun narration(): Path {
+    private fun narration(): Pair<Path, Double> {
         val voice = VoiceProfileLoader().loadBundled().first()
         val bytes = runBlocking {
             MockProvider(listOf(voice)).synthesize(
@@ -70,7 +70,8 @@ class RealRenderAcceptanceTest {
         }
         val path = temp.resolve("narration.wav")
         Files.write(path, bytes)
-        return path
+        return path to com.rotalex.videostudio.core.engine.audio.WavAnalyzer()
+            .analyzeBytes(bytes).durationS
     }
 
     private fun assumeBinaries() {
@@ -96,12 +97,14 @@ class RealRenderAcceptanceTest {
     }
 
     private fun renderTo(dir: Path): List<String> {
+        val (narrationWav, narrationDuration) = narration()
+        val expectedFrames = kotlin.math.round(narrationDuration * 30).toInt()
         val outcome = try {
             RenderVideoService(workspaceRoot = temp).renderVideo(
                 RenderVideoRequest(
-                    script = script(),
+                    script = script(narrationDuration),
                     slug = "concept-drop-mental",
-                    narrationWav = narration(),
+                    narrationWav = narrationWav,
                     packageDir = dir,
                 ),
             )
@@ -110,26 +113,26 @@ class RealRenderAcceptanceTest {
             val logText = if (Files.isRegularFile(log)) Files.readString(log) else "(no fast-compose.log)"
             throw AssertionError("renderVideo failed: ${error.message}\n--- fast-compose.log ---\n$logText", error)
         }
-        assertEquals(90, outcome.plan.totalFrames)
+        assertEquals(expectedFrames, outcome.plan.totalFrames)
         assertTrue(outcome.qa.gate, "${outcome.qa.items}")
         assertEquals("1080x1920", outcome.qa.resolution)
         assertTrue(Files.isRegularFile(dir.resolve("render.mp4")))
         val index = Json { ignoreUnknownKeys = true }.decodeFromString<FrameIndex>(
             Files.readString(dir.resolve("frames").resolve("index.json")),
         )
-        assertEquals(90, index.frames.size)
+        assertEquals(expectedFrames, index.frames.size)
         return index.frames.map { it.sha256 }
     }
 
     @Test
     @Timeout(600)
-    fun `real binary renders 90 frames and passes QA`() {
+    fun `real binary renders the planned frames and passes QA`() {
         assumeBinaries()
         val started = System.nanoTime()
-        renderTo(temp.resolve("pkg"))
+        val hashes = renderTo(temp.resolve("pkg"))
         val elapsedMs = (System.nanoTime() - started) / 1_000_000
-        println("real render 90 frames elapsed: ${elapsedMs}ms")
-        assertTrue(elapsedMs < 240_000, "real render too slow: ${elapsedMs}ms for 90 frames")
+        println("real render ${hashes.size} frames elapsed: ${elapsedMs}ms")
+        assertTrue(elapsedMs < 240_000, "real render too slow: ${elapsedMs}ms for ${hashes.size} frames")
     }
 
     @Test
