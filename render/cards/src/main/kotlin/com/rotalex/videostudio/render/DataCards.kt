@@ -20,6 +20,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -31,7 +32,7 @@ import androidx.compose.ui.unit.sp
 
 
 @Composable
-fun BarRiseCard(values: List<Int>, palette: CardPalette = CardPalette.Default) {
+fun BarRiseCard(values: List<Int>, phase: Float = 1f, palette: CardPalette = CardPalette.Default) {
     Box(
         modifier = Modifier.fillMaxSize().background(palette.bg).padding(32.dp),
         contentAlignment = Alignment.Center,
@@ -58,7 +59,7 @@ fun BarRiseCard(values: List<Int>, palette: CardPalette = CardPalette.Default) {
                         Box(
                             modifier = Modifier
                                 .width(26.dp)
-                                .height(value.dp)
+                                .height((value * Anim.easeOutCubic(phase)).toInt().dp)
                                 .background(
                                     if (index == values.lastIndex) palette.accent else palette.muted.copy(alpha = 0.55f),
                                     RoundedCornerShape(topStart = 6.dp, topEnd = 6.dp),
@@ -87,14 +88,14 @@ fun BarRiseCard(values: List<Int>, palette: CardPalette = CardPalette.Default) {
 }
 
 @Composable
-fun CounterRollCard(value: String, label: String, delta: String, palette: CardPalette = CardPalette.Default) {
+fun CounterRollCard(value: String, label: String, delta: String, phase: Float = 1f, palette: CardPalette = CardPalette.Default) {
     Box(
         modifier = Modifier.fillMaxSize().background(palette.bg).padding(32.dp),
         contentAlignment = Alignment.Center,
     ) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Text(
-                text = value,
+                text = Anim.animateCount(value, phase),
                 color = palette.accent,
                 fontSize = 54.sp,
                 lineHeight = 60.sp,
@@ -131,7 +132,7 @@ fun CounterRollCard(value: String, label: String, delta: String, palette: CardPa
 }
 
 @Composable
-fun ProgressRingCard(percent: Int, label: String, palette: CardPalette = CardPalette.Default) {
+fun ProgressRingCard(percent: Int, label: String, phase: Float = 1f, palette: CardPalette = CardPalette.Default) {
     Box(
         modifier = Modifier.fillMaxSize().background(palette.bg).padding(32.dp),
         contentAlignment = Alignment.Center,
@@ -153,7 +154,7 @@ fun ProgressRingCard(percent: Int, label: String, palette: CardPalette = CardPal
                     drawArc(
                         color = palette.accent,
                         startAngle = -90f,
-                        sweepAngle = percent * 3.6f,
+                        sweepAngle = percent * 3.6f * Anim.easeOutCubic(phase),
                         useCenter = false,
                         style = Stroke(width = stroke, cap = StrokeCap.Round),
                     )
@@ -180,7 +181,7 @@ fun ProgressRingCard(percent: Int, label: String, palette: CardPalette = CardPal
 }
 
 @Composable
-fun SliderStatCard(label: String, value: String, filledFraction: Float, palette: CardPalette = CardPalette.Default) {
+fun SliderStatCard(label: String, value: String, filledFraction: Float, phase: Float = 1f, palette: CardPalette = CardPalette.Default) {
     Box(
         modifier = Modifier.fillMaxSize().background(palette.bg).padding(32.dp),
         contentAlignment = Alignment.Center,
@@ -210,7 +211,7 @@ fun SliderStatCard(label: String, value: String, filledFraction: Float, palette:
             ) {
                 Box(
                     modifier = Modifier
-                        .fillMaxWidth(filledFraction.coerceIn(0f, 1f))
+                        .fillMaxWidth(filledFraction.coerceIn(0f, 1f) * Anim.easeOutCubic(phase))
                         .height(14.dp)
                         .background(palette.accent, RoundedCornerShape(50)),
                 )
@@ -238,7 +239,7 @@ fun SliderStatCard(label: String, value: String, filledFraction: Float, palette:
 }
 
 @Composable
-fun SparklineMetricCard(value: String, label: String, points: List<Int>, palette: CardPalette = CardPalette.Default) {
+fun SparklineMetricCard(value: String, label: String, points: List<Int>, phase: Float = 1f, palette: CardPalette = CardPalette.Default) {
     Box(
         modifier = Modifier.fillMaxSize().background(palette.bg).padding(32.dp),
         contentAlignment = Alignment.Center,
@@ -268,10 +269,21 @@ fun SparklineMetricCard(value: String, label: String, points: List<Int>, palette
                     .height(150.dp),
             ) {
                 val path = Path()
+                val visible = (points.size - 1) * Anim.clamp01(phase)
                 points.forEachIndexed { index, point ->
                     val x = if (points.size == 1) 0f else index.toFloat() / (points.size - 1) * size.width
                     val y = size.height - (point / 100f) * size.height * 0.78f - size.height * 0.11f
-                    if (index == 0) path.moveTo(x, y) else path.lineTo(x, y)
+                    if (index == 0) {
+                        path.moveTo(x, y)
+                    } else if (index.toFloat() <= visible) {
+                        path.lineTo(x, y)
+                    } else if ((index - 1).toFloat() < visible) {
+                        val prevPoint = points[index - 1]
+                        val prevX = (index - 1).toFloat() / (points.size - 1) * size.width
+                        val prevY = size.height - (prevPoint / 100f) * size.height * 0.78f - size.height * 0.11f
+                        val frac = visible - (index - 1).toFloat()
+                        path.lineTo(prevX + (x - prevX) * frac, prevY + (y - prevY) * frac)
+                    }
                 }
                 drawPath(
                     path = path,
@@ -279,9 +291,11 @@ fun SparklineMetricCard(value: String, label: String, points: List<Int>, palette
                     style = Stroke(width = 5.dp.toPx(), cap = StrokeCap.Round),
                 )
                 points.forEachIndexed { index, point ->
-                    val x = if (points.size == 1) 0f else index.toFloat() / (points.size - 1) * size.width
-                    val y = size.height - (point / 100f) * size.height * 0.78f - size.height * 0.11f
-                    drawCircle(color = palette.onBg, radius = 5.dp.toPx(), center = androidx.compose.ui.geometry.Offset(x, y))
+                    if (index.toFloat() <= visible) {
+                        val x = if (points.size == 1) 0f else index.toFloat() / (points.size - 1) * size.width
+                        val y = size.height - (point / 100f) * size.height * 0.78f - size.height * 0.11f
+                        drawCircle(color = palette.onBg, radius = 5.dp.toPx(), center = androidx.compose.ui.geometry.Offset(x, y))
+                    }
                 }
             }
         }
@@ -289,7 +303,7 @@ fun SparklineMetricCard(value: String, label: String, points: List<Int>, palette
 }
 
 @Composable
-fun StepLineCard(steps: List<String>, currentIndex: Int, palette: CardPalette = CardPalette.Default) {
+fun StepLineCard(steps: List<String>, currentIndex: Int, phase: Float = 1f, palette: CardPalette = CardPalette.Default) {
     Box(
         modifier = Modifier.fillMaxSize().background(palette.bg).padding(28.dp),
         contentAlignment = Alignment.Center,
@@ -312,6 +326,7 @@ fun StepLineCard(steps: List<String>, currentIndex: Int, palette: CardPalette = 
                         Box(
                             modifier = Modifier
                                 .size(26.dp)
+                                .graphicsLayer { if (index == currentIndex) { val sPulse = 1f + 0.18f * kotlin.math.sin(phase * 12.566f); scaleX = sPulse; scaleY = sPulse } }
                                 .background(
                                     if (index <= currentIndex) palette.accent else palette.muted.copy(alpha = 0.35f),
                                     CircleShape,
@@ -352,7 +367,7 @@ fun StepLineCard(steps: List<String>, currentIndex: Int, palette: CardPalette = 
 }
 
 @Composable
-fun UnitGridCard(filled: Int, total: Int, label: String, palette: CardPalette = CardPalette.Default) {
+fun UnitGridCard(filled: Int, total: Int, label: String, phase: Float = 1f, palette: CardPalette = CardPalette.Default) {
     Box(
         modifier = Modifier.fillMaxSize().background(palette.bg).padding(32.dp),
         contentAlignment = Alignment.Center,
@@ -378,7 +393,8 @@ fun UnitGridCard(filled: Int, total: Int, label: String, palette: CardPalette = 
             (0 until total).chunked(4).forEachIndexed { rowIndex, rowItems ->
                 Row {
                     rowItems.forEachIndexed { colIndex, unitIndex ->
-                        val filledUnit = unitIndex < filled
+                        val shownFilled = (filled * Anim.easeOutCubic(phase)).toInt()
+                        val filledUnit = unitIndex < shownFilled
                         Box(
                             modifier = Modifier
                                 .size(44.dp)

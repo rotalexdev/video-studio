@@ -26,7 +26,7 @@ import androidx.compose.ui.unit.sp
 
 
 @Composable
-fun BannerTipCard(tip: String, palette: CardPalette = CardPalette.Default) {
+fun BannerTipCard(tip: String, phase: Float = 1f, palette: CardPalette = CardPalette.Default) {
     Box(
         modifier = Modifier.fillMaxSize().background(palette.bg).padding(32.dp),
         contentAlignment = Alignment.Center,
@@ -58,7 +58,7 @@ fun BannerTipCard(tip: String, palette: CardPalette = CardPalette.Default) {
 }
 
 @Composable
-fun KeywordPopCard(keyword: String, context: String, palette: CardPalette = CardPalette.Default) {
+fun KeywordPopCard(keyword: String, context: String, footer: String = "", phase: Float = 1f, palette: CardPalette = CardPalette.Default) {
     Box(
         modifier = Modifier.fillMaxSize().background(palette.bg).padding(32.dp),
         contentAlignment = Alignment.Center,
@@ -87,19 +87,21 @@ fun KeywordPopCard(keyword: String, context: String, palette: CardPalette = Card
                     softWrap = false,
                 )
             }
-            Spacer(modifier = Modifier.height(20.dp))
-            Text(
-                text = "en 48 horas",
-                color = palette.onBg,
-                fontSize = 20.sp,
-                fontWeight = FontWeight.Bold,
-            )
+            if (footer.isNotBlank()) {
+                Spacer(modifier = Modifier.height(20.dp))
+                Text(
+                    text = footer,
+                    color = palette.onBg,
+                    fontSize = 20.sp,
+                    fontWeight = FontWeight.Bold,
+                )
+            }
         }
     }
 }
 
 @Composable
-fun QuoteCardCard(quote: String, author: String, palette: CardPalette = CardPalette.Default) {
+fun QuoteCardCard(quote: String, author: String, phase: Float = 1f, palette: CardPalette = CardPalette.Default) {
     Box(
         modifier = Modifier.fillMaxSize().background(palette.bg).padding(36.dp),
         contentAlignment = Alignment.Center,
@@ -139,7 +141,7 @@ fun QuoteCardCard(quote: String, author: String, palette: CardPalette = CardPale
 }
 
 @Composable
-fun TypewriterCard(text: String, palette: CardPalette = CardPalette.Default) {
+fun TypewriterCard(text: String, phase: Float = 1f, palette: CardPalette = CardPalette.Default) {
     Box(
         modifier = Modifier.fillMaxSize().background(palette.bg).padding(32.dp),
         contentAlignment = Alignment.Center,
@@ -159,7 +161,7 @@ fun TypewriterCard(text: String, palette: CardPalette = CardPalette.Default) {
             )
             Spacer(modifier = Modifier.height(18.dp))
             Text(
-                text = text + " █",
+                text = text.take((text.length * Anim.easeOutCubic(Anim.segment(phase, 0.1f, 0.9f))).toInt()) + " █",
                 color = palette.onBg,
                 fontSize = 22.sp,
                 lineHeight = 30.sp,
@@ -170,7 +172,7 @@ fun TypewriterCard(text: String, palette: CardPalette = CardPalette.Default) {
 }
 
 @Composable
-fun WordRiseCard(words: List<String>, palette: CardPalette = CardPalette.Default) {
+fun WordRiseCard(words: List<String>, phase: Float = 1f, palette: CardPalette = CardPalette.Default) {
     Box(
         modifier = Modifier.fillMaxSize().background(palette.bg).padding(32.dp),
         contentAlignment = Alignment.Center,
@@ -180,7 +182,7 @@ fun WordRiseCard(words: List<String>, palette: CardPalette = CardPalette.Default
                 val isLast = index == words.lastIndex
                 Text(
                     text = word.uppercase(),
-                    color = if (isLast) palette.accent else palette.muted,
+                    color = (if (isLast) palette.accent else palette.muted).copy(alpha = Anim.easeOutCubic(Anim.segment(phase, index * 0.16f, index * 0.16f + 0.34f))),
                     fontSize = if (isLast) 32.sp else 22.sp,
                     lineHeight = if (isLast) 38.sp else 28.sp,
                     fontWeight = FontWeight.ExtraBold,
@@ -203,7 +205,7 @@ private fun BannerTipPreview() {
 @Preview(widthDp = 270, heightDp = 480, showBackground = true)
 @Composable
 private fun KeywordPopPreview() {
-    KeywordPopCard(keyword = "evapora", context = "El 92% se")
+    KeywordPopCard(keyword = "evapora", context = "El 92% se", footer = "en 48 horas")
 }
 
 @Preview(widthDp = 270, heightDp = 480, showBackground = true)

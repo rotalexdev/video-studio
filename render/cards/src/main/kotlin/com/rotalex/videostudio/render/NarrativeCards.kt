@@ -21,6 +21,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
@@ -30,7 +31,7 @@ import androidx.compose.ui.unit.sp
 
 
 @Composable
-fun ChatPlayCard(userText: String, replyText: String, palette: CardPalette = CardPalette.Default) {
+fun ChatPlayCard(userText: String, replyText: String, phase: Float = 1f, palette: CardPalette = CardPalette.Default) {
     Box(
         modifier = Modifier.fillMaxSize().background(palette.bg).padding(28.dp),
         contentAlignment = Alignment.Center,
@@ -51,7 +52,7 @@ fun ChatPlayCard(userText: String, replyText: String, palette: CardPalette = Car
             }
             Spacer(modifier = Modifier.height(16.dp))
             Row(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().graphicsLayer { alpha = Anim.segment(phase, 0.35f, 0.55f) },
                 horizontalArrangement = Arrangement.End,
             ) {
                 Box(
@@ -74,7 +75,7 @@ fun ChatPlayCard(userText: String, replyText: String, palette: CardPalette = Car
 }
 
 @Composable
-fun DefinitionCard(term: String, definition: String, palette: CardPalette = CardPalette.Default) {
+fun DefinitionCard(term: String, definition: String, phase: Float = 1f, palette: CardPalette = CardPalette.Default) {
     Box(
         modifier = Modifier.fillMaxSize().background(palette.bg).padding(28.dp),
         contentAlignment = Alignment.Center,
@@ -115,7 +116,7 @@ fun DefinitionCard(term: String, definition: String, palette: CardPalette = Card
 }
 
 @Composable
-fun DuelSplitCard(leftTitle: String, leftValue: String, rightTitle: String, rightValue: String, palette: CardPalette = CardPalette.Default) {
+fun DuelSplitCard(leftTitle: String, leftValue: String, rightTitle: String, rightValue: String, phase: Float = 1f, palette: CardPalette = CardPalette.Default) {
     Box(modifier = Modifier.fillMaxSize().background(palette.bg)) {
         Row(modifier = Modifier.fillMaxSize()) {
             Box(
@@ -199,7 +200,7 @@ fun DuelSplitCard(leftTitle: String, leftValue: String, rightTitle: String, righ
 }
 
 @Composable
-fun ListPopCard(title: String, items: List<String>, palette: CardPalette = CardPalette.Default) {
+fun ListPopCard(title: String, items: List<String>, phase: Float = 1f, palette: CardPalette = CardPalette.Default) {
     Box(
         modifier = Modifier.fillMaxSize().background(palette.bg).padding(32.dp),
         contentAlignment = Alignment.Center,
@@ -217,7 +218,7 @@ fun ListPopCard(title: String, items: List<String>, palette: CardPalette = CardP
                 val isLast = index == items.lastIndex
                 Row(
                     modifier = Modifier
-                        .fillMaxWidth()
+                        .fillMaxWidth().graphicsLayer { alpha = Anim.segment(phase, index * 0.15f, index * 0.15f + 0.3f) }
                         .background(
                             if (isLast) palette.accent else palette.panel,
                             RoundedCornerShape(14.dp),
@@ -260,7 +261,7 @@ fun ListPopCard(title: String, items: List<String>, palette: CardPalette = CardP
 }
 
 @Composable
-fun MythSwitchCard(myth: String, truth: String, palette: CardPalette = CardPalette.Default) {
+fun MythSwitchCard(myth: String, truth: String, phase: Float = 1f, palette: CardPalette = CardPalette.Default) {
     Box(
         modifier = Modifier.fillMaxSize().background(palette.bg).padding(28.dp),
         contentAlignment = Alignment.Center,
@@ -303,6 +304,7 @@ fun MythSwitchCard(myth: String, truth: String, palette: CardPalette = CardPalet
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
+                    .graphicsLayer { alpha = Anim.segment(phase, 0.4f, 0.65f) }
                     .background(palette.accent, RoundedCornerShape(16.dp))
                     .padding(20.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
@@ -329,7 +331,7 @@ fun MythSwitchCard(myth: String, truth: String, palette: CardPalette = CardPalet
 }
 
 @Composable
-fun PollChipsCard(question: String, options: List<Pair<String, Int>>, palette: CardPalette = CardPalette.Default) {
+fun PollChipsCard(question: String, options: List<Pair<String, Int>>, phase: Float = 1f, palette: CardPalette = CardPalette.Default) {
     Box(
         modifier = Modifier.fillMaxSize().background(palette.bg).padding(32.dp),
         contentAlignment = Alignment.Center,
@@ -376,7 +378,7 @@ fun PollChipsCard(question: String, options: List<Pair<String, Int>>, palette: C
                     ) {
                         Box(
                             modifier = Modifier
-                                .fillMaxWidth(option.second / 100f)
+                                .fillMaxWidth(option.second / 100f * Anim.easeOutCubic(phase))
                                 .height(10.dp)
                                 .background(
                                     if (isTop) palette.accent else palette.muted.copy(alpha = 0.7f),
@@ -394,7 +396,7 @@ fun PollChipsCard(question: String, options: List<Pair<String, Int>>, palette: C
 }
 
 @Composable
-fun QuizChipsCard(question: String, options: List<String>, correctIndex: Int, palette: CardPalette = CardPalette.Default) {
+fun QuizChipsCard(question: String, options: List<String>, correctIndex: Int, phase: Float = 1f, palette: CardPalette = CardPalette.Default) {
     Box(
         modifier = Modifier.fillMaxSize().background(palette.bg).padding(28.dp),
         contentAlignment = Alignment.Center,
@@ -417,6 +419,7 @@ fun QuizChipsCard(question: String, options: List<String>, correctIndex: Int, pa
                         Box(
                             modifier = Modifier
                                 .weight(1f)
+                                .graphicsLayer { if (isCorrect) { val sPulse = 1f + 0.05f * kotlin.math.sin(phase * 12.566f); scaleX = sPulse; scaleY = sPulse } }
                                 .background(
                                     if (isCorrect) palette.accent else palette.panel,
                                     RoundedCornerShape(14.dp),
