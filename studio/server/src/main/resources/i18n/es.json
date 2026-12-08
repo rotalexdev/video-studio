@@ -9,5 +9,8 @@
   "tokenRequired": "Ingresá tu token del estudio para cargar los proyectos.",
   "unauthorized": "Token rechazado. Revisalo e intentá de nuevo.",
   "loadFailed": "No se pudieron cargar los proyectos.",
-  "language": "Idioma"
+  "language": "Idioma",
+  "engines": "Motores",
+  "enginesLoading": "Cargando motores…",
+  "enginesUnavailable": "Motores no disponibles."
 }

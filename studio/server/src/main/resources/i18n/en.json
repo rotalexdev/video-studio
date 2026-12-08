@@ -9,5 +9,8 @@
   "tokenRequired": "Enter your studio token to load projects.",
   "unauthorized": "Token rejected. Check the token and try again.",
   "loadFailed": "Could not load projects.",
-  "language": "Language"
+  "language": "Language",
+  "engines": "Engines",
+  "enginesLoading": "Loading engines…",
+  "enginesUnavailable": "Engines unavailable."
 }
