@@ -394,6 +394,22 @@ header: pass `--token <secret>` or let `serve` generate one (printed
 once at startup); `--public` binds all interfaces and always
 resolves a token.
 
+The accounts API manages the workspace account store:
+`GET/POST /api/accounts`, `GET/PUT/DELETE /api/accounts/{id}`,
+`POST /api/accounts/{id}/validate`, `POST /api/accounts/import`
+(raw zip body, `?force=true` to overwrite), and
+`GET /api/accounts/{id}/export`. With zero accounts the list is
+`[]`, and every account route requires the same `X-Studio-Token`
+header. Bundles use the same zip format as `account export`:
+
+```bash
+curl -H 'X-Studio-Token: <token>' -o demo.zip \
+  http://127.0.0.1:8080/api/accounts/demo/export
+curl -X POST -H 'X-Studio-Token: <token>' \
+  -H 'Content-Type: application/zip' --data-binary @demo.zip \
+  'http://127.0.0.1:8080/api/accounts/import?force=true'
+```
+
 Build and serve the Kotlin/JS web shell:
 
 ```bash

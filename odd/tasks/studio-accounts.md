@@ -32,12 +32,14 @@ S11. No regressions: health, projects, jobs, assets/i18n, engine loading, and th
 
 | ID | Specs | Route | Status | Evidence |
 |---|---|---|---|---|
-| T1 | S1–S9 | inline | pending | RED: `StudioAccountsTest` fails with 404 (routes absent) |
-| T2 | S1–S10 | inline | pending | `StudioAccounts.kt` routes, shared token guard, `FileAccountStore` wiring, dependency |
-| T3 | S1–S11 | inline | pending | CI green Ubuntu+Windows+acceptance; docs; PR; merge on green |
+| T1 | S1–S9 | inline | completed | RED run `48140747123`: all three suites fail with `404` against absent routes |
+| T2 | S1–S10 | inline | completed | `StudioAccounts.kt` routes, shared `checkStudioToken`, `FileAccountStore` wiring, dependency (commit `4a4b0bd`) |
+| T3 | S1–S11 | inline | completed | CI green `48142031535` (Ubuntu+Windows+acceptance); README accounts API |
 
 ## Log
 
 L1 (assistant): The legacy studio baked account presets into the build; this unit instead exposes the canonical `AccountStore` so the Phase 4 web UI can manage accounts as data, per PLAN §14.5. Import/export reuse the same zip bundle format as the CLI, so `account export` output imports through the API and vice versa.
 
 L2 (assistant): Status mapping follows the existing studio style: `400` for rejected payloads, `404` for unknown ids, `409` for create conflicts. Import failures collapse to `400` (including duplicate ids without `force`), matching the store's `IllegalArgumentException` contract.
+
+L3 (assistant): The guard was extracted to a shared top-level `checkStudioToken` so projects and accounts enforce identical constant-time comparison; the local `requireStudioToken` delegates, keeping existing call sites untouched. `GET /api/accounts` returns the plain `Account` list (no bible), while `GET /api/accounts/{id}` returns the full bundle. Export maps any store rejection to `404`; import maps rejections (invalid zip or duplicate without `force`) to `400`.
