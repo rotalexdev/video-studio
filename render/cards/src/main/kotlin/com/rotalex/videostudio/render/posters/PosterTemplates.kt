@@ -15,7 +15,9 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.Typography
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -24,6 +26,7 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -49,7 +52,7 @@ fun CoverStatementPoster(
     palette: CardPalette = CardPalette.Default,
 ) {
     PosterScaffold(palette, deco = true, kicker = kicker, handle = handle, tag = "") {
-        DisplayText(statement, palette, fontSize = 24.sp)
+        DisplayText(statement, MaterialTheme.typography.displayLarge)
         if (sub.isNotBlank()) {
             Spacer(modifier = Modifier.height(18.dp))
             SubText(sub, palette)
@@ -66,7 +69,7 @@ fun CoverQuestionPoster(
     palette: CardPalette = CardPalette.Default,
 ) {
     PosterScaffold(palette, deco = true, kicker = kicker, handle = handle, tag = "") {
-        DisplayText(question, palette, fontSize = 24.sp)
+        DisplayText(question, MaterialTheme.typography.displayLarge)
         Spacer(modifier = Modifier.height(16.dp))
         Rule(palette)
         if (answer.isNotBlank()) {
@@ -92,48 +95,47 @@ fun StatHeroPoster(
         Row(verticalAlignment = Alignment.Bottom) {
             Text(
                 text = value,
-                color = palette.accent,
-                fontSize = 62.sp,
-                fontWeight = FontWeight.ExtraBold,
+                color = MaterialTheme.colorScheme.primary,
+                style = MaterialTheme.typography.displayMedium,
             )
             if (suffix.isNotBlank()) {
                 Spacer(modifier = Modifier.width(6.dp))
                 Text(
                     text = suffix,
-                    color = palette.accent,
-                    fontSize = 30.sp,
-                    fontWeight = FontWeight.ExtraBold,
+                    color = MaterialTheme.colorScheme.primary,
+                    style = MaterialTheme.typography.displaySmall,
                 )
             }
         }
         if (delta.isNotBlank()) {
             Spacer(modifier = Modifier.height(12.dp))
             Row(
-                modifier = Modifier.background(palette.tertiaryContainer, RoundedCornerShape(50)),
+                modifier = Modifier.background(MaterialTheme.colorScheme.tertiaryContainer, RoundedCornerShape(50)),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
                     text = (if (deltaUp) "▲ " else "▼ ") + delta,
-                    color = palette.onTertiaryContainer,
-                    fontSize = 13.sp,
-                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onTertiaryContainer,
+                    style = MaterialTheme.typography.labelLarge,
                     modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
                 )
             }
         }
         Spacer(modifier = Modifier.height(22.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
+            val ringTrack = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.35f)
+            val ringAccent = MaterialTheme.colorScheme.primary
             Canvas(modifier = Modifier.size(104.dp)) {
                 val strokeWidth = 16.dp.toPx()
                 drawArc(
-                    color = palette.muted.copy(alpha = 0.35f),
+                    color = ringTrack,
                     startAngle = -90f,
                     sweepAngle = 360f,
                     useCenter = false,
                     style = Stroke(width = strokeWidth),
                 )
                 drawArc(
-                    color = palette.accent,
+                    color = ringAccent,
                     startAngle = -90f,
                     sweepAngle = percent.coerceIn(0, 100) * 3.6f,
                     useCenter = false,
@@ -143,8 +145,8 @@ fun StatHeroPoster(
             Spacer(modifier = Modifier.width(16.dp))
             Text(
                 text = label,
-                color = palette.muted,
-                fontSize = 16.sp,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = MaterialTheme.typography.bodyLarge,
                 modifier = Modifier.weight(1f),
             )
         }
@@ -159,21 +161,24 @@ fun QuotePoster(
     handle: String = "",
     palette: CardPalette = CardPalette.Default,
 ) {
+    MaterialTheme(colorScheme = palette.toColorScheme(), typography = posterTypography()) {
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(palette.bg)
+            .background(MaterialTheme.colorScheme.surface)
             .padding(28.dp),
         contentAlignment = Alignment.Center,
     ) {
-        Canvas(modifier = Modifier.fillMaxSize()) {
+        val decoPrimary = MaterialTheme.colorScheme.primaryContainer
+            val decoTertiary = MaterialTheme.colorScheme.tertiaryContainer
+            Canvas(modifier = Modifier.fillMaxSize()) {
             drawCircle(
-                color = palette.primaryContainer.copy(alpha = 0.55f),
+                color = decoPrimary.copy(alpha = 0.55f),
                 radius = size.width * 0.62f,
                 center = Offset(-size.width * 0.12f, -size.height * 0.04f),
             )
             drawCircle(
-                color = palette.tertiaryContainer.copy(alpha = 0.45f),
+                color = decoTertiary.copy(alpha = 0.45f),
                 radius = size.width * 0.52f,
                 center = Offset(size.width * 1.05f, size.height * 1.0f),
             )
@@ -181,9 +186,8 @@ fun QuotePoster(
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Text(
                 text = quote,
-                color = palette.onBg,
-                fontSize = 20.sp,
-                fontWeight = FontWeight.SemiBold,
+                color = MaterialTheme.colorScheme.onSurface,
+                style = MaterialTheme.typography.headlineSmall,
                 textAlign = TextAlign.Center,
             )
             Spacer(modifier = Modifier.height(12.dp))
@@ -192,9 +196,8 @@ fun QuotePoster(
                 Spacer(modifier = Modifier.height(10.dp))
                 Text(
                     text = author.uppercase(),
-                    color = palette.muted,
-                    fontSize = 12.sp,
-                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = MaterialTheme.typography.labelMedium,
                     textAlign = TextAlign.Center,
                 )
             }
@@ -207,6 +210,7 @@ fun QuotePoster(
         Box(modifier = Modifier.align(Alignment.BottomStart)) {
             PosterFooter(handle, "", palette)
         }
+    }
     }
 }
 
@@ -226,31 +230,28 @@ fun EndcardFollowPoster(
             Box(
                 modifier = Modifier
                     .size(96.dp)
-                    .background(palette.primaryContainer, CircleShape)
-                    .border(3.dp, palette.bg, CircleShape),
+                    .background(MaterialTheme.colorScheme.primaryContainer, CircleShape)
+                    .border(3.dp, MaterialTheme.colorScheme.surface, CircleShape),
                 contentAlignment = Alignment.Center,
             ) {
                 Text(
                     text = initial.take(2).uppercase(),
-                    color = palette.onPrimaryContainer,
-                    fontSize = 40.sp,
-                    fontWeight = FontWeight.ExtraBold,
+                    color = MaterialTheme.colorScheme.onPrimaryContainer,
+                    style = MaterialTheme.typography.headlineLarge,
                 )
             }
             Spacer(modifier = Modifier.height(22.dp))
             Text(
                 text = handle,
-                color = palette.onBg,
-                fontSize = 20.sp,
-                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.onSurface,
+                style = MaterialTheme.typography.titleMedium,
             )
             if (tease.isNotBlank()) {
                 Spacer(modifier = Modifier.height(10.dp))
                 Text(
                     text = tease.uppercase(),
-                    color = palette.muted,
-                    fontSize = 13.sp,
-                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = MaterialTheme.typography.labelLarge,
                     textAlign = TextAlign.Center,
                 )
             }
@@ -270,27 +271,26 @@ fun EndcardListPoster(
 ) {
     PosterScaffold(palette, deco = false, kicker = "", handle = handle, tag = "RECAP") {
         Column(modifier = Modifier.fillMaxWidth()) {
-            DisplayText(title, palette, fontSize = 28.sp)
+            DisplayText(title, MaterialTheme.typography.headlineMedium)
             Spacer(modifier = Modifier.height(20.dp))
             items.take(3).forEachIndexed { index, item ->
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .background(palette.surfaceContainer, RoundedCornerShape(12.dp))
+                        .background(MaterialTheme.colorScheme.surfaceContainer, RoundedCornerShape(12.dp))
                         .padding(horizontal = 16.dp, vertical = 14.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Text(
                         text = "✓",
-                        color = palette.accent,
-                        fontSize = 18.sp,
-                        fontWeight = FontWeight.ExtraBold,
+                        color = MaterialTheme.colorScheme.primary,
+                        style = MaterialTheme.typography.titleSmall,
                     )
                     Spacer(modifier = Modifier.width(12.dp))
                     Text(
                         text = "${index + 1}. $item",
-                        color = palette.onBg,
-                        fontSize = 15.sp,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        style = MaterialTheme.typography.bodyMedium,
                     )
                 }
                 Spacer(modifier = Modifier.height(12.dp))
@@ -303,6 +303,22 @@ fun EndcardListPoster(
     }
 }
 
+private fun posterTypography(): Typography = Typography(
+    displayLarge = TextStyle(fontSize = 24.sp, fontWeight = FontWeight.ExtraBold),
+    displayMedium = TextStyle(fontSize = 62.sp, fontWeight = FontWeight.ExtraBold),
+    displaySmall = TextStyle(fontSize = 30.sp, fontWeight = FontWeight.ExtraBold),
+    headlineLarge = TextStyle(fontSize = 40.sp, fontWeight = FontWeight.ExtraBold),
+    headlineMedium = TextStyle(fontSize = 28.sp, fontWeight = FontWeight.ExtraBold),
+    headlineSmall = TextStyle(fontSize = 20.sp, fontWeight = FontWeight.SemiBold),
+    titleMedium = TextStyle(fontSize = 20.sp, fontWeight = FontWeight.Bold),
+    titleSmall = TextStyle(fontSize = 18.sp, fontWeight = FontWeight.ExtraBold),
+    bodyLarge = TextStyle(fontSize = 16.sp),
+    bodyMedium = TextStyle(fontSize = 15.sp),
+    labelLarge = TextStyle(fontSize = 14.sp, fontWeight = FontWeight.Bold),
+    labelMedium = TextStyle(fontSize = 12.sp, fontWeight = FontWeight.Bold),
+    labelSmall = TextStyle(fontSize = 12.sp, fontWeight = FontWeight.Bold),
+)
+
 @Composable
 private fun PosterScaffold(
     palette: CardPalette,
@@ -312,20 +328,23 @@ private fun PosterScaffold(
     tag: String,
     content: @Composable () -> Unit,
 ) {
+    MaterialTheme(colorScheme = palette.toColorScheme(), typography = posterTypography()) {
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(palette.bg),
+            .background(MaterialTheme.colorScheme.surface),
     ) {
         if (deco) {
+            val decoPrimary = MaterialTheme.colorScheme.primaryContainer
+            val decoTertiary = MaterialTheme.colorScheme.tertiaryContainer
             Canvas(modifier = Modifier.fillMaxSize()) {
                 drawCircle(
-                    color = palette.primaryContainer.copy(alpha = 0.55f),
+                    color = decoPrimary.copy(alpha = 0.55f),
                     radius = size.width * 0.62f,
                     center = Offset(-size.width * 0.12f, -size.height * 0.04f),
                 )
                 drawCircle(
-                    color = palette.tertiaryContainer.copy(alpha = 0.45f),
+                    color = decoTertiary.copy(alpha = 0.45f),
                     radius = size.width * 0.52f,
                     center = Offset(size.width * 1.05f, size.height * 1.0f),
                 )
@@ -356,18 +375,18 @@ private fun PosterScaffold(
             PosterFooter(handle, tag, palette)
         }
     }
+    }
 }
 
 @Composable
 private fun KickerChip(text: String, palette: CardPalette) {
     Box(
-        modifier = Modifier.background(palette.secondaryContainer, RoundedCornerShape(6.dp)),
+        modifier = Modifier.background(MaterialTheme.colorScheme.secondaryContainer, RoundedCornerShape(6.dp)),
     ) {
         Text(
             text = text.uppercase(),
-            color = palette.onSecondaryContainer,
-            fontSize = 11.sp,
-            fontWeight = FontWeight.SemiBold,
+            color = MaterialTheme.colorScheme.onSecondaryContainer,
+            style = MaterialTheme.typography.labelMedium,
             modifier = Modifier.padding(horizontal = 14.dp, vertical = 7.dp),
         )
     }
@@ -379,9 +398,8 @@ private fun PosterFooter(handle: String, tag: String, palette: CardPalette) {
         if (handle.isNotBlank()) {
             Text(
                 text = handle,
-                color = palette.muted,
-                fontSize = 12.sp,
-                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = MaterialTheme.typography.labelMedium,
             )
         }
         if (tag.isNotBlank()) {
@@ -389,14 +407,13 @@ private fun PosterFooter(handle: String, tag: String, palette: CardPalette) {
             Box(
                 modifier = Modifier
                     .size(5.dp)
-                    .background(palette.accent, CircleShape),
+                    .background(MaterialTheme.colorScheme.primary, CircleShape),
             )
             Spacer(modifier = Modifier.width(10.dp))
             Text(
                 text = tag,
-                color = palette.muted,
-                fontSize = 12.sp,
-                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = MaterialTheme.typography.labelMedium,
             )
         }
     }
@@ -405,8 +422,7 @@ private fun PosterFooter(handle: String, tag: String, palette: CardPalette) {
 @Composable
 private fun DisplayText(
     text: String,
-    palette: CardPalette,
-    fontSize: androidx.compose.ui.unit.TextUnit,
+    style: androidx.compose.ui.text.TextStyle,
 ) {
     Text(
         text = buildAnnotatedString {
@@ -418,16 +434,15 @@ private fun DisplayText(
                     val accent = token.length > 2 && token.startsWith("*") && token.endsWith("*")
                     val clean = token.replace("*", "")
                     if (accent) {
-                        withStyle(SpanStyle(color = palette.accent)) { append(clean) }
+                        withStyle(SpanStyle(color = MaterialTheme.colorScheme.primary)) { append(clean) }
                     } else {
                         append(clean)
                     }
                 }
             }
         },
-        color = palette.onBg,
-        fontSize = fontSize,
-        fontWeight = FontWeight.ExtraBold,
+        color = MaterialTheme.colorScheme.onSurface,
+        style = style,
     )
 }
 
@@ -435,8 +450,8 @@ private fun DisplayText(
 private fun SubText(text: String, palette: CardPalette) {
     Text(
         text = text,
-        color = palette.muted,
-        fontSize = 16.sp,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        style = MaterialTheme.typography.bodyLarge,
     )
 }
 
@@ -446,14 +461,14 @@ private fun Rule(palette: CardPalette) {
         modifier = Modifier
             .width(44.dp)
             .height(4.dp)
-            .background(palette.accent, RoundedCornerShape(2.dp)),
+            .background(MaterialTheme.colorScheme.primary, RoundedCornerShape(2.dp)),
     )
 }
 
 @Composable
 private fun PillButton(text: String, palette: CardPalette) {
     Row(
-        modifier = Modifier.background(palette.accent, RoundedCornerShape(50)),
+        modifier = Modifier.background(MaterialTheme.colorScheme.primary, RoundedCornerShape(50)),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(
@@ -461,14 +476,13 @@ private fun PillButton(text: String, palette: CardPalette) {
                 .padding(start = 18.dp)
                 .size(10.dp)
                 .graphicsLayer { rotationZ = 45f }
-                .background(palette.onAccent),
+                .background(MaterialTheme.colorScheme.onPrimary),
         )
         Spacer(modifier = Modifier.width(10.dp))
         Text(
             text = text,
-            color = palette.onAccent,
-            fontSize = 15.sp,
-            fontWeight = FontWeight.ExtraBold,
+            color = MaterialTheme.colorScheme.onPrimary,
+            style = MaterialTheme.typography.labelLarge,
             modifier = Modifier.padding(end = 22.dp, top = 10.dp, bottom = 10.dp),
         )
     }

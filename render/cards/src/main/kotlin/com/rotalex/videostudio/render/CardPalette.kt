@@ -1,5 +1,7 @@
 package com.rotalex.videostudio.render
 
+import androidx.compose.material3.ColorScheme
+import androidx.compose.material3.darkColorScheme
 import androidx.compose.ui.graphics.Color
 import com.rotalex.videostudio.core.domain.ThemeTokens
 
@@ -24,6 +26,33 @@ data class CardPalette(
     val onTertiaryContainer: Color = Color(0xFFFFDCC2),
     val surfaceContainer: Color = Color(0xFF3A2420),
 ) {
+    /**
+     * The Material3 [ColorScheme] view of this palette, for wrapping
+     * templates in `MaterialTheme` and reading roles from
+     * `MaterialTheme.colorScheme`.
+     */
+    fun toColorScheme(): ColorScheme = darkColorScheme(
+        primary = accent,
+        onPrimary = onAccent,
+        primaryContainer = primaryContainer,
+        onPrimaryContainer = onPrimaryContainer,
+        secondary = muted,
+        onSecondary = onBg,
+        secondaryContainer = secondaryContainer,
+        onSecondaryContainer = onSecondaryContainer,
+        tertiary = accent,
+        onTertiary = onAccent,
+        tertiaryContainer = tertiaryContainer,
+        onTertiaryContainer = onTertiaryContainer,
+        background = bg,
+        onBackground = onBg,
+        surface = bg,
+        onSurface = onBg,
+        onSurfaceVariant = muted,
+        surfaceContainer = surfaceContainer,
+        surfaceContainerHigh = panel,
+    )
+
     companion object {
         val Default = CardPalette(
             bg = Color(0xFF271816),
