@@ -2,6 +2,7 @@ package com.rotalex.videostudio.core.engine.render
 
 import com.rotalex.videostudio.core.domain.FrameChunk
 import com.rotalex.videostudio.core.engine.audio.CommandOutcome
+import com.rotalex.videostudio.core.engine.audio.sha256Hex
 import com.rotalex.videostudio.core.engine.audio.CommandRunner
 import java.io.File
 import java.nio.ByteBuffer
@@ -18,7 +19,7 @@ class FastComposeRunnerTest {
     @TempDir
     lateinit var temp: Path
 
-    private class StubRunner(
+    private inner class StubRunner(
         var failuresBeforeSuccess: Int = 0,
         var pngCount: Int = 3,
         var pngWidth: Int = 1080,
