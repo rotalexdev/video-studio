@@ -34,7 +34,10 @@ private data class Health(val status: String = "ok")
  * assets land in later Phase 4 units.
  */
 fun Application.registerStudioRoutes(store: ProjectStore) {
-    val json = Json { ignoreUnknownKeys = true }
+    val json = Json {
+        ignoreUnknownKeys = true
+        encodeDefaults = true
+    }
     routing {
         get("/api/health") {
             call.respondText(json.encodeToString(Health()), ContentType.Application.Json)
