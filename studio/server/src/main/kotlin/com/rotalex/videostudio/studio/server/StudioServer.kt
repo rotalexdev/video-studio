@@ -33,7 +33,7 @@ private data class Health(val status: String = "ok")
  * assets land in later Phase 4 units.
  */
 fun Application.registerStudioRoutes(store: ProjectStore) {
-    install(ContentNegotiation) {
+    install(io.ktor.server.plugins.contentnegotiation.ContentNegotiation) {
         json(Json { ignoreUnknownKeys = true })
     }
     routing {
