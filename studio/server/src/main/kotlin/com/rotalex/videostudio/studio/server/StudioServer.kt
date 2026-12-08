@@ -89,6 +89,7 @@ fun Application.registerStudioRoutes(
     jobs: JobService? = null,
     workspaceRoot: Path? = null,
     accountStore: AccountStore? = null,
+    audio: StudioAudioServices? = null,
 ) {
     val json = Json {
         ignoreUnknownKeys = true
@@ -142,6 +143,8 @@ fun Application.registerStudioRoutes(
         }
 
         studioThemeRoutes(authToken = authToken, json = json)
+
+        studioAudioRoutes(audio ?: StudioAudioServices.defaults(), authToken, json)
 
         val jobService = jobs
         if (jobService != null && workspaceRoot != null) {
@@ -302,8 +305,9 @@ class StudioServer(
         val store = ProjectStore(workspaceRoot.resolve("projects"))
         val jobs = JobService(workspaceRoot, LocalRenderRunner(workspaceRoot))
         val accounts = FileAccountStore(workspaceRoot)
+        val audio = StudioAudioServices.defaults(workspaceRoot.resolve("cache").resolve("audio"))
         embeddedServer(CIO, port = port, host = host) {
-            registerStudioRoutes(store, authToken, assetsDir, jobs, workspaceRoot, accounts)
+            registerStudioRoutes(store, authToken, assetsDir, jobs, workspaceRoot, accounts, audio)
         }.start(wait = true)
     }
 
