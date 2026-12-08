@@ -27,7 +27,7 @@ import androidx.compose.ui.unit.sp
 
 
 @Composable
-fun QuietStageCard(palette: CardPalette = CardPalette.Default) {
+fun QuietStageCard(phase: Float = 1f, palette: CardPalette = CardPalette.Default) {
     Box(
         modifier = Modifier.fillMaxSize().background(palette.bg),
         contentAlignment = Alignment.Center,
@@ -50,13 +50,13 @@ fun QuietStageCard(palette: CardPalette = CardPalette.Default) {
 }
 
 @Composable
-fun SlowPushCard(value: String, label: String, palette: CardPalette = CardPalette.Default) {
+fun SlowPushCard(value: String, label: String, phase: Float = 1f, palette: CardPalette = CardPalette.Default) {
     Box(modifier = Modifier.fillMaxSize().background(palette.bg).padding(24.dp)) {
         Box(
             modifier = Modifier
                 .fillMaxSize()
                 .border(3.dp, palette.accent, RoundedCornerShape(24.dp))
-                .padding(24.dp),
+                .padding((24f - 8f * Anim.clamp01(phase)).dp),
             contentAlignment = Alignment.Center,
         ) {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
@@ -83,7 +83,7 @@ fun SlowPushCard(value: String, label: String, palette: CardPalette = CardPalett
 }
 
 @Composable
-fun BlackSlamCard(palette: CardPalette = CardPalette.Default) {
+fun BlackSlamCard(phase: Float = 1f, palette: CardPalette = CardPalette.Default) {
     Box(
         modifier = Modifier.fillMaxSize().background(Color.Black),
         contentAlignment = Alignment.Center,
@@ -98,7 +98,7 @@ fun BlackSlamCard(palette: CardPalette = CardPalette.Default) {
 }
 
 @Composable
-fun ColorSlamCard(palette: CardPalette = CardPalette.Default) {
+fun ColorSlamCard(phase: Float = 1f, palette: CardPalette = CardPalette.Default) {
     Box(
         modifier = Modifier.fillMaxSize().background(palette.accent),
         contentAlignment = Alignment.Center,
@@ -113,7 +113,7 @@ fun ColorSlamCard(palette: CardPalette = CardPalette.Default) {
 }
 
 @Composable
-fun ShapeWipeCard(palette: CardPalette = CardPalette.Default) {
+fun ShapeWipeCard(phase: Float = 1f, palette: CardPalette = CardPalette.Default) {
     Box(
         modifier = Modifier.fillMaxSize().background(palette.bg),
         contentAlignment = Alignment.Center,
@@ -146,7 +146,7 @@ fun ShapeWipeCard(palette: CardPalette = CardPalette.Default) {
 }
 
 @Composable
-fun ThemeFlipCard(palette: CardPalette = CardPalette.Default) {
+fun ThemeFlipCard(phase: Float = 1f, palette: CardPalette = CardPalette.Default) {
     Box(modifier = Modifier.fillMaxSize()) {
         Row(modifier = Modifier.fillMaxSize()) {
             Box(

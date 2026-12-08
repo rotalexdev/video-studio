@@ -201,6 +201,54 @@ class CardModuleTest {
     }
 
     @Test
+    fun animEasingAndSegments() {
+        assertEquals(0f, Anim.easeOutCubic(0f))
+        assertEquals(1f, Anim.easeOutCubic(1f))
+        assertEquals(0.875f, Anim.easeOutCubic(0.5f), 0.001f)
+        assertEquals(0.75f, Anim.segment(0.5f, 0.2f, 0.6f), 0.001f)
+        assertEquals(0f, Anim.clamp01(-1f))
+        assertEquals(1f, Anim.clamp01(2f))
+    }
+
+    @Test
+    fun cueParamsAreParsedAndStripped() {
+        val (clean, params) = CardText.parseParams("hola|params:percent=42;label=aire")
+
+        assertEquals("hola", clean)
+        assertEquals("42", params["percent"])
+        assertEquals("aire", params["label"])
+
+        val (plain, none) = CardText.parseParams("sin params")
+        assertEquals("sin params", plain)
+        assertTrue(none.isEmpty())
+    }
+
+    @Test
+    fun rendererPhaseTracksCueProgress() {
+        val scene = Scene(
+            slug = "s",
+            account = "mentalidad_feroz",
+            themeAccount = "mentalidad_feroz",
+            cues = listOf(
+                SceneCue(
+                    beatId = "b1",
+                    onScreen = "text/impact-open",
+                    onText = "hola",
+                    startFrame = 10,
+                    endFrame = 39,
+                ),
+            ),
+        )
+
+        assertEquals(0f, SceneRenderer.phaseAt(scene, frameIndex = 99))
+        assertEquals(1f, SceneRenderer.phaseAt(scene, frameIndex = 39))
+        val first = SceneRenderer.phaseAt(scene, frameIndex = 10)
+        assertTrue(first > 0f && first < 0.1f, "phase at cue start was $first")
+        val mid = SceneRenderer.phaseAt(scene, frameIndex = 24)
+        assertTrue(mid > 0.4f && mid < 0.6f, "phase at cue middle was $mid")
+    }
+
+    @Test
     fun cueTextHelpersParseStructuredText() {
         assertEquals(38, CardText.firstPercent("se evapora 38% hoy"))
         assertEquals(null, CardText.firstPercent("sin numeros"))

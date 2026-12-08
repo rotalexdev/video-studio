@@ -30,6 +30,21 @@ object SceneRenderer {
         }
     }
 
+    /**
+     * Cue-local animation phase for [frameIndex]: 0 before/at the cue
+     * start edge (first frame is 1/duration), 1 at the cue end frame,
+     * 0 outside every cue or without a main card. Cards animate as
+     * pure functions of this phase (§13.4 golden rule).
+     */
+    fun phaseAt(scene: Scene, frameIndex: Int): Float {
+        val cue = scene.cues.firstOrNull { frameIndex in it.startFrame..it.endFrame }
+            ?: return 0f
+        if (cue.onScreen == null) return 0f
+        val total = (cue.endFrame - cue.startFrame + 1).toFloat()
+        if (total <= 0f) return 1f
+        return ((frameIndex - cue.startFrame + 1).toFloat() / total).coerceIn(0f, 1f)
+    }
+
     @Composable
     fun render(
         scene: Scene,
@@ -43,9 +58,16 @@ object SceneRenderer {
             QuietStageCard(palette = resolved)
             return
         }
+        val phase = phaseAt(scene, frameIndex)
         Box(modifier = Modifier.fillMaxSize()) {
-            layers.forEach { layer ->
-                registry.Card(cue = layer, palette = resolved, account = scene.account)
+            layers.forEachIndexed { index, layer ->
+                registry.Card(
+                    cue = layer,
+                    palette = resolved,
+                    account = scene.account,
+                    phase = phase,
+                    overlay = index > 0,
+                )
             }
         }
     }

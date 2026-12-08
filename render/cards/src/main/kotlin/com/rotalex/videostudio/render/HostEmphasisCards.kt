@@ -19,6 +19,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
@@ -31,19 +32,21 @@ import androidx.compose.ui.unit.sp
 
 
 @Composable
-fun CornerBubbleCard(content: String, bubble: String, palette: CardPalette = CardPalette.Default) {
-    Box(modifier = Modifier.fillMaxSize().background(palette.bg)) {
-        Box(
-            modifier = Modifier.fillMaxSize(),
-            contentAlignment = Alignment.Center,
-        ) {
-            Text(
-                text = content,
-                color = palette.muted,
-                fontSize = 64.sp,
-                lineHeight = 68.sp,
-                fontWeight = FontWeight.ExtraBold,
-            )
+fun CornerBubbleCard(content: String, bubble: String, overlay: Boolean = false, phase: Float = 1f, palette: CardPalette = CardPalette.Default) {
+    Box(modifier = Modifier.fillMaxSize().background(if (overlay) Color.Transparent else palette.bg)) {
+        if (!overlay) {
+            Box(
+                modifier = Modifier.fillMaxSize(),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(
+                    text = content,
+                    color = palette.muted,
+                    fontSize = 64.sp,
+                    lineHeight = 68.sp,
+                    fontWeight = FontWeight.ExtraBold,
+                )
+            }
         }
         Box(
             modifier = Modifier
@@ -65,19 +68,21 @@ fun CornerBubbleCard(content: String, bubble: String, palette: CardPalette = Car
 }
 
 @Composable
-fun LowerThirdCard(content: String, name: String, role: String, palette: CardPalette = CardPalette.Default) {
-    Box(modifier = Modifier.fillMaxSize().background(palette.bg)) {
-        Box(
-            modifier = Modifier.fillMaxSize(),
-            contentAlignment = Alignment.Center,
-        ) {
-            Text(
-                text = content,
-                color = palette.muted,
-                fontSize = 64.sp,
-                lineHeight = 68.sp,
-                fontWeight = FontWeight.ExtraBold,
-            )
+fun LowerThirdCard(content: String, name: String, role: String, overlay: Boolean = false, phase: Float = 1f, palette: CardPalette = CardPalette.Default) {
+    Box(modifier = Modifier.fillMaxSize().background(if (overlay) Color.Transparent else palette.bg)) {
+        if (!overlay) {
+            Box(
+                modifier = Modifier.fillMaxSize(),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(
+                    text = content,
+                    color = palette.muted,
+                    fontSize = 64.sp,
+                    lineHeight = 68.sp,
+                    fontWeight = FontWeight.ExtraBold,
+                )
+            }
         }
         Row(
             modifier = Modifier
@@ -114,23 +119,25 @@ fun LowerThirdCard(content: String, name: String, role: String, palette: CardPal
 }
 
 @Composable
-fun SidePanelCard(content: String, title: String, body: String, palette: CardPalette = CardPalette.Default) {
-    Row(modifier = Modifier.fillMaxSize().background(palette.bg)) {
-        Box(
-            modifier = Modifier
-                .weight(1f)
-                .fillMaxHeight(),
-            contentAlignment = Alignment.Center,
-        ) {
-            Text(
-                text = content,
-                color = palette.muted,
-                fontSize = 36.sp,
-                lineHeight = 40.sp,
-                maxLines = 1,
-                softWrap = false,
-                fontWeight = FontWeight.ExtraBold,
-            )
+fun SidePanelCard(content: String, title: String, body: String, overlay: Boolean = false, phase: Float = 1f, palette: CardPalette = CardPalette.Default) {
+    Row(modifier = Modifier.fillMaxSize().background(if (overlay) Color.Transparent else palette.bg)) {
+        if (!overlay) {
+            Box(
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxHeight(),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(
+                    text = content,
+                    color = palette.muted,
+                    fontSize = 36.sp,
+                    lineHeight = 40.sp,
+                    maxLines = 1,
+                    softWrap = false,
+                    fontWeight = FontWeight.ExtraBold,
+                )
+            }
         }
         Column(
             modifier = Modifier
@@ -158,9 +165,9 @@ fun SidePanelCard(content: String, title: String, body: String, palette: CardPal
 }
 
 @Composable
-fun HandCircleCard(context: String, circled: String, palette: CardPalette = CardPalette.Default) {
+fun HandCircleCard(context: String, circled: String, overlay: Boolean = false, phase: Float = 1f, palette: CardPalette = CardPalette.Default) {
     Box(
-        modifier = Modifier.fillMaxSize().background(palette.bg).padding(28.dp),
+        modifier = Modifier.fillMaxSize().background(if (overlay) Color.Transparent else palette.bg).padding(28.dp),
         contentAlignment = Alignment.Center,
     ) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
@@ -180,7 +187,7 @@ fun HandCircleCard(context: String, circled: String, palette: CardPalette = Card
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
-                        .border(3.dp, palette.accent, CircleShape),
+                        .border(3.dp, palette.accent.copy(alpha = Anim.easeOutCubic(Anim.segment(phase, 0.2f, 0.7f))), CircleShape),
                 )
                 Text(
                     text = circled.uppercase(),
@@ -195,15 +202,15 @@ fun HandCircleCard(context: String, circled: String, palette: CardPalette = Card
 }
 
 @Composable
-fun HighlightSweepCard(before: String, highlight: String, after: String, palette: CardPalette = CardPalette.Default) {
+fun HighlightSweepCard(before: String, highlight: String, after: String, overlay: Boolean = false, phase: Float = 1f, palette: CardPalette = CardPalette.Default) {
     Box(
-        modifier = Modifier.fillMaxSize().background(palette.bg).padding(32.dp),
+        modifier = Modifier.fillMaxSize().background(if (overlay) Color.Transparent else palette.bg).padding(32.dp),
         contentAlignment = Alignment.Center,
     ) {
         Text(
             text = buildAnnotatedString {
                 append(before)
-                withStyle(SpanStyle(background = palette.accent, color = palette.onAccent)) {
+                withStyle(SpanStyle(background = palette.accent.copy(alpha = Anim.easeOutCubic(phase)), color = palette.onAccent)) {
                     append(highlight)
                 }
                 append(after)
@@ -218,9 +225,9 @@ fun HighlightSweepCard(before: String, highlight: String, after: String, palette
 }
 
 @Composable
-fun SpotlightDimCard(text: String, palette: CardPalette = CardPalette.Default) {
+fun SpotlightDimCard(text: String, overlay: Boolean = false, phase: Float = 1f, palette: CardPalette = CardPalette.Default) {
     Box(
-        modifier = Modifier.fillMaxSize().background(Color(0xFF120B0A)),
+        modifier = Modifier.fillMaxSize().background(if (overlay) Color.Transparent else Color(0xFF120B0A).copy(alpha = Anim.easeOutCubic(Anim.segment(phase, 0f, 0.5f)))),
         contentAlignment = Alignment.Center,
     ) {
         Box(
@@ -244,9 +251,9 @@ fun SpotlightDimCard(text: String, palette: CardPalette = CardPalette.Default) {
 }
 
 @Composable
-fun StrikeSwapCard(oldText: String, newText: String, palette: CardPalette = CardPalette.Default) {
+fun StrikeSwapCard(oldText: String, newText: String, overlay: Boolean = false, phase: Float = 1f, palette: CardPalette = CardPalette.Default) {
     Box(
-        modifier = Modifier.fillMaxSize().background(palette.bg).padding(32.dp),
+        modifier = Modifier.fillMaxSize().background(if (overlay) Color.Transparent else palette.bg).padding(32.dp),
         contentAlignment = Alignment.Center,
     ) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
@@ -264,7 +271,7 @@ fun StrikeSwapCard(oldText: String, newText: String, palette: CardPalette = Card
                 )
                 Box(
                     modifier = Modifier
-                        .width(180.dp)
+                        .fillMaxWidth(Anim.easeOutCubic(Anim.segment(phase, 0.2f, 0.7f)))
                         .height(4.dp)
                         .background(palette.accent),
                 )

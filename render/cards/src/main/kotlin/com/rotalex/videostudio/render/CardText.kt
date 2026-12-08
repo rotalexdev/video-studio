@@ -64,6 +64,27 @@ internal object CardText {
         }
     }
 
+    /**
+     * Splits a trailing `|params:key=value;key=value` segment off the
+     * cue text (fine per-card parameters, §13.9 polish). Returns the
+     * clean display text and the parsed pairs; plain text is returned
+     * untouched with an empty map.
+     */
+    fun parseParams(text: String): Pair<String, Map<String, String>> {
+        val marker = "|params:"
+        val index = text.lastIndexOf(marker)
+        if (index < 0) return text to emptyMap()
+        val clean = text.substring(0, index).trim()
+        val params = text.substring(index + marker.length)
+            .split(';')
+            .mapNotNull { part ->
+                val eq = part.indexOf('=')
+                if (eq <= 0) null else part.substring(0, eq).trim() to part.substring(eq + 1).trim()
+            }
+            .toMap()
+        return clean to params
+    }
+
     private fun collapse(raw: String): String =
         raw.replace(whitespaceRegex, " ").trim()
 }
