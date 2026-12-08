@@ -18,6 +18,7 @@ import com.rotalex.videostudio.core.engine.render.FramePlanner
 import com.rotalex.videostudio.core.engine.render.FramesGenerator
 import com.rotalex.videostudio.core.domain.ThemeTokens
 import com.rotalex.videostudio.core.engine.render.PublishKitBuilder
+import com.rotalex.videostudio.core.engine.render.RenderStatusService
 import com.rotalex.videostudio.core.engine.render.RenderVideoRequest
 import com.rotalex.videostudio.core.engine.render.RenderVideoService
 import com.rotalex.videostudio.core.engine.render.ThemeTokensLoader
@@ -311,6 +312,49 @@ class RenderVideoCommand : CliktCommand(name = "video") {
         }
 
         if (!outcome.qa.gate) {
+            throw ProgramResult(1)
+        }
+    }
+}
+
+class RenderStatusCommand : CliktCommand(name = "status") {
+    private val packageDir by argument("package-dir").path()
+    private val json by option("--json").flag()
+
+    override fun run() {
+        val status = try {
+            RenderStatusService().status(packageDir)
+        } catch (error: IllegalArgumentException) {
+            echo(error.message)
+            throw ProgramResult(5)
+        }
+
+        if (json) {
+            echo(
+                Json { prettyPrint = true; encodeDefaults = true }
+                    .encodeToString(status),
+            )
+        } else {
+            echo("render status: ${status.state} -> ${status.packageDir}")
+            for (chunk in status.chunks) {
+                echo(
+                    "- ${chunk.chunk}: Frames.kt ${if (chunk.framesFile) "yes" else "no"} " +
+                        "· ${chunk.pngCount} PNGs",
+                )
+            }
+            echo("- assembled: ${status.assembledFrames ?: "none"} frames")
+            echo("- render.mp4: ${if (status.hasMp4) "${status.mp4Bytes} bytes" else "missing"}")
+            status.report?.let { report ->
+                echo(
+                    "- report: slug=${report.slug} frames=${report.frames} " +
+                        "duration=${report.durationS}s " +
+                        "gate=${if (report.gate) "PASS" else "FAIL"} sha256=${report.sha256}",
+                )
+            }
+            status.reportError?.let { echo("- report error: $it") }
+        }
+
+        if (status.reportError != null || status.state == "failed") {
             throw ProgramResult(1)
         }
     }
