@@ -18,13 +18,14 @@ S6. User authorization (verbatim): "Bueno, empieza a hacerlo" (2026-12-08).
 
 | ID | Spec | Route | Status | Evidence |
 |---|---|---|---|---|
-| T1 | S1, S5 | inline | in progress | Module skeleton + failing tests; RED observed in CI |
-| T2 | S3, S4 | inline | pending | `CardPalette`, scene typealiases, `SceneRenderer` |
-| T3 | S1, S4 | inline | pending | 35 composables ported from `/tmp/opencode/card-spike/` |
-| T4 | S1, S3 | inline | pending | `CardRegistry` dispatch + cue-text adaptation helpers |
-| T5 | S1–S6 | inline | pending | CI green Ubuntu+Windows; PR; merge on green |
+| T1 | S1, S5 | inline | completed | RED run `47980672942` (unresolved `CardRegistry`/`CardPalette`/`CardText`); module config itself resolved |
+| T2 | S3, S4 | inline | completed | `CardPalette` + `from(ThemeTokens)`, `Scene`/`SceneCue` typealiases, `SceneRenderer.render` (commit `e75a3dc`) |
+| T3 | S1, S4 | inline | completed | 35 composables ported mechanically from `/tmp/opencode/card-spike/` with a `palette` parameter (commit `e75a3dc`) |
+| T4 | S1, S3 | inline | completed | `CardRegistry` ids + dispatch over cue text (`|` segments, percents, number tokens; spike defaults as fallback); unknown ids throw (commit `e75a3dc`) |
+| T5 | S1–S6 | inline | completed | GREEN run `47981193556` Ubuntu+Windows first try at `e75a3dc` |
 
 ## Log
 
 L1 (user, verbatim, 2026-12-08): "Bueno, empieza a hacerlo" — start the production integration of the MCP-validated card spike.
 L2 (assistant): Explored first: the version catalog (`io.github.alexanderrotela20.catalog:1.2.7`) already carries `org.jetbrains.compose` 1.11.1, the Kotlin compose-compiler plugin, and JetBrains Compose UI/foundation/material3/tooling-preview libraries, so the module needs no new versions. `FramesGenerator` already pins the render-package contract (S3); engine `CardRegistry` keeps the specs/validation and the new module maps id → composable, reusing domain `Scene`/`SceneCue` via typealiases so generated sources compile unchanged. Dispatch parses structured cue text (`|` segments, percents, number tokens) and falls back to the spike preview data when a cue carries plain text only.
+L3 (assistant): Tests-first commit `433679a` observed RED in CI run `47980672942` (unresolved references in `CardModuleTest`; Gradle configuration with the Compose plugins resolved fine). Implementation `e75a3dc`: the six spike files were ported mechanically (package, palette parameter, color roles → `palette.*`, previews kept), plus `CardPalette` (default = spike palette; `from(ThemeTokens)` maps surface/on-surface/on-surface-variant/primary/on-primary/surface-container-high with per-role fallback), scene typealiases, `CardText` helpers, the 35-id dispatch (`CardRegistry.Card`), and `SceneRenderer.render` matching the generated call. GREEN: CI run `47981193556`, `gradlew build` success on Ubuntu and Windows on the first run, including the new module tests (registry parity with the engine specs, palette mapping/fallbacks, cue-text helpers). Known v1 limits: dispatch draws the cue's main card only (stack overlays are validated by the engine but not drawn yet), and `SceneRenderer` uses the default palette because generated scenes carry only the theme account name today — per-account theming lands when the generator embeds tokens. No local build was run per `policy/no-installs-this-machine`; real fast-compose rendering of production sources remains pending a capable machine.
