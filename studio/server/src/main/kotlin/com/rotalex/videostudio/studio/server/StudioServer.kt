@@ -1,5 +1,6 @@
 package com.rotalex.videostudio.studio.server
 
+import com.rotalex.videostudio.core.accounts.FileAccountStore
 import com.rotalex.videostudio.core.domain.StudioProject
 import com.rotalex.videostudio.core.domain.StudioProjectDraft
 import com.rotalex.videostudio.core.domain.ports.AccountStore
@@ -51,8 +52,24 @@ private fun tokenMatches(expected: String, provided: String?): Boolean =
         provided.toByteArray(Charsets.UTF_8),
     )
 
+/**
+ * Constant-time studio token guard shared by every protected route
+ * group, including the accounts API.
+ */
+internal suspend fun ApplicationCall.checkStudioToken(authToken: String?, json: Json): Boolean {
+    if (authToken != null && !tokenMatches(authToken, request.headers[STUDIO_TOKEN_HEADER])) {
+        respondText(
+            json.encodeToString(ApiError("unauthorized")),
+            ContentType.Application.Json,
+            HttpStatusCode.Unauthorized,
+        )
+        return false
+    }
+    return true
+}
+
 @Serializable
-private data class ApiError(val error: String)
+internal data class ApiError(val error: String)
 
 @Serializable
 private data class Health(val status: String = "ok")
@@ -78,13 +95,7 @@ fun Application.registerStudioRoutes(
         encodeDefaults = true
     }
 
-    suspend fun ApplicationCall.requireStudioToken(): Boolean {
-        if (authToken != null && !tokenMatches(authToken, request.headers[STUDIO_TOKEN_HEADER])) {
-            respondText(json.encodeToString(ApiError("unauthorized")), ContentType.Application.Json, HttpStatusCode.Unauthorized)
-            return false
-        }
-        return true
-    }
+    suspend fun ApplicationCall.requireStudioToken(): Boolean = checkStudioToken(authToken, json)
 
     routing {
         get("/assets/i18n/{lang}") {
@@ -124,6 +135,10 @@ fun Application.registerStudioRoutes(
         }
         get("/api/health") {
             call.respondText(json.encodeToString(Health()), ContentType.Application.Json)
+        }
+
+        if (accountStore != null) {
+            studioAccountRoutes(accountStore, authToken, json)
         }
 
         val jobService = jobs
@@ -284,8 +299,9 @@ class StudioServer(
     fun start() {
         val store = ProjectStore(workspaceRoot.resolve("projects"))
         val jobs = JobService(workspaceRoot, LocalRenderRunner(workspaceRoot))
+        val accounts = FileAccountStore(workspaceRoot)
         embeddedServer(CIO, port = port, host = host) {
-            registerStudioRoutes(store, authToken, assetsDir, jobs, workspaceRoot)
+            registerStudioRoutes(store, authToken, assetsDir, jobs, workspaceRoot, accounts)
         }.start(wait = true)
     }
 
