@@ -1,0 +1,126 @@
+package com.rotalex.videostudio.render
+
+import androidx.compose.ui.graphics.Color
+import com.rotalex.videostudio.core.domain.ThemeMeta
+import com.rotalex.videostudio.core.domain.ThemeTokens
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
+
+class CardModuleTest {
+
+    private val expectedIds = setOf(
+        "bg/quiet-stage",
+        "camera/slow-push",
+        "data/bar-rise",
+        "data/counter-roll",
+        "data/progress-ring",
+        "data/slider-stat",
+        "data/sparkline-metric",
+        "data/stat-card",
+        "data/step-line",
+        "data/unit-grid",
+        "emphasis/hand-circle",
+        "emphasis/highlight-sweep",
+        "emphasis/spotlight-dim",
+        "emphasis/strike-swap",
+        "host/corner-bubble",
+        "host/follow-cta",
+        "host/lower-third",
+        "host/side-panel",
+        "narrative/chat-play",
+        "narrative/definition-card",
+        "narrative/duel-split",
+        "narrative/list-pop",
+        "narrative/myth-switch",
+        "narrative/poll-chips",
+        "narrative/quiz-chips",
+        "text/banner-tip",
+        "text/impact-open",
+        "text/keyword-pop",
+        "text/quote-card",
+        "text/typewriter",
+        "text/word-rise",
+        "transition/black-slam",
+        "transition/color-slam",
+        "transition/shape-wipe",
+        "transition/theme-flip",
+    )
+
+    @Test
+    fun registryCoversExactlyThe35LegacyCards() {
+        assertEquals(expectedIds, CardRegistry.ids)
+    }
+
+    @Test
+    fun registryIdsMatchEngineSpecs() {
+        val engineIds = com.rotalex.videostudio.core.engine.render.CardRegistry.specs
+            .map { it.id }
+            .toSet()
+        assertEquals(engineIds, CardRegistry.ids)
+    }
+
+    @Test
+    fun paletteFromTokensMapsDarkRoles() {
+        val tokens = ThemeTokens(
+            meta = ThemeMeta(account = "mentalidad_feroz", seed = "#271816", variant = "tonalSpot"),
+            light = mapOf(
+                "surface" to "#FFF8F6",
+                "on-surface" to "#271816",
+                "primary" to "#B3271E",
+                "on-primary" to "#FFFFFF",
+            ),
+            dark = mapOf(
+                "surface" to "#271816",
+                "on-surface" to "#FFEDEA",
+                "on-surface-variant" to "#CDB8B3",
+                "primary" to "#FFB4AC",
+                "on-primary" to "#690007",
+                "surface-container-high" to "#3A2420",
+            ),
+        )
+
+        val palette = CardPalette.from(tokens, dark = true)
+
+        assertEquals(Color(0xFF271816), palette.bg)
+        assertEquals(Color(0xFFFFEDEA), palette.onBg)
+        assertEquals(Color(0xFFCDB8B3), palette.muted)
+        assertEquals(Color(0xFFFFB4AC), palette.accent)
+        assertEquals(Color(0xFF690007), palette.onAccent)
+        assertEquals(Color(0xFF3A2420), palette.panel)
+    }
+
+    @Test
+    fun paletteFromTokensFallsBackPerRole() {
+        val tokens = ThemeTokens(
+            meta = ThemeMeta(account = "x", seed = "s", variant = "v"),
+            light = emptyMap(),
+            dark = mapOf("surface" to "#101010"),
+        )
+
+        val palette = CardPalette.from(tokens, dark = true)
+
+        assertEquals(Color(0xFF101010), palette.bg)
+        assertEquals(CardPalette.Default.onBg, palette.onBg)
+        assertEquals(CardPalette.Default.accent, palette.accent)
+    }
+
+    @Test
+    fun defaultPaletteMatchesTheValidatedSpike() {
+        assertEquals(Color(0xFF271816), CardPalette.Default.bg)
+        assertEquals(Color(0xFFFFEDEA), CardPalette.Default.onBg)
+        assertEquals(Color(0xFFFFB4AC), CardPalette.Default.accent)
+        assertEquals(Color(0xFF690007), CardPalette.Default.onAccent)
+    }
+
+    @Test
+    fun cueTextHelpersParseStructuredText() {
+        assertEquals(38, CardText.firstPercent("se evapora 38% hoy"))
+        assertEquals(null, CardText.firstPercent("sin numeros"))
+        assertEquals(listOf("92%", "48"), CardText.numberTokens("el 92% en 48 horas"))
+        assertEquals(listOf("izquierda", "derecha"), CardText.pipeParts(" izquierda | derecha "))
+        assertEquals("evapora", CardText.longestWord("el 92 se evapora hoy"))
+        assertEquals("se hoy", CardText.stripToken("se evapora hoy", "evapora"))
+        assertTrue(CardText.pipeParts("sin separador").size == 1)
+    }
+}
