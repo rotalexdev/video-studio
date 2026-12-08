@@ -93,6 +93,7 @@ fun main(args: Array<String>) {
         publish,
         covers,
         posters,
+        ServeCommand(),
     ).main(args)
 }
 

@@ -1,0 +1,113 @@
+package com.rotalex.videostudio.studio.server
+
+import com.rotalex.videostudio.core.domain.StudioProject
+import com.rotalex.videostudio.core.domain.StudioProjectDraft
+import io.ktor.http.HttpStatusCode
+import io.ktor.server.application.Application
+import io.ktor.server.application.call
+import io.ktor.server.application.install
+import io.ktor.server.cio.CIO
+import io.ktor.server.engine.embeddedServer
+import io.ktor.server.request.receiveText
+import io.ktor.server.response.respond
+import io.ktor.server.response.respondText
+import io.ktor.http.ContentType
+import io.ktor.server.routing.delete
+import io.ktor.server.routing.get
+import io.ktor.server.routing.post
+import io.ktor.server.routing.put
+import io.ktor.server.routing.routing
+import java.nio.file.Path
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.decodeFromString
+import kotlinx.serialization.json.Json
+
+@Serializable
+private data class ApiError(val error: String)
+
+@Serializable
+private data class Health(val status: String = "ok")
+
+/**
+ * The studio API routes (§14.5, first slice): health plus the
+ * projects CRUD over [store]. Auth, jobs/SSE, accounts, and static
+ * assets land in later Phase 4 units.
+ */
+fun Application.registerStudioRoutes(store: ProjectStore) {
+    val json = Json {
+        ignoreUnknownKeys = true
+        encodeDefaults = true
+    }
+    routing {
+        get("/api/health") {
+            call.respondText(json.encodeToString(Health()), ContentType.Application.Json)
+        }
+        get("/api/projects") {
+            call.respondText(json.encodeToString(store.list()), ContentType.Application.Json)
+        }
+        post("/api/projects") {
+            try {
+                val draft = json.decodeFromString<StudioProjectDraft>(call.receiveText())
+                call.respondText(json.encodeToString(store.create(draft)), ContentType.Application.Json, HttpStatusCode.Created)
+            } catch (error: IllegalArgumentException) {
+                call.respondText(json.encodeToString(ApiError(error.message ?: "bad request")), ContentType.Application.Json, HttpStatusCode.BadRequest)
+            }
+        }
+        get("/api/projects/{id}") {
+            val id = call.parameters["id"].orEmpty()
+            try {
+                val project = store.get(id)
+                if (project == null) {
+                    call.respondText(json.encodeToString(ApiError("project not found: $id")), ContentType.Application.Json, HttpStatusCode.NotFound)
+                } else {
+                    call.respondText(json.encodeToString(project), ContentType.Application.Json)
+                }
+            } catch (error: IllegalArgumentException) {
+                call.respondText(json.encodeToString(ApiError(error.message ?: "bad request")), ContentType.Application.Json, HttpStatusCode.BadRequest)
+            }
+        }
+        put("/api/projects/{id}") {
+            val id = call.parameters["id"].orEmpty()
+            try {
+                val body = json.decodeFromString<StudioProject>(call.receiveText())
+                call.respondText(json.encodeToString(store.save(body.copy(id = id))), ContentType.Application.Json)
+            } catch (error: IllegalArgumentException) {
+                call.respondText(json.encodeToString(ApiError(error.message ?: "bad request")), ContentType.Application.Json, HttpStatusCode.BadRequest)
+            }
+        }
+        delete("/api/projects/{id}") {
+            val id = call.parameters["id"].orEmpty()
+            try {
+                if (store.delete(id)) {
+                    call.respond(HttpStatusCode.NoContent)
+                } else {
+                    call.respondText(json.encodeToString(ApiError("project not found: $id")), ContentType.Application.Json, HttpStatusCode.NotFound)
+                }
+            } catch (error: IllegalArgumentException) {
+                call.respondText(json.encodeToString(ApiError(error.message ?: "bad request")), ContentType.Application.Json, HttpStatusCode.BadRequest)
+            }
+        }
+    }
+}
+
+/**
+ * Blocking Ktor CIO server for the studio API, bound to localhost
+ * by default (§14.6: public/tunnel/token come in a later unit).
+ */
+class StudioServer(
+    private val projectsDir: Path,
+    private val port: Int = DEFAULT_PORT,
+    private val host: String = DEFAULT_HOST,
+) {
+    fun start() {
+        val store = ProjectStore(projectsDir)
+        embeddedServer(CIO, port = port, host = host) {
+            registerStudioRoutes(store)
+        }.start(wait = true)
+    }
+
+    companion object {
+        const val DEFAULT_PORT = 8080
+        const val DEFAULT_HOST = "127.0.0.1"
+    }
+}
