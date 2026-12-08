@@ -17,12 +17,13 @@ S5. No build runs on the recovery machine (see Engram `policy/no-installs-this-m
 
 | ID | Spec | Route | Status | Evidence |
 |---|---|---|---|---|
-| T1 | S2, S5 | inline | in progress | Builder tests first (dimensions, canonical names, blank-script rejection); RED observed in CI |
-| T2 | S1–S4 | inline | pending | Domain `PosterKind` additions + `PosterKitBuilder` (6 templates) |
-| T3 | S1 | inline | pending | CLI `posters build` + registration + README |
-| T4 | S1–S5 | inline | pending | CI green Ubuntu+Windows; PR; merge on green |
+| T1 | S2, S5 | inline | completed | RED run `48033140729` (unresolved `PosterKitBuilder`/kinds) |
+| T2 | S1–S4 | inline | completed | Domain `PosterKind` additions + `PosterKitBuilder` (6 templates) (commit `631c553`) |
+| T3 | S1 | inline | completed | CLI `posters build` + registration + README (commit `631c553`) |
+| T4 | S1–S5 | inline | completed | GREEN run `48033588728` Ubuntu+Windows first try at `631c553` |
 
 ## Log
 
 L1 (user, verbatim, 2026-12-08): "Sigue y por favor no pares más a cada rato, sigue trabajando hasta terminar yoda la fase completa, no pares" — keep going until Phase 3 is complete.
 L2 (assistant): Recovered the legacy posterkit payload (`posterkit.zip`: manifest, JS engine, QA PNGs) and ported its field/default/layout contract from `engine/posterkit.js` instead of inventing layouts: token-pure colors, kicker chip, `*word*` accent, rule, footer cta/tag, delta chip + ring for stat-hero, avatar/handle/tease/button endcard, numbered check list endcard. `covers build` keeps its two simplified posters untouched; `posters build` writes the six template files.
+L3 (assistant): Tests-first commit observed RED in CI run `48033140729` (unresolved `PosterKitBuilder` and new `PosterKind` entries). Implementation in `631c553`: five new `PosterKind` entries (existing kinds untouched), `PosterKitBuilder` rendering all six templates with token-pure dark-scheme colors, deco washes, accent-word display text, stat ring/delta chip, avatar endcard, and numbered check list; CLI `posters build` with exit `5` on script/theme/blank-content errors. GREEN: CI run `48033588728`, `gradlew build` success on Ubuntu and Windows on the first run, including the new tests (six canonical file names/kinds, 1080x1920 vs 1080x1080 aspects, beatless rejection). No local build was run per `policy/no-installs-this-machine`; the Anton font and Chromium export remain documented divergences (bold sans AWT, like covers).

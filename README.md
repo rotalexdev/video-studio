@@ -358,6 +358,19 @@ Build the statement cover and follow endcard posters for a script
 the output directory. Missing or malformed scripts and unknown theme
 accounts exit with code `5`.
 
+Build the six posterkit template posters for a script
+(`cover-statement`, `cover-question`, `stat-hero`, `quote-poster` at
+1080x1080, `endcard-follow`, `endcard-list`) in the bundled account
+theme:
+
+```bash
+./gradlew :cli:run --args="posters build <script.yaml> --theme-account mentalidad_feroz --out-dir <dir>"
+```
+
+`posters build` writes the six template PNGs into the output
+directory. Missing or malformed scripts and unknown theme accounts
+exit with code `5`.
+
 Show a bundled per-account M3 theme pack (36 roles per scheme):
 
 ```bash
