@@ -80,3 +80,42 @@ data class AssembledFrame(
 data class FrameIndex(
     val frames: List<AssembledFrame>,
 )
+
+/**
+ * The outcome of one ffmpeg encode (or its dry-run plan).
+ */
+@Serializable
+data class FfmpegResult(
+    val command: List<String>,
+    val output: String,
+    val executed: Boolean,
+)
+
+/**
+ * One render QA check.
+ */
+@Serializable
+data class RenderQaItem(
+    val name: String,
+    val ok: Boolean,
+    val detail: String,
+)
+
+/**
+ * The render QA report for one encoded MP4.
+ */
+@Serializable
+data class RenderQaReport(
+    val tool: String = "render_qa",
+    val version: String = "0.1.0",
+    val slug: String,
+    val frames: Int,
+    val durationS: Double,
+    val fps: Int,
+    val resolution: String,
+    val videoCodec: String,
+    val audioCodec: String,
+    val sha256: String,
+    val gate: Boolean,
+    val items: List<RenderQaItem>,
+)
