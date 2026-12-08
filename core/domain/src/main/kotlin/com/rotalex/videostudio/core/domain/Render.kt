@@ -49,3 +49,34 @@ data class CaptionCue(
     val endS: Double,
     val text: String,
 )
+
+/**
+ * The validated outcome of one fast-compose chunk render.
+ */
+@Serializable
+data class FastComposeResult(
+    val chunkIndex: Int,
+    val outputDir: String,
+    val pngCount: Int,
+    val width: Int,
+    val height: Int,
+    val files: List<String>,
+)
+
+/**
+ * One assembled frame entry of `frames/index.json`.
+ */
+@Serializable
+data class AssembledFrame(
+    val frame: Int,
+    val name: String,
+    val sha256: String,
+)
+
+/**
+ * The assembled frames index.
+ */
+@Serializable
+data class FrameIndex(
+    val frames: List<AssembledFrame>,
+)
