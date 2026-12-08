@@ -15,8 +15,8 @@ import com.rotalex.videostudio.studio.server.generateStudioToken
  * `--token` or generated and printed once. `--public` binds all
  * interfaces (tunnel support lands in a later Phase 4 unit) and
  * always resolves a token. When a web distribution was built
- * (`studio build`), its assets directory is served at `/` and
- * `/assets/*`.
+ * (`studio build`), its assets directory is served at the root and
+ * under the assets subtree.
  */
 open class ServeCommand(name: String = "serve") : CliktCommand(name = name) {
     private val port by option("--port").int().default(StudioServer.DEFAULT_PORT)
