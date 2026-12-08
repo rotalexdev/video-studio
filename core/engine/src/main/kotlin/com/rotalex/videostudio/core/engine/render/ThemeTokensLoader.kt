@@ -52,5 +52,28 @@ class ThemeTokensLoader(
             FramesGenerator.PALETTE_ROLES.mapNotNull { role ->
                 tokens.color(role, dark = true)?.let { role to it }
             }.toMap()
+
+        /**
+         * Dark-scheme roles embedded in generated poster scenes: the
+         * card palette subset plus the container roles the poster
+         * templates read.
+         */
+        fun posterRoles(tokens: ThemeTokens): Map<String, String> {
+            val roles = paletteRoles(tokens).toMutableMap()
+            for (role in POSTER_EXTRA_ROLES) {
+                tokens.color(role, dark = true)?.let { roles[role] = it }
+            }
+            return roles
+        }
+
+        val POSTER_EXTRA_ROLES: List<String> = listOf(
+            "primary-container",
+            "on-primary-container",
+            "secondary-container",
+            "on-secondary-container",
+            "tertiary-container",
+            "on-tertiary-container",
+            "surface-container",
+        )
     }
 }

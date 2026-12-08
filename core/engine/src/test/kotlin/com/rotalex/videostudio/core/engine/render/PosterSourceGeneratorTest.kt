@@ -66,8 +66,14 @@ class PosterSourceGeneratorTest {
             PosterKind.ENDCARD_LIST to "EndcardListPoster(",
         )
 
+        val allFields = listOf(
+            "statement", "sub", "question", "answer", "value", "suffix", "label",
+            "percent", "delta", "deltaUp", "quote", "author", "title", "items",
+            "button", "initial", "tease", "kicker", "handle",
+        ).associateWith { "x" }
+
         for ((kind, call) in expected) {
-            val content = generator.generate(kind, emptyMap(), roles)
+            val content = generator.generate(kind, allFields, roles)
             assertTrue(content.contains(call), "$kind should call $call")
         }
     }
