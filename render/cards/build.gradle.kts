@@ -24,3 +24,17 @@ dependencies {
 tasks.test {
     useJUnitPlatform()
 }
+
+// Bundle the card .kt sources as resources so the render service can
+// hand them to the fast-compose binary via --source-root at runtime
+// (the binary renders generated chunk sources from source, §7.3).
+val copyCardSources by tasks.registering(Copy::class) {
+    from("src/main/kotlin")
+    include("**/*.kt")
+    into(layout.buildDirectory.dir("generated/render-card-sources/render-cards-sources"))
+}
+
+tasks.processResources {
+    dependsOn(copyCardSources)
+    from(layout.buildDirectory.dir("generated/render-card-sources"))
+}

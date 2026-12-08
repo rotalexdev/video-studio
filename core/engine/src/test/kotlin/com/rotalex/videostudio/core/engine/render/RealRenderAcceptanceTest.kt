@@ -96,14 +96,20 @@ class RealRenderAcceptanceTest {
     }
 
     private fun renderTo(dir: Path): List<String> {
-        val outcome = RenderVideoService(workspaceRoot = temp).renderVideo(
-            RenderVideoRequest(
-                script = script(),
-                slug = "concept-drop-mental",
-                narrationWav = narration(),
-                packageDir = dir,
-            ),
-        )
+        val outcome = try {
+            RenderVideoService(workspaceRoot = temp).renderVideo(
+                RenderVideoRequest(
+                    script = script(),
+                    slug = "concept-drop-mental",
+                    narrationWav = narration(),
+                    packageDir = dir,
+                ),
+            )
+        } catch (error: IllegalStateException) {
+            val log = dir.resolve("frames").resolve("chunk-000").resolve("fast-compose.log")
+            val logText = if (Files.isRegularFile(log)) Files.readString(log) else "(no fast-compose.log)"
+            throw AssertionError("renderVideo failed: ${error.message}\n--- fast-compose.log ---\n$logText", error)
+        }
         assertEquals(90, outcome.plan.totalFrames)
         assertTrue(outcome.qa.gate, "${outcome.qa.items}")
         assertEquals("1080x1920", outcome.qa.resolution)

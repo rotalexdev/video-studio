@@ -51,6 +51,7 @@ class FastComposeRunner(
         chunk: FrameChunk,
         density: Int = 4,
         size: String = "270x480",
+        sourceRoots: List<Path> = emptyList(),
     ): FastComposeResult {
         require(Files.isRegularFile(framesFile)) { "Frames file not found: $framesFile" }
         val binary = resolveBinary()
@@ -68,8 +69,7 @@ class FastComposeRunner(
             "--size", size,
             "--wait", "0",
             "--no-progress",
-            "--json",
-        )
+        ) + sourceRoots.flatMap { listOf("--source-root", it.toString()) } + listOf("--json")
         val (expectedWidth, expectedHeight) = expectedDimensions(size, density)
 
         var lastFailure: IllegalStateException? = null
