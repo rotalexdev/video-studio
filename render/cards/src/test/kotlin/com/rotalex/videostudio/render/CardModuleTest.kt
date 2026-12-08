@@ -114,6 +114,22 @@ class CardModuleTest {
     }
 
     @Test
+    fun paletteFromRolesMapsSubsetAndFallsBackPerRole() {
+        val palette = CardPalette.fromRoles(
+            mapOf(
+                "surface" to "#101010",
+                "primary" to "#FFB4AC",
+                "on-primary" to "not-a-color",
+            ),
+        )
+
+        assertEquals(Color(0xFF101010), palette.bg)
+        assertEquals(Color(0xFFFFB4AC), palette.accent)
+        assertEquals(CardPalette.Default.onAccent, palette.onAccent)
+        assertEquals(CardPalette.Default, CardPalette.fromRoles(emptyMap()))
+    }
+
+    @Test
     fun cueTextHelpersParseStructuredText() {
         assertEquals(38, CardText.firstPercent("se evapora 38% hoy"))
         assertEquals(null, CardText.firstPercent("sin numeros"))

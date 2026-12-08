@@ -317,7 +317,10 @@ code `1` after the report is written.
 The 35 frame cards live in the isolated `:render:cards` Compose module
 (`CardRegistry` id → `@Composable`, `SceneRenderer` resolving a frame
 index to its cue, `CardPalette` mapping M3 theme roles). Generated
-chunk sources import that render-package contract unchanged.
+chunk sources import that render-package contract unchanged. Generated
+scenes embed the account's dark palette roles, so cards render in the
+account theme (unknown accounts fail `render frames`/`render video`
+with code `5`).
 
 Inspect a render package without touching it (derived state from the
 chunk sources/PNGs, assembled index, MP4, and QA report on disk):

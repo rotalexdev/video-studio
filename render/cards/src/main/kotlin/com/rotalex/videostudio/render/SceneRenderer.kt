@@ -17,13 +17,14 @@ object SceneRenderer {
         scene: Scene,
         frameIndex: Int,
         registry: CardRegistry,
-        palette: CardPalette = CardPalette.Default,
+        palette: CardPalette? = null,
     ) {
+        val resolved = palette ?: CardPalette.fromRoles(scene.themeRoles)
         val cue = scene.cues.firstOrNull { frameIndex in it.startFrame..it.endFrame }
         if (cue == null || cue.onScreen == null) {
-            QuietStageCard(palette = palette)
+            QuietStageCard(palette = resolved)
             return
         }
-        registry.Card(cue = cue, palette = palette, account = scene.account)
+        registry.Card(cue = cue, palette = resolved, account = scene.account)
     }
 }
