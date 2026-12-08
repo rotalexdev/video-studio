@@ -65,6 +65,39 @@ class FramesGeneratorTest {
     }
 
     @Test
+    fun `generated scene embeds palette roles in canonical order`() {
+        val content = generator.generate(
+            plan = plan(),
+            chunk = FrameChunk(index = 0, startFrame = 0, frameCount = 120),
+            account = "riqueza_mental",
+            themeAccount = "riqueza_mental",
+            themeRoles = linkedMapOf(
+                "primary" to "#FFB4AC",
+                "surface" to "#271816",
+                "unknown-role" to "#000000",
+            ),
+        )
+
+        assertTrue(
+            content.contains("themeRoles = mapOf(\"surface\" to \"#271816\", \"primary\" to \"#FFB4AC\")"),
+            content,
+        )
+        assertTrue(!content.contains("unknown-role"), content)
+    }
+
+    @Test
+    fun `generated scene defaults to empty palette roles`() {
+        val content = generator.generate(
+            plan = plan(),
+            chunk = FrameChunk(index = 0, startFrame = 0, frameCount = 120),
+            account = "riqueza_mental",
+            themeAccount = "riqueza_mental",
+        )
+
+        assertTrue(content.contains("themeRoles = mapOf()"), content)
+    }
+
+    @Test
     fun `provider yields exactly the chunk frame indices`() {
         val content = generator.generate(
             plan = plan(),
