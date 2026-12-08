@@ -24,9 +24,9 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
+import kotlinx.browser.document
+import kotlinx.browser.window
 import org.w3c.dom.HTMLInputElement
-import org.w3c.dom.document
-import org.w3c.dom.window
 import org.w3c.fetch.Headers
 import org.w3c.fetch.RequestInit
 

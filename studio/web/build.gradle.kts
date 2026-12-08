@@ -19,6 +19,7 @@ kotlin {
                 implementation(rootLibs.kotlinx.html)
                 implementation(rootLibs.kotlinx.serialization.json)
                 implementation(libs.kotlinx.coroutines.core)
+                implementation(libs.kotlinx.browser)
             }
         }
     }
