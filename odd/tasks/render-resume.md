@@ -16,12 +16,13 @@ S4. No build runs on the recovery machine (see Engram `policy/no-installs-this-m
 
 | ID | Spec | Route | Status | Evidence |
 |---|---|---|---|---|
-| T1 | S1, S4 | inline | in progress | Service tests first (resume skip, lock refuse/release); RED observed in CI |
-| T2 | S1, S2 | inline | pending | Lock + resume in `RenderVideoService` |
-| T3 | S3 | inline | pending | CLI `--resume` flag + README |
-| T4 | S1–S4 | inline | pending | CI green Ubuntu+Windows; PR; merge on green |
+| T1 | S1, S4 | inline | completed | RED run `48028961306` (no `resume` parameter) |
+| T2 | S1, S2 | inline | completed | Lock + resume in `RenderVideoService` (commit `7b01617`) |
+| T3 | S3 | inline | completed | CLI `--resume` flag + README (commit `7b01617`) |
+| T4 | S1–S4 | inline | completed | GREEN run `48029301135` Ubuntu+Windows first try at `7b01617` |
 
 ## Log
 
 L1 (user, verbatim, 2026-12-08): "Sigue y por favor no pares más a cada rato, sigue trabajando hasta terminar yoda la fase completa, no pares" — keep going until Phase 3 is complete; do not stop after each unit.
 L2 (assistant): Explored first: `RenderVideoService` writes generated sources, renders every chunk, then assembles. Resume must compare the on-disk `Frames.kt` before overwriting, so the check is captured during the write phase and applied in the render loop. Lock acquisition happens before planning (after the narration check) and releases in `finally`, so failures never strand a lock we created; a foreign lock is never deleted.
+L3 (assistant): Tests-first commit observed RED in CI run `48028961306` (no `resume` parameter on `RenderVideoRequest`). Implementation in `7b01617`: package lock created after the narration check and removed in `finally` on every path (pre-existing lock aborts untouched), resume captures chunks whose on-disk `Frames.kt` matches the generated content with a complete PNG count before rewriting sources, CLI `--resume` flag. GREEN: CI run `48029301135`, `gradlew build` success on Ubuntu and Windows on the first run, including the new tests (lock refusal, lock release after success/failure, zero fast-compose invocations on resume). No local build was run per `policy/no-installs-this-machine`.
