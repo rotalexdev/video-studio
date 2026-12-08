@@ -99,7 +99,7 @@ class StudioJobsTest {
 
         val id = client.createJob()
         val body = client.awaitTerminal(id)
-        assertTrue(body.contains("\"status\": \"done\""), "job body: $body")
+        assertTrue(body.contains("\"status\":\"done\""), "job body: $body")
         assertTrue(body.contains("render.mp4"), "job body: $body")
         assertTrue(body.contains("render_report.json"), "job body: $body")
 
@@ -178,7 +178,7 @@ class StudioJobsTest {
 
         val id = client.createJob()
         val body = client.awaitTerminal(id)
-        assertTrue(body.contains("\"status\": \"failed\""), "job body: $body")
+        assertTrue(body.contains("\"status\":\"failed\""), "job body: $body")
         assertTrue(body.contains("boom"), "job body: $body")
     }
 
@@ -206,7 +206,7 @@ class StudioJobsTest {
         assertEquals(HttpStatusCode.OK, events.status)
         val text = events.bodyAsText()
         assertTrue(text.contains("event: job"), "events body: $text")
-        assertTrue(text.contains("\"status\": \"done\""), "events body: $text")
+        assertTrue(text.contains("\"status\":\"done\""), "events body: $text")
         assertTrue(text.contains("render.mp4"), "events body: $text")
     }
 
