@@ -29,7 +29,10 @@ class StudioServerTest {
 
         val health = client.get("/api/health")
         assertEquals(HttpStatusCode.OK, health.status)
-        assertTrue(health.bodyAsText().contains("\"ok\""))
+        val healthBody = health.bodyAsText()
+        if (!healthBody.contains("\"ok\"")) {
+            throw AssertionError("health body was: $healthBody")
+        }
 
         val created = client.post("/api/projects") {
             contentType(ContentType.Application.Json)
