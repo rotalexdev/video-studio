@@ -409,6 +409,13 @@ the built distribution under `studio/web/build/dist` and serves the
 shell at `GET /` with its static assets under `GET /assets/*`;
 without a build, `/` answers a JSON 404 and the API still works.
 
+The shell loads the vendored legacy visual engines (`cuelib`,
+`captionkit`, `posterkit`, `m3kit`, `guionstyles`) plus the 35
+cuelib cards from `/assets/engines/manifest.json`, in dependency
+order, and reports them in the Engines section. The engines remain
+the browser's visual source; the Kotlin/JS shell reaches them
+through interop (`window.CueLib`, `window.M3Kit`, …).
+
 Render jobs run the Phase 3 pipeline behind the API:
 
 ```bash

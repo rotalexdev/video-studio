@@ -22,13 +22,17 @@ S6. No regressions: health, projects, jobs, static/i18n routes, and the acceptan
 
 | ID | Specs | Route | Status | Evidence |
 |---|---|---|---|---|
-| T1 | S5 | inline | pending | RED: CI guard asserts engine files before they exist |
-| T2 | S1 | inline | pending | Vendored engine/card/font copies (sha256-verified against the legacy zips) |
-| T3 | S2–S4 | inline | pending | Manifest, shell loader/interop, i18n keys |
-| T4 | S1–S6 | inline | pending | CI green Ubuntu+Windows+acceptance; docs; PR; merge on green |
+| T1 | S5 | inline | completed | RED run `48133062436`: guard fails on missing `engines/manifest.json` before assets exist |
+| T2 | S1 | inline | completed | 47 files (45 scripts + fonts.css + manifest) copied with sha256 verification against the zips (commit `cf42ba4`) |
+| T3 | S2–S4 | inline | completed | `manifest.json` load order, shell loader + `#engines-status` interop, en/es keys (commit `cf42ba4`) |
+| T4 | S1–S6 | inline | completed | CI green `48133929712` (Ubuntu+Windows+acceptance); dist listing shows all engines; README |
 
 ## Log
 
 L1 (assistant): The engines are classic-browser scripts attaching globals (`window.CueLib`, `window.M3Kit`, `window.CaptionKit`, `window.PosterKit`, `window.GuionStyles`) and must load in the legacy dependency order; the manifest encodes that order so the Kotlin/JS shell never duplicates it. CueLib exposes `cards()` for the interop summary.
 
 L2 (assistant): Scope is vendoring + loading only. The timeline/preview UI and the 186-check Playwright parity are later units; this unit proves the assets survive the production build and execute in the browser shell.
+
+L3 (assistant): The manifest carries 45 script URLs (mcu → m3kit → captionkit → 5 cuelib engine files → 35 sorted cards → posterkit → guionstyles). The shell loads them sequentially through `HTMLScriptElement` + `suspendCancellableCoroutine`; `#engines-status` reads `CueLib.cards()` plus the engine globals via `window.asDynamic()` + `jsTypeOf`, so the summary is real interop evidence, not a hardcoded string.
+
+L4 (assistant): RED `48133062436` failed exactly at the new guard lines; GREEN `48133929712` passed on Ubuntu and Windows with `manifest.json` and every engine family present in `studio/web/build/dist/js/productionExecutable`. No local build was run per `policy/no-installs-this-machine`.
