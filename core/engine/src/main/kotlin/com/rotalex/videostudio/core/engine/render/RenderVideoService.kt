@@ -97,11 +97,14 @@ class RenderVideoService(
             val assembled = assembler.assembleAll(sources, framesDir)
             val output = req.packageDir.resolve("render.mp4")
             val encode = encoder.encode(framesDir, req.narrationWav, output)
+            val (sizeWidth, sizeHeight) = parseSize(req.size)
             val report = qa.verify(
                 mp4 = output,
                 narrationWav = req.narrationWav,
                 expectedFrames = plan.totalFrames,
                 slug = req.slug,
+                expectedWidth = sizeWidth * req.density,
+                expectedHeight = sizeHeight * req.density,
             )
             val reportJson = Json { prettyPrint = true; encodeDefaults = true }.encodeToString(report)
             Files.writeString(req.packageDir.resolve("render_report.json"), reportJson + "\n")
@@ -146,6 +149,16 @@ class RenderVideoService(
             }
         }
         return resumable
+    }
+
+    private fun parseSize(size: String): Pair<Int, Int> {
+        val parts = size.split('x')
+        val width = parts.getOrNull(0)?.toIntOrNull()
+        val height = parts.getOrNull(1)?.toIntOrNull()
+        require(parts.size == 2 && width != null && height != null && width > 0 && height > 0) {
+            "Invalid render size: $size (expected <width>x<height>)"
+        }
+        return width!! to height!!
     }
 
     private fun pngCount(dir: Path): Int = if (!Files.isDirectory(dir)) {
