@@ -4,6 +4,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.await
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.html.ButtonType
 import kotlinx.html.InputType
 import kotlinx.html.button
@@ -19,6 +20,7 @@ import kotlinx.html.section
 import kotlinx.html.span
 import kotlinx.html.ul
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
@@ -27,8 +29,12 @@ import kotlinx.serialization.json.jsonObject
 import kotlinx.browser.document
 import kotlinx.browser.window
 import org.w3c.dom.HTMLInputElement
+import org.w3c.dom.HTMLScriptElement
 import org.w3c.fetch.Headers
 import org.w3c.fetch.RequestInit
+import kotlin.coroutines.resume
+import kotlin.js.jsTypeOf
+import kotlin.coroutines.resumeWithException
 
 private const val TOKEN_KEY = "studio.token"
 private const val LANG_KEY = "studio.lang"
@@ -46,6 +52,9 @@ private val FALLBACK_EN = mapOf(
     "unauthorized" to "Token rejected. Check the token and try again.",
     "loadFailed" to "Could not load projects.",
     "language" to "Language",
+    "engines" to "Engines",
+    "enginesLoading" to "Loading engines…",
+    "enginesUnavailable" to "Engines unavailable.",
 )
 
 /**
@@ -74,6 +83,82 @@ private suspend fun loadStrings(lang: String): Map<String, String> = try {
     }
 } catch (_: Throwable) {
     FALLBACK_EN
+}
+
+private var enginesLoaded = false
+
+/**
+ * Loads `engines/manifest.json` once and injects the vendored legacy
+ * engines in dependency order: the fonts stylesheet, then every
+ * script sequentially (m3kit, captionkit, cuelib engine + hero
+ * cards, posterkit, guionstyles). Failure updates only the engines
+ * status; project loading stays independent.
+ */
+private suspend fun loadEngines(strings: Map<String, String>) {
+    if (enginesLoaded) {
+        updateEnginesStatus(strings)
+        return
+    }
+    val status = document.getElementById("engines-status")
+    status?.textContent = strings["enginesLoading"] ?: FALLBACK_EN.getValue("enginesLoading")
+    try {
+        val manifestText = window.fetch("/assets/engines/manifest.json").await().text().await()
+        val manifest = Json.parseToJsonElement(manifestText).jsonObject
+        (manifest["styles"] as? JsonArray)?.forEach { entry ->
+            val url = (entry as? JsonPrimitive)?.contentOrNull ?: return@forEach
+            val link: dynamic = document.createElement("link")
+            link.rel = "stylesheet"
+            link.href = url
+            document.head?.appendChild(link)
+        }
+        (manifest["scripts"] as? JsonArray)?.forEach { entry ->
+            val url = (entry as? JsonPrimitive)?.contentOrNull ?: return@forEach
+            loadScript(url)
+        }
+        enginesLoaded = true
+        updateEnginesStatus(strings)
+    } catch (_: Throwable) {
+        document.getElementById("engines-status")?.textContent =
+            strings["enginesUnavailable"] ?: FALLBACK_EN.getValue("enginesUnavailable")
+    }
+}
+
+private suspend fun loadScript(url: String) {
+    val script = document.createElement("script") as HTMLScriptElement
+    script.async = false
+    script.src = url
+    suspendCancellableCoroutine<Unit> { continuation ->
+        script.addEventListener("load", { continuation.resume(Unit) })
+        script.addEventListener(
+            "error",
+            { continuation.resumeWithException(IllegalStateException("failed to load $url")) },
+        )
+        document.head?.appendChild(script)
+    }
+}
+
+/**
+ * Interop smoke summary: CueLib card count plus every engine global
+ * the manifest loaded.
+ */
+private fun engineSummary(): String? {
+    val globals = window.asDynamic()
+    val parts = mutableListOf<String>()
+    if (jsTypeOf(globals.CueLib) != "undefined") {
+        val cards = globals.CueLib.cards()
+        val count = (cards.length as? Int) ?: 0
+        parts += "CueLib $count cards"
+    }
+    if (jsTypeOf(globals.M3Kit) != "undefined") parts += "M3Kit"
+    if (jsTypeOf(globals.CaptionKit) != "undefined") parts += "CaptionKit"
+    if (jsTypeOf(globals.PosterKit) != "undefined") parts += "PosterKit"
+    if (jsTypeOf(globals.GuionStyles) != "undefined") parts += "GuionStyles"
+    return if (parts.isEmpty()) null else parts.joinToString(" · ")
+}
+
+private fun updateEnginesStatus(strings: Map<String, String>) {
+    document.getElementById("engines-status")?.textContent =
+        engineSummary() ?: strings["enginesUnavailable"] ?: FALLBACK_EN.getValue("enginesUnavailable")
 }
 
 private fun renderShell(strings: Map<String, String>, scope: CoroutineScope) {
@@ -116,6 +201,13 @@ private fun renderShell(strings: Map<String, String>, scope: CoroutineScope) {
             }
         }
         section {
+            h2 { +(strings["engines"] ?: "") }
+            p {
+                id = "engines-status"
+                +(strings["enginesLoading"] ?: "")
+            }
+        }
+        section {
             h2 { +(strings["projects"] ?: "") }
             p {
                 id = "projects-status"
@@ -146,6 +238,7 @@ private suspend fun applyLanguage(lang: String, scope: CoroutineScope) {
     // Re-wire the token input with the persisted value after re-render.
     (document.getElementById("token") as? HTMLInputElement)?.value =
         window.localStorage?.getItem(TOKEN_KEY) ?: ""
+    scope.launch { loadEngines(strings) }
     refreshProjects(strings)
 }
 
