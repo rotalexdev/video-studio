@@ -1,0 +1,452 @@
+package com.rotalex.videostudio.render
+
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+
+
+@Composable
+fun BarRiseCard(values: List<Int>, palette: CardPalette = CardPalette.Default) {
+    Box(
+        modifier = Modifier.fillMaxSize().background(palette.bg).padding(32.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Text(
+                text = "GASTO POR SEMANA",
+                color = palette.muted,
+                fontSize = 15.sp,
+                lineHeight = 19.sp,
+                fontWeight = FontWeight.Bold,
+                textAlign = TextAlign.Center,
+            )
+            Spacer(modifier = Modifier.height(28.dp))
+            Row(
+                modifier = Modifier.height(230.dp),
+                verticalAlignment = Alignment.Bottom,
+            ) {
+                values.forEachIndexed { index, value ->
+                    Column(
+                        modifier = Modifier.width(38.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .width(26.dp)
+                                .height(value.dp)
+                                .background(
+                                    if (index == values.lastIndex) palette.accent else palette.muted.copy(alpha = 0.55f),
+                                    RoundedCornerShape(topStart = 6.dp, topEnd = 6.dp),
+                                ),
+                        )
+                        Spacer(modifier = Modifier.height(8.dp))
+                        Text(
+                            text = value.toString(),
+                            color = palette.onBg,
+                            fontSize = 12.sp,
+                            lineHeight = 15.sp,
+                            fontWeight = FontWeight.Bold,
+                        )
+                    }
+                }
+            }
+            Spacer(modifier = Modifier.height(16.dp))
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(3.dp)
+                    .background(palette.muted.copy(alpha = 0.5f)),
+            )
+        }
+    }
+}
+
+@Composable
+fun CounterRollCard(value: String, label: String, delta: String, palette: CardPalette = CardPalette.Default) {
+    Box(
+        modifier = Modifier.fillMaxSize().background(palette.bg).padding(32.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Text(
+                text = value,
+                color = palette.accent,
+                fontSize = 54.sp,
+                lineHeight = 60.sp,
+                maxLines = 1,
+                softWrap = false,
+                fontWeight = FontWeight.ExtraBold,
+                textAlign = TextAlign.Center,
+            )
+            Spacer(modifier = Modifier.height(12.dp))
+            Text(
+                text = label.uppercase(),
+                color = palette.onBg,
+                fontSize = 19.sp,
+                lineHeight = 24.sp,
+                fontWeight = FontWeight.Bold,
+                textAlign = TextAlign.Center,
+            )
+            Spacer(modifier = Modifier.height(18.dp))
+            Box(
+                modifier = Modifier
+                    .background(palette.accent, RoundedCornerShape(50))
+                    .padding(horizontal = 16.dp, vertical = 8.dp),
+            ) {
+                Text(
+                    text = delta,
+                    color = palette.onAccent,
+                    fontSize = 15.sp,
+                    lineHeight = 18.sp,
+                    fontWeight = FontWeight.ExtraBold,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+fun ProgressRingCard(percent: Int, label: String, palette: CardPalette = CardPalette.Default) {
+    Box(
+        modifier = Modifier.fillMaxSize().background(palette.bg).padding(32.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Box(
+                modifier = Modifier.size(220.dp),
+                contentAlignment = Alignment.Center,
+            ) {
+                Canvas(modifier = Modifier.fillMaxSize()) {
+                    val stroke = 22.dp.toPx()
+                    drawArc(
+                        color = palette.muted.copy(alpha = 0.35f),
+                        startAngle = -90f,
+                        sweepAngle = 360f,
+                        useCenter = false,
+                        style = Stroke(width = stroke),
+                    )
+                    drawArc(
+                        color = palette.accent,
+                        startAngle = -90f,
+                        sweepAngle = percent * 3.6f,
+                        useCenter = false,
+                        style = Stroke(width = stroke, cap = StrokeCap.Round),
+                    )
+                }
+                Text(
+                    text = "$percent%",
+                    color = palette.onBg,
+                    fontSize = 46.sp,
+                    lineHeight = 50.sp,
+                    fontWeight = FontWeight.ExtraBold,
+                )
+            }
+            Spacer(modifier = Modifier.height(22.dp))
+            Text(
+                text = label.uppercase(),
+                color = palette.muted,
+                fontSize = 16.sp,
+                lineHeight = 20.sp,
+                fontWeight = FontWeight.Bold,
+                textAlign = TextAlign.Center,
+            )
+        }
+    }
+}
+
+@Composable
+fun SliderStatCard(label: String, value: String, filledFraction: Float, palette: CardPalette = CardPalette.Default) {
+    Box(
+        modifier = Modifier.fillMaxSize().background(palette.bg).padding(32.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Column {
+            Text(
+                text = label.uppercase(),
+                color = palette.muted,
+                fontSize = 16.sp,
+                lineHeight = 20.sp,
+                fontWeight = FontWeight.Bold,
+            )
+            Spacer(modifier = Modifier.height(14.dp))
+            Text(
+                text = value,
+                color = palette.accent,
+                fontSize = 64.sp,
+                lineHeight = 68.sp,
+                fontWeight = FontWeight.ExtraBold,
+            )
+            Spacer(modifier = Modifier.height(28.dp))
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(14.dp)
+                    .background(palette.muted.copy(alpha = 0.35f), RoundedCornerShape(50)),
+            ) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth(filledFraction.coerceIn(0f, 1f))
+                        .height(14.dp)
+                        .background(palette.accent, RoundedCornerShape(50)),
+                )
+            }
+            Spacer(modifier = Modifier.height(12.dp))
+            Row {
+                Text(
+                    text = "0",
+                    color = palette.muted,
+                    fontSize = 13.sp,
+                    lineHeight = 16.sp,
+                    fontWeight = FontWeight.Bold,
+                )
+                Spacer(modifier = Modifier.weight(1f))
+                Text(
+                    text = "100",
+                    color = palette.muted,
+                    fontSize = 13.sp,
+                    lineHeight = 16.sp,
+                    fontWeight = FontWeight.Bold,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+fun SparklineMetricCard(value: String, label: String, points: List<Int>, palette: CardPalette = CardPalette.Default) {
+    Box(
+        modifier = Modifier.fillMaxSize().background(palette.bg).padding(32.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Column {
+            Text(
+                text = value,
+                color = palette.accent,
+                fontSize = 40.sp,
+                lineHeight = 44.sp,
+                maxLines = 1,
+                softWrap = false,
+                fontWeight = FontWeight.ExtraBold,
+            )
+            Spacer(modifier = Modifier.height(8.dp))
+            Text(
+                text = label.uppercase(),
+                color = palette.muted,
+                fontSize = 15.sp,
+                lineHeight = 19.sp,
+                fontWeight = FontWeight.Bold,
+            )
+            Spacer(modifier = Modifier.height(30.dp))
+            Canvas(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(150.dp),
+            ) {
+                val path = Path()
+                points.forEachIndexed { index, point ->
+                    val x = if (points.size == 1) 0f else index.toFloat() / (points.size - 1) * size.width
+                    val y = size.height - (point / 100f) * size.height * 0.78f - size.height * 0.11f
+                    if (index == 0) path.moveTo(x, y) else path.lineTo(x, y)
+                }
+                drawPath(
+                    path = path,
+                    color = palette.accent,
+                    style = Stroke(width = 5.dp.toPx(), cap = StrokeCap.Round),
+                )
+                points.forEachIndexed { index, point ->
+                    val x = if (points.size == 1) 0f else index.toFloat() / (points.size - 1) * size.width
+                    val y = size.height - (point / 100f) * size.height * 0.78f - size.height * 0.11f
+                    drawCircle(color = palette.onBg, radius = 5.dp.toPx(), center = androidx.compose.ui.geometry.Offset(x, y))
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun StepLineCard(steps: List<String>, currentIndex: Int, palette: CardPalette = CardPalette.Default) {
+    Box(
+        modifier = Modifier.fillMaxSize().background(palette.bg).padding(28.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Text(
+                text = "TU PROGRESO",
+                color = palette.muted,
+                fontSize = 15.sp,
+                lineHeight = 19.sp,
+                fontWeight = FontWeight.Bold,
+            )
+            Spacer(modifier = Modifier.height(36.dp))
+            Row(modifier = Modifier.fillMaxWidth()) {
+                steps.forEachIndexed { index, step ->
+                    Column(
+                        modifier = Modifier.weight(1f),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .size(26.dp)
+                                .background(
+                                    if (index <= currentIndex) palette.accent else palette.muted.copy(alpha = 0.35f),
+                                    CircleShape,
+                                ),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Text(
+                                text = (index + 1).toString(),
+                                color = if (index <= currentIndex) palette.onAccent else palette.onBg,
+                                fontSize = 13.sp,
+                                lineHeight = 15.sp,
+                                fontWeight = FontWeight.ExtraBold,
+                            )
+                        }
+                        Spacer(modifier = Modifier.height(12.dp))
+                        Text(
+                            text = step.uppercase(),
+                            color = if (index <= currentIndex) palette.onBg else palette.muted,
+                            fontSize = 11.sp,
+                            lineHeight = 14.sp,
+                            maxLines = 1,
+                            softWrap = false,
+                            fontWeight = FontWeight.Bold,
+                            textAlign = TextAlign.Center,
+                        )
+                    }
+                }
+            }
+            Spacer(modifier = Modifier.height(30.dp))
+            Box(
+                modifier = Modifier
+                    .width(120.dp)
+                    .height(4.dp)
+                    .background(palette.accent),
+            )
+        }
+    }
+}
+
+@Composable
+fun UnitGridCard(filled: Int, total: Int, label: String, palette: CardPalette = CardPalette.Default) {
+    Box(
+        modifier = Modifier.fillMaxSize().background(palette.bg).padding(32.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Text(
+                text = "$filled de $total",
+                color = palette.accent,
+                fontSize = 44.sp,
+                lineHeight = 48.sp,
+                fontWeight = FontWeight.ExtraBold,
+            )
+            Spacer(modifier = Modifier.height(10.dp))
+            Text(
+                text = label.uppercase(),
+                color = palette.muted,
+                fontSize = 15.sp,
+                lineHeight = 19.sp,
+                fontWeight = FontWeight.Bold,
+                textAlign = TextAlign.Center,
+            )
+            Spacer(modifier = Modifier.height(30.dp))
+            (0 until total).chunked(4).forEachIndexed { rowIndex, rowItems ->
+                Row {
+                    rowItems.forEachIndexed { colIndex, unitIndex ->
+                        val filledUnit = unitIndex < filled
+                        Box(
+                            modifier = Modifier
+                                .size(44.dp)
+                                .background(
+                                    if (filledUnit) palette.accent else palette.muted.copy(alpha = 0.25f),
+                                    RoundedCornerShape(10.dp),
+                                )
+                                .border(
+                                    2.dp,
+                                    if (filledUnit) palette.accent else palette.muted.copy(alpha = 0.5f),
+                                    RoundedCornerShape(10.dp),
+                                ),
+                        )
+                        if (colIndex != rowItems.lastIndex) {
+                            Spacer(modifier = Modifier.width(10.dp))
+                        }
+                    }
+                }
+                if (rowIndex != (0 until total).chunked(4).lastIndex) {
+                    Spacer(modifier = Modifier.height(10.dp))
+                }
+            }
+        }
+    }
+}
+
+@Preview(widthDp = 270, heightDp = 480, showBackground = true)
+@Composable
+private fun BarRisePreview() {
+    BarRiseCard(values = listOf(48, 92, 64, 128, 84))
+}
+
+@Preview(widthDp = 270, heightDp = 480, showBackground = true)
+@Composable
+private fun CounterRollPreview() {
+    CounterRollCard(value = "1.024", label = "se fueron sin registro", delta = "+38% este mes")
+}
+
+@Preview(widthDp = 270, heightDp = 480, showBackground = true)
+@Composable
+private fun ProgressRingPreview() {
+    ProgressRingCard(percent = 68, label = "del sueldo registrado")
+}
+
+@Preview(widthDp = 270, heightDp = 480, showBackground = true)
+@Composable
+private fun SliderStatPreview() {
+    SliderStatCard(label = "Ahorro real", value = "32%", filledFraction = 0.32f)
+}
+
+@Preview(widthDp = 270, heightDp = 480, showBackground = true)
+@Composable
+private fun SparklineMetricPreview() {
+    SparklineMetricCard(
+        value = "$18.400",
+        label = "fuga semanal",
+        points = listOf(22, 38, 34, 56, 48, 72, 64, 88),
+    )
+}
+
+@Preview(widthDp = 270, heightDp = 480, showBackground = true)
+@Composable
+private fun StepLinePreview() {
+    StepLineCard(steps = listOf("Alta", "Plan", "Fondo", "Meta"), currentIndex = 1)
+}
+
+@Preview(widthDp = 270, heightDp = 480, showBackground = true)
+@Composable
+private fun UnitGridPreview() {
+    UnitGridCard(filled = 9, total = 12, label = "semanas con registro")
+}

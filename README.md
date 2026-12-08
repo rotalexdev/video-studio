@@ -314,6 +314,11 @@ assembly → ffmpeg encode → QA) writing `render.mp4` and
 `render_report.json` into the package directory. QA failures exit with
 code `1` after the report is written.
 
+The 35 frame cards live in the isolated `:render:cards` Compose module
+(`CardRegistry` id → `@Composable`, `SceneRenderer` resolving a frame
+index to its cue, `CardPalette` mapping M3 theme roles). Generated
+chunk sources import that render-package contract unchanged.
+
 Build the legacy caption artifacts from a script's planned windows
 (word-karaoke `captions.srt`/`captions.ass` plus per-beat
 `subs-beats.srt`/`subs-beats.vtt`):
