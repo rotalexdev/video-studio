@@ -3,14 +3,15 @@ package com.rotalex.videostudio.studio.server
 import com.rotalex.videostudio.core.domain.StudioProject
 import com.rotalex.videostudio.core.domain.StudioProjectDraft
 import io.ktor.http.HttpStatusCode
-import io.ktor.serialization.kotlinx.json.json
 import io.ktor.server.application.Application
 import io.ktor.server.application.call
 import io.ktor.server.application.install
 import io.ktor.server.cio.CIO
 import io.ktor.server.engine.embeddedServer
-import io.ktor.server.request.receive
+import io.ktor.server.request.receiveText
 import io.ktor.server.response.respond
+import io.ktor.server.response.respondText
+import io.ktor.http.ContentType
 import io.ktor.server.routing.delete
 import io.ktor.server.routing.get
 import io.ktor.server.routing.post
@@ -18,6 +19,7 @@ import io.ktor.server.routing.put
 import io.ktor.server.routing.routing
 import java.nio.file.Path
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.decodeFromString
 import kotlinx.serialization.json.Json
 
 @Serializable
@@ -32,22 +34,20 @@ private data class Health(val status: String = "ok")
  * assets land in later Phase 4 units.
  */
 fun Application.registerStudioRoutes(store: ProjectStore) {
-    install(io.ktor.server.plugins.contentnegotiation.ContentNegotiation) {
-        json(Json { ignoreUnknownKeys = true })
-    }
+    val json = Json { ignoreUnknownKeys = true }
     routing {
         get("/api/health") {
-            call.respond(Health())
+            call.respondText(json.encodeToString(Health()), ContentType.Application.Json)
         }
         get("/api/projects") {
-            call.respond(store.list())
+            call.respondText(json.encodeToString(store.list()), ContentType.Application.Json)
         }
         post("/api/projects") {
             try {
-                val draft = call.receive<StudioProjectDraft>()
-                call.respond(HttpStatusCode.Created, store.create(draft))
+                val draft = json.decodeFromString<StudioProjectDraft>(call.receiveText())
+                call.respondText(json.encodeToString(store.create(draft)), ContentType.Application.Json, HttpStatusCode.Created)
             } catch (error: IllegalArgumentException) {
-                call.respond(HttpStatusCode.BadRequest, ApiError(error.message ?: "bad request"))
+                call.respondText(json.encodeToString(ApiError(error.message ?: "bad request")), ContentType.Application.Json, HttpStatusCode.BadRequest)
             }
         }
         get("/api/projects/{id}") {
@@ -55,21 +55,21 @@ fun Application.registerStudioRoutes(store: ProjectStore) {
             try {
                 val project = store.get(id)
                 if (project == null) {
-                    call.respond(HttpStatusCode.NotFound, ApiError("project not found: $id"))
+                    call.respondText(json.encodeToString(ApiError("project not found: $id")), ContentType.Application.Json, HttpStatusCode.NotFound)
                 } else {
-                    call.respond(project)
+                    call.respondText(json.encodeToString(project), ContentType.Application.Json)
                 }
             } catch (error: IllegalArgumentException) {
-                call.respond(HttpStatusCode.BadRequest, ApiError(error.message ?: "bad request"))
+                call.respondText(json.encodeToString(ApiError(error.message ?: "bad request")), ContentType.Application.Json, HttpStatusCode.BadRequest)
             }
         }
         put("/api/projects/{id}") {
             val id = call.parameters["id"].orEmpty()
             try {
-                val body = call.receive<StudioProject>()
-                call.respond(store.save(body.copy(id = id)))
+                val body = json.decodeFromString<StudioProject>(call.receiveText())
+                call.respondText(json.encodeToString(store.save(body.copy(id = id))), ContentType.Application.Json)
             } catch (error: IllegalArgumentException) {
-                call.respond(HttpStatusCode.BadRequest, ApiError(error.message ?: "bad request"))
+                call.respondText(json.encodeToString(ApiError(error.message ?: "bad request")), ContentType.Application.Json, HttpStatusCode.BadRequest)
             }
         }
         delete("/api/projects/{id}") {
@@ -78,10 +78,10 @@ fun Application.registerStudioRoutes(store: ProjectStore) {
                 if (store.delete(id)) {
                     call.respond(HttpStatusCode.NoContent)
                 } else {
-                    call.respond(HttpStatusCode.NotFound, ApiError("project not found: $id"))
+                    call.respondText(json.encodeToString(ApiError("project not found: $id")), ContentType.Application.Json, HttpStatusCode.NotFound)
                 }
             } catch (error: IllegalArgumentException) {
-                call.respond(HttpStatusCode.BadRequest, ApiError(error.message ?: "bad request"))
+                call.respondText(json.encodeToString(ApiError(error.message ?: "bad request")), ContentType.Application.Json, HttpStatusCode.BadRequest)
             }
         }
     }
