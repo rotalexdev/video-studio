@@ -58,6 +58,10 @@ jobs:
           mkdir -p tools/fast-compose
           cp -a "$APP_DIR/." tools/fast-compose/
           chmod +x tools/fast-compose/bin/fast-compose
+      - name: Install ffmpeg
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg
       - name: Verify fast-compose, ffmpeg and ffprobe
         run: |
           chmod +x tools/fast-compose/bin/fast-compose
