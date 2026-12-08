@@ -377,6 +377,17 @@ directory. Missing or malformed scripts and unknown theme accounts
 exit with code `5`; a missing or failing fast-compose binary exits
 with code `4`.
 
+Start the studio server (Ktor API on localhost; projects persist as
+`projects/<id>.json` under the workspace root):
+
+```bash
+./gradlew :cli:run --args="serve --port 8080"
+```
+
+`GET /api/health` reports status; `GET/POST /api/projects` and
+`GET/PUT/DELETE /api/projects/{id}` manage studio projects.
+Auth, tunnel, and the web shell land in later Phase 4 units.
+
 Show a bundled per-account M3 theme pack (36 roles per scheme):
 
 ```bash
