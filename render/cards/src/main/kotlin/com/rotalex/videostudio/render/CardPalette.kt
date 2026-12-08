@@ -1,5 +1,7 @@
 package com.rotalex.videostudio.render
 
+import androidx.compose.material3.ColorScheme
+import androidx.compose.material3.darkColorScheme
 import androidx.compose.ui.graphics.Color
 import com.rotalex.videostudio.core.domain.ThemeTokens
 
@@ -16,7 +18,41 @@ data class CardPalette(
     val accent: Color,
     val onAccent: Color,
     val panel: Color,
+    val primaryContainer: Color = Color(0xFF66231E),
+    val onPrimaryContainer: Color = Color(0xFFFFDAD5),
+    val secondaryContainer: Color = Color(0xFF53433F),
+    val onSecondaryContainer: Color = Color(0xFFE9D9D3),
+    val tertiaryContainer: Color = Color(0xFF5C4033),
+    val onTertiaryContainer: Color = Color(0xFFFFDCC2),
+    val surfaceContainer: Color = Color(0xFF3A2420),
 ) {
+    /**
+     * The Material3 [ColorScheme] view of this palette, for wrapping
+     * templates in `MaterialTheme` and reading roles from
+     * `MaterialTheme.colorScheme`.
+     */
+    fun toColorScheme(): ColorScheme = darkColorScheme(
+        primary = accent,
+        onPrimary = onAccent,
+        primaryContainer = primaryContainer,
+        onPrimaryContainer = onPrimaryContainer,
+        secondary = muted,
+        onSecondary = onBg,
+        secondaryContainer = secondaryContainer,
+        onSecondaryContainer = onSecondaryContainer,
+        tertiary = accent,
+        onTertiary = onAccent,
+        tertiaryContainer = tertiaryContainer,
+        onTertiaryContainer = onTertiaryContainer,
+        background = bg,
+        onBackground = onBg,
+        surface = bg,
+        onSurface = onBg,
+        onSurfaceVariant = muted,
+        surfaceContainer = surfaceContainer,
+        surfaceContainerHigh = panel,
+    )
+
     companion object {
         val Default = CardPalette(
             bg = Color(0xFF271816),
@@ -42,6 +78,13 @@ data class CardPalette(
             accent = roles.parseOrDefault("primary", Default.accent),
             onAccent = roles.parseOrDefault("on-primary", Default.onAccent),
             panel = roles.parseOrDefault("surface-container-high", Default.panel),
+            primaryContainer = roles.parseOrDefault("primary-container", Default.primaryContainer),
+            onPrimaryContainer = roles.parseOrDefault("on-primary-container", Default.onPrimaryContainer),
+            secondaryContainer = roles.parseOrDefault("secondary-container", Default.secondaryContainer),
+            onSecondaryContainer = roles.parseOrDefault("on-secondary-container", Default.onSecondaryContainer),
+            tertiaryContainer = roles.parseOrDefault("tertiary-container", Default.tertiaryContainer),
+            onTertiaryContainer = roles.parseOrDefault("on-tertiary-container", Default.onTertiaryContainer),
+            surfaceContainer = roles.parseOrDefault("surface-container", Default.surfaceContainer),
         )
 
         private fun Map<String, String>.parseOrDefault(role: String, fallback: Color): Color =

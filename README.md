@@ -356,7 +356,9 @@ Build the statement cover and follow endcard posters for a script
 
 `covers build` writes `cover-stat.png` and `endcard-follow.png` into
 the output directory. Missing or malformed scripts and unknown theme
-accounts exit with code `5`.
+accounts exit with code `5`. Rendering runs on the fast-compose
+binary (like `render video`); a missing or failing binary exits with
+code `4`.
 
 Build the six posterkit template posters for a script
 (`cover-statement`, `cover-question`, `stat-hero`, `quote-poster` at
@@ -369,7 +371,8 @@ theme:
 
 `posters build` writes the six template PNGs into the output
 directory. Missing or malformed scripts and unknown theme accounts
-exit with code `5`.
+exit with code `5`; a missing or failing fast-compose binary exits
+with code `4`.
 
 Show a bundled per-account M3 theme pack (36 roles per scheme):
 

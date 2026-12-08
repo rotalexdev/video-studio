@@ -6,9 +6,10 @@ import com.github.ajalt.clikt.parameters.arguments.argument
 import com.github.ajalt.clikt.parameters.options.option
 import com.github.ajalt.clikt.parameters.options.required
 import com.github.ajalt.clikt.parameters.types.path
+import com.rotalex.videostudio.core.data.Workspace
+import com.rotalex.videostudio.core.engine.render.ComposePostersService
+import com.rotalex.videostudio.core.engine.render.FastComposeRunner
 import com.rotalex.videostudio.core.engine.render.ThemeTokensLoader
-import com.rotalex.videostudio.core.engine.render.posters.PosterKitBuilder
-import com.rotalex.videostudio.core.engine.render.posters.PostersBuilder
 import com.rotalex.videostudio.core.engine.script.LegacyScriptReader
 
 class CoversCommand : CliktCommand(name = "covers") {
@@ -33,11 +34,15 @@ class CoversBuildCommand : CliktCommand(name = "build") {
             echo(error.message)
             throw ProgramResult(5)
         }
+        val service = ComposePostersService(FastComposeRunner(Workspace.detect().root))
         val results = try {
-            PostersBuilder().buildAll(parsed, theme, outDir)
+            service.buildCovers(parsed, theme, outDir)
         } catch (error: IllegalArgumentException) {
             echo(error.message)
             throw ProgramResult(5)
+        } catch (error: IllegalStateException) {
+            echo(error.message)
+            throw ProgramResult(4)
         }
         echo(
             "covers: ${results.joinToString(" · ") { "${it.kind.fileName} (${it.width}x${it.height})" }} " +
@@ -68,11 +73,15 @@ class PostersBuildCommand : CliktCommand(name = "build") {
             echo(error.message)
             throw ProgramResult(5)
         }
+        val service = ComposePostersService(FastComposeRunner(Workspace.detect().root))
         val results = try {
-            PosterKitBuilder().buildAll(parsed, theme, outDir)
+            service.buildAll(parsed, theme, outDir)
         } catch (error: IllegalArgumentException) {
             echo(error.message)
             throw ProgramResult(5)
+        } catch (error: IllegalStateException) {
+            echo(error.message)
+            throw ProgramResult(4)
         }
         echo(
             "posters: ${results.joinToString(" · ") { "${it.kind.fileName} (${it.width}x${it.height})" }} " +

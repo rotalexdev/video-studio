@@ -179,6 +179,28 @@ class CardModuleTest {
     }
 
     @Test
+    fun paletteFromRolesMapsContainerRoles() {
+        val palette = CardPalette.fromRoles(
+            mapOf(
+                "primary-container" to "#66231E",
+                "on-primary-container" to "#FFDAD5",
+                "secondary-container" to "#53433F",
+                "tertiary-container" to "#5C4033",
+                "on-tertiary-container" to "#FFDCC2",
+                "surface-container" to "#3A2420",
+            ),
+        )
+
+        assertEquals(Color(0xFF66231E), palette.primaryContainer)
+        assertEquals(Color(0xFFFFDAD5), palette.onPrimaryContainer)
+        assertEquals(Color(0xFF53433F), palette.secondaryContainer)
+        assertEquals(Color(0xFF5C4033), palette.tertiaryContainer)
+        assertEquals(Color(0xFFFFDCC2), palette.onTertiaryContainer)
+        assertEquals(Color(0xFF3A2420), palette.surfaceContainer)
+        assertEquals(CardPalette.Default.onSecondaryContainer, palette.onSecondaryContainer)
+    }
+
+    @Test
     fun cueTextHelpersParseStructuredText() {
         assertEquals(38, CardText.firstPercent("se evapora 38% hoy"))
         assertEquals(null, CardText.firstPercent("sin numeros"))
