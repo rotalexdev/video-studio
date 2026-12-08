@@ -212,4 +212,103 @@ class RenderVideoServiceTest {
         }
         assertTrue(stub.commands.isEmpty())
     }
+
+    @Test
+    fun `existing render lock aborts the run`() {
+        val (narrationWav, _) = narration()
+        val stub = ScriptedRunner(pngCount = 120)
+        val packageDir = temp.resolve("pkg")
+        Files.createDirectories(packageDir)
+        val lock = packageDir.resolve("render.lock")
+        Files.writeString(lock, "other-run")
+
+        assertFailsWith<IllegalStateException> {
+            service(stub).renderVideo(
+                RenderVideoRequest(
+                    script = script(),
+                    slug = "s",
+                    narrationWav = narrationWav,
+                    packageDir = packageDir,
+                    chunkSize = 120,
+                ),
+            )
+        }
+
+        assertTrue(Files.isRegularFile(lock))
+        assertTrue(stub.commands.isEmpty())
+    }
+
+    @Test
+    fun `lock is released after success and after failure`() {
+        val (narrationWav, duration) = narration()
+        val okStub = ScriptedRunner(pngCount = 120, probeJson = probeJson(duration))
+        val okDir = temp.resolve("pkg-ok")
+        service(okStub).renderVideo(
+            RenderVideoRequest(
+                script = script(),
+                slug = "concept-drop-mental",
+                narrationWav = narrationWav,
+                packageDir = okDir,
+                chunkSize = 120,
+            ),
+        )
+        assertTrue(!Files.exists(okDir.resolve("render.lock")))
+
+        val badStub = ScriptedRunner(pngCount = 119, probeJson = probeJson(duration))
+        val badDir = temp.resolve("pkg-bad")
+        assertFailsWith<IllegalStateException> {
+            service(badStub).renderVideo(
+                RenderVideoRequest(
+                    script = script(),
+                    slug = "concept-drop-mental",
+                    narrationWav = narrationWav,
+                    packageDir = badDir,
+                    chunkSize = 120,
+                ),
+            )
+        }
+        assertTrue(!Files.exists(badDir.resolve("render.lock")))
+    }
+
+    @Test
+    fun `resume skips chunks already rendered with matching sources`() {
+        val (narrationWav, duration) = narration()
+        val stub = ScriptedRunner(pngCount = 120, probeJson = probeJson(duration))
+        val packageDir = temp.resolve("pkg")
+        val chunkDir = packageDir.resolve("frames").resolve("chunk-000")
+        Files.createDirectories(chunkDir)
+        val roles = ThemeTokensLoader.paletteRoles(
+            ThemeTokensLoader().loadBundled("riqueza_mental"),
+        )
+        val expected = FramesGenerator().generate(
+            plan = FramePlanner().plan(script(), slug = "concept-drop-mental"),
+            chunk = com.rotalex.videostudio.core.domain.FrameChunk(
+                index = 0,
+                startFrame = 0,
+                frameCount = 120,
+            ),
+            account = "riqueza_mental",
+            themeAccount = "riqueza_mental",
+            themeRoles = roles,
+        )
+        Files.writeString(chunkDir.resolve("Frames.kt"), expected)
+        repeat(120) { index ->
+            Files.write(chunkDir.resolve("frame-%03d.png".format(index)), pngBytes(1080, 1920))
+        }
+
+        val outcome = service(stub).renderVideo(
+            RenderVideoRequest(
+                script = script(),
+                slug = "concept-drop-mental",
+                narrationWav = narrationWav,
+                packageDir = packageDir,
+                chunkSize = 120,
+                resume = true,
+            ),
+        )
+
+        assertEquals(120, outcome.assembled.size)
+        assertEquals(0, stub.commands.count { it.getOrNull(1) == "render" })
+        assertTrue(outcome.qa.gate, "${outcome.qa.items}")
+    }
 }
