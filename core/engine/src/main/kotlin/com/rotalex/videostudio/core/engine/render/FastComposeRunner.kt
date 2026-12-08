@@ -36,7 +36,7 @@ class FastComposeRunner(
 
     fun resolveBinary(): Path? {
         if (envFastComposeBin != null) {
-            return Path.of(envFastComposeBin).takeIf { it.isExecutableFile() }
+            return Path.of(envFastComposeBin)
         }
         BinaryLocator.locate("fast-compose", pathEntries = pathEntries)?.let { return it }
         val toolsBin = workspaceRoot.resolve("tools").resolve("fast-compose").resolve("bin").resolve("fast-compose")
