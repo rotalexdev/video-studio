@@ -16,13 +16,14 @@ S4. No build runs on the recovery machine (see Engram `policy/no-installs-this-m
 
 | ID | Spec | Route | Status | Evidence |
 |---|---|---|---|---|
-| T1 | S1, S4 | inline | in progress | Anim/params/phase tests first; RED observed in CI |
-| T2 | S1 | inline | pending | `Anim` helpers, `phaseAt`, uniform enter + per-card value animations |
-| T3 | S2 | inline | pending | Overlay transparency for emphasis/host stack cards |
-| T4 | S3 | inline | pending | `CardText.parseParams` + dispatch overrides + keyword footer param |
-| T5 | S4 | inline | pending | MCP mid-phase render check; CI green; PR; merge on green |
+| T1 | S1, S4 | inline | completed | RED run `48050790812` (unresolved `Anim`/`parseParams`/`phaseAt`) |
+| T2 | S1 | inline | completed | `Anim` helpers, `SceneRenderer.phaseAt`, uniform enter + per-card value animations (commits `e823df0`, `ed774b1`) |
+| T3 | S2 | inline | completed | Overlay transparency for emphasis/host stack cards (same commits) |
+| T4 | S3 | inline | completed | `CardText.parseParams` + dispatch overrides + keyword footer param (same commits) |
+| T5 | S4 | inline | completed | MCP checks clean + mid-phase render; CI green incl. real acceptance (`48054068603`) |
 
 ## Log
 
 L1 (user, verbatim, 2026-12-08): "Y con respecto al pulido de de fase 3, la animación po t, transparecia fina, parámetros fino, etc, llevalo acabo y teemina bien" — carry out the Phase 3 polish (t animation, fine transparency, fine parameters) and finish it properly.
 L2 (assistant): Explored first: cards are currently static final-frames; `SceneRenderer` resolves cues but drops frame timing beyond selection, and dispatch derives everything from plain `onText`. Design: one `phase` float (0..1 across the cue) threaded renderer → registry → cards, with `Anim` easing primitives so every animation stays a pure function of `t`; structured `|params:` suffix parsed in `CardText` so legacy plain cues are untouched.
+L3 (assistant): Tests-first commit observed RED in CI run `48050790812` (unresolved `Anim`/`parseParams`/`phaseAt`). Implementation in `e823df0` plus compile fixes in `ed774b1` (missing `Modifier` import; one overlay pass landed on the neighbouring ChatPlay call from the scripted edit). All eight touched card files pass fast-compose `check` (0 errors), and a mid-phase preview (`ImpactOpenMidPreview`, phase 0.35) plus the final-state previews render correctly via MCP. GREEN: CI run `48054068603` — build Ubuntu+Windows and the real-binary acceptance job (two-render hash determinism holds with animated cards, as every animation is a pure function of phase). No local build was run per `policy/no-installs-this-machine`.

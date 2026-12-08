@@ -325,7 +325,10 @@ chunk sources import that render-package contract unchanged. Generated
 scenes embed the account's dark palette roles, so cards render in the
 account theme (unknown accounts fail `render frames`/`render video`
 with code `5`). Cue stack cards draw as overlays above the main card,
-in order.
+in order; overlay cards skip their opaque background. Cards animate
+as pure functions of cue-local time, and a cue's on-screen text can
+carry fine parameters after `|params:` (e.g. `percent=42;delta=+3`,
+`options=Delivery:38,Comida:27`).
 
 Inspect a render package without touching it (derived state from the
 chunk sources/PNGs, assembled index, MP4, and QA report on disk):
