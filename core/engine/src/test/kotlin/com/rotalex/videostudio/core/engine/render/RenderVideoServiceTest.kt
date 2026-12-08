@@ -28,7 +28,7 @@ class RenderVideoServiceTest {
     @TempDir
     lateinit var temp: Path
 
-    private class ScriptedRunner(
+    private inner class ScriptedRunner(
         var pngCount: Int = 120,
         var probeJson: String = "{}",
         var volumeStderr: String = "mean_volume: -24.1 dB",
