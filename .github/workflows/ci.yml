@@ -33,7 +33,17 @@ jobs:
           test -f "$DIST/studio.js"
           test -f "$DIST/index.html"
           test -f "$DIST/style.css"
+          test -f "$DIST/engines/manifest.json"
+          test -f "$DIST/engines/cuelib/engine/cue-engine.js"
+          test -f "$DIST/engines/cuelib/cards/impact-open.js"
+          test -f "$DIST/engines/cuelib/assets/fonts.css"
+          test -f "$DIST/engines/m3kit/m3kit.js"
+          test -f "$DIST/engines/m3kit/vendor/mcu.iife.js"
+          test -f "$DIST/engines/captionkit/captionkit.js"
+          test -f "$DIST/engines/posterkit/posterkit.js"
+          test -f "$DIST/engines/guionstyles/guionstyles.js"
           ls -la "$DIST"
+          ls -la "$DIST/engines"
       - name: Dump test reports on failure
         if: failure()
         shell: bash
