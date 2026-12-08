@@ -2,26 +2,31 @@ package com.rotalex.videostudio.studio.server
 
 import com.rotalex.videostudio.core.domain.StudioProject
 import com.rotalex.videostudio.core.domain.StudioProjectDraft
+import io.ktor.http.ContentType
+import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
 import io.ktor.server.application.Application
+import io.ktor.server.application.ApplicationCall
 import io.ktor.server.application.call
 import io.ktor.server.application.install
 import io.ktor.server.cio.CIO
 import io.ktor.server.engine.embeddedServer
 import io.ktor.server.request.receiveText
 import io.ktor.server.response.respond
-import io.ktor.server.response.respondText
 import io.ktor.server.response.respondFile
-import java.nio.file.Files
-import io.ktor.http.ContentType
+import io.ktor.server.response.respondText
+import io.ktor.server.response.header
+import io.ktor.server.response.respondTextWriter
 import io.ktor.server.routing.delete
 import io.ktor.server.routing.get
 import io.ktor.server.routing.post
 import io.ktor.server.routing.put
 import io.ktor.server.routing.routing
+import java.nio.file.Files
 import java.nio.file.Path
 import java.security.MessageDigest
 import java.security.SecureRandom
+import kotlinx.coroutines.flow.collect
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.decodeFromString
 import kotlinx.serialization.json.Json
@@ -52,17 +57,33 @@ private data class ApiError(val error: String)
 private data class Health(val status: String = "ok")
 
 /**
- * The studio API routes (§14.5, first slice): health plus the
- * projects CRUD over [store]. When [authToken] is set, every
- * projects route requires it in the `X-Studio-Token` header
- * (constant-time comparison, §14.6); health stays public. Jobs/SSE,
- * accounts, and static assets land in later Phase 4 units.
+ * The studio API routes (§14.5): health, projects CRUD, static
+ * shell assets, and render jobs (submit, status, SSE progress,
+ * artifacts). When [authToken] is set, every API route except
+ * health requires it in the `X-Studio-Token` header (constant-time
+ * comparison, §14.6). Job routes are registered when [jobs] is
+ * provided; [workspaceRoot] scopes render request paths.
  */
-fun Application.registerStudioRoutes(store: ProjectStore, authToken: String? = null, assetsDir: Path? = null) {
+fun Application.registerStudioRoutes(
+    store: ProjectStore,
+    authToken: String? = null,
+    assetsDir: Path? = null,
+    jobs: JobService? = null,
+    workspaceRoot: Path? = null,
+) {
     val json = Json {
         ignoreUnknownKeys = true
         encodeDefaults = true
     }
+
+    suspend fun ApplicationCall.requireStudioToken(): Boolean {
+        if (authToken != null && !tokenMatches(authToken, request.headers[STUDIO_TOKEN_HEADER])) {
+            respondText(json.encodeToString(ApiError("unauthorized")), ContentType.Application.Json, HttpStatusCode.Unauthorized)
+            return false
+        }
+        return true
+    }
+
     routing {
         get("/assets/i18n/{lang}") {
             val lang = call.parameters["lang"].orEmpty().removeSuffix(".json")
@@ -102,6 +123,80 @@ fun Application.registerStudioRoutes(store: ProjectStore, authToken: String? = n
         get("/api/health") {
             call.respondText(json.encodeToString(Health()), ContentType.Application.Json)
         }
+
+        val jobService = jobs
+        if (jobService != null && workspaceRoot != null) {
+            post("/api/render") {
+                if (!call.requireStudioToken()) return@post
+                val request = try {
+                    json.decodeFromString<RenderRequest>(call.receiveText())
+                } catch (error: Exception) {
+                    call.respondText(json.encodeToString(ApiError("invalid render request: ${error.message}")), ContentType.Application.Json, HttpStatusCode.BadRequest)
+                    return@post
+                }
+                val spec = try {
+                    RenderRequests.resolve(workspaceRoot, request)
+                } catch (error: IllegalArgumentException) {
+                    call.respondText(json.encodeToString(ApiError(error.message ?: "bad request")), ContentType.Application.Json, HttpStatusCode.BadRequest)
+                    return@post
+                }
+                val job = jobService.submit(spec)
+                call.respondText(json.encodeToString(job), ContentType.Application.Json, HttpStatusCode.Accepted)
+            }
+            get("/api/jobs/{id}") {
+                if (!call.requireStudioToken()) return@get
+                val id = call.parameters["id"].orEmpty()
+                val job = try {
+                    jobService.get(id)
+                } catch (error: IllegalArgumentException) {
+                    call.respondText(json.encodeToString(ApiError(error.message ?: "bad request")), ContentType.Application.Json, HttpStatusCode.BadRequest)
+                    return@get
+                }
+                if (job == null) {
+                    call.respondText(json.encodeToString(ApiError("job not found: $id")), ContentType.Application.Json, HttpStatusCode.NotFound)
+                } else {
+                    call.respondText(json.encodeToString(job), ContentType.Application.Json)
+                }
+            }
+            get("/api/jobs/{id}/events") {
+                if (!call.requireStudioToken()) return@get
+                val id = call.parameters["id"].orEmpty()
+                val job = try {
+                    jobService.get(id)
+                } catch (error: IllegalArgumentException) {
+                    call.respondText(json.encodeToString(ApiError(error.message ?: "bad request")), ContentType.Application.Json, HttpStatusCode.BadRequest)
+                    return@get
+                }
+                if (job == null) {
+                    call.respondText(json.encodeToString(ApiError("job not found: $id")), ContentType.Application.Json, HttpStatusCode.NotFound)
+                    return@get
+                }
+                call.response.header(HttpHeaders.CacheControl, "no-cache")
+                call.respondTextWriter(ContentType.Text.EventStream) {
+                    jobService.events(id).collect { state ->
+                        write("event: job\ndata: ${json.encodeToString(state)}\n\n")
+                        flush()
+                    }
+                }
+            }
+            get("/api/jobs/{id}/artifacts/{path...}") {
+                if (!call.requireStudioToken()) return@get
+                val id = call.parameters["id"].orEmpty()
+                val relative = call.parameters.getAll("path")?.joinToString("/").orEmpty()
+                val file = try {
+                    jobService.artifact(id, relative)
+                } catch (error: IllegalArgumentException) {
+                    call.respondText(json.encodeToString(ApiError(error.message ?: "bad request")), ContentType.Application.Json, HttpStatusCode.BadRequest)
+                    return@get
+                }
+                if (file == null) {
+                    call.respondText(json.encodeToString(ApiError("artifact not found: $relative")), ContentType.Application.Json, HttpStatusCode.NotFound)
+                } else {
+                    call.respondFile(file.toFile())
+                }
+            }
+        }
+
         get("/api/projects") {
             if (authToken != null && !tokenMatches(authToken, call.request.headers[STUDIO_TOKEN_HEADER])) {
                 call.respondText(json.encodeToString(ApiError("unauthorized")), ContentType.Application.Json, HttpStatusCode.Unauthorized)
@@ -172,20 +267,23 @@ fun Application.registerStudioRoutes(store: ProjectStore, authToken: String? = n
 
 /**
  * Blocking Ktor CIO server for the studio API, bound to localhost
- * by default (§14.6). [authToken] protects the projects routes when
- * set; the tunnel mechanism lands in a later unit.
+ * by default (§14.6). [authToken] protects the API routes when set.
+ * Projects persist under `[workspaceRoot]/projects`, jobs under
+ * `[workspaceRoot]/jobs`; the tunnel mechanism lands in a later
+ * unit.
  */
 class StudioServer(
-    private val projectsDir: Path,
+    private val workspaceRoot: Path,
     private val port: Int = DEFAULT_PORT,
     private val host: String = DEFAULT_HOST,
     private val authToken: String? = null,
     private val assetsDir: Path? = null,
 ) {
     fun start() {
-        val store = ProjectStore(projectsDir)
+        val store = ProjectStore(workspaceRoot.resolve("projects"))
+        val jobs = JobService(workspaceRoot, LocalRenderRunner(workspaceRoot))
         embeddedServer(CIO, port = port, host = host) {
-            registerStudioRoutes(store, authToken, assetsDir)
+            registerStudioRoutes(store, authToken, assetsDir, jobs, workspaceRoot)
         }.start(wait = true)
     }
 

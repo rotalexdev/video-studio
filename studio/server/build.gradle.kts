@@ -9,6 +9,7 @@ kotlin {
 
 dependencies {
     implementation(projects.core.domain)
+    implementation(projects.core.engine)
     implementation(libs.ktor.server.core)
     implementation(libs.ktor.server.cio)
     implementation(libs.ktor.server.content.negotiation)

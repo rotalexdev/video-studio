@@ -20,10 +20,10 @@ S5. No regressions: projects CRUD, token auth, i18n routes, real-binary acceptan
 
 | ID | Specs | Route | Status | Evidence |
 |---|---|---|---|---|
-| T1 | S1, S3 | inline | pending | RED tests for `StudioBuild` (wrapper discovery, command shape, run results, assets discovery) |
-| T2 | S1, S3 | inline | pending | `StudioBuild` + `studio build` / `studio serve` commands wired in `Main.kt` |
-| T3 | S2, S4 | inline | pending | Executable browser binaries, `index.html` + `style.css`, settings repository fix |
-| T4 | S1–S5 | inline | pending | CI green Ubuntu+Windows+acceptance; README; PR; merge on green |
+| T1 | S1, S3 | inline | completed | RED run `48114777777` (unresolved `StudioBuild`); OS-neutral fix after Windows-only failures |
+| T2 | S1, S3 | inline | completed | `StudioBuild`, `studio build` / `studio serve`, `serve` discovery (commits `b3f5088`, `9ab7a9b`, `1744346`) |
+| T3 | S2, S4 | inline | completed | Executable binaries + webpack `studio.js` + `index.html`/`style.css`; repositories-mode fix (commit `b3f5088`) |
+| T4 | S1–S5 | inline | completed | CI green `48117778433` (Ubuntu+Windows+acceptance) incl. distribution guard; README updated |
 
 ## Log
 
@@ -32,3 +32,5 @@ L1 (user, verbatim): "segui" / "sigue" — continue Phase 4 without stopping for
 L2 (assistant): Chose packaging next because it unblocks browser-based verification for every later studio unit. Re-read the failed bring-up run `48080199119`: the failure is Gradle 9's `PREFER_SETTINGS` guard ("repository ... was added by unknown code"), not the Node download itself, so the clean fix is removing the repositories-mode restriction and restoring `binaries.executable()`.
 
 L3 (assistant): `StudioBuild` is a pure object so the CLI command is unit-testable without running Gradle (missing wrapper, executor exit codes, missing `index.html`, nested webpack assets directory). The command runs `:studio:web:build` in the workspace root through `gradlew` (`cmd /c gradlew.bat` on Windows) and reuses the same helper as `serve` to locate the built `index.html`.
+
+L4 (assistant): The S4 hypothesis was right: removing the repositories-mode restriction let the Kotlin/JS plugin resolve its Node.js distribution with the default mode, and `jsBrowserProductionWebpack` emitted `studio.js` (278 KiB) on Ubuntu and Windows. `js { browser(); binaries.executable() }` plus `commonWebpackConfig { outputFileName = "studio.js" }` keeps the shell's `index.html` and `style.css` copied into `build/dist/js/productionExecutable`; the CI "Verify web distribution" step now asserts those three files exist. The serve KDoc first failed compile with "Unclosed comment": Kotlin block comments nest, and a `/assets/*` mention inside the KDoc opened a nested comment. GREEN: CI run `48117778433` — build Ubuntu+Windows, acceptance, and the distribution guard all success. No local build was run per `policy/no-installs-this-machine`.
