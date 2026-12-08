@@ -20,6 +20,7 @@ import kotlinx.coroutines.delay
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
+import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
 
@@ -27,6 +28,14 @@ class StudioJobsTest {
 
     @TempDir
     lateinit var temp: Path
+
+    private val services = mutableListOf<JobService>()
+
+    @AfterEach
+    fun stopJobs() {
+        services.forEach { it.close() }
+        services.clear()
+    }
 
     private class FakeRunner(
         private val behavior: (RenderSpec, Path) -> List<String>,
@@ -49,6 +58,7 @@ class StudioJobsTest {
     }
 
     private fun ApplicationTestBuilder.studioApp(jobs: JobService, token: String? = null) {
+        services += jobs
         application {
             registerStudioRoutes(
                 store = ProjectStore(temp.resolve("projects")),

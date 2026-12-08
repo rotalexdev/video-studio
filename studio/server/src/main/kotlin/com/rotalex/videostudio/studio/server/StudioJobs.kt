@@ -7,10 +7,12 @@ import java.util.UUID
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.decodeFromString
 import kotlinx.serialization.encodeToString
@@ -129,8 +131,9 @@ class JobService(
     private val idFactory: () -> String = {
         "job-" + UUID.randomUUID().toString().replace("-", "").substring(0, 12)
     },
-    private val scope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Default),
-) {
+) : AutoCloseable {
+    private val supervisor = SupervisorJob()
+    private val scope = CoroutineScope(supervisor + Dispatchers.Default)
     private val jobsDir = workspaceRoot.resolve("jobs")
     private val json = Json {
         prettyPrint = true
@@ -206,6 +209,12 @@ class JobService(
         val target = packageDir.resolve(name).normalize()
         return if (target.startsWith(packageDir) && Files.isRegularFile(target)) target else null
     }
+
+    /**
+     * Cancels background renders and waits for their current write
+     * to finish; tests call it before their temp directory cleanup.
+     */
+    override fun close() = runBlocking { supervisor.cancelAndJoin() }
 
     private fun jobDir(id: String): Path {
         require(JOB_ID.matches(id)) { "Invalid job id: $id" }
