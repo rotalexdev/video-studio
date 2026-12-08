@@ -18,9 +18,30 @@ import io.ktor.server.routing.post
 import io.ktor.server.routing.put
 import io.ktor.server.routing.routing
 import java.nio.file.Path
+import java.security.MessageDigest
+import java.security.SecureRandom
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.decodeFromString
 import kotlinx.serialization.json.Json
+
+const val STUDIO_TOKEN_HEADER = "X-Studio-Token"
+
+/**
+ * Generates a per-session studio token: 32 random bytes from
+ * [SecureRandom], hex-encoded (64 chars). Printed once by `serve`
+ * when generated (§14.6).
+ */
+fun generateStudioToken(): String {
+    val bytes = ByteArray(32)
+    SecureRandom().nextBytes(bytes)
+    return bytes.joinToString("") { "%02x".format(it) }
+}
+
+private fun tokenMatches(expected: String, provided: String?): Boolean =
+    provided != null && MessageDigest.isEqual(
+        expected.toByteArray(Charsets.UTF_8),
+        provided.toByteArray(Charsets.UTF_8),
+    )
 
 @Serializable
 private data class ApiError(val error: String)
@@ -30,10 +51,12 @@ private data class Health(val status: String = "ok")
 
 /**
  * The studio API routes (§14.5, first slice): health plus the
- * projects CRUD over [store]. Auth, jobs/SSE, accounts, and static
- * assets land in later Phase 4 units.
+ * projects CRUD over [store]. When [authToken] is set, every
+ * projects route requires it in the `X-Studio-Token` header
+ * (constant-time comparison, §14.6); health stays public. Jobs/SSE,
+ * accounts, and static assets land in later Phase 4 units.
  */
-fun Application.registerStudioRoutes(store: ProjectStore) {
+fun Application.registerStudioRoutes(store: ProjectStore, authToken: String? = null) {
     val json = Json {
         ignoreUnknownKeys = true
         encodeDefaults = true
@@ -43,9 +66,17 @@ fun Application.registerStudioRoutes(store: ProjectStore) {
             call.respondText(json.encodeToString(Health()), ContentType.Application.Json)
         }
         get("/api/projects") {
+            if (authToken != null && !tokenMatches(authToken, call.request.headers[STUDIO_TOKEN_HEADER])) {
+                call.respondText(json.encodeToString(ApiError("unauthorized")), ContentType.Application.Json, HttpStatusCode.Unauthorized)
+                return@get
+            }
             call.respondText(json.encodeToString(store.list()), ContentType.Application.Json)
         }
         post("/api/projects") {
+            if (authToken != null && !tokenMatches(authToken, call.request.headers[STUDIO_TOKEN_HEADER])) {
+                call.respondText(json.encodeToString(ApiError("unauthorized")), ContentType.Application.Json, HttpStatusCode.Unauthorized)
+                return@post
+            }
             try {
                 val draft = json.decodeFromString<StudioProjectDraft>(call.receiveText())
                 call.respondText(json.encodeToString(store.create(draft)), ContentType.Application.Json, HttpStatusCode.Created)
@@ -54,6 +85,10 @@ fun Application.registerStudioRoutes(store: ProjectStore) {
             }
         }
         get("/api/projects/{id}") {
+            if (authToken != null && !tokenMatches(authToken, call.request.headers[STUDIO_TOKEN_HEADER])) {
+                call.respondText(json.encodeToString(ApiError("unauthorized")), ContentType.Application.Json, HttpStatusCode.Unauthorized)
+                return@get
+            }
             val id = call.parameters["id"].orEmpty()
             try {
                 val project = store.get(id)
@@ -67,6 +102,10 @@ fun Application.registerStudioRoutes(store: ProjectStore) {
             }
         }
         put("/api/projects/{id}") {
+            if (authToken != null && !tokenMatches(authToken, call.request.headers[STUDIO_TOKEN_HEADER])) {
+                call.respondText(json.encodeToString(ApiError("unauthorized")), ContentType.Application.Json, HttpStatusCode.Unauthorized)
+                return@put
+            }
             val id = call.parameters["id"].orEmpty()
             try {
                 val body = json.decodeFromString<StudioProject>(call.receiveText())
@@ -76,6 +115,10 @@ fun Application.registerStudioRoutes(store: ProjectStore) {
             }
         }
         delete("/api/projects/{id}") {
+            if (authToken != null && !tokenMatches(authToken, call.request.headers[STUDIO_TOKEN_HEADER])) {
+                call.respondText(json.encodeToString(ApiError("unauthorized")), ContentType.Application.Json, HttpStatusCode.Unauthorized)
+                return@delete
+            }
             val id = call.parameters["id"].orEmpty()
             try {
                 if (store.delete(id)) {
@@ -92,17 +135,19 @@ fun Application.registerStudioRoutes(store: ProjectStore) {
 
 /**
  * Blocking Ktor CIO server for the studio API, bound to localhost
- * by default (§14.6: public/tunnel/token come in a later unit).
+ * by default (§14.6). [authToken] protects the projects routes when
+ * set; the tunnel mechanism lands in a later unit.
  */
 class StudioServer(
     private val projectsDir: Path,
     private val port: Int = DEFAULT_PORT,
     private val host: String = DEFAULT_HOST,
+    private val authToken: String? = null,
 ) {
     fun start() {
         val store = ProjectStore(projectsDir)
         embeddedServer(CIO, port = port, host = host) {
-            registerStudioRoutes(store)
+            registerStudioRoutes(store, authToken)
         }.start(wait = true)
     }
 
