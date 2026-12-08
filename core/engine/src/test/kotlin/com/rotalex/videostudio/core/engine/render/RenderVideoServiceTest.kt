@@ -32,6 +32,8 @@ class RenderVideoServiceTest {
         var pngCount: Int = 120,
         var probeJson: String = "{}",
         var volumeStderr: String = "mean_volume: -24.1 dB",
+        var pngWidth: Int = 1080,
+        var pngHeight: Int = 1920,
     ) : CommandRunner {
         val commands = mutableListOf<List<String>>()
 
@@ -52,7 +54,7 @@ class RenderVideoServiceTest {
                     repeat(pngCount) { index ->
                         Files.write(
                             outDir.resolve("frame-%03d.png".format(index)),
-                            pngBytes(1080, 1920),
+                            pngBytes(pngWidth, pngHeight),
                         )
                     }
                     CommandOutcome(exitCode = 0, stdout = "{}", stderr = "")
@@ -114,11 +116,16 @@ class RenderVideoServiceTest {
         return path to WavAnalyzer().analyzeBytes(bytes).durationS
     }
 
-    private fun probeJson(duration: Double, nbFrames: String = "120"): String {
+    private fun probeJson(
+        duration: Double,
+        nbFrames: String = "120",
+        width: Int = 1080,
+        height: Int = 1920,
+    ): String {
         val formatted = String.format(Locale.ROOT, "%.6f", duration)
         return """
             {"streams":[
-              {"codec_type":"video","codec_name":"h264","width":1080,"height":1920,
+              {"codec_type":"video","codec_name":"h264","width":$width,"height":$height,
                "r_frame_rate":"30/1","nb_frames":"$nbFrames","duration":"$formatted","pix_fmt":"yuv420p"},
               {"codec_type":"audio","codec_name":"aac","sample_rate":"48000","duration":"$formatted"}
             ],"format":{"bit_rate":"1450000","duration":"$formatted"}}
@@ -310,5 +317,31 @@ class RenderVideoServiceTest {
         assertEquals(120, outcome.assembled.size)
         assertEquals(0, stub.commands.count { it.getOrNull(1) == "render" })
         assertTrue(outcome.qa.gate, "${outcome.qa.items}")
+    }
+
+    @Test
+    fun `draft size and density drive qa dimension expectations`() {
+        val (narrationWav, duration) = narration()
+        val stub = ScriptedRunner(
+            pngCount = 120,
+            probeJson = probeJson(duration, width = 720, height = 1281),
+            pngWidth = 720,
+            pngHeight = 1281,
+        )
+
+        val outcome = service(stub).renderVideo(
+            RenderVideoRequest(
+                script = script(),
+                slug = "concept-drop-mental",
+                narrationWav = narrationWav,
+                packageDir = temp.resolve("pkg-draft"),
+                chunkSize = 120,
+                density = 3,
+                size = "240x427",
+            ),
+        )
+
+        assertTrue(outcome.qa.gate, "${outcome.qa.items}")
+        assertEquals("720x1281", outcome.qa.resolution)
     }
 }
