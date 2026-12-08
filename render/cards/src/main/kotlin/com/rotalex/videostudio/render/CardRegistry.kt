@@ -3,6 +3,7 @@ package com.rotalex.videostudio.render
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.dp
 
@@ -289,14 +290,14 @@ object CardRegistry {
                     title = "La fuga"
                     body = rest.ifBlank { "El dinero se va en gastos que nadie anota." }
                 }
-                SidePanelCard(content = params["content"] ?: content, title = params["title"] ?: title, body = params["body"] ?: body, palette = palette, phase = phase)
+                SidePanelCard(content = params["content"] ?: content, title = params["title"] ?: title, body = params["body"] ?: body, palette = palette, phase = phase, overlay = overlay)
             }
             "narrative/chat-play" -> {
                 val parts = CardText.sentenceParts(text)
                 ChatPlayCard(
                     userText = parts.getOrElse(0) { "¿Por qué nunca llego a fin de mes?" },
                     replyText = params["reply"] ?: parts.getOrElse(1) { "Porque no registrás la fuga diaria." },
-                    palette = palette, phase = phase, overlay = overlay,
+                    palette = palette, phase = phase,
                 )
             }
             "narrative/definition-card" -> {
