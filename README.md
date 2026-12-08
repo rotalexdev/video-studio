@@ -384,6 +384,7 @@ Start the studio server (Ktor API on localhost; projects persist as
 ./gradlew :cli:run --args="serve --port 8080"
 ./gradlew :cli:run --args="serve --port 8080 --token <secret>"
 ./gradlew :cli:run --args="serve --port 8080 --public"
+./gradlew :cli:run --args="studio serve --port 8080"
 ```
 
 `GET /api/health` reports status; `GET/POST /api/projects` and
@@ -391,11 +392,23 @@ Start the studio server (Ktor API on localhost; projects persist as
 projects API requires the per-session token in the `X-Studio-Token`
 header: pass `--token <secret>` or let `serve` generate one (printed
 once at startup); `--public` binds all interfaces and always
-resolves a token. The Kotlin/JS web shell (`:studio:web`) compiles
-in CI and the server serves its distribution from `assetsDir` when
-built (`GET /` + `/assets/*`); distribution packaging (`studio
-build`), tunnel support, and engine copies land in later Phase 4
-units.
+resolves a token.
+
+Build and serve the Kotlin/JS web shell:
+
+```bash
+./gradlew :cli:run --args="studio build"
+./gradlew :cli:run --args="serve --port 8080"
+```
+
+`studio build` builds the `:studio:web` production distribution
+(Kotlin/JS + webpack) through the workspace Gradle wrapper and
+prints the assets directory; it exits `5` without a wrapper and `4`
+when the Gradle build fails. `serve` (or `studio serve`) discovers
+the built distribution under `studio/web/build/dist` and serves the
+shell at `GET /` with its static assets under `GET /assets/*`;
+without a build, `/` answers a JSON 404 and the API still works.
+Tunnel support and engine copies land in later Phase 4 units.
 
 Show a bundled per-account M3 theme pack (36 roles per scheme):
 
