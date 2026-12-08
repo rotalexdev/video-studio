@@ -312,7 +312,10 @@ embedded scene data):
 `render video` runs the full chain (plan → chunk sources → fast-compose →
 assembly → ffmpeg encode → QA) writing `render.mp4` and
 `render_report.json` into the package directory. QA failures exit with
-code `1` after the report is written.
+code `1` after the report is written. A `render.lock` in the package
+guards concurrent runs (removed when the run ends, success or
+failure); `--resume` skips chunks whose generated sources and PNGs
+are already complete.
 
 The 35 frame cards live in the isolated `:render:cards` Compose module
 (`CardRegistry` id → `@Composable`, `SceneRenderer` resolving a frame

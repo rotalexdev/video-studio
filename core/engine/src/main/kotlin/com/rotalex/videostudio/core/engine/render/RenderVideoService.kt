@@ -1,5 +1,6 @@
 package com.rotalex.videostudio.core.engine.render
 
+import com.rotalex.videostudio.core.domain.FrameChunk
 import com.rotalex.videostudio.core.domain.RenderVideoOutcome
 import com.rotalex.videostudio.core.domain.Script
 import java.nio.file.Files
@@ -20,6 +21,7 @@ data class RenderVideoRequest(
     val density: Int = 4,
     val size: String = "270x480",
     val themeAccount: String? = null,
+    val resume: Boolean = false,
 )
 
 /**
@@ -47,59 +49,113 @@ class RenderVideoService(
         require(Files.isRegularFile(req.narrationWav)) {
             "Narration file not found: ${req.narrationWav}"
         }
-        val plan = framePlanner.plan(req.script, slug = req.slug)
-        val chunks = chunkPlanner.plan(plan.totalFrames, chunkSize = req.chunkSize)
-        val framesDir = req.packageDir.resolve("frames")
-
-        val resolvedThemeAccount = req.themeAccount ?: req.script.account
-        val themeRoles = ThemeTokensLoader.paletteRoles(
-            ThemeTokensLoader().loadBundled(resolvedThemeAccount),
-        )
-        val files = framesGenerator.generateAll(
-            plan,
-            chunks,
-            account = req.script.account,
-            themeAccount = resolvedThemeAccount,
-            themeRoles = themeRoles,
-        )
-        for ((relativePath, content) in files) {
-            val target = framesDir.resolve(relativePath)
-            Files.createDirectories(target.parent)
-            Files.writeString(target, content)
+        Files.createDirectories(req.packageDir)
+        val lockPath = req.packageDir.resolve("render.lock")
+        check(!Files.exists(lockPath)) {
+            "Render already in progress (lock exists): $lockPath"
         }
+        Files.writeString(lockPath, req.slug + "\n")
+        try {
+            val plan = framePlanner.plan(req.script, slug = req.slug)
+            val chunks = chunkPlanner.plan(plan.totalFrames, chunkSize = req.chunkSize)
+            val framesDir = req.packageDir.resolve("frames")
 
-        val sources = mutableListOf<Pair<com.rotalex.videostudio.core.domain.FrameChunk, Path>>()
-        for (chunk in chunks) {
-            val chunkDirName = String.format(Locale.ROOT, "chunk-%03d", chunk.index)
-            val chunkDir = framesDir.resolve(chunkDirName)
-            fastCompose.render(
-                framesFile = chunkDir.resolve("Frames.kt"),
-                outputDir = chunkDir,
-                chunk = chunk,
-                density = req.density,
-                size = req.size,
+            val resolvedThemeAccount = req.themeAccount ?: req.script.account
+            val themeRoles = ThemeTokensLoader.paletteRoles(
+                ThemeTokensLoader().loadBundled(resolvedThemeAccount),
             )
-            sources += chunk to chunkDir
+            val files = framesGenerator.generateAll(
+                plan,
+                chunks,
+                account = req.script.account,
+                themeAccount = resolvedThemeAccount,
+                themeRoles = themeRoles,
+            )
+            val resumable = resumableChunks(files, chunks, framesDir, req.resume)
+            for ((relativePath, content) in files) {
+                val target = framesDir.resolve(relativePath)
+                Files.createDirectories(target.parent)
+                Files.writeString(target, content)
+            }
+
+            val sources = mutableListOf<Pair<FrameChunk, Path>>()
+            for (chunk in chunks) {
+                val chunkDirName = String.format(Locale.ROOT, "chunk-%03d", chunk.index)
+                val chunkDir = framesDir.resolve(chunkDirName)
+                if (chunk.index !in resumable) {
+                    fastCompose.render(
+                        framesFile = chunkDir.resolve("Frames.kt"),
+                        outputDir = chunkDir,
+                        chunk = chunk,
+                        density = req.density,
+                        size = req.size,
+                    )
+                }
+                sources += chunk to chunkDir
+            }
+
+            val assembled = assembler.assembleAll(sources, framesDir)
+            val output = req.packageDir.resolve("render.mp4")
+            val encode = encoder.encode(framesDir, req.narrationWav, output)
+            val report = qa.verify(
+                mp4 = output,
+                narrationWav = req.narrationWav,
+                expectedFrames = plan.totalFrames,
+                slug = req.slug,
+            )
+            val reportJson = Json { prettyPrint = true; encodeDefaults = true }.encodeToString(report)
+            Files.writeString(req.packageDir.resolve("render_report.json"), reportJson + "\n")
+
+            return RenderVideoOutcome(
+                plan = plan,
+                chunks = chunks,
+                assembled = assembled,
+                encode = encode,
+                qa = report,
+            )
+        } finally {
+            Files.deleteIfExists(lockPath)
         }
+    }
 
-        val assembled = assembler.assembleAll(sources, framesDir)
-        val output = req.packageDir.resolve("render.mp4")
-        val encode = encoder.encode(framesDir, req.narrationWav, output)
-        val report = qa.verify(
-            mp4 = output,
-            narrationWav = req.narrationWav,
-            expectedFrames = plan.totalFrames,
-            slug = req.slug,
-        )
-        val reportJson = Json { prettyPrint = true; encodeDefaults = true }.encodeToString(report)
-        Files.writeString(req.packageDir.resolve("render_report.json"), reportJson + "\n")
+    /**
+     * Chunks reusable on resume: generated `Frames.kt` content matches
+     * the file already on disk and the PNG count is complete. Checked
+     * before sources are rewritten; the assembler revalidates counts.
+     */
+    private fun resumableChunks(
+        files: Map<String, String>,
+        chunks: List<FrameChunk>,
+        framesDir: Path,
+        resume: Boolean,
+    ): Set<Int> {
+        if (!resume) return emptySet()
+        val resumable = mutableSetOf<Int>()
+        for (chunk in chunks) {
+            val dirName = String.format(Locale.ROOT, "chunk-%03d", chunk.index)
+            val chunkDir = framesDir.resolve(dirName)
+            val existing = chunkDir.resolve("Frames.kt")
+            val generated = files["$dirName/Frames.kt"]
+            if (
+                generated != null &&
+                Files.isRegularFile(existing) &&
+                Files.readString(existing) == generated &&
+                pngCount(chunkDir) == chunk.frameCount
+            ) {
+                resumable += chunk.index
+            }
+        }
+        return resumable
+    }
 
-        return RenderVideoOutcome(
-            plan = plan,
-            chunks = chunks,
-            assembled = assembled,
-            encode = encode,
-            qa = report,
-        )
+    private fun pngCount(dir: Path): Int = if (!Files.isDirectory(dir)) {
+        0
+    } else {
+        Files.list(dir).use { stream ->
+            stream
+                .filter { Files.isRegularFile(it) && it.fileName.toString().endsWith(".png") }
+                .count()
+                .toInt()
+        }
     }
 }
