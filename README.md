@@ -391,8 +391,11 @@ Start the studio server (Ktor API on localhost; projects persist as
 projects API requires the per-session token in the `X-Studio-Token`
 header: pass `--token <secret>` or let `serve` generate one (printed
 once at startup); `--public` binds all interfaces and always
-resolves a token. Tunnel support and the web shell land in later
-Phase 4 units.
+resolves a token. The Kotlin/JS web shell (`:studio:web`) compiles
+in CI and the server serves its distribution from `assetsDir` when
+built (`GET /` + `/assets/*`); distribution packaging (`studio
+build`), tunnel support, and engine copies land in later Phase 4
+units.
 
 Show a bundled per-account M3 theme pack (36 roles per scheme):
 

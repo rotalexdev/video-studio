@@ -17,13 +17,14 @@ S5. No build runs on the recovery machine (see Engram `policy/no-installs-this-m
 
 | ID | Spec | Route | Status | Evidence |
 |---|---|---|---|---|
-| T1 | S3, S5 | inline | in progress | Static/i18n server tests first; RED observed in CI |
-| T2 | S3 | inline | pending | Server static routes + i18n resources |
-| T3 | S1, S2, S4 | inline | pending | `:studio:web` Kotlin/JS shell (DOM, i18n, token, projects list) |
-| T4 | S3 | inline | pending | `studio build` CLI command |
-| T5 | S1–S5 | inline | pending | CI green Ubuntu+Windows; PR; merge on green |
+| T1 | S3, S5 | inline | completed | RED runs `48074812955`…`48077176093` during bring-up (plugin classpath, JS DSL, Node setup) |
+| T2 | S3 | inline | completed | Server static routes + i18n resources (commits `b51efcf`…`d2736cf`) |
+| T3 | S1, S2, S4 | inline | completed | `:studio:web` Kotlin/JS shell (DOM, i18n, token, projects list), library binaries (commit `b51efcf`) |
+| T4 | S3 | inline | deferred | `studio build` distribution packaging moves to the next unit (webpack needs Node resolution vs settings repositories mode; compile-verified library output ships now) |
+| T5 | S1–S5 | inline | completed | CI green Ubuntu+Windows + acceptance (`48108786811`) |
 
 ## Log
 
 L1 (user, verbatim, 2026-12-08): "Si" — proceed with the next Phase 4 unit (web shell) after auth.
 L2 (assistant): Scope kept server-first and headless-testable like the previous units: static serving + i18n endpoints get ktor test-host tests; the JS shell itself is compile-verified in CI and visually exercisable once built (`studio build` + `serve`). Engine JS copies (cuelib/captionkit/posterkit/m3kit from the recovered payload) and timeline parity are separate later units.
+L3 (assistant): Bring-up took several CI cycles, each exposing the next layer: kotlin-multiplatform plugin classpath conflict (fixed by declaring it `apply false` at root), the Kotlin 2.4 `js { browser(); binaries.executable() }` DSL shape, Node.js setup vs `FAIL_ON_PROJECT_REPOS` (settings switched to `PREFER_SETTINGS` with the Node distribution Ivy repo declared in settings), then the detached-configuration resolution still not searching that repo (→ library binaries for now: `build` compile-verifies the shell with no Node/webpack in the graph; executable distribution packaging is the next unit). JS DOM globals now come from `kotlinx-browser` 0.6.1 (local catalog); `Dispatchers.Main` replaced the non-existent top-level `Main`; `Response.status` is `Short`. Server side: static routes (`/`, `/assets/{path...}` traversal-guarded) and `/assets/i18n/{lang}.json` from classpath resources — two bugs fixed along the way (route param captured `es.json` whole → strip suffix in handler; `ClassLoader.getResourceAsStream` must not start with `/`). GREEN: CI run `48108786811` — build Ubuntu+Windows and acceptance all success. No local build was run per `policy/no-installs-this-machine`.
