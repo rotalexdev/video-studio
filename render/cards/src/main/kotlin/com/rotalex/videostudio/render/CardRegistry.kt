@@ -9,8 +9,8 @@ import androidx.compose.runtime.Composable
  * uses `|` segments (and `:` inside a segment); plain text falls back
  * to percent/number tokens and the validated spike preview data.
  * Unknown ids throw — a failing card is never silenced (§13.5).
- * Stacked cards are validated by the engine registry but rendered by
- * later units; this dispatch draws the cue's main card.
+ * Stacked cards are drawn by `SceneRenderer` as layers above the
+ * main card, in cue order.
  */
 object CardRegistry {
 
