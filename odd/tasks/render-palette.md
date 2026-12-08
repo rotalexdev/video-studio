@@ -16,12 +16,13 @@ S4. No build runs on the recovery machine (see Engram `policy/no-installs-this-m
 
 | ID | Spec | Route | Status | Evidence |
 |---|---|---|---|---|
-| T1 | S1, S4 | inline | in progress | Generator + palette tests first; RED observed in CI |
-| T2 | S1, S3 | inline | pending | Domain `Scene.themeRoles`, `FramesGenerator` emission, `CardPalette.fromRoles`, renderer derivation |
-| T3 | S2 | inline | pending | `RenderVideoService` + `render frames` load bundled roles |
-| T4 | S1–S4 | inline | pending | CI green Ubuntu+Windows; PR; merge on green |
+| T1 | S1, S4 | inline | completed | RED run `47987550016` (unresolved `themeRoles`/`fromRoles`) |
+| T2 | S1, S3 | inline | completed | Domain `Scene.themeRoles`, `FramesGenerator` emission, `CardPalette.fromRoles`, renderer derivation (commit `a9c8e23`) |
+| T3 | S2 | inline | completed | `RenderVideoService` + `render frames` load bundled roles via `ThemeTokensLoader.paletteRoles` (commit `a9c8e23`) |
+| T4 | S1–S4 | inline | completed | GREEN run `47987833644` Ubuntu+Windows first try at `a9c8e23` |
 
 ## Log
 
 L1 (user, verbatim, 2026-12-08): "sigue" — continue Phase 3 with the next gap (per-account palette in generated scenes).
 L2 (assistant): Explored first: bundled packs load through `ThemeTokensLoader` (3 legacy accounts); `RenderVideoServiceTest` already uses a bundled account, so loading roles inside the service keeps those tests green. Domain `Scene` gains `themeRoles` with an empty default, so existing constructions and JSON stay compatible; the generated call to `SceneRenderer.render` is unchanged because the renderer derives the palette from the scene when no explicit palette is passed.
+L3 (assistant): Tests-first commit observed RED in CI run `47987550016` (unresolved `themeRoles`/`fromRoles`). Implementation in `a9c8e23`: `Scene.themeRoles` (empty default), generator emits the six-role subset in canonical order with literals escaped and unknown roles dropped, `CardPalette.fromRoles` (per-role fallback; `from(ThemeTokens)` now delegates), `SceneRenderer` derives the palette from the scene, and both `RenderVideoService` and `render frames` load the bundled dark roles (unknown account → exit `5` in CLI). GREEN: CI run `47987833644`, `gradlew build` success on Ubuntu and Windows on the first run, including the new generator embedding tests and palette tests. No local build was run per `policy/no-installs-this-machine`.
