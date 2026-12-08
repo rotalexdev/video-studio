@@ -141,6 +141,8 @@ fun Application.registerStudioRoutes(
             studioAccountRoutes(accountStore, authToken, json)
         }
 
+        studioThemeRoutes(authToken = authToken, json = json)
+
         val jobService = jobs
         if (jobService != null && workspaceRoot != null) {
             post("/api/render") {
