@@ -2,6 +2,7 @@ package com.rotalex.videostudio.studio.server
 
 import io.ktor.client.request.delete
 import io.ktor.client.request.get
+import io.ktor.client.request.header
 import io.ktor.client.request.post
 import io.ktor.client.request.put
 import io.ktor.client.request.setBody
@@ -61,6 +62,45 @@ class StudioServerTest {
 
         assertEquals(HttpStatusCode.NoContent, client.delete("/api/projects/demo").status)
         assertEquals(HttpStatusCode.NotFound, client.get("/api/projects/demo").status)
+    }
+
+    @Test
+    fun `projects routes require the session token`() = testApplication {
+        application {
+            registerStudioRoutes(ProjectStore(temp.resolve("projects")), authToken = "s3cret-token")
+        }
+
+        assertEquals(HttpStatusCode.OK, client.get("/api/health").status)
+        assertEquals(HttpStatusCode.Unauthorized, client.get("/api/projects").status)
+        assertEquals(
+            HttpStatusCode.Unauthorized,
+            client.get("/api/projects") { header("X-Studio-Token", "wrong") }.status,
+        )
+        assertEquals(
+            HttpStatusCode.Unauthorized,
+            client.post("/api/projects") {
+                contentType(ContentType.Application.Json)
+                setBody("""{"name":"Demo","account":"x","cues":[]}""")
+            }.status,
+        )
+        assertEquals(
+            HttpStatusCode.OK,
+            client.get("/api/projects") { header("X-Studio-Token", "s3cret-token") }.status,
+        )
+        assertEquals(
+            HttpStatusCode.Unauthorized,
+            client.delete("/api/projects/demo").status,
+        )
+    }
+
+    @Test
+    fun `generated tokens are 64 hex chars and unique`() {
+        val first = generateStudioToken()
+        val second = generateStudioToken()
+
+        assertEquals(64, first.length)
+        assertTrue(first.all { it in '0'..'9' || it in 'a'..'f' })
+        assertTrue(first != second)
     }
 
     @Test
