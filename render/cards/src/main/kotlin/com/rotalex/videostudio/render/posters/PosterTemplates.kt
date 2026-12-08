@@ -49,7 +49,7 @@ fun CoverStatementPoster(
     palette: CardPalette = CardPalette.Default,
 ) {
     PosterScaffold(palette, deco = true, kicker = kicker, handle = handle, tag = "") {
-        DisplayText(statement, palette, fontSize = 38.sp, lineHeight = 42.sp)
+        DisplayText(statement, palette, fontSize = 24.sp)
         if (sub.isNotBlank()) {
             Spacer(modifier = Modifier.height(18.dp))
             SubText(sub, palette)
@@ -66,7 +66,7 @@ fun CoverQuestionPoster(
     palette: CardPalette = CardPalette.Default,
 ) {
     PosterScaffold(palette, deco = true, kicker = kicker, handle = handle, tag = "") {
-        DisplayText(question, palette, fontSize = 34.sp, lineHeight = 38.sp)
+        DisplayText(question, palette, fontSize = 24.sp)
         Spacer(modifier = Modifier.height(16.dp))
         Rule(palette)
         if (answer.isNotBlank()) {
@@ -93,8 +93,7 @@ fun StatHeroPoster(
             Text(
                 text = value,
                 color = palette.accent,
-                fontSize = 84.sp,
-                lineHeight = 84.sp,
+                fontSize = 62.sp,
                 fontWeight = FontWeight.ExtraBold,
             )
             if (suffix.isNotBlank()) {
@@ -102,8 +101,7 @@ fun StatHeroPoster(
                 Text(
                     text = suffix,
                     color = palette.accent,
-                    fontSize = 40.sp,
-                    lineHeight = 44.sp,
+                    fontSize = 30.sp,
                     fontWeight = FontWeight.ExtraBold,
                 )
             }
@@ -118,7 +116,6 @@ fun StatHeroPoster(
                     text = (if (deltaUp) "▲ " else "▼ ") + delta,
                     color = palette.onTertiaryContainer,
                     fontSize = 13.sp,
-                    lineHeight = 16.sp,
                     fontWeight = FontWeight.Bold,
                     modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
                 )
@@ -126,7 +123,7 @@ fun StatHeroPoster(
         }
         Spacer(modifier = Modifier.height(22.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Canvas(modifier = Modifier.size(118.dp)) {
+            Canvas(modifier = Modifier.size(104.dp)) {
                 val strokeWidth = 16.dp.toPx()
                 drawArc(
                     color = palette.muted.copy(alpha = 0.35f),
@@ -148,7 +145,6 @@ fun StatHeroPoster(
                 text = label,
                 color = palette.muted,
                 fontSize = 16.sp,
-                lineHeight = 22.sp,
                 modifier = Modifier.weight(1f),
             )
         }
@@ -163,33 +159,53 @@ fun QuotePoster(
     handle: String = "",
     palette: CardPalette = CardPalette.Default,
 ) {
-    PosterScaffold(palette, deco = true, kicker = kicker, handle = handle, tag = "") {
-        Text(
-            text = "“",
-            color = palette.accent,
-            fontSize = 64.sp,
-            lineHeight = 52.sp,
-            fontWeight = FontWeight.ExtraBold,
-        )
-        Spacer(modifier = Modifier.height(10.dp))
-        Text(
-            text = quote,
-            color = palette.onBg,
-            fontSize = 24.sp,
-            lineHeight = 32.sp,
-            fontWeight = FontWeight.SemiBold,
-        )
-        Spacer(modifier = Modifier.height(18.dp))
-        Rule(palette)
-        if (author.isNotBlank()) {
-            Spacer(modifier = Modifier.height(14.dp))
-            Text(
-                text = author.uppercase(),
-                color = palette.muted,
-                fontSize = 12.sp,
-                lineHeight = 15.sp,
-                fontWeight = FontWeight.Bold,
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(palette.bg)
+            .padding(28.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Canvas(modifier = Modifier.fillMaxSize()) {
+            drawCircle(
+                color = palette.primaryContainer.copy(alpha = 0.55f),
+                radius = size.width * 0.62f,
+                center = Offset(-size.width * 0.12f, -size.height * 0.04f),
             )
+            drawCircle(
+                color = palette.tertiaryContainer.copy(alpha = 0.45f),
+                radius = size.width * 0.52f,
+                center = Offset(size.width * 1.05f, size.height * 1.0f),
+            )
+        }
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Text(
+                text = quote,
+                color = palette.onBg,
+                fontSize = 20.sp,
+                fontWeight = FontWeight.SemiBold,
+                textAlign = TextAlign.Center,
+            )
+            Spacer(modifier = Modifier.height(12.dp))
+            Rule(palette)
+            if (author.isNotBlank()) {
+                Spacer(modifier = Modifier.height(10.dp))
+                Text(
+                    text = author.uppercase(),
+                    color = palette.muted,
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.Bold,
+                    textAlign = TextAlign.Center,
+                )
+            }
+        }
+        if (kicker.isNotBlank()) {
+            Box(modifier = Modifier.align(Alignment.TopStart)) {
+                KickerChip(kicker, palette)
+            }
+        }
+        Box(modifier = Modifier.align(Alignment.BottomStart)) {
+            PosterFooter(handle, "", palette)
         }
     }
 }
@@ -218,7 +234,6 @@ fun EndcardFollowPoster(
                     text = initial.take(2).uppercase(),
                     color = palette.onPrimaryContainer,
                     fontSize = 40.sp,
-                    lineHeight = 44.sp,
                     fontWeight = FontWeight.ExtraBold,
                 )
             }
@@ -227,7 +242,6 @@ fun EndcardFollowPoster(
                 text = handle,
                 color = palette.onBg,
                 fontSize = 20.sp,
-                lineHeight = 24.sp,
                 fontWeight = FontWeight.Bold,
             )
             if (tease.isNotBlank()) {
@@ -236,7 +250,6 @@ fun EndcardFollowPoster(
                     text = tease.uppercase(),
                     color = palette.muted,
                     fontSize = 13.sp,
-                    lineHeight = 18.sp,
                     fontWeight = FontWeight.Bold,
                     textAlign = TextAlign.Center,
                 )
@@ -271,7 +284,6 @@ fun EndcardListPoster(
                         text = "✓",
                         color = palette.accent,
                         fontSize = 18.sp,
-                        lineHeight = 21.sp,
                         fontWeight = FontWeight.ExtraBold,
                     )
                     Spacer(modifier = Modifier.width(12.dp))
@@ -279,7 +291,6 @@ fun EndcardListPoster(
                         text = "${index + 1}. $item",
                         color = palette.onBg,
                         fontSize = 15.sp,
-                        lineHeight = 20.sp,
                     )
                 }
                 Spacer(modifier = Modifier.height(12.dp))
@@ -328,14 +339,20 @@ private fun PosterScaffold(
             if (kicker.isNotBlank()) {
                 KickerChip(kicker, palette)
             }
-            Box(
-                modifier = Modifier
-                    .weight(1f)
-                    .fillMaxWidth(),
-                contentAlignment = Alignment.CenterStart,
-            ) {
-                content()
-            }
+        }
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(horizontal = 24.dp),
+            contentAlignment = Alignment.CenterStart,
+        ) {
+            Column { content() }
+        }
+        Box(
+            modifier = Modifier
+                .align(Alignment.BottomStart)
+                .padding(start = 24.dp, bottom = 20.dp),
+        ) {
             PosterFooter(handle, tag, palette)
         }
     }
@@ -350,7 +367,6 @@ private fun KickerChip(text: String, palette: CardPalette) {
             text = text.uppercase(),
             color = palette.onSecondaryContainer,
             fontSize = 11.sp,
-            lineHeight = 14.sp,
             fontWeight = FontWeight.SemiBold,
             modifier = Modifier.padding(horizontal = 14.dp, vertical = 7.dp),
         )
@@ -365,7 +381,6 @@ private fun PosterFooter(handle: String, tag: String, palette: CardPalette) {
                 text = handle,
                 color = palette.muted,
                 fontSize = 12.sp,
-                lineHeight = 15.sp,
                 fontWeight = FontWeight.Bold,
             )
         }
@@ -381,7 +396,6 @@ private fun PosterFooter(handle: String, tag: String, palette: CardPalette) {
                 text = tag,
                 color = palette.muted,
                 fontSize = 12.sp,
-                lineHeight = 15.sp,
                 fontWeight = FontWeight.Bold,
             )
         }
@@ -393,24 +407,26 @@ private fun DisplayText(
     text: String,
     palette: CardPalette,
     fontSize: androidx.compose.ui.unit.TextUnit,
-    lineHeight: androidx.compose.ui.unit.TextUnit,
 ) {
     Text(
         text = buildAnnotatedString {
-            text.split(" ").forEachIndexed { index, word ->
-                val accent = word.length > 2 && word.startsWith("*") && word.endsWith("*")
-                val clean = word.trim('*')
-                if (accent) {
-                    withStyle(SpanStyle(color = palette.accent)) { append(clean) }
+            for (match in Regex("""\s+|\S+""").findAll(text)) {
+                val token = match.value
+                if (token.first().isWhitespace()) {
+                    append(token)
                 } else {
-                    append(clean)
+                    val accent = token.length > 2 && token.startsWith("*") && token.endsWith("*")
+                    val clean = token.replace("*", "")
+                    if (accent) {
+                        withStyle(SpanStyle(color = palette.accent)) { append(clean) }
+                    } else {
+                        append(clean)
+                    }
                 }
-                if (index != text.split(" ").lastIndex) append(" ")
             }
         },
         color = palette.onBg,
         fontSize = fontSize,
-        lineHeight = lineHeight,
         fontWeight = FontWeight.ExtraBold,
     )
 }
@@ -421,7 +437,6 @@ private fun SubText(text: String, palette: CardPalette) {
         text = text,
         color = palette.muted,
         fontSize = 16.sp,
-        lineHeight = 22.sp,
     )
 }
 
@@ -453,7 +468,6 @@ private fun PillButton(text: String, palette: CardPalette) {
             text = text,
             color = palette.onAccent,
             fontSize = 15.sp,
-            lineHeight = 18.sp,
             fontWeight = FontWeight.ExtraBold,
             modifier = Modifier.padding(end = 22.dp, top = 10.dp, bottom = 10.dp),
         )
