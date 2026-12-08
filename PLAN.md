@@ -916,6 +916,15 @@ Playwright PNG 1080×1920 → ffmpeg H.264 yuv420p 30fps GOP 60 + AAC 48k; resum
 - `audiocpp_server` not exposed.
 - Bilingual UI (EN/ES) with browser detection and persisted override.
 - Web account CRUD/import/export and zero-account empty state.
+- Bounded local job queue: in-process FIFO worker pool with configurable concurrency (default 1); `queued` jobs are re-enqueued after a restart, `running` jobs from a dead session are marked `failed`.
+- API hardening P1 lands **before** the tunnel unit: request-body size limits, zip import entry/size limits (no zip bombs), and fail-closed startup when binding beyond loopback without a token.
+
+#### Deferred decisions recorded (2026-12-08)
+
+Recorded during Phase 4 for later implementation; they do not block the current units unless noted.
+
+- **Queues and parallelism.** Current `JobService` launches renders unbounded on `Dispatchers.Default`. Decided: **Option A — bounded in-process worker pool** (FIFO channel + N coroutines, `--concurrency` on `serve`, default 1 because one render already saturates CPU via ffmpeg/fast-compose). Rejected: a bare semaphore (no FIFO order or queue visibility) and external brokers such as Redis/RabbitMQ/Kafka (ops burden, breaks the single-binary/no-install rule). **Option D — separate worker processes claiming jobs from the `jobs/` directory** — is deferred until CLI and studio must share one queue; the on-disk job layout already supports it. Local queueing is distinct from remote execution (§15 `JobRunner`/Colab).
+- **API security.** Current posture: loopback bind by default, per-session 256-bit token in `X-Studio-Token` compared in constant time, path confinement on workspace/artifact/asset routes, server-side-only provider secrets, no CORS plugin. Decided hardening, in priority order: **P1** (before tunnel exposure) body-size limits everywhere, per-entry/count limits in zip import, fail-closed non-loopback bind without token; **P2** basic security headers (CSP aligned to the shell, `X-Content-Type-Options`). SSE token transport (headerless `EventSource`) must be decided in the UI unit: short-lived cookie preferred over query-string tokens. No OAuth/JWT/user roles: single-user local tool, per-session token is proportionate. Plain HTTP is acceptable on loopback and behind the Cloudflare tunnel (TLS at the edge); `--public` on a bare LAN without tunnel should warn.
 
 ### Phase 5 — Remote
 
