@@ -135,12 +135,14 @@ class StudioServerTest {
         }
 
         val es = client.get("/assets/i18n/es.json")
-        assertEquals(HttpStatusCode.OK, es.status)
-        assertTrue(es.bodyAsText().contains("Proyectos"))
+        val esBody = es.bodyAsText()
+        assertEquals(HttpStatusCode.OK, es.status, "es body: $esBody")
+        assertTrue(esBody.contains("Proyectos"), "es body: $esBody")
 
         val en = client.get("/assets/i18n/en.json")
-        assertEquals(HttpStatusCode.OK, en.status)
-        assertTrue(en.bodyAsText().contains("Projects"))
+        val enBody = en.bodyAsText()
+        assertEquals(HttpStatusCode.OK, en.status, "en body: $enBody")
+        assertTrue(enBody.contains("Projects"), "en body: $enBody")
 
         assertEquals(HttpStatusCode.NotFound, client.get("/assets/i18n/fr.json").status)
     }

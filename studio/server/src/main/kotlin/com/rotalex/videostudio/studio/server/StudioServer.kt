@@ -64,8 +64,8 @@ fun Application.registerStudioRoutes(store: ProjectStore, authToken: String? = n
         encodeDefaults = true
     }
     routing {
-        get("/assets/i18n/{lang}.json") {
-            val lang = call.parameters["lang"].orEmpty()
+        get("/assets/i18n/{lang}") {
+            val lang = call.parameters["lang"].orEmpty().removeSuffix(".json")
             val known = lang == "en" || lang == "es"
             val text = if (known) {
                 StudioServer::class.java.classLoader.getResourceAsStream("/i18n/$lang.json")
