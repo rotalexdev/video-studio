@@ -4,6 +4,7 @@ import java.nio.file.Files
 import java.nio.file.Path
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
+import kotlin.test.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
 
@@ -54,7 +55,7 @@ class StudioBuildTest {
 
     @Test
     fun `runs the wrapper in the workspace and returns the built assets`() {
-        Files.writeString(temp.resolve("gradlew"), "#!/bin/sh\n")
+        writeWrappers(temp)
         var ranCommand: List<String>? = null
         var ranRoot: Path? = null
 
@@ -66,8 +67,8 @@ class StudioBuildTest {
             0
         }
 
-        assertEquals(temp.resolve("gradlew").toString(), ranCommand?.first())
-        assertEquals(StudioBuild.GRADLE_TASK, ranCommand?.get(1))
+        assertEquals(StudioBuild.GRADLE_TASK, ranCommand?.last())
+        assertTrue(ranCommand!!.any { it.endsWith("gradlew") || it.endsWith("gradlew.bat") })
         assertEquals(temp, ranRoot)
         val success = result as? StudioBuildResult.Success
         assertNotNull(success)
@@ -79,7 +80,7 @@ class StudioBuildTest {
 
     @Test
     fun `reports the gradle exit code when the build fails`() {
-        Files.writeString(temp.resolve("gradlew"), "#!/bin/sh\n")
+        writeWrappers(temp)
 
         val result = StudioBuild.run(temp) { _, _ -> 7 }
 
@@ -88,11 +89,16 @@ class StudioBuildTest {
 
     @Test
     fun `reports a missing distribution when the build produces no index`() {
-        Files.writeString(temp.resolve("gradlew"), "#!/bin/sh\n")
+        writeWrappers(temp)
 
         val result = StudioBuild.run(temp) { _, _ -> 0 }
 
         assertEquals(StudioBuildResult.MissingDistribution, result)
+    }
+
+    private fun writeWrappers(root: Path) {
+        Files.writeString(root.resolve("gradlew"), "#!/bin/sh\n")
+        Files.writeString(root.resolve("gradlew.bat"), "@echo off\r\n")
     }
 
     @Test
