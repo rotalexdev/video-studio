@@ -20,12 +20,14 @@ S5. No regressions: health, projects, jobs, accounts, assets/i18n, engines, and 
 
 | ID | Specs | Route | Status | Evidence |
 |---|---|---|---|---|
-| T1 | S1–S4 | inline | pending | RED: `StudioThemeTest` fails with 404 (routes absent) |
-| T2 | S1–S4 | inline | pending | `StudioTheme.kt` routes wired in `registerStudioRoutes` |
-| T3 | S1–S5 | inline | pending | CI green Ubuntu+Windows+acceptance; docs; PR; merge on green |
+| T1 | S1–S4 | inline | completed | RED run `48146182007`: both suites 404 against absent routes |
+| T2 | S1–S4 | inline | completed | `StudioTheme.kt` routes wired in `registerStudioRoutes` (commit `58729d5`) |
+| T3 | S1–S5 | inline | completed | CI green `48146678468` (Ubuntu+Windows+acceptance); README |
 
 ## Log
 
 L1 (assistant): The token packs already ship as byte-identical resources in `core/engine` and load through `ThemeTokensLoader.loadBundled`; the API is a thin token-guarded projection of that loader, so the web theme and the render theme can never drift.
 
 L2 (assistant): Unknown accounts map to `404` rather than `400`: the account segment is a resource identifier, and the loader already enumerates the valid set in its message.
+
+L3 (assistant): GREEN `48146678468`; `GET /api/theme/estoico_diario` returns the bundled pack (`meta.account`, light `#51625d`, dark `#b8cac5`) and unknown accounts answer `404` naming the bundled set. No local build was run per `policy/no-installs-this-machine`.
