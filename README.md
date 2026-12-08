@@ -382,11 +382,17 @@ Start the studio server (Ktor API on localhost; projects persist as
 
 ```bash
 ./gradlew :cli:run --args="serve --port 8080"
+./gradlew :cli:run --args="serve --port 8080 --token <secret>"
+./gradlew :cli:run --args="serve --port 8080 --public"
 ```
 
 `GET /api/health` reports status; `GET/POST /api/projects` and
-`GET/PUT/DELETE /api/projects/{id}` manage studio projects.
-Auth, tunnel, and the web shell land in later Phase 4 units.
+`GET/PUT/DELETE /api/projects/{id}` manage studio projects. The
+projects API requires the per-session token in the `X-Studio-Token`
+header: pass `--token <secret>` or let `serve` generate one (printed
+once at startup); `--public` binds all interfaces and always
+resolves a token. Tunnel support and the web shell land in later
+Phase 4 units.
 
 Show a bundled per-account M3 theme pack (36 roles per scheme):
 
