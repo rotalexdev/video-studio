@@ -16,11 +16,12 @@ S4. No build runs on the recovery machine (see Engram `policy/no-installs-this-m
 
 | ID | Spec | Route | Status | Evidence |
 |---|---|---|---|---|
-| T1 | S2, S4 | inline | in progress | Layer-resolution tests first; RED observed in CI |
-| T2 | S1, S3 | inline | pending | `SceneRenderer.layers` + layered `Box` drawing; dispatch KDoc updated |
-| T3 | S1–S4 | inline | pending | CI green Ubuntu+Windows; PR; merge on green |
+| T1 | S2, S4 | inline | completed | RED run `48026500565` (unresolved `SceneRenderer.layers`) |
+| T2 | S1, S3 | inline | completed | `SceneRenderer.layers` + layered `Box` drawing (commits `68052c8`, import fix `04255dd`) |
+| T3 | S1–S4 | inline | completed | GREEN run `48027082181` Ubuntu+Windows at `04255dd` |
 
 ## Log
 
 L1 (user, verbatim, 2026-12-08): "sigue" — continue Phase 3 with the next gap (stack overlays).
 L2 (assistant): Explored first: `cue.stack` is already carried end-to-end (planner → generator → domain) and validated by the engine registry; only the renderer ignored it. Chose a pure `layers()` resolution so ordering is unit-testable without a Compose UI test runtime; drawing then layers each resolved cue in a `Box` in order. Full-frame opaque cards will cover what is below them — layering semantics are correct regardless, and per-card transparency refinements belong to later card-polish work.
+L3 (assistant): Tests-first commit observed RED in CI run `48026500565` (unresolved `layers`). Implementation in `68052c8` (`SceneRenderer.layers` + layered `Box`, dispatch KDoc updated); first CI run `48026768271` failed on a missing `Modifier` import, fixed in `04255dd`. GREEN: CI run `48027082181`, `gradlew build` success on Ubuntu and Windows, including the layer-resolution tests (main→stack order, shared beat/text, empty nested stacks, empty outside cues/without main card). No local build was run per `policy/no-installs-this-machine`.
