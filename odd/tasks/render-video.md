@@ -16,11 +16,12 @@ S4. No build runs on the recovery machine (see Engram `policy/no-installs-this-m
 
 | ID | Spec | Route | Status | Evidence |
 |---|---|---|---|---|
-| T1 | S1, S2 | inline | pending | `RenderVideoService` orchestration + outcome types |
-| T2 | S2 | inline | pending | `render video` CLI + README |
-| T3 | S1–S4 | inline | pending | End-to-end stub test + QA-gate-failure test; CI green; merge on green |
+| T1 | S1, S2 | inline | completed | `RenderVideoService` orchestration + outcome types (commit `36cded7`) |
+| T2 | S2 | inline | completed | `render video` CLI + README (commit `36cded7`) |
+| T3 | S1–S4 | inline | completed | RED run `47955311119`; GREEN run `47956017495` Ubuntu+Windows at `2265052` (fix `2265052`) |
 
 ## Log
 
 L1 (user, verbatim, 2026-12-07): "sigue" — continue Phase 3 under the standing instruction "Hazlo, seguí y no pares a menos que sea necesario".
 L2 (assistant): All Phase 3 pieces exist and are stub-verified individually (FramePlanner, FramesGenerator, FastComposeRunner, FrameAssembler, FfmpegEncoder, RenderQa, CaptionsBuilder, PublishKitBuilder, ThemeTokens). This unit is the integration: one service that runs them in PLAN §13 order and writes the package artifacts, with the QA gate deciding the exit code exactly like the legacy farmrender.
+L3 (assistant): Tests-first commit observed RED in CI run `47955311119` (unresolved `RenderVideoService`). Implementation in `36cded7`; one test-compile fix followed in CI (`2265052`, stub runner as inner class to reach the PNG helper). GREEN: CI run `47956017495`, `gradlew build` success on Ubuntu and Windows. The end-to-end stub test writes `Frames.kt`, 120 assembled frames, `index.json`, `render.mp4`, and a passing `render_report.json`; the QA-failure test returns the outcome without throwing (CLI maps it to exit 1); missing narration is rejected before any runner call. No local build was run per `policy/no-installs-this-machine`.
