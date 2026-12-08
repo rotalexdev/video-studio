@@ -26,8 +26,17 @@ jobs:
         run: chmod +x gradlew
       - name: Build
         run: ${{ matrix.command }}
+      - name: Verify web distribution
+        shell: bash
+        run: |
+          DIST=studio/web/build/dist/js/productionExecutable
+          test -f "$DIST/studio.js"
+          test -f "$DIST/index.html"
+          test -f "$DIST/style.css"
+          ls -la "$DIST"
       - name: Dump test reports on failure
         if: failure()
+        shell: bash
         run: find . -path "*/test-results/test/*.xml" -exec cat {} +
 
   acceptance:
