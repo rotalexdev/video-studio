@@ -19,9 +19,10 @@ S5. The legacy golden templates (stat-hero value/percent split, SEGUIR button, h
 |---|---|---|---|---|
 | T1 | S1, S2 | delegated (worker) | completed | `PostersBuilder` + domain kinds/results, reviewed by parent |
 | T2 | S3 | delegated (worker) | completed | `covers build` CLI + README, reviewed by parent |
-| T3 | S1–S5 | inline (parent) | pending | CI on the worker diff; merge on green |
+| T3 | S1–S5 | inline (parent) | completed | GREEN run `47962316283` Ubuntu+Windows on the reviewed worker diff |
 
 ## Log
 
 L1 (user, verbatim, 2026-12-07): "Bueno seguimos entonces y sin parar y si es posible hacer cosas en paralelo" — continue Phase 3, in parallel where possible.
 L2 (assistant): Delegated this unit to a worker on branch `feat/posters` with disjoint edit surfaces while the card foundation ran inline in an isolated worktree. The worker returned uncommitted changes plus a design summary (headless AWT honored, no line comments, exit-5 coverage, known divergences from the legacy posterkit templates recorded in S5); the parent reviewed the diff before committing.
+L3 (assistant): Parent review found no compile or contract issues (mixed Int/Double comparison and the computed enum `fileName` are both valid Kotlin/kotlinx). GREEN: CI run `47962316283`, `gradlew build` success on Ubuntu and Windows on the first run, including the headless AWT dimension tests. No local build was run per `policy/no-installs-this-machine`.
