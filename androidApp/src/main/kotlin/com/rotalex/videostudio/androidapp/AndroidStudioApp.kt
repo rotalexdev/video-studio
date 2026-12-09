@@ -1,0 +1,195 @@
+package com.rotalex.videostudio.androidapp
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Slider
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import com.rotalex.videostudio.core.domain.StudioProject
+import com.rotalex.videostudio.shared.StudioState
+import com.rotalex.videostudio.shared.StudioPreview
+import com.rotalex.videostudio.shared.createStudioApiClient
+import com.rotalex.videostudio.shared.paletteRolesFromTokens
+import com.rotalex.videostudio.shared.themeAccountFor
+import kotlinx.coroutines.launch
+
+private val FALLBACK_BUNDLED = listOf("estoico_diario")
+
+/**
+ * Android studio shell on the shared state/client: load a
+ * project, scrub the playhead over the native preview, edit the
+ * selected cue text, undo/redo, and save back to the backend.
+ * Theme palettes come from the API token packs.
+ */
+@Composable
+fun AndroidStudioApp(
+    baseUrl: String = "http://10.0.2.2:8080",
+    token: String? = null,
+) {
+    var state by remember { mutableStateOf(StudioState()) }
+    val client = remember(baseUrl, token) {
+        createStudioApiClient(baseUrl = baseUrl, tokenProvider = { token })
+    }
+    var projects by remember { mutableStateOf<List<StudioProject>>(emptyList()) }
+    var bundled by remember { mutableStateOf(FALLBACK_BUNDLED) }
+    var themeRoles by remember { mutableStateOf<Map<String, String>>(emptyMap()) }
+    var errorText by remember { mutableStateOf<String?>(null) }
+    val scope = rememberCoroutineScope()
+
+    LaunchedEffect(client) {
+        runCatching { client.listProjects() }
+            .onSuccess { projects = it }
+            .onFailure { errorText = it.message }
+        runCatching { client.listThemeAccounts() }
+            .onSuccess { if (it.isNotEmpty()) bundled = it }
+    }
+
+    val themeAccount = themeAccountFor(state.project?.account, bundled)
+    LaunchedEffect(client, themeAccount) {
+        themeRoles = runCatching { client.themeTokens(themeAccount) }
+            .getOrNull()
+            ?.let { paletteRolesFromTokens(it) }
+            .orEmpty()
+    }
+
+    val selectedCue = state.project?.cues?.firstOrNull { it.beatId == state.selectedBeatId }
+    var draft by remember(state.selectedBeatId, state.project) {
+        mutableStateOf(selectedCue?.onText.orEmpty())
+    }
+    val maxFrame = state.project?.cues?.maxOfOrNull { it.endFrame } ?: 0
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .padding(16.dp),
+    ) {
+        Text(
+            text = state.project?.name ?: "Video Studio",
+            style = MaterialTheme.typography.headlineSmall,
+        )
+        if (state.dirty) {
+            Text("unsaved changes", color = MaterialTheme.colorScheme.error)
+        }
+        errorText?.let { message ->
+            Text(message, color = MaterialTheme.colorScheme.error)
+        }
+
+        Spacer(modifier = Modifier.height(12.dp))
+        Text("Projects", style = MaterialTheme.typography.titleMedium)
+        projects.forEach { project ->
+            OutlinedButton(
+                onClick = {
+                    scope.launch {
+                        runCatching { client.getProject(project.id) }
+                            .onSuccess { loaded -> if (loaded != null) state = state.load(loaded) }
+                            .onFailure { errorText = it.message }
+                    }
+                },
+                modifier = Modifier.fillMaxWidth(),
+            ) { Text(project.name) }
+            Spacer(modifier = Modifier.height(6.dp))
+        }
+
+        Spacer(modifier = Modifier.height(16.dp))
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.Center,
+        ) {
+            StudioPreview(
+                state = state,
+                themeAccount = themeAccount,
+                themeRoles = themeRoles,
+            )
+        }
+
+        Spacer(modifier = Modifier.height(12.dp))
+        Text("Playhead frame ${state.playheadFrame}", style = MaterialTheme.typography.titleMedium)
+        Slider(
+            value = state.playheadFrame.toFloat(),
+            onValueChange = { state = state.setPlayhead(it.toInt()) },
+            valueRange = 0f..maxOf(maxFrame, 1).toFloat(),
+        )
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            OutlinedButton(onClick = { state = state.zoomOut() }) { Text("Zoom −") }
+            Text(" ${(state.zoom * 100).toInt()}% ")
+            OutlinedButton(onClick = { state = state.zoomIn() }) { Text("Zoom +") }
+        }
+
+        Spacer(modifier = Modifier.height(16.dp))
+        Text("Cues", style = MaterialTheme.typography.titleMedium)
+        state.project?.cues.orEmpty().forEach { cue ->
+            OutlinedButton(
+                onClick = {
+                    state = state.selectCue(cue.beatId).setPlayhead(cue.startFrame)
+                },
+                modifier = Modifier.fillMaxWidth(),
+            ) { Text("${cue.beatId}: ${cue.onText}") }
+            Spacer(modifier = Modifier.height(6.dp))
+        }
+
+        Spacer(modifier = Modifier.height(8.dp))
+        OutlinedTextField(
+            value = draft,
+            onValueChange = { draft = it },
+            label = { Text(state.selectedBeatId ?: "no cue selected") },
+            modifier = Modifier.fillMaxWidth(),
+        )
+        Spacer(modifier = Modifier.height(8.dp))
+        Row {
+            Button(
+                onClick = {
+                    state.selectedBeatId?.let { beatId ->
+                        state = state.editCueText(beatId, draft)
+                    }
+                },
+                enabled = selectedCue != null && draft != selectedCue.onText,
+            ) { Text("Apply text") }
+            Spacer(modifier = Modifier.weight(1f))
+            OutlinedButton(
+                onClick = { state = state.undo() },
+                enabled = state.undoStack.isNotEmpty(),
+            ) { Text("Undo") }
+            OutlinedButton(
+                onClick = { state = state.redo() },
+                enabled = state.redoStack.isNotEmpty(),
+            ) { Text("Redo") }
+        }
+        Spacer(modifier = Modifier.height(8.dp))
+        Button(
+            onClick = {
+                val project = state.project
+                if (project != null) {
+                    scope.launch {
+                        runCatching { client.saveProject(project) }
+                            .onSuccess { state = state.markSaved() }
+                            .onFailure { errorText = it.message }
+                    }
+                }
+            },
+            enabled = state.project != null && state.dirty,
+            modifier = Modifier.fillMaxWidth(),
+        ) { Text("Save project") }
+    }
+}
