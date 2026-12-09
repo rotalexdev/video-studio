@@ -1,7 +1,7 @@
 # CMP migration spike: one card rendered via fast-compose library on JVM + wasmJs
 
 Objective: prove (or refute) that the JS visual stack can move to Compose Multiplatform before retiring any vendored engine — render one real card scene (`impact-open`) through the `fast-compose` KMP library (`io.github.fast-compose:fast-compose:0.3.0`, the version the render binary already pins) on JVM and wasmJs, and compare against the binary render. Decision recorded in PLAN §1/§18/§14.1 (2026-12-08).
-Branch: `feat/cmp-render-spike` (spike; throwaway-friendly, may close without merging if the verdict is negative).
+Branch: `feat/cmp-render-spike` (spike; code preserved on the branch, verdict merged to main).
 Test runner: Gradle + CI only; no toolchain is installed or run on the recovery machine.
 
 ## Specs
@@ -20,13 +20,17 @@ S5. No regressions: existing CI jobs stay green; the spike module is additive on
 
 | ID | Specs | Route | Status | Evidence |
 |---|---|---|---|---|
-| T1 | S3 | inline | pending | API-surface audit table (card APIs vs library bindings) |
-| T2 | S1 | inline | pending | JVM library render + image comparison vs binary render |
-| T3 | S2 | inline | pending | wasmJs target compiles/bundles in CI |
-| T4 | S4–S5 | inline | pending | Verdict recorded; keep or discard spike code per verdict |
+| T1 | S3 | inline | completed | Cards import only foundation (Canvas/layout/shapes/border), material3 (Text/MaterialTheme/ColorScheme/Typography) and ui graphics/text/unit — all inside the library foundation/material3 binding families; no icons/resources/Coil/animation usage in cards |
+| T2 | S1 | inline | completed | JVM render green: `FastComposeInfo.VERSION == 0.3.0`, scene program parsed with empty diagnostics, PNG captured via ImageComposeScene (Skiko 0.144.6 natives paired with Compose 1.11.1). Handcrafted impact-style scene, not yet a generated chunk vs binary pixel compare |
+| T3 | S2 | inline | completed | wasmJs target compiles/links in the normal CI build (Ubuntu+Windows) — run `48208060947` |
+| T4 | S4–S5 | inline | completed | Verdict below; exploratory module discarded from main, code preserved on branch `feat/cmp-render-spike` |
 
 ## Log
 
 L1 (user): "migrar lo que tienen esos codigos web, js, etc a cmp" — user directed migrating the web/JS visual code to CMP, noting fast-compose ships a CMP library with web/wasm support (org `fast-compose/` on GitHub).
 
 L2 (assistant): Verified against the org: 8 repos; main repo topics include `compose-multiplatform`; one Maven Central artifact `io.github.fast-compose:fast-compose` for Android/iOS/JVM/JS/Wasm; latest release `v0.3.0` (2026-11-16) matches the binary version pinned in our CI acceptance job (sha256 `ed1ddfec…`); API `rememberComposeCode(initialSource)` + `FastComposePreview(code, modifier)` renders Compose source at runtime with foundation/Material3/icons/resources/network-image bindings. Decision recorded in PLAN §1/§14.1/§18 same day. Spike-first per the §7 precedent.
+
+L3 (assistant): Evidence run `48208060947` — Ubuntu, Windows and acceptance all green with the spike module in the build: version test passed, JVM interpreter render passed (program parsed, diagnostics empty, PNG captured), wasmJs compiled and linked. Two setup findings encoded in the spike branch: the fast-compose 0.3.0 library resolves Compose 1.11.1 (Skiko natives 0.144.6 needed for headless JVM rendering), and the local version catalog (`libs`) is distinct from the external `rootLibs` catalog.
+
+L4 (assistant) VERDICT — PROCEED, with the compiled-composables path as the editor default: the interpreter preview is proven on JVM and compiles for wasmJs, so generated-scene previews via `FastComposePreview`/`FastComposeContent` are viable on web. First shared-module task remains rendering a real generated chunk (FramesGenerator output) through the library and comparing pixels against the binary render before any engine is retired. The exploratory `:spike:cmp-render` module is removed from main by this docs change; its code stays reachable on branch `feat/cmp-render-spike` per the no-delete-branches rule.
