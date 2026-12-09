@@ -20,7 +20,9 @@ kotlin {
         }
     }
 
-    wasmJs()
+    wasmJs {
+        browser()
+    }
     js {
         browser()
     }

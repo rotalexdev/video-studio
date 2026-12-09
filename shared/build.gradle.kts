@@ -8,7 +8,9 @@ plugins {
 
 kotlin {
     jvm()
-    wasmJs()
+    wasmJs {
+        browser()
+    }
     js {
         browser()
     }

@@ -9,7 +9,9 @@ kotlin {
             jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_21)
         }
     }
-    wasmJs()
+    wasmJs {
+        browser()
+    }
     js {
         browser()
     }
