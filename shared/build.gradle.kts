@@ -2,6 +2,8 @@ plugins {
     alias(rootLibs.plugins.kotlin.multiplatform)
     alias(rootLibs.plugins.kotlin.serialization)
     alias(rootLibs.plugins.android.kotlin.multiplatform.library)
+    alias(rootLibs.plugins.compose)
+    alias(rootLibs.plugins.compose.compiler)
 }
 
 kotlin {
