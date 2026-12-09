@@ -22,12 +22,14 @@ S6. No regressions: health, projects, jobs, accounts, theme, audio, assets/i18n,
 
 | ID | Specs | Route | Status | Evidence |
 |---|---|---|---|---|
-| T1 | S1–S5 | inline | pending | RED: `StudioExportTest` fails with 404 (route absent) |
-| T2 | S1–S5 | inline | pending | `StudioExport.kt` route + exporter, `RenderRequests` path helper reuse |
-| T3 | S1–S6 | inline | pending | CI green Ubuntu+Windows+acceptance; docs; PR; merge on green |
+| T1 | S1–S5 | inline | completed | RED run `48340700218`: route absent (404) |
+| T2 | S1–S5 | inline | completed | `StudioExport.kt` route + exporter, shared workspace path helper (commits `1def780`, `a3756e5`, `8866b3d`) |
+| T3 | S1–S6 | inline | completed | CI green `48343290232` (Ubuntu+Windows+acceptance); README; PR; merge on green |
 
 ## Log
 
 L1 (assistant): Design reuses the CLI publish-kit flow end to end (`LegacyScriptReader`, `PublishKitBuilder`, `findPackageBySha`, account publication) so the web export and `publish kit` CLI produce identical kits; the endpoint only adds workspace confinement, zip packaging and HTTP semantics.
 
 L2 (assistant): Deliberately synchronous: the builder is text-only and fast (no render binaries), unlike MP4 rendering which stays in background jobs.
+
+L3 (assistant): GREEN `48343290232`. Iteration notes: the error helper needed an `ApplicationCall` receiver (same pattern as accounts/audio); the shared workspace-path resolver was extracted from `RenderRequests` so export and render confine paths identically.
