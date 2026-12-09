@@ -1,6 +1,5 @@
 plugins {
     alias(rootLibs.plugins.android.application)
-    alias(rootLibs.plugins.compose)
     alias(rootLibs.plugins.compose.compiler)
 }
 
