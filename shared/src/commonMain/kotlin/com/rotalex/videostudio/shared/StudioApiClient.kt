@@ -3,6 +3,7 @@ package com.rotalex.videostudio.shared
 import com.rotalex.videostudio.core.domain.Account
 import com.rotalex.videostudio.core.domain.StudioProject
 import com.rotalex.videostudio.core.domain.StudioProjectDraft
+import com.rotalex.videostudio.core.domain.ThemeTokens
 import io.ktor.client.HttpClient
 import io.ktor.client.request.delete
 import io.ktor.client.request.get
@@ -91,6 +92,13 @@ class StudioApiClient(
     suspend fun listAccounts(): List<Account> {
         val body = client.get(url("/api/accounts")) { authenticate() }.successText()
         return json.decodeFromString(ListSerializer(Account.serializer()), body)
+    }
+
+    /** The bundled M3 token pack for [account]; null when unknown (404). */
+    suspend fun themeTokens(account: String): ThemeTokens? {
+        val response = client.get(url("/api/theme/$account")) { authenticate() }
+        if (response.status == HttpStatusCode.NotFound) return null
+        return json.decodeFromString(ThemeTokens.serializer(), response.successText())
     }
 
     private fun url(path: String): String = baseUrl.trimEnd('/') + path

@@ -123,6 +123,25 @@ class StudioApiClientTest {
     }
 
     @Test
+    fun themeTokensMaps200And404() = runBlocking {
+        val tokens = com.rotalex.videostudio.core.domain.ThemeTokens(
+            meta = com.rotalex.videostudio.core.domain.ThemeMeta(
+                account = "riqueza_mental",
+                seed = "#112233",
+                variant = "neutral",
+            ),
+            light = mapOf("primary" to "#111111"),
+            dark = mapOf("primary" to "#EEEEEE"),
+        )
+        val body = Json { encodeDefaults = true }.encodeToString(tokens)
+        val found = clientReturning(HttpStatusCode.OK, body)
+        val missing = clientReturning(HttpStatusCode.NotFound, """{"error":"unknown"}""")
+
+        assertEquals(tokens, found.themeTokens("riqueza_mental"))
+        assertNull(missing.themeTokens("nope"))
+    }
+
+    @Test
     fun listAccountsParsesBundledAccounts() = runBlocking {
         val account = Account(
             id = "demo",

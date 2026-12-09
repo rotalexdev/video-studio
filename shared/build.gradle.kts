@@ -1,22 +1,43 @@
 plugins {
     alias(rootLibs.plugins.kotlin.multiplatform)
     alias(rootLibs.plugins.kotlin.serialization)
+    alias(rootLibs.plugins.android.kotlin.multiplatform.library)
+    alias(rootLibs.plugins.compose)
+    alias(rootLibs.plugins.compose.compiler)
 }
 
 kotlin {
     jvm()
     wasmJs()
+    android {
+        namespace = "com.rotalex.videostudio.shared"
+        compileSdk = 37
+        minSdk = 26
+        compilerOptions {
+            jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_21)
+        }
+        withHostTest {}
+    }
 
     sourceSets {
         commonMain {
             dependencies {
                 implementation(projects.core.domain)
+                implementation(projects.render.cards)
                 implementation(libs.ktor.client.core)
                 implementation(libs.kotlinx.coroutines.core)
                 implementation(rootLibs.kotlinx.serialization.json)
+                implementation(rootLibs.jetbrains.compose.ui)
+                implementation(rootLibs.jetbrains.compose.foundation)
+                implementation(rootLibs.jetbrains.compose.material3)
             }
         }
         jvmMain {
+            dependencies {
+                implementation(libs.ktor.client.cio)
+            }
+        }
+        androidMain {
             dependencies {
                 implementation(libs.ktor.client.cio)
             }
