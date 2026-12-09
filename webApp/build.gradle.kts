@@ -5,10 +5,12 @@ plugins {
 }
 
 kotlin {
+    // Compile/link proof only in this unit (like wasmJs below):
+    // two production JS executables in one build OOM the CI
+    // runners. Executable packaging follows with the
+    // distribution switch.
     js {
-        browser {
-            binaries.executable()
-        }
+        browser()
     }
     // Compile/link proof only in this unit (like the spike): the
     // executable browser packaging follows with the distribution

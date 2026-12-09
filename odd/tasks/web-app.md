@@ -6,7 +6,7 @@ Test runner: Gradle + CI only; no browser is launched in CI (browser test tasks 
 
 ## Specs
 
-S1. `:webApp` KMP module: `js` browser executable target and `wasmJs` compile/link target (executable packaging follows with the distribution switch — the Windows `kotlinWasmStoreYarnLock` task fails without it, while plain wasmJs compilation is spike-proven), commonMain depending on `:shared` and `:core:domain` with JetBrains Compose UI/foundation/material3. Browser test execution is disabled (no test sources in this unit).
+S1. `:webApp` KMP module: `js` and `wasmJs` compile/link targets (executable packaging follows with the distribution switch — two production JS executables OOM the CI runners, and the Windows `kotlinWasmStoreYarnLock` task fails with executable packaging, while plain compilation is spike-proven), commonMain depending on `:shared` and `:core:domain` with JetBrains Compose UI/foundation/material3. Browser test execution is disabled (no test sources in this unit).
 
 S2. `WebStudioApp` (commonMain): the shared studio shell for the browser — project load/select, cue list, text editing against `StudioState`, undo/redo, save, playhead slider, zoom, theme resolution via the API (`listThemeAccounts`/`themeTokens`), and the native `StudioPreview`. It takes an injected `StudioApiClient`; the default base URL is empty (same-origin relative paths).
 
