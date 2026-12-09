@@ -1,5 +1,6 @@
 package com.rotalex.videostudio.studio.server
 
+import io.ktor.client.request.get
 import io.ktor.client.request.header
 import io.ktor.client.request.post
 import io.ktor.client.request.setBody
