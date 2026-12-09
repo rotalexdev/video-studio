@@ -20,10 +20,12 @@ S5. No regressions: token auth, fail-closed bind guard (tunnel binds loopback, s
 
 | ID | Specs | Route | Status | Evidence |
 |---|---|---|---|---|
-| T1 | S1–S3 | inline | pending | RED: tunnel tests against absent launcher/types |
-| T2 | S1–S4 | inline | pending | `StudioTunnel.kt` (parser, launcher, record), `serve` wiring |
-| T3 | S1–S5 | inline | pending | CI green Ubuntu+Windows+acceptance; docs; PR; merge on green |
+| T1 | S1–S3 | inline | completed | RED run `48383632210`: unresolved tunnel types |
+| T2 | S1–S4 | inline | completed | `StudioTunnel.kt` (parser, process launcher, record), `serve` wiring (commit `3c8f8f2`) |
+| T3 | S1–S5 | inline | completed | CI green `48384514620` (Ubuntu+Windows+acceptance); README; PR; merge on green |
 
 ## Log
 
 L1 (assistant): PLAN §14.6 says the URL is stored in `jobs/<id>/tunnel.json`; the tunnel is session-scoped (not per render job), so this unit stores `<workspace>/jobs/tunnel.json` and records the deviation here rather than inventing a job id.
+
+L2 (assistant): GREEN `48384514620` first try. Fake-launcher tests pin both commands, URL parsing per mode, the `jobs/tunnel.json` record (including the null-url timeout case), and close() destroying the handle. Deviation from the PLAN literal path noted in L1: session record lives at `jobs/tunnel.json`.
