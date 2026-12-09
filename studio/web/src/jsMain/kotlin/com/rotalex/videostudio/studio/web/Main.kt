@@ -255,7 +255,12 @@ private suspend fun refreshProjects(strings: Map<String, String>) {
     try {
         val headers = Headers()
         headers.append(TOKEN_HEADER, token)
-        val response = window.fetch("/api/projects", RequestInit(headers = headers)).await()
+        // RequestInit is a dictionary type in the browser; it
+        // cannot be constructed with `new`, so build it as an
+        // object literal instead.
+        val init: dynamic = js("({})")
+        init.headers = headers
+        val response = window.fetch("/api/projects", init.unsafeCast<RequestInit>()).await()
         if (response.status.toInt() == 401) {
             status?.textContent = strings["unauthorized"]
             list?.innerHTML = ""
@@ -289,6 +294,7 @@ fun main() {
         val lang = detectLanguage()
         val strings = loadStrings(lang)
         renderShell(strings, scope)
+        scope.launch { loadEngines(strings) }
         refreshProjects(strings)
     }
 }
