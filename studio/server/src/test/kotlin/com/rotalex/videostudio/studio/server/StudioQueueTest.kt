@@ -70,12 +70,13 @@ class StudioQueueTest {
     )
 
     private suspend fun awaitStatus(jobs: JobService, id: String, status: String): StudioJob? =
-        withTimeoutOrNull<StudioJob>(15_000) {
-            while (true) {
-                val job = jobs.get(id)
-                if (job != null && job.status == status) return@withTimeoutOrNull job
-                delay(25)
+        withTimeoutOrNull(15_000) {
+            var current: StudioJob? = null
+            while (current == null || current.status != status) {
+                current = jobs.get(id)
+                if (current?.status != status) delay(25)
             }
+            current!!
         }
 
     @Test
