@@ -6,7 +6,7 @@ Test runner: Gradle + CI only; logic tests are common tests running on JVM, shel
 
 ## Specs
 
-S1. **Pure frame logic (commonMain, tested):** `cueAtFrame(cues, frame)` (first cue containing the frame), `frameAtX(xPx, pxPerFrame)`, `moveCueFrame(cues, beatId, newStart)` (preserves duration, clamped between previous end and next start), `resizeCueFrames(cues, beatId, newStart?, newEnd?)` (duration ≥ 1, clamped by neighbors), and `hitTestTimeline(cues, xPx, pxPerFrame, edgeTolerancePx)` returning the cue and zone (move / resize-start / resize-end / none). Unknown beats are no-ops returning the same list contents.
+S1. **Pure frame logic (commonMain, tested):** `cueAtFrame(cues, frame)` (first cue containing the frame), `frameAtX(xPx, pxPerFrame)`, `moveCueFrames(cues, beatId, newStart)` (preserves duration, clamped at the previous end, following cues ripple by the same delta), `resizeCueFrames(cues, beatId, newStart?, newEnd?)` (duration ≥ 1; start clamped by the previous end, end ripples following cues), and `hitTestTimeline(cues, xPx, pxPerFrame, edgeTolerancePx)` returning the cue and zone (move / resize-start / resize-end / none). Unknown beats are no-ops returning the same list contents.
 
 S2. **`StudioState` ops:** `moveCue(beatId, newStart)` and `resizeCue(beatId, newStart, newEnd)` go through `editProject` (undo snapshot, dirty, redo cleared) using S1.
 
