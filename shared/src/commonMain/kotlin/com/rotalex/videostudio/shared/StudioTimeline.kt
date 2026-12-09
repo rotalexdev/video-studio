@@ -65,26 +65,26 @@ fun hitTestTimeline(
 }
 
 /**
- * Moves one cue preserving its duration, clamped between its
- * neighbors in start order. Unknown beats return the input list.
+ * Moves one cue preserving its duration, clamped at the
+ * previous cue's end; every following cue ripples by the same
+ * delta so sequential beats never overlap.
  */
 fun moveCueFrames(cues: List<SceneCue>, beatId: String, newStart: Int): List<SceneCue> {
     val sorted = cues.sortedBy { it.startFrame }
     val index = sorted.indexOfFirst { it.beatId == beatId }
     if (index < 0) return cues
     val cue = sorted[index]
-    val duration = cue.endFrame - cue.startFrame
     val minStart = (sorted.getOrNull(index - 1)?.endFrame ?: -1) + 1
-    val nextStart = sorted.getOrNull(index + 1)?.startFrame
-    val maxStart = if (nextStart != null) {
-        maxOf(minStart, nextStart - duration - 1)
-    } else {
-        Int.MAX_VALUE
-    }
-    val clamped = newStart.coerceIn(minStart, maxStart)
+    val clamped = maxOf(newStart, minStart)
+    val delta = clamped - cue.startFrame
+    if (delta == 0) return cues
     return cues.map { existing ->
-        if (existing.beatId == beatId) {
-            existing.copy(startFrame = clamped, endFrame = clamped + duration)
+        val position = sorted.indexOfFirst { it.beatId == existing.beatId }
+        if (position >= index) {
+            existing.copy(
+                startFrame = existing.startFrame + delta,
+                endFrame = existing.endFrame + delta,
+            )
         } else {
             existing
         }
@@ -92,9 +92,10 @@ fun moveCueFrames(cues: List<SceneCue>, beatId: String, newStart: Int): List<Sce
 }
 
 /**
- * Resizes one cue from either edge, keeping duration ≥ 1 and
- * clamped between its neighbors in start order. Unknown beats
- * return the input list.
+ * Resizes one cue from either edge with duration >= 1. The
+ * start edge clamps between the previous end and its own end;
+ * the end edge has no upper neighbor clamp because following
+ * cues ripple by the same delta.
  */
 fun resizeCueFrames(
     cues: List<SceneCue>,
@@ -107,14 +108,18 @@ fun resizeCueFrames(
     if (index < 0) return cues
     val cue = sorted[index]
     val minStart = (sorted.getOrNull(index - 1)?.endFrame ?: -1) + 1
-    val maxEnd = (sorted.getOrNull(index + 1)?.startFrame ?: Int.MAX_VALUE) - 1
     val start = (newStart ?: cue.startFrame).coerceIn(minStart, cue.endFrame)
-    val end = (newEnd ?: cue.endFrame).coerceIn(start, maxOf(start, maxEnd))
+    val end = maxOf(newEnd ?: cue.endFrame, start)
+    val deltaEnd = end - cue.endFrame
     return cues.map { existing ->
-        if (existing.beatId == beatId) {
-            existing.copy(startFrame = start, endFrame = end)
-        } else {
-            existing
+        val position = sorted.indexOfFirst { it.beatId == existing.beatId }
+        when {
+            existing.beatId == beatId -> existing.copy(startFrame = start, endFrame = end)
+            position > index -> existing.copy(
+                startFrame = existing.startFrame + deltaEnd,
+                endFrame = existing.endFrame + deltaEnd,
+            )
+            else -> existing
         }
     }
 }
