@@ -20,9 +20,9 @@ S5. Release-asset switch is explicitly out of scope: the release zip still packa
 
 | ID | Specs | Route | Status | Evidence |
 |---|---|---|---|---|
-| T1 | S1–S3 | inline | pending | RED: webApp mains against absent `WebStudioApp` |
-| T2 | S1–S4 | inline | pending | js targets, `WebStudioApp`, platform entry points |
-| T3 | S1–S5 | inline | pending | CI green Ubuntu+Windows+acceptance; docs; PR; merge on green |
+| T1 | S1–S3 | inline | completed | RED run `48304616607`: `:shared is not configured for JS usage` (library js/wasm browser() configuration missing) |
+| T2 | S1–S4 | inline | completed | js/wasm targets on domain/cards/shared, `WebStudioApp`, ComposeViewport entries (commits `49a8662`..`5736f95`) |
+| T3 | S1–S5 | inline | completed | CI green `48315157417` (Ubuntu+Windows+acceptance); PR; merge on green |
 
 ## Log
 
