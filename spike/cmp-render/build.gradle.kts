@@ -24,6 +24,10 @@ kotlin {
                 implementation(kotlin("test"))
                 implementation(libs.junit.jupiter)
                 implementation(rootLibs.jetbrains.compose.ui.tooling.preview)
+                // Skiko natives for ImageComposeScene (paired with
+                // Compose 1.11.1, which fast-compose 0.3.0 resolves to).
+                runtimeOnly("org.jetbrains.skiko:skiko-awt-runtime-linux-x64:0.144.6")
+                runtimeOnly("org.jetbrains.skiko:skiko-awt-runtime-windows-x64:0.144.6")
                 runtimeOnly(libs.junit.platform.launcher)
             }
         }
