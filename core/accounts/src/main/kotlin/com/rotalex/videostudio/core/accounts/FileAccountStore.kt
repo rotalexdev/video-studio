@@ -257,20 +257,39 @@ class FileAccountStore(private val root: Path) : AccountStore {
 
     private fun readZip(bytes: ByteArray): Map<String, String> {
         val entries = linkedMapOf<String, String>()
+        var totalBytes = 0L
         ZipInputStream(ByteArrayInputStream(bytes)).use { zip ->
             while (true) {
                 val entry = zip.nextEntry ?: break
                 if (entry.isDirectory) continue
+                require(entries.size < MAX_ZIP_ENTRIES) {
+                    "zip bundle has too many entries (max $MAX_ZIP_ENTRIES)"
+                }
                 val out = ByteArrayOutputStream()
                 val buffer = ByteArray(8192)
+                var entryBytes = 0L
                 while (true) {
                     val read = zip.read(buffer)
                     if (read < 0) break
+                    entryBytes += read
+                    totalBytes += read
+                    require(entryBytes <= MAX_ZIP_ENTRY_BYTES) {
+                        "zip entry too large: ${entry.name} exceeds ${MAX_ZIP_ENTRY_BYTES / 1024 / 1024} MiB"
+                    }
+                    require(totalBytes <= MAX_ZIP_TOTAL_BYTES) {
+                        "zip bundle too large: exceeds ${MAX_ZIP_TOTAL_BYTES / 1024 / 1024} MiB uncompressed"
+                    }
                     out.write(buffer, 0, read)
                 }
                 entries[entry.name] = out.toString(Charsets.UTF_8)
             }
         }
         return entries
+    }
+
+    companion object {
+        const val MAX_ZIP_ENTRIES: Int = 256
+        const val MAX_ZIP_ENTRY_BYTES: Long = 5L * 1024 * 1024
+        const val MAX_ZIP_TOTAL_BYTES: Long = 20L * 1024 * 1024
     }
 }

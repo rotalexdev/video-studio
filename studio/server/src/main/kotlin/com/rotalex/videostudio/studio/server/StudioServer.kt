@@ -13,7 +13,7 @@ import io.ktor.server.application.call
 import io.ktor.server.application.install
 import io.ktor.server.cio.CIO
 import io.ktor.server.engine.embeddedServer
-import io.ktor.server.request.receiveText
+import io.ktor.server.request.receiveChannel
 import io.ktor.server.response.respond
 import io.ktor.server.response.respondFile
 import io.ktor.server.response.respondText
@@ -70,6 +70,62 @@ internal suspend fun ApplicationCall.checkStudioToken(authToken: String?, json: 
 
 @Serializable
 internal data class ApiError(val error: String)
+
+/** Maximum request body for the small JSON APIs (1 MiB). */
+const val MAX_JSON_BODY_BYTES: Int = 1024 * 1024
+
+/** Maximum request body for audio JSON APIs incl. base64 audio (16 MiB). */
+const val MAX_AUDIO_BODY_BYTES: Int = 16 * 1024 * 1024
+
+/** Maximum raw zip bundle for account import (10 MiB). */
+const val MAX_IMPORT_BODY_BYTES: Int = 10 * 1024 * 1024
+
+/**
+ * Reads the request body up to [maxBytes] bytes. Over-limit
+ * bodies answer `413` and return null without buffering the
+ * rest; callers return immediately on null.
+ */
+internal suspend fun ApplicationCall.receiveBytesLimited(maxBytes: Int): ByteArray? {
+    val channel = receiveChannel()
+    val out = java.io.ByteArrayOutputStream()
+    val buffer = ByteArray(8192)
+    var total = 0
+    while (true) {
+        val read = channel.readAvailable(buffer)
+        if (read == -1) break
+        if (read > 0) {
+            total += read
+            if (total > maxBytes) {
+                respondText(
+                    Json.encodeToString(ApiError("request body too large")),
+                    ContentType.Application.Json,
+                    HttpStatusCode.PayloadTooLarge,
+                )
+                return null
+            }
+            out.write(buffer, 0, read)
+        }
+    }
+    return out.toByteArray()
+}
+
+/** Text variant of [receiveBytesLimited]. */
+internal suspend fun ApplicationCall.receiveTextLimited(maxBytes: Int): String? =
+    receiveBytesLimited(maxBytes)?.decodeToString()
+
+/**
+ * Fail-closed bind guard: binding beyond loopback requires a
+ * session token. The CLI always resolves one; this protects
+ * direct embeddings of [StudioServer].
+ */
+internal fun requireTokenForHost(host: String, authToken: String?) {
+    val loopback = host == "127.0.0.1" ||
+        host.equals("localhost", ignoreCase = true) ||
+        host == "::1"
+    check(loopback || !authToken.isNullOrBlank()) {
+        "refusing to bind $host without a studio token: pass --token or keep the default loopback bind"
+    }
+}
 
 @Serializable
 private data class Health(val status: String = "ok")
@@ -155,7 +211,7 @@ fun Application.registerStudioRoutes(
             post("/api/render") {
                 if (!call.requireStudioToken()) return@post
                 val request = try {
-                    json.decodeFromString<RenderRequest>(call.receiveText())
+                    json.decodeFromString<RenderRequest>(call.receiveTextLimited(MAX_JSON_BODY_BYTES) ?: return@post)
                 } catch (error: Exception) {
                     call.respondText(json.encodeToString(ApiError("invalid render request: ${error.message}")), ContentType.Application.Json, HttpStatusCode.BadRequest)
                     return@post
@@ -236,7 +292,7 @@ fun Application.registerStudioRoutes(
                 return@post
             }
             try {
-                val draft = json.decodeFromString<StudioProjectDraft>(call.receiveText())
+                val draft = json.decodeFromString<StudioProjectDraft>(call.receiveTextLimited(MAX_JSON_BODY_BYTES) ?: return@post)
                 call.respondText(json.encodeToString(store.create(draft)), ContentType.Application.Json, HttpStatusCode.Created)
             } catch (error: IllegalArgumentException) {
                 call.respondText(json.encodeToString(ApiError(error.message ?: "bad request")), ContentType.Application.Json, HttpStatusCode.BadRequest)
@@ -266,7 +322,7 @@ fun Application.registerStudioRoutes(
             }
             val id = call.parameters["id"].orEmpty()
             try {
-                val body = json.decodeFromString<StudioProject>(call.receiveText())
+                val body = json.decodeFromString<StudioProject>(call.receiveTextLimited(MAX_JSON_BODY_BYTES) ?: return@put)
                 call.respondText(json.encodeToString(store.save(body.copy(id = id))), ContentType.Application.Json)
             } catch (error: IllegalArgumentException) {
                 call.respondText(json.encodeToString(ApiError(error.message ?: "bad request")), ContentType.Application.Json, HttpStatusCode.BadRequest)
@@ -306,6 +362,7 @@ class StudioServer(
     private val assetsDir: Path? = null,
 ) {
     fun start() {
+        requireTokenForHost(host, authToken)
         val store = ProjectStore(workspaceRoot.resolve("projects"))
         val jobs = JobService(workspaceRoot, LocalRenderRunner(workspaceRoot))
         val accounts = FileAccountStore(workspaceRoot)

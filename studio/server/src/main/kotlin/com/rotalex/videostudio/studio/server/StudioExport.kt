@@ -10,7 +10,6 @@ import io.ktor.http.ContentType
 import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
 import io.ktor.server.application.call
-import io.ktor.server.request.receiveText
 import io.ktor.server.response.header
 import io.ktor.server.response.respondBytes
 import io.ktor.server.response.respondText
@@ -159,7 +158,7 @@ fun Route.studioExportRoutes(
     post("/api/export") {
         if (!call.checkStudioToken(authToken, json)) return@post
         val request = try {
-            json.decodeFromString<ExportRequest>(call.receiveText())
+            json.decodeFromString<ExportRequest>(call.receiveTextLimited(MAX_JSON_BODY_BYTES) ?: return@post)
         } catch (error: Exception) {
             call.respondError(HttpStatusCode.BadRequest, "invalid export request: ${error.message}")
             return@post
