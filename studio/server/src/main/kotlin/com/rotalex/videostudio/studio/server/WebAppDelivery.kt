@@ -149,7 +149,8 @@ class WebAppDelivery(
         return Files.list(cacheRoot).use { stream ->
             stream
                 .filter { Files.isDirectory(it) && VERSION_REGEX.matches(it.fileName.toString()) && isComplete(it) }
-                .maxWithOrNull(compareByVersion)
+                .max(compareByVersion)
+                .orElse(null)
         }
     }
 
