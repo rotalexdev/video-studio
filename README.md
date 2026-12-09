@@ -461,6 +461,15 @@ order, and reports them in the Engines section. The engines remain
 the browser's visual source; the Kotlin/JS shell reaches them
 through interop (`window.CueLib`, `window.M3Kit`, …).
 
+Export a publish package (captions + kit JSON + covers when a
+rendered package exists) for a workspace script:
+
+```bash
+curl -X POST http://127.0.0.1:8080/api/export \
+  -H 'X-Studio-Token: <token>' -H 'Content-Type: application/json' \
+  -d '{"script":"scripts/demo.yaml"}' -o demo-publish-kit.zip
+```
+
 Render jobs run the Phase 3 pipeline behind the API:
 
 ```bash

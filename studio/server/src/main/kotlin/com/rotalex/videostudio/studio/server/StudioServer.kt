@@ -146,6 +146,10 @@ fun Application.registerStudioRoutes(
 
         studioAudioRoutes(audio ?: StudioAudioServices.defaults(), authToken, json)
 
+        workspaceRoot?.let { root ->
+            studioExportRoutes(root, accountStore, authToken, json)
+        }
+
         val jobService = jobs
         if (jobService != null && workspaceRoot != null) {
             post("/api/render") {
