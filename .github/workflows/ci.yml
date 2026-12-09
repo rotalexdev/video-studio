@@ -75,6 +75,12 @@ jobs:
           test -f "$DIST/engines/guionstyles/guionstyles.js"
           ls -la "$DIST"
           ls -la "$DIST/engines"
+          test -f webApp/build/dist/js/productionExecutable/index.html
+          test -f webApp/build/dist/js/productionExecutable/webApp.js
+          test -f webApp/build/dist/wasmJs/productionExecutable/index.html
+          test -f webApp/build/dist/wasmJs/productionExecutable/webApp.js
+          ls -la webApp/build/dist/js/productionExecutable
+          ls -la webApp/build/dist/wasmJs/productionExecutable
       - name: Dump test reports on failure
         if: failure()
         shell: bash
