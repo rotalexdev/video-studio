@@ -18,10 +18,12 @@ S4. No behavior change under the limits: all existing API tests (projects, jobs,
 
 | ID | Specs | Route | Status | Evidence |
 |---|---|---|---|---|
-| T1 | S1–S3 | inline | pending | RED: hardening tests (413s, zip limits, host guard) |
-| T2 | S1–S3 | inline | pending | Limited body readers + wiring, zip limits, `requireTokenForHost` |
-| T3 | S1–S4 | inline | pending | CI green Ubuntu+Windows+acceptance; docs; PR; merge on green |
+| T1 | S1–S3 | inline | completed | RED run `48363499734`: absent limits/guard (413 + host assertions fail) |
+| T2 | S1–S3 | inline | completed | Limited readers on every body route, zip streaming limits, `requireTokenForHost` in `start()` (commits `3199eb4`, `3f82836`) |
+| T3 | S1–S4 | inline | completed | CI green `48365412813` (Ubuntu+Windows+acceptance); README; PR; merge on green |
 
 ## Log
 
 L1 (assistant): Scope is exactly the P1 list recorded in PLAN §18: body-size limits, zip import entry/size limits, fail-closed non-loopback bind without token. Security headers (P2) and rate limiting stay deferred.
+
+L2 (assistant): GREEN `48365412813`. Limits: JSON bodies 1 MiB, audio bodies 16 MiB, account zip import 10 MiB raw / 256 entries / 5 MiB per entry / 20 MiB total uncompressed, counted while streaming. Over-limit answers 413 before any decoding. `serve` is unaffected (it always resolves a token); the fail-closed check protects direct `StudioServer` embeddings.
