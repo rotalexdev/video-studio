@@ -1,11 +1,12 @@
 package com.rotalex.videostudio.webapp
 
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.ui.window.ComposeViewport
 import com.rotalex.videostudio.shared.StudioApiClient
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.js.Js
+import kotlinx.browser.document
 import kotlinx.browser.window
-import org.jetbrains.compose.web.window.CanvasBasedWindow
 
 fun main() {
     val client = StudioApiClient(
@@ -13,7 +14,7 @@ fun main() {
         tokenProvider = { window.localStorage.getItem("studio.token") },
         client = HttpClient(Js),
     )
-    CanvasBasedWindow(title = "Video Studio") {
+    ComposeViewport(document.body!!) {
         MaterialTheme {
             WebStudioApp(apiClient = client)
         }
