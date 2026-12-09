@@ -29,6 +29,7 @@ kotlin {
                 implementation(rootLibs.jetbrains.compose.ui)
                 implementation(rootLibs.jetbrains.compose.foundation)
                 implementation(rootLibs.jetbrains.compose.material3)
+                implementation(rootLibs.jetbrains.compose.ui.tooling.preview)
             }
         }
         jvmTest {
