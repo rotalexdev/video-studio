@@ -25,13 +25,15 @@ class StudioApiClientTest {
     private val jsonHeaders = headersOf(HttpHeaders.ContentType, "application/json")
 
     private fun clientReturning(
-        handler: (HttpRequestData) -> io.ktor.client.engine.mock.MockResponse,
         token: String? = "s3cret",
         captured: MutableList<HttpRequestData>? = null,
+        handler: suspend io.ktor.client.engine.mock.MockRequestHandleScope.(HttpRequestData) -> io.ktor.client.engine.HttpResponseData,
     ): StudioApiClient {
-        val engine = MockEngine.create { request ->
-            captured?.add(request)
-            handler(request)
+        val engine = MockEngine.create {
+            addHandler { request ->
+                captured?.add(request)
+                handler(request)
+            }
         }
         return StudioApiClient(
             baseUrl = "http://studio.test",
