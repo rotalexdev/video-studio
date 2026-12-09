@@ -37,46 +37,12 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.dp
 import com.rotalex.videostudio.core.domain.StudioProject
 import com.rotalex.videostudio.core.engine.render.ThemeTokensLoader
-import com.rotalex.videostudio.render.CardRegistry
-import com.rotalex.videostudio.render.Scene
-import com.rotalex.videostudio.render.SceneCue as RenderSceneCue
-import com.rotalex.videostudio.render.SceneRenderer
+import com.rotalex.videostudio.shared.StudioPreview
+import com.rotalex.videostudio.shared.themeAccountFor
 import com.rotalex.videostudio.shared.StudioApiClient
 import com.rotalex.videostudio.shared.StudioState
 import com.rotalex.videostudio.shared.createStudioApiClient
 import kotlinx.coroutines.launch
-
-/**
- * Maps shared editor state to the cards `Scene` the native
- * renderer draws. Unknown accounts fall back to the first bundled
- * theme so the preview always has a palette; an empty state
- * yields the quiet-stage scene.
- */
-fun sceneFromState(state: StudioState): Scene {
-    val project = state.project
-    val account = project?.account.orEmpty()
-    val bundled = ThemeTokensLoader.bundledAccounts()
-    val themeAccount = if (account in bundled) account else bundled.first()
-    val roles = ThemeTokensLoader.paletteRoles(
-        ThemeTokensLoader().loadBundled(themeAccount),
-    )
-    return Scene(
-        slug = project?.id.orEmpty(),
-        account = account,
-        themeAccount = themeAccount,
-        themeRoles = roles,
-        cues = project?.cues.orEmpty().map { cue ->
-            RenderSceneCue(
-                beatId = cue.beatId,
-                onScreen = cue.onScreen,
-                onText = cue.onText,
-                stack = cue.stack,
-                startFrame = cue.startFrame,
-                endFrame = cue.endFrame,
-            )
-        },
-    )
-}
 
 /**
  * The desktop studio shell: project/cue panels, cue editor with
@@ -111,7 +77,10 @@ fun DesktopStudioApp(
     var draft by remember(state.selectedBeatId, state.project) {
         mutableStateOf(selectedCue?.onText.orEmpty())
     }
-    val scene = sceneFromState(state)
+    val themeAccount = themeAccountFor(state.project?.account, ThemeTokensLoader.bundledAccounts())
+    val themeRoles = remember(themeAccount) {
+        ThemeTokensLoader.paletteRoles(ThemeTokensLoader().loadBundled(themeAccount))
+    }
     val maxFrame = state.project?.cues?.maxOfOrNull { it.endFrame } ?: 0
 
     MaterialTheme {
@@ -214,27 +183,11 @@ fun DesktopStudioApp(
 
                     Spacer(modifier = Modifier.width(16.dp))
 
-                    Box(
-                        modifier = Modifier
-                            .size(270.dp, 480.dp)
-                            .border(1.dp, MaterialTheme.colorScheme.outline)
-                            .background(Color.White),
-                    ) {
-                        Box(
-                            modifier = Modifier
-                                .fillMaxSize()
-                                .graphicsLayer(
-                                    scaleX = state.zoom,
-                                    scaleY = state.zoom,
-                                ),
-                        ) {
-                            SceneRenderer.render(
-                                scene = scene,
-                                frameIndex = state.playheadFrame,
-                                registry = CardRegistry,
-                            )
-                        }
-                    }
+                    StudioPreview(
+                        state = state,
+                        themeAccount = themeAccount,
+                        themeRoles = themeRoles,
+                    )
 
                     Spacer(modifier = Modifier.width(16.dp))
 
