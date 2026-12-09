@@ -9,6 +9,7 @@ plugins {
 kotlin {
     jvm()
     wasmJs()
+    js()
     android {
         namespace = "com.rotalex.videostudio.shared"
         compileSdk = 37

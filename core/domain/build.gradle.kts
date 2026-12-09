@@ -10,6 +10,7 @@ kotlin {
         }
     }
     wasmJs()
+    js()
 
     sourceSets {
         commonMain {

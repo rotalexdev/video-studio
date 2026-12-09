@@ -1,0 +1,46 @@
+plugins {
+    alias(rootLibs.plugins.kotlin.multiplatform)
+    alias(rootLibs.plugins.compose)
+    alias(rootLibs.plugins.compose.compiler)
+}
+
+kotlin {
+    js {
+        browser {
+            binaries.executable()
+        }
+    }
+    wasmJs {
+        browser {
+            binaries.executable()
+        }
+    }
+
+    sourceSets {
+        commonMain {
+            dependencies {
+                implementation(projects.shared)
+                implementation(projects.core.domain)
+                implementation(rootLibs.jetbrains.compose.ui)
+                implementation(rootLibs.jetbrains.compose.foundation)
+                implementation(rootLibs.jetbrains.compose.material3)
+            }
+        }
+        jsMain {
+            dependencies {
+                implementation(libs.ktor.client.js)
+            }
+        }
+        wasmJsMain {
+            dependencies {
+                implementation(libs.ktor.client.js)
+            }
+        }
+    }
+}
+
+// Browser test execution is out of scope for this unit (compile
+// and link proof only); there are no browser test sources.
+tasks.matching { it.name.contains("BrowserTest") }.configureEach {
+    enabled = false
+}
