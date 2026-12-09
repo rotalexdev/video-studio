@@ -43,7 +43,7 @@ jobs:
         env:
           VERSION: ${{ steps.version.outputs.version }}
         run: |
-          DIST="studio/web/build/dist/js/productionExecutable"
+          DIST="webApp/build/dist/js/productionExecutable"
           test -f "$DIST/index.html"
           ASSET="video-studio-webapp-$VERSION.zip"
           (cd "$DIST" && zip -qr "$GITHUB_WORKSPACE/$ASSET" .)
