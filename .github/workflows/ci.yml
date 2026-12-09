@@ -28,16 +28,23 @@ jobs:
         shell: bash
         run: |
           ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-$HOME/Android/Sdk}}"
+          if [ -f "$ROOT/platforms/android-37/android.jar" ]; then
+            echo "Android SDK 37 already present at $ROOT"
+            exit 0
+          fi
           SM="$(find "$ROOT/cmdline-tools" -name 'sdkmanager*' -type f 2>/dev/null | head -n 1)"
           if [ -z "$SM" ]; then SM="$(command -v sdkmanager || true)"; fi
           if [ -z "$SM" ] || [ ! -f "$SM" ]; then
             echo "sdkmanager not found under $ROOT"
-            find "$ROOT" -maxdepth 4 -name 'sdkmanager*' 2>/dev/null | head -n 20 || true
+            find "$ROOT" -maxdepth 5 -name 'sdkmanager*' 2>/dev/null | head -n 20 || true
+            ls "$ROOT/platforms" 2>/dev/null || true
             exit 1
           fi
           yes | "$SM" --sdk_root="$ROOT" --licenses >/dev/null 2>&1 || true
           "$SM" --sdk_root="$ROOT" "platforms;android-37" "build-tools;37.0.0" \
-            || "$SM" --sdk_root="$ROOT" --channel=3 "platforms;android-37" "build-tools;37.0.0"
+            || "$SM" --sdk_root="$ROOT" --channel=3 "platforms;android-37" "build-tools;37.0.0" || true
+          test -f "$ROOT/platforms/android-37/android.jar" \
+            || { echo "Android SDK 37 platform missing at $ROOT/platforms/android-37"; ls "$ROOT/platforms" || true; exit 1; }
       - name: Make wrapper executable
         if: runner.os != 'Windows'
         run: chmod +x gradlew
