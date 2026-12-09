@@ -39,6 +39,16 @@ jobs:
           echo "next version: $NEXT (dry_run=${{ inputs.dry_run }})"
       - name: Build with the computed version
         run: ./gradlew build -PappVersion="${{ steps.version.outputs.version }}"
+      - name: Package the webApp bundle
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          DIST="studio/web/build/dist/js/productionExecutable"
+          test -f "$DIST/index.html"
+          ASSET="video-studio-webapp-$VERSION.zip"
+          (cd "$DIST" && zip -qr "$GITHUB_WORKSPACE/$ASSET" .)
+          sha256sum "$ASSET" > checksums.txt
+          ls -lh "$ASSET" checksums.txt
       - name: Tag and publish the release
         if: ${{ !inputs.dry_run }}
         env:
@@ -49,4 +59,4 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git tag -a "v$VERSION" -m "video-studio $VERSION"
           git push origin "v$VERSION"
-          gh release create "v$VERSION" --title "video-studio $VERSION" --generate-notes
+          gh release create "v$VERSION" --title "video-studio $VERSION" --generate-notes "video-studio-webapp-$VERSION.zip" checksums.txt
