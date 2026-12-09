@@ -134,3 +134,49 @@ jobs:
           chmod +x gradlew
           ./gradlew :core:engine:test --tests "*RealRenderAcceptanceTest*" || { cat core/engine/build/test-results/test/*.xml; exit 1; }
           ./gradlew :spike:cmp-render:jvmTest --tests "*GeneratedChunkRenderTest*" || { cat spike/cmp-render/build/test-results/jvmTest/*.xml; exit 1; }
+
+  parity:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Build CLI distribution and web shell
+        run: |
+          chmod +x gradlew
+          ./gradlew :cli:installDist :studio:web:build
+          ls cli/build/install/cli/bin
+      - name: Start studio server
+        run: |
+          nohup cli/build/install/cli/bin/cli serve --port 18080 --token parity-token > "$RUNNER_TEMP/studio-server.log" 2>&1 &
+          for i in $(seq 1 60); do
+            curl -fs http://127.0.0.1:18080/api/health && break
+            sleep 2
+          done
+          curl -fs http://127.0.0.1:18080/api/health
+          cat "$RUNNER_TEMP/studio-server.log"
+      - name: Install Playwright
+        working-directory: parity
+        run: |
+          npm install
+          npx playwright install --with-deps chromium
+      - name: Run parity checks
+        working-directory: parity
+        run: npx playwright test
+      - name: Upload parity artifacts
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: parity-artifacts
+          if-no-files-found: ignore
+          path: |
+            parity/test-results
+            parity/playwright-report
+            ${{ runner.temp }}/studio-server.log
