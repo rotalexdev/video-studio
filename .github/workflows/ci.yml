@@ -28,12 +28,11 @@ jobs:
         shell: bash
         run: |
           ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-$HOME/Android/Sdk}}"
-          SM="$ROOT/cmdline-tools/latest/bin/sdkmanager"
-          case "$(uname -s)" in MINGW*|MSYS*|CYGWIN*) SM="$SM.bat" ;; esac
-          if [ ! -x "$SM" ]; then SM="$(command -v sdkmanager || true)"; fi
-          if [ -z "$SM" ] || [ ! -x "$SM" ]; then
+          SM="$(find "$ROOT/cmdline-tools" -name 'sdkmanager*' -type f 2>/dev/null | head -n 1)"
+          if [ -z "$SM" ]; then SM="$(command -v sdkmanager || true)"; fi
+          if [ -z "$SM" ] || [ ! -f "$SM" ]; then
             echo "sdkmanager not found under $ROOT"
-            ls -la "$ROOT" || true
+            find "$ROOT" -maxdepth 4 -name 'sdkmanager*' 2>/dev/null | head -n 20 || true
             exit 1
           fi
           yes | "$SM" --sdk_root="$ROOT" --licenses >/dev/null 2>&1 || true
