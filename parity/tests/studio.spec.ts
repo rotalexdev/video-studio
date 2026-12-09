@@ -49,7 +49,7 @@ test('boots and reports the vendored engines', async ({ page }) => {
     const w = window as unknown as Record<string, unknown>;
     out.push(`CueLib=${typeof w.CueLib} M3Kit=${typeof w.M3Kit}`);
     try {
-      const cards = (w.CueLib as { cards?: () => unknown[] })?.cards?.();
+      const cards = (w.CueLib as { list?: () => unknown[] })?.list?.();
       out.push(`cards=${Array.isArray(cards) ? cards.length : typeof cards}`);
     } catch (err) {
       out.push(`cards-error=${String(err)}`);

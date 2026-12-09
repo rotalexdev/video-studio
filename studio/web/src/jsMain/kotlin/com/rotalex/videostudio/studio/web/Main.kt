@@ -146,8 +146,8 @@ private fun engineSummary(): String? {
     val globals = window.asDynamic()
     val parts = mutableListOf<String>()
     if (jsTypeOf(globals.CueLib) != "undefined") {
-        val cards = globals.CueLib.cards()
-        val count = (cards.length as? Int) ?: 0
+        val defs = globals.CueLib.list()
+        val count = (defs.length as? Int) ?: 0
         parts += "CueLib $count cards"
     }
     if (jsTypeOf(globals.M3Kit) != "undefined") parts += "M3Kit"
