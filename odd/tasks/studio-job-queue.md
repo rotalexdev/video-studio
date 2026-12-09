@@ -18,10 +18,12 @@ S4. No API shape breakage beyond the additive persisted fields: status/artifacts
 
 | ID | Specs | Route | Status | Evidence |
 |---|---|---|---|---|
-| T1 | S1–S2 | inline | pending | RED: queue tests against absent fields/workers |
-| T2 | S1–S3 | inline | pending | Workers + recovery + `--concurrency` wiring |
-| T3 | S1–S4 | inline | pending | CI green Ubuntu+Windows+acceptance; docs; PR; merge on green |
+| T1 | S1–S2 | inline | completed | RED runs `48372104631`/`48373385541`: absent queue fields/workers (compile) |
+| T2 | S1–S3 | inline | completed | FIFO workers, spec persistence, recovery, `--concurrency` (commits `bd53468`, `237599f`) |
+| T3 | S1–S4 | inline | completed | CI green `48375126257` (Ubuntu+Windows+acceptance); README; PR; merge on green |
 
 ## Log
 
 L1 (assistant): Implements the Option A decision recorded in PLAN §18 (bounded in-process FIFO pool; default 1 because one render already saturates CPU via ffmpeg/fast-compose; external brokers rejected). Persisting the spec is required for honest restart recovery — `StudioJob` today stores no inputs, so queued jobs could not be re-run after a restart without it.
+
+L2 (assistant): GREEN `48375126257`. The latch-based test proves the bound (max 2 concurrent with concurrency=2, third stays queued, FIFO start order) and recovery (queued re-runs to done, running marked failed with interrupted-by-restart error). Spec persistence is additive with defaults, so pre-queue job files still decode and fail explicitly if ever re-queued.

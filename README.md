@@ -391,6 +391,7 @@ Start the studio server (Ktor API on localhost; projects persist as
 ./gradlew :cli:run --args="serve --port 8080"
 ./gradlew :cli:run --args="serve --port 8080 --token <secret>"
 ./gradlew :cli:run --args="serve --port 8080 --public"
+./gradlew :cli:run --args="serve --port 8080 --concurrency 2"
 ./gradlew :cli:run --args="studio serve --port 8080"
 ```
 
@@ -493,7 +494,11 @@ render in the background; job state persists under
 `jobs/<id>/job.json` and the render package under
 `jobs/<id>/package/`. Request paths must stay inside the workspace
 (root-relative or absolute) or the API answers `400`. SSE emits
-`event: job` frames until `done` or `failed`. `--draft` density/size
+`event: job` frames until `done` or `failed`. Renders run through a
+bounded FIFO queue (`--concurrency`, default 1): extra jobs stay
+`queued`; queued jobs resume after a server restart, while a job
+that was `running` is marked `failed` instead of resuming
+mid-render. `--draft` density/size
 defaults mirror `render video`. Tunnel support and engine copies
 land in later Phase 4 units.
 
