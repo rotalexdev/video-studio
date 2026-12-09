@@ -27,23 +27,28 @@ jobs:
       - name: Install Android SDK 37
         shell: bash
         run: |
+          ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-$HOME/Android/Sdk}}"
+          case "$(uname -s)" in MINGW*|MSYS*|CYGWIN*) ROOT_BASH="$(cygpath -u "$ROOT")" ;; *) ROOT_BASH="$ROOT" ;; esac
+          if [ -f "$ROOT_BASH/platforms/android-37/android.jar" ]; then
+            echo "Android SDK 37 already present at $ROOT"
+            exit 0
+          fi
+          echo "Android SDK 37 missing at $ROOT; installing explicitly"
           case "$(uname -s)" in MINGW*|MSYS*|CYGWIN*) PKG=win ;; *) PKG=linux ;; esac
-          ROOT="$RUNNER_TEMP/android-sdk"
-          mkdir -p "$ROOT/cmdline-tools"
+          TOOLS="$RUNNER_TEMP/cmdline-tools-pkg"
+          mkdir -p "$TOOLS"
           curl -fL -o "$RUNNER_TEMP/cmdtools.zip" "https://dl.google.com/android/repository/commandlinetools-${PKG}_latest.zip"
-          unzip -q -o "$RUNNER_TEMP/cmdtools.zip" -d "$ROOT/cmdline-tools"
-          mv "$ROOT/cmdline-tools/cmdline-tools" "$ROOT/cmdline-tools/latest"
-          SM="$ROOT/cmdline-tools/latest/bin/sdkmanager"
-          SDK_ARG="$ROOT"
-          case "$(uname -s)" in
-            MINGW*|MSYS*|CYGWIN*) SM="$SM.bat"; SDK_ARG="$(cygpath -m "$ROOT")" ;;
-          esac
-          yes | "$SM" --sdk_root="$SDK_ARG" --licenses >/dev/null 2>&1 || true
-          "$SM" --sdk_root="$SDK_ARG" "platforms;android-37" "build-tools;37.0.0" \
-            || "$SM" --sdk_root="$SDK_ARG" --channel=3 "platforms;android-37" "build-tools;37.0.0"
-          test -f "$ROOT/platforms/android-37/android.jar"
-          echo "ANDROID_HOME=$ROOT" >> "$GITHUB_ENV"
-          echo "ANDROID_SDK_ROOT=$ROOT" >> "$GITHUB_ENV"
+          unzip -q -o "$RUNNER_TEMP/cmdtools.zip" -d "$TOOLS"
+          SM="$TOOLS/cmdline-tools/bin/sdkmanager"
+          case "$(uname -s)" in MINGW*|MSYS*|CYGWIN*) SM="$SM.bat" ;; esac
+          yes | "$SM" --sdk_root="$ROOT" --licenses >/dev/null 2>&1 || true
+          "$SM" --sdk_root="$ROOT" "platforms;android-37" "build-tools;37.0.0" \
+            || "$SM" --sdk_root="$ROOT" --channel=3 "platforms;android-37" "build-tools;37.0.0" || true
+          if [ -f "$ROOT_BASH/platforms/android-37/android.jar" ]; then
+            echo "Android SDK 37 installed at $ROOT"
+          else
+            echo "::warning::platforms;android-37 not listed by sdkmanager; AGP will auto-download it during the build (proven in the foundation unit)"
+          fi
       - name: Make wrapper executable
         if: runner.os != 'Windows'
         run: chmod +x gradlew
