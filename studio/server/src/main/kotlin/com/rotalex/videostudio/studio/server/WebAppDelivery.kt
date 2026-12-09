@@ -156,7 +156,7 @@ class WebAppDelivery(
 
     private fun unavailable(detail: String): IllegalStateException = IllegalStateException(
         "webApp bundle unavailable ($detail). Connect once to download it from the " +
-            "latest release, or build :studio:web locally with Gradle.",
+            "latest release, or build it locally with `./gradlew :studio:web:build`.",
     )
 
     companion object {
