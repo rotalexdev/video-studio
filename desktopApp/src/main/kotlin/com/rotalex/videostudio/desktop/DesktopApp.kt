@@ -39,6 +39,7 @@ import com.rotalex.videostudio.core.domain.StudioProject
 import com.rotalex.videostudio.core.engine.render.ThemeTokensLoader
 import com.rotalex.videostudio.render.CardRegistry
 import com.rotalex.videostudio.render.Scene
+import com.rotalex.videostudio.render.SceneCue as RenderSceneCue
 import com.rotalex.videostudio.render.SceneRenderer
 import com.rotalex.videostudio.shared.StudioApiClient
 import com.rotalex.videostudio.shared.StudioState
@@ -64,7 +65,16 @@ fun sceneFromState(state: StudioState): Scene {
         account = account,
         themeAccount = themeAccount,
         themeRoles = roles,
-        cues = project?.cues.orEmpty(),
+        cues = project?.cues.orEmpty().map { cue ->
+            RenderSceneCue(
+                beatId = cue.beatId,
+                onScreen = cue.onScreen,
+                onText = cue.onText,
+                stack = cue.stack,
+                startFrame = cue.startFrame,
+                endFrame = cue.endFrame,
+            )
+        },
     )
 }
 
