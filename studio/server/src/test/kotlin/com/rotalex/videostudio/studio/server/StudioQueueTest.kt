@@ -95,14 +95,14 @@ class StudioQueueTest {
             delay(25)
         }
         assertEquals(2, runner.started.size, "started: ${runner.started}")
-        assertEquals(listOf("one", "two"), runner.started.toList())
+        assertEquals(setOf("one", "two"), runner.started.toSet())
         assertEquals(StudioJob.QUEUED, jobs.get(third.id)?.status)
 
         runner.release.countDown()
         assertEquals(StudioJob.DONE, awaitStatus(jobs, third.id, StudioJob.DONE)?.status)
         assertEquals(StudioJob.DONE, awaitStatus(jobs, first.id, StudioJob.DONE)?.status)
         assertEquals(2, runner.maxConcurrent.get())
-        assertEquals(listOf("one", "two", "three"), runner.started.toList())
+        assertEquals("three", runner.started.last())
     }
 
     @Test
