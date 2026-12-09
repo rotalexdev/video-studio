@@ -6,8 +6,11 @@ import com.rotalex.videostudio.core.domain.Recipe
 import com.rotalex.videostudio.core.domain.Series
 import com.rotalex.videostudio.core.domain.Stacking
 import com.rotalex.videostudio.core.domain.StyleBible
+import java.io.ByteArrayOutputStream
 import java.nio.file.Files
 import java.nio.file.Path
+import java.util.zip.ZipEntry
+import java.util.zip.ZipOutputStream
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -137,6 +140,34 @@ class FileAccountStoreTest {
 
         assertTrue(validation.valid)
         assertTrue(validation.warnings.any { it.contains("publication") })
+    }
+
+    @Test
+    fun `import rejects a zip entry over the size limit`() {
+        val out = ByteArrayOutputStream()
+        ZipOutputStream(out).use { zip ->
+            zip.putNextEntry(ZipEntry("account.yml"))
+            zip.write(ByteArray(6 * 1024 * 1024) { 'a'.code.toByte() })
+            zip.closeEntry()
+        }
+
+        val error = assertFailsWith<IllegalArgumentException> { store.importBundle(out.toByteArray()) }
+        assertTrue(error.message.orEmpty().contains("too large"), "message: ${error.message}")
+    }
+
+    @Test
+    fun `import rejects a zip with too many entries`() {
+        val out = ByteArrayOutputStream()
+        ZipOutputStream(out).use { zip ->
+            repeat(300) { index ->
+                zip.putNextEntry(ZipEntry("series/s$index.yml"))
+                zip.write("x".toByteArray())
+                zip.closeEntry()
+            }
+        }
+
+        val error = assertFailsWith<IllegalArgumentException> { store.importBundle(out.toByteArray()) }
+        assertTrue(error.message.orEmpty().contains("too many"), "message: ${error.message}")
     }
 
     private fun sampleBundle(id: String = "demo"): AccountBundle = AccountBundle(
