@@ -22,8 +22,8 @@ S5. No regressions: studio:web shell serving, delivery download/cache behavior, 
 |---|---|---|---|---|
 | T1 | S1, S4 | inline | completed | Executables on + serialized compiles; dist inspected in CI (run `48398427841`): bundles present, no generated index.html |
 | T2 | S2 | inline | completed | Authored host pages (js+wasm resources) with absolute /assets refs |
-| T3 | S3 | inline | pending | Release zip switches to the webApp dist (same commit set) |
-| T4 | S1–S5 | inline | pending | CI green Ubuntu+Windows+acceptance; docs; PR; merge on green |
+| T3 | S3 | inline | completed | Release workflow DIST now the webApp js productionExecutable (`f6a72a9`) |
+| T4 | S1–S5 | inline | completed | CI green `48400837962` (Ubuntu+Windows+acceptance incl. dist assertions); PR; merge on green |
 
 ## Log
 
