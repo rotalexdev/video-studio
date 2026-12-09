@@ -22,12 +22,14 @@ S6. No regressions: all JVM modules, `:spike:cmp-render` (JVM render + wasm comp
 
 | ID | Specs | Route | Status | Evidence |
 |---|---|---|---|---|
-| T1 | S3–S4 | inline | pending | RED: shared tests against absent scene builder/themeTokens |
-| T2 | S1–S4 | inline | pending | Cards KMP conversion, shared Android target + preview API |
-| T3 | S5–S6 | inline | pending | desktopApp refactor; CI green; docs; PR; merge on green |
+| T1 | S3–S4 | inline | completed | RED run `48287907522`: unresolved shared preview/theme APIs |
+| T2 | S1–S4 | inline | completed | Cards KMP (jvm+android+wasmJs), shared Android target, preview API (commits `22507d1`, `d7b975f`, `033484d`) |
+| T3 | S5–S6 | inline | completed | desktopApp on shared preview; CI green `48289670286` ; merge on green |
 
 ## Log
 
 L1 (user): "Sigue, y si, tenes que instal sdk android 37 y nodejs y eso todo en ci porque no tiene" — continue with androidApp, explicitly installing Android SDK 37 and Node.js in CI.
 
 L2 (assistant): AGP 9 migration path per the kotlin-tooling-agp9-migration skill: KMP libraries use `com.android.kotlin.multiplatform.library` with config inside `kotlin { android { ... } }`; the external catalog already pins AGP 9.2.1, compileSdk/targetSdk 37, minSdk 26. Split into this foundation PR and a following androidApp PR (app module + CI SDK/Node setup).
+
+L3 (assistant): GREEN with all jobs passing, including acceptance (binary still renders from extracted card sources after the KMP move) and wasmJs compiles of `:render:cards` and `:shared`. Fixes along the way: `@Preview` tooling artifact belongs in cards commonMain; `:shared` needs the Compose plugins now that `StudioPreview` lives there (compiler inline error otherwise).
