@@ -95,26 +95,29 @@ object RenderRequests {
 
     fun resolve(workspaceRoot: Path, request: RenderRequest): RenderSpec {
         require(SLUG.matches(request.slug)) { "invalid slug: ${request.slug}" }
-        val root = workspaceRoot.toAbsolutePath().normalize()
-
-        fun resolve(value: String, label: String): Path {
-            require(value.isNotBlank()) { "$label is required" }
-            val path = Path.of(value)
-            val resolved = (if (path.isAbsolute) path else root.resolve(path)).normalize()
-            require(resolved.startsWith(root)) { "$label is outside the workspace: $value" }
-            require(Files.isRegularFile(resolved)) { "$label not found: $value" }
-            return resolved
-        }
-
         return RenderSpec(
             slug = request.slug,
-            script = resolve(request.script, "script"),
-            narration = resolve(request.narration, "narration"),
+            script = resolveInsideWorkspace(workspaceRoot, request.script, "script"),
+            narration = resolveInsideWorkspace(workspaceRoot, request.narration, "narration"),
             draft = request.draft,
             themeAccount = request.themeAccount,
             chunkSize = request.chunkSize,
             density = request.density,
         )
+    }
+
+    /**
+     * Resolves a relative or absolute path inside the workspace:
+     * normalized, must exist, and may not escape the root.
+     */
+    fun resolveInsideWorkspace(workspaceRoot: Path, value: String, label: String): Path {
+        require(value.isNotBlank()) { "$label is required" }
+        val root = workspaceRoot.toAbsolutePath().normalize()
+        val path = Path.of(value)
+        val resolved = (if (path.isAbsolute) path else root.resolve(path)).normalize()
+        require(resolved.startsWith(root)) { "$label is outside the workspace: $value" }
+        require(Files.isRegularFile(resolved)) { "$label not found: $value" }
+        return resolved
     }
 }
 
