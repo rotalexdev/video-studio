@@ -51,7 +51,7 @@ class StudioStateTest {
 
         assertEquals("porque", state.selectCue("porque").selectedBeatId)
         assertEquals("definicion", state.selectCue("missing").selectedBeatId)
-        assertEquals(state, StudioState().selectCue("definicion"))
+        assertEquals(StudioState(), StudioState().selectCue("definicion"))
     }
 
     @Test
