@@ -433,6 +433,11 @@ answers a JSON 404 and the API still works. Developers build the
 bundle from source with `./gradlew :studio:web:build` (there is no
 dedicated build command).
 
+Android app (Compose): build/install with `./gradlew :androidApp:installDebug`
+(needs Android SDK 37; CI installs it). It talks to the backend like
+the other clients (`--api_url`/`token` intent extras, defaulting to
+the emulator host `http://10.0.2.2:8080`).
+
 Desktop app (Compose Desktop, native card preview):
 
 ```bash

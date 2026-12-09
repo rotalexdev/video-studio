@@ -22,12 +22,14 @@ S6. No regressions: desktop app, spike module, web distribution and acceptance s
 
 | ID | Specs | Route | Status | Evidence |
 |---|---|---|---|---|
-| T1 | S1–S3 | inline | pending | `:androidApp` module, manifest, activity + UI |
-| T2 | S4–S5 | inline | pending | CI SDK 37 + Node setup; `listThemeAccounts` + test |
-| T3 | S1–S6 | inline | pending | CI green incl. assembleDebug; docs; PR; merge on green |
+| T1 | S1–S3 | inline | completed | `:androidApp` module, manifest, activity + UI (commits `81bbe2a`, `80df27e`) |
+| T2 | S4–S5 | inline | completed | CI SDK 37 + Node setup (commits `0afbdc6`, `1455151`, `471cff0`); `listThemeAccounts` + test |
+| T3 | S1–S6 | inline | completed | CI green `48297899984` (Ubuntu+Windows+acceptance incl. assembleDebug); PR; merge on green |
 
 ## Log
 
 L1 (user): "Sigue, y si, tenes que instal sdk android 37 y nodejs y eso todo en ci porque no tiene" — continue with androidApp, explicitly installing Android SDK 37 and Node.js in CI.
 
 L2 (assistant): AGP 9 path per the kotlin-tooling-agp9-migration skill: pure Android app module (Path B shape — `com.android.application`, no kotlin-android plugin, built-in Kotlin), KMP libraries already converted in the foundation unit. External catalog pins AGP 9.2.1 / compileSdk 37 / minSdk 26; activity-compose 1.13.0 pinned locally (latest stable on Google Maven).
+
+L3 (assistant): GREEN `48297899984`. Iteration findings: (1) AGP 9.2.1 + KGP needs the Android plugins declared `apply false` at the root or applying `com.android.application` fails generating `KotlinAndroidTarget` against the removed `BaseVariant` (classloader issue, fixed in root build file); the JetBrains Compose plugin is not applied in the pure Android module (compiler plugin + BOM only). (2) SDK 37 is a preview platform: the image sdkmanager cannot list it, but fresh cmdline-tools install it or the platform is already present; AGP also auto-downloads it during the build (proven by the foundation unit). The CI step is therefore verify-or-install and never overrides a working ANDROID_HOME with an empty root. (3) `core:domain` types used in androidApp signatures need a direct dependency (shared exposes it as `implementation`).
