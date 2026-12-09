@@ -417,20 +417,21 @@ curl -X POST -H 'X-Studio-Token: <token>' \
   'http://127.0.0.1:8080/api/accounts/import?force=true'
 ```
 
-Build and serve the Kotlin/JS web shell:
+Serve the studio (the webApp is downloaded from the matching
+GitHub Release and cached on first launch — see "Releases"):
 
 ```bash
-./gradlew :cli:run --args="studio build"
 ./gradlew :cli:run --args="serve --port 8080"
+./gradlew :cli:run --args="studio serve --port 8080"
 ```
 
-`studio build` builds the `:studio:web` production distribution
-(Kotlin/JS + webpack) through the workspace Gradle wrapper and
-prints the assets directory; it exits `5` without a wrapper and `4`
-when the Gradle build fails. `serve` (or `studio serve`) discovers
-the built distribution under `studio/web/build/dist` and serves the
-shell at `GET /` with its static assets under `GET /assets/*`;
-without a build, `/` answers a JSON 404 and the API still works.
+`serve` (or `studio serve`) ensures the webApp bundle — a local
+developer build wins, then the per-version cache, then the
+verified Release download — and serves the shell at `GET /` with
+its static assets under `GET /assets/*`; without any bundle, `/`
+answers a JSON 404 and the API still works. Developers build the
+bundle from source with `./gradlew :studio:web:build` (there is no
+dedicated build command).
 
 The shell loads the vendored legacy visual engines (`cuelib`,
 `captionkit`, `posterkit`, `m3kit`, `guionstyles`) plus the 35
@@ -516,7 +517,7 @@ After a release, bump the `appVersion` default in
 keep announcing the in-progress version rather than the shipped one.
 
 Launching `serve` never compiles the webApp in production: a local
-`studio build` distribution wins when present, then the per-version
+local developer build wins when present, then the per-version
 cache (`~/.cache/video-studio/webapp/<version>/`), then a verified
 download from the matching GitHub Release (the deterministic
 `releases/download/v<version>/` URL for released CLIs; the latest

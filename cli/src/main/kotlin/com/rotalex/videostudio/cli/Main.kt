@@ -74,7 +74,6 @@ fun main(args: Array<String>) {
         PipelineAllCommand(),
     )
     val studio = StudioCommand().subcommands(
-        StudioBuildCommand(),
         StudioServeCommand(),
     )
     VideoStudioCommand().subcommands(

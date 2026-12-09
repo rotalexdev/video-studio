@@ -17,7 +17,7 @@ import kotlinx.coroutines.runBlocking
  * `--token` or generated and printed once. `--public` binds all
  * interfaces (tunnel support lands in a later Phase 4 unit) and
  * always resolves a token. The webApp is ensured before serving:
- * a local `studio build` distribution wins, then the per-version
+ * a local developer build wins, then the per-version
  * cache, then a verified download from the matching GitHub
  * Release; without any bundle the API still runs and the root
  * answers JSON 404.
@@ -37,7 +37,7 @@ open class ServeCommand(name: String = "serve") : CliktCommand(name = name) {
         if (generated) {
             echo("studio token: $resolvedToken")
         }
-        val localAssets = StudioBuild.findAssets(workspaceRoot)
+        val localAssets = StudioAssets.findAssets(workspaceRoot)
         val assetsDir = try {
             runBlocking {
                 WebAppDelivery.create(AppVersion.VERSION).ensureInstalled(localAssets)
