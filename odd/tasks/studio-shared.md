@@ -22,12 +22,14 @@ S6. No regressions: all existing modules, the wasmJs compile of `:spike:cmp-rend
 
 | ID | Specs | Route | Status | Evidence |
 |---|---|---|---|---|
-| T1 | S2–S5 | inline | pending | RED: shared tests against absent `StudioState`/`StudioApiClient` |
-| T2 | S1–S4 | inline | pending | Domain KMP conversion, `:shared` implementation |
-| T3 | S1–S6 | inline | pending | CI green Ubuntu+Windows+acceptance; docs; PR; merge on green |
+| T1 | S2–S5 | inline | completed | RED run `48218245007`: unresolved `StudioState`/`StudioApiClient` |
+| T2 | S1–S4 | inline | completed | Domain KMP conversion (one port moved to `jvmMain`), `:shared` state + client + CIO factory (commits `6e40a84`, `506ea20`, `83397b7`) |
+| T3 | S1–S6 | inline | completed | CI green `48219845535` (Ubuntu+Windows+acceptance); PR; merge on green |
 
 ## Log
 
 L1 (user): "Si" — approving the proposed next step after the generated-chunk proof: extract the shared module (state + API client) as the base for desktopApp/androidApp/webApp.
 
 L2 (assistant): Feasibility checked first: `core:domain` has exactly one JVM-only file (`ports/AccountStore.kt`, `java.nio.file.Path`) and no tests of its own, so KMP conversion is a build-file change plus one file move to `jvmMain`. Ktor client engine stays platform-side: common code takes an injected `HttpClient`; the JVM factory wires CIO.
+
+L3 (assistant): GREEN `48219845535`. Iteration notes: Ktor 3.6 MockEngine typing avoided by using a static-response helper (no internal response types named); one wrong test expectation (empty-state selection) fixed. Domain conversion required no consumer changes — every JVM module resolved the jvm variant and the wasmJs variant compiles in the same build.
