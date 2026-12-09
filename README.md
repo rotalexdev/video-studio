@@ -392,6 +392,7 @@ Start the studio server (Ktor API on localhost; projects persist as
 ./gradlew :cli:run --args="serve --port 8080 --token <secret>"
 ./gradlew :cli:run --args="serve --port 8080 --public"
 ./gradlew :cli:run --args="serve --port 8080 --concurrency 2"
+./gradlew :cli:run --args="serve --port 8080 --public --tunnel quick"
 ./gradlew :cli:run --args="studio serve --port 8080"
 ```
 
@@ -400,7 +401,13 @@ Start the studio server (Ktor API on localhost; projects persist as
 projects API requires the per-session token in the `X-Studio-Token`
 header: pass `--token <secret>` or let `serve` generate one (printed
 once at startup); `--public` binds all interfaces and always
-resolves a token. Request bodies are capped (1 MiB JSON, 16 MiB
+resolves a token. With `--tunnel quick` (or `--tunnel named
+--tunnel-name <name>`, credentials outside the repo) the studio
+also launches `cloudflared`, prints the public URL with a warning
+(the per-session token is still required and rotates every
+session), records `jobs/tunnel.json`, and closes the tunnel on
+exit; the server itself stays bound to loopback behind it.
+Request bodies are capped (1 MiB JSON, 16 MiB
 audio, 10 MiB account-bundle imports with per-entry/total zip
 decompression limits; over-limit requests answer `413`), and the
 server refuses to bind beyond loopback without a token.
