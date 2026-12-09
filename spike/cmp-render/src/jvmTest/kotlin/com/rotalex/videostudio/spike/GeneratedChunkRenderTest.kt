@@ -28,9 +28,10 @@ import ma7moud3ly.fast.compose.ui.ComposeCode
 import ma7moud3ly.fast.compose.ui.previews
 import ma7moud3ly.fast.compose.ui.rememberComposeCode
 import ma7moud3ly.fast.compose.ui.rememberFullRegistry
-import org.jetbrains.skia.Bitmap
 import org.jetbrains.skia.EncodedImageFormat
-import org.jetbrains.skia.Image
+import java.awt.image.BufferedImage
+import java.io.ByteArrayInputStream
+import javax.imageio.ImageIO
 import org.junit.jupiter.api.Assumptions.assumeTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
@@ -206,23 +207,23 @@ class GeneratedChunkRenderTest {
         assertNotNull(binaryPng, "binary produced no PNG")
 
         val (libraryPng, _) = renderWithLibrary(source)
-        val meanAbsDiff = meanAbsDiff(Image.makeFromEncoded(libraryPng), Image.makeFromEncoded(Files.readAllBytes(binaryPng)))
+        val meanAbsDiff = meanAbsDiff(libraryPng, Files.readAllBytes(binaryPng))
         assertTrue(meanAbsDiff <= 16.0, "mean abs pixel diff was $meanAbsDiff (threshold 16)")
     }
 
-    private fun meanAbsDiff(left: Image, right: Image): Double {
-        assertEquals(left.width, right.width, "widths differ")
-        assertEquals(left.height, right.height, "heights differ")
-        val a = Bitmap.makeFromImage(left)
-        val b = Bitmap.makeFromImage(right)
+    private fun meanAbsDiff(left: ByteArray, right: ByteArray): Double {
+        val a = decode(left)
+        val b = decode(right)
+        assertEquals(a.width, b.width, "widths differ")
+        assertEquals(a.height, b.height, "heights differ")
         var total = 0.0
         var samples = 0
         var y = 0
         while (y < a.height) {
             var x = 0
             while (x < a.width) {
-                val pa = a.getPixel(x, y)
-                val pb = b.getPixel(x, y)
+                val pa = a.getRGB(x, y)
+                val pb = b.getRGB(x, y)
                 total += abs(((pa shr 16) and 0xFF) - ((pb shr 16) and 0xFF)).toDouble()
                 total += abs(((pa shr 8) and 0xFF) - ((pb shr 8) and 0xFF)).toDouble()
                 total += abs((pa and 0xFF) - (pb and 0xFF)).toDouble()
@@ -233,4 +234,7 @@ class GeneratedChunkRenderTest {
         }
         return if (samples == 0) 0.0 else total / samples
     }
+
+    private fun decode(bytes: ByteArray): BufferedImage =
+        assertNotNull(ImageIO.read(ByteArrayInputStream(bytes)))
 }
