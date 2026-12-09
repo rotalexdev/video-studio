@@ -133,9 +133,10 @@ class GeneratedChunkRenderTest {
             packageName.startsWith("com.rotalex.videostudio.render")
     }
 
-    private fun renderWithLibrary(source: String): Pair<ByteArray, ComposeCode> {
+    private fun renderWithLibrary(source: String): Triple<ByteArray, ComposeCode, String> {
         val provider = CardSourceProvider(repoRoot().resolve("render/cards/src/main/kotlin"))
         var codeRef: ComposeCode? = null
+        var entryDesc = "none"
         val scene = ImageComposeScene(width = 1080, height = 1920, density = Density(4f)) {
             val code = rememberComposeCode(source, path = "Frames.kt", sources = provider)
             codeRef = code
@@ -147,6 +148,7 @@ class GeneratedChunkRenderTest {
                         Interpreter(program, registry, dependencies = code.dependencies)
                     }
                     val entry = interpreter.previews(program).firstOrNull()
+                    entryDesc = entry?.let { "args=${it.arguments} config=${it.config}" } ?: "none"
                     if (entry != null) {
                         Box(modifier = Modifier.size(270.dp, 480.dp)) {
                             interpreter.Render(entry.function, entry.arguments)
@@ -169,7 +171,7 @@ class GeneratedChunkRenderTest {
             assertTrue(code.dependencies.isNotEmpty(), "no card sources were loaded")
             val image = scene.render()
             val data = assertNotNull(image.encodeToData(EncodedImageFormat.PNG))
-            return data.bytes to code
+            return Triple(data.bytes, code, entryDesc)
         } finally {
             scene.close()
         }
@@ -178,7 +180,7 @@ class GeneratedChunkRenderTest {
     @Test
     fun `library renders a real generated chunk`() {
         val (source, _) = generatedChunk()
-        val (png, _) = renderWithLibrary(source)
+        val (png, _, _) = renderWithLibrary(source)
         assertTrue(png.size > 500, "png too small (${png.size} bytes): likely blank")
     }
 
@@ -206,9 +208,14 @@ class GeneratedChunkRenderTest {
         }
         assertNotNull(binaryPng, "binary produced no PNG")
 
-        val (libraryPng, _) = renderWithLibrary(source)
-        val meanAbsDiff = meanAbsDiff(libraryPng, Files.readAllBytes(binaryPng))
-        assertTrue(meanAbsDiff <= 16.0, "mean abs pixel diff was $meanAbsDiff (threshold 16)")
+        val (libraryPng, _, entryDesc) = renderWithLibrary(source)
+        val binaryBytes = Files.readAllBytes(binaryPng)
+        val meanAbsDiff = meanAbsDiff(libraryPng, binaryBytes)
+        assertTrue(
+            meanAbsDiff <= 16.0,
+            "mean abs pixel diff was $meanAbsDiff (threshold 16); " +
+                "library ${describe(libraryPng)} entry=$entryDesc; binary ${describe(binaryBytes)}",
+        )
     }
 
     private fun meanAbsDiff(left: ByteArray, right: ByteArray): Double {
@@ -233,6 +240,30 @@ class GeneratedChunkRenderTest {
             y += 8
         }
         return if (samples == 0) 0.0 else total / samples
+    }
+
+    private fun describe(bytes: ByteArray): String {
+        val image = decode(bytes)
+        var r = 0L
+        var g = 0L
+        var b = 0L
+        var dark = 0L
+        var total = 0L
+        var y = 0
+        while (y < image.height) {
+            var x = 0
+            while (x < image.width) {
+                val pixel = image.getRGB(x, y)
+                r += (pixel shr 16) and 0xFF
+                g += (pixel shr 8) and 0xFF
+                b += pixel and 0xFF
+                if (((pixel shr 16) and 0xFF) + ((pixel shr 8) and 0xFF) + (pixel and 0xFF) < 128) dark++
+                total++
+                x += 16
+            }
+            y += 16
+        }
+        return "meanRgb=(${r / total},${g / total},${b / total}) darkFrac=${dark.toDouble() / total}"
     }
 
     private fun decode(bytes: ByteArray): BufferedImage =
