@@ -6,7 +6,7 @@ Test runner: Gradle + CI only; no browser is launched in CI (browser test tasks 
 
 ## Specs
 
-S1. `:webApp` KMP module: `js` and `wasmJs` browser executable targets, commonMain depending on `:shared` and `:core:domain` with JetBrains Compose UI/foundation/material3. Browser test execution is disabled (no test sources in this unit).
+S1. `:webApp` KMP module: `js` browser executable target and `wasmJs` compile/link target (executable packaging follows with the distribution switch — the Windows `kotlinWasmStoreYarnLock` task fails without it, while plain wasmJs compilation is spike-proven), commonMain depending on `:shared` and `:core:domain` with JetBrains Compose UI/foundation/material3. Browser test execution is disabled (no test sources in this unit).
 
 S2. `WebStudioApp` (commonMain): the shared studio shell for the browser — project load/select, cue list, text editing against `StudioState`, undo/redo, save, playhead slider, zoom, theme resolution via the API (`listThemeAccounts`/`themeTokens`), and the native `StudioPreview`. It takes an injected `StudioApiClient`; the default base URL is empty (same-origin relative paths).
 
@@ -29,3 +29,5 @@ S5. Release-asset switch is explicitly out of scope: the release zip still packa
 L1 (user): "Sigue" — continuing the CMP client sequence after androidApp: webApp next.
 
 L2 (assistant): Preview strategy on web is the compiled path, not the interpreter: `StudioPreview` renders the compiled `render:cards` composables, which works identically on js/wasmJs Canvas. `FastComposePreview` remains for dynamic generated-source previews (spike-proven) when the editor needs to show uncompiled scenes.
+
+L3 (assistant): Iteration findings: JS/Wasm library modules need `browser()` configured to join the npm root project; `runBlocking` does not exist on JS/Wasm so the API client tests moved to `jvmTest`; the Ktor engine is `Js` inside `ktor-client-core` for js/wasm (no separate client-js dependency); `ComposeViewport` replaced `CanvasBasedWindow` on both entries (experimental API opt-in); wasm executable packaging deferred (see S1).

@@ -10,11 +10,10 @@ kotlin {
             binaries.executable()
         }
     }
-    wasmJs {
-        browser {
-            binaries.executable()
-        }
-    }
+    // Compile/link proof only in this unit (like the spike): the
+    // executable browser packaging follows with the distribution
+    // switch, after the Windows yarn-lock store task is tamed.
+    wasmJs()
 
     sourceSets {
         commonMain {
