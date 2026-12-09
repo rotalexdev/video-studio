@@ -117,9 +117,10 @@ private suspend fun loadEngines(strings: Map<String, String>) {
         }
         enginesLoaded = true
         updateEnginesStatus(strings)
-    } catch (_: Throwable) {
+    } catch (error: Throwable) {
         document.getElementById("engines-status")?.textContent =
-            strings["enginesUnavailable"] ?: FALLBACK_EN.getValue("enginesUnavailable")
+            (strings["enginesUnavailable"] ?: FALLBACK_EN.getValue("enginesUnavailable")) +
+                " " + (error.message ?: error::class.simpleName.orEmpty())
     }
 }
 
@@ -145,8 +146,8 @@ private fun engineSummary(): String? {
     val globals = window.asDynamic()
     val parts = mutableListOf<String>()
     if (jsTypeOf(globals.CueLib) != "undefined") {
-        val cards = globals.CueLib.cards()
-        val count = (cards.length as? Int) ?: 0
+        val defs = globals.CueLib.list()
+        val count = (defs.length as? Int) ?: 0
         parts += "CueLib $count cards"
     }
     if (jsTypeOf(globals.M3Kit) != "undefined") parts += "M3Kit"
@@ -255,7 +256,12 @@ private suspend fun refreshProjects(strings: Map<String, String>) {
     try {
         val headers = Headers()
         headers.append(TOKEN_HEADER, token)
-        val response = window.fetch("/api/projects", RequestInit(headers = headers)).await()
+        // RequestInit is a dictionary type in the browser; it
+        // cannot be constructed with `new`, so build it as an
+        // object literal instead.
+        val init: dynamic = js("({})")
+        init.headers = headers
+        val response = window.fetch("/api/projects", init.unsafeCast<RequestInit>()).await()
         if (response.status.toInt() == 401) {
             status?.textContent = strings["unauthorized"]
             list?.innerHTML = ""
@@ -289,6 +295,7 @@ fun main() {
         val lang = detectLanguage()
         val strings = loadStrings(lang)
         renderShell(strings, scope)
+        scope.launch { loadEngines(strings) }
         refreshProjects(strings)
     }
 }
