@@ -1,11 +1,13 @@
 package com.rotalex.videostudio.spike
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.ui.ImageComposeScene
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import com.rotalex.videostudio.core.domain.Beat
@@ -87,7 +89,7 @@ class GeneratedChunkRenderTest {
 
     private fun generatedChunk(): Pair<String, FrameChunk> {
         val plan = FramePlanner().plan(script(), "concept-drop-mental")
-        val chunk = FrameChunk(index = 0, startFrame = plan.totalFrames / 2, frameCount = 1)
+        val chunk = FrameChunk(index = 0, startFrame = plan.totalFrames / 4, frameCount = 1)
         val roles = ThemeTokensLoader.paletteRoles(
             ThemeTokensLoader().loadBundled("riqueza_mental"),
         )
@@ -150,7 +152,11 @@ class GeneratedChunkRenderTest {
                     val entry = interpreter.previews(program).firstOrNull()
                     entryDesc = entry?.let { "args=${it.arguments} config=${it.config}" } ?: "none"
                     if (entry != null) {
-                        Box(modifier = Modifier.size(270.dp, 480.dp)) {
+                        Box(
+                            modifier = Modifier
+                                .size(270.dp, 480.dp)
+                                .background(if (entry.config.showBackground) Color.White else Color.Transparent),
+                        ) {
                             interpreter.Render(entry.function, entry.arguments)
                         }
                     }
@@ -169,9 +175,20 @@ class GeneratedChunkRenderTest {
             assertTrue(code.diagnostics.isEmpty(), "diagnostics: ${code.diagnostics}")
             assertNotNull(code.program, "program stayed null")
             assertTrue(code.dependencies.isNotEmpty(), "no card sources were loaded")
-            val image = scene.render()
-            val data = assertNotNull(image.encodeToData(EncodedImageFormat.PNG))
-            return Triple(data.bytes, code, entryDesc)
+            // The interpreter may need extra frames after parsing
+            // before content is measured and drawn; capture only
+            // once pixels are actually present (not a black surface).
+            var lastBytes: ByteArray? = null
+            while (System.currentTimeMillis() < deadline) {
+                val image = scene.render()
+                val data = assertNotNull(image.encodeToData(EncodedImageFormat.PNG))
+                lastBytes = data.bytes
+                if (meanBrightness(data.bytes) > 5.0) break
+                Thread.sleep(100)
+            }
+            val bytes = assertNotNull(lastBytes)
+            assertTrue(meanBrightness(bytes) > 5.0, "library capture stayed black")
+            return Triple(bytes, code, entryDesc)
         } finally {
             scene.close()
         }
@@ -240,6 +257,24 @@ class GeneratedChunkRenderTest {
             y += 8
         }
         return if (samples == 0) 0.0 else total / samples
+    }
+
+    private fun meanBrightness(bytes: ByteArray): Double {
+        val image = decode(bytes)
+        var total = 0L
+        var sum = 0L
+        var y = 0
+        while (y < image.height) {
+            var x = 0
+            while (x < image.width) {
+                val pixel = image.getRGB(x, y)
+                sum += ((pixel shr 16) and 0xFF) + ((pixel shr 8) and 0xFF) + (pixel and 0xFF)
+                total++
+                x += 16
+            }
+            y += 16
+        }
+        return if (total == 0L) 0.0 else sum.toDouble() / total / 3.0
     }
 
     private fun describe(bytes: ByteArray): String {
