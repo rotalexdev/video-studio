@@ -7,8 +7,6 @@ import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
 import io.ktor.server.application.ApplicationCall
 import io.ktor.server.application.call
-import io.ktor.server.request.receive
-import io.ktor.server.request.receiveText
 import io.ktor.server.response.header
 import io.ktor.server.response.respond
 import io.ktor.server.response.respondBytes
@@ -52,7 +50,9 @@ fun Route.studioAccountRoutes(
     post("/api/accounts") {
         if (!call.guard()) return@post
         val bundle = try {
-            json.decodeFromString<AccountBundle>(call.receiveText())
+            json.decodeFromString<AccountBundle>(
+                call.receiveTextLimited(MAX_JSON_BODY_BYTES) ?: return@post,
+            )
         } catch (error: Exception) {
             call.respondError(HttpStatusCode.BadRequest, "invalid account bundle: ${error.message}")
             return@post
@@ -80,7 +80,7 @@ fun Route.studioAccountRoutes(
         if (!call.guard()) return@post
         val force = call.request.queryParameters["force"]?.equals("true", ignoreCase = true) == true
         val bytes = try {
-            call.receive<ByteArray>()
+            call.receiveBytesLimited(MAX_IMPORT_BODY_BYTES) ?: return@post
         } catch (error: Exception) {
             call.respondError(HttpStatusCode.BadRequest, "invalid bundle body: ${error.message}")
             return@post
@@ -114,7 +114,9 @@ fun Route.studioAccountRoutes(
         if (!call.guard()) return@put
         val id = call.parameters["id"].orEmpty()
         val bundle = try {
-            json.decodeFromString<AccountBundle>(call.receiveText())
+            json.decodeFromString<AccountBundle>(
+                call.receiveTextLimited(MAX_JSON_BODY_BYTES) ?: return@put,
+            )
         } catch (error: Exception) {
             call.respondError(HttpStatusCode.BadRequest, "invalid account bundle: ${error.message}")
             return@put

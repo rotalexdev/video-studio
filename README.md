@@ -399,7 +399,10 @@ Start the studio server (Ktor API on localhost; projects persist as
 projects API requires the per-session token in the `X-Studio-Token`
 header: pass `--token <secret>` or let `serve` generate one (printed
 once at startup); `--public` binds all interfaces and always
-resolves a token.
+resolves a token. Request bodies are capped (1 MiB JSON, 16 MiB
+audio, 10 MiB account-bundle imports with per-entry/total zip
+decompression limits; over-limit requests answer `413`), and the
+server refuses to bind beyond loopback without a token.
 
 The accounts API manages the workspace account store:
 `GET/POST /api/accounts`, `GET/PUT/DELETE /api/accounts/{id}`,
