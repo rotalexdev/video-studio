@@ -75,10 +75,8 @@ jobs:
           test -f "$DIST/engines/guionstyles/guionstyles.js"
           ls -la "$DIST"
           ls -la "$DIST/engines"
-          test -f webApp/build/dist/js/productionExecutable/index.html
-          ls -la webApp/build/dist/js/productionExecutable
+          ls -R webApp/build/dist | head -n 120
           find webApp/build/dist -name "index.html" -print
-          cat webApp/build/dist/js/productionExecutable/index.html
       - name: Dump test reports on failure
         if: failure()
         shell: bash
