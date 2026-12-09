@@ -145,8 +145,11 @@ fun Route.studioExportRoutes(
     json: Json,
     exporter: PublishKitExporter = PublishKitExporter(workspaceRoot, accounts),
 ) {
-    suspend fun respondError(status: HttpStatusCode, message: String) {
-        call.respondText(
+    suspend fun io.ktor.server.application.ApplicationCall.respondError(
+        status: HttpStatusCode,
+        message: String,
+    ) {
+        respondText(
             json.encodeToString(ApiError(message)),
             ContentType.Application.Json,
             status,
@@ -158,13 +161,13 @@ fun Route.studioExportRoutes(
         val request = try {
             json.decodeFromString<ExportRequest>(call.receiveText())
         } catch (error: Exception) {
-            respondError(HttpStatusCode.BadRequest, "invalid export request: ${error.message}")
+            call.respondError(HttpStatusCode.BadRequest, "invalid export request: ${error.message}")
             return@post
         }
         val (slug, zipBytes) = try {
             exporter.export(request)
         } catch (error: Exception) {
-            respondError(HttpStatusCode.BadRequest, error.message ?: "export failed")
+            call.respondError(HttpStatusCode.BadRequest, error.message ?: "export failed")
             return@post
         }
         call.response.header(
