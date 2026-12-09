@@ -73,7 +73,7 @@ class StudioQueueTest {
         withTimeoutOrNull(15_000) {
             while (true) {
                 val job = jobs.get(id)
-                if (job?.status == status) return@withTimeoutOrNull job
+                if (job != null && job.status == status) return@withTimeoutOrNull job
                 delay(25)
             }
         }
