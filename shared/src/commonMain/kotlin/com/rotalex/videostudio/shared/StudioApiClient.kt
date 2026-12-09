@@ -1,0 +1,109 @@
+package com.rotalex.videostudio.shared
+
+import com.rotalex.videostudio.core.domain.Account
+import com.rotalex.videostudio.core.domain.StudioProject
+import com.rotalex.videostudio.core.domain.StudioProjectDraft
+import io.ktor.client.HttpClient
+import io.ktor.client.request.delete
+import io.ktor.client.request.get
+import io.ktor.client.request.header
+import io.ktor.client.request.post
+import io.ktor.client.request.put
+import io.ktor.client.request.setBody
+import io.ktor.client.statement.HttpResponse
+import io.ktor.client.statement.bodyAsText
+import io.ktor.http.ContentType
+import io.ktor.http.HttpStatusCode
+import io.ktor.http.contentType
+import io.ktor.http.isSuccess
+import kotlinx.serialization.builtins.ListSerializer
+import kotlinx.serialization.encodeToString
+import kotlinx.serialization.json.Json
+
+/** The session token header every protected API route requires. */
+const val STUDIO_TOKEN_HEADER: String = "X-Studio-Token"
+
+/** A non-success studio API response, carrying status and body. */
+class StudioApiException(
+    val status: Int,
+    val body: String,
+) : Exception("studio api $status: $body")
+
+/**
+ * Typed client for the studio Ktor API, shared by every CMP
+ * client. The `HttpClient` engine is platform-provided (CIO on
+ * JVM/desktop, JS/Wasm engines on the web, MockEngine in tests);
+ * the token comes from [tokenProvider] per request.
+ */
+class StudioApiClient(
+    private val baseUrl: String,
+    private val tokenProvider: () -> String? = { null },
+    private val client: HttpClient,
+    private val json: Json = Json {
+        ignoreUnknownKeys = true
+        encodeDefaults = true
+    },
+) {
+    suspend fun health(): Boolean = try {
+        client.get(url("/api/health")) { authenticate() }.status.isSuccess()
+    } catch (_: Exception) {
+        false
+    }
+
+    suspend fun listProjects(): List<StudioProject> {
+        val body = client.get(url("/api/projects")) { authenticate() }.successText()
+        return json.decodeFromString(ListSerializer(StudioProject.serializer()), body)
+    }
+
+    suspend fun getProject(id: String): StudioProject? {
+        val response = client.get(url("/api/projects/$id")) { authenticate() }
+        if (response.status == HttpStatusCode.NotFound) return null
+        return json.decodeFromString(StudioProject.serializer(), response.successText())
+    }
+
+    suspend fun createProject(draft: StudioProjectDraft): StudioProject {
+        val response = client.post(url("/api/projects")) {
+            authenticate()
+            contentType(ContentType.Application.Json)
+            setBody(json.encodeToString(draft))
+        }
+        return json.decodeFromString(StudioProject.serializer(), response.successText())
+    }
+
+    suspend fun saveProject(project: StudioProject): StudioProject {
+        val response = client.put(url("/api/projects/${project.id}")) {
+            authenticate()
+            contentType(ContentType.Application.Json)
+            setBody(json.encodeToString(project))
+        }
+        return json.decodeFromString(StudioProject.serializer(), response.successText())
+    }
+
+    suspend fun deleteProject(id: String): Boolean {
+        val response = client.delete(url("/api/projects/$id")) { authenticate() }
+        return when (response.status) {
+            HttpStatusCode.NoContent -> true
+            HttpStatusCode.NotFound -> false
+            else -> throw StudioApiException(response.status.value, response.bodyAsText())
+        }
+    }
+
+    suspend fun listAccounts(): List<Account> {
+        val body = client.get(url("/api/accounts")) { authenticate() }.successText()
+        return json.decodeFromString(ListSerializer(Account.serializer()), body)
+    }
+
+    private fun url(path: String): String = baseUrl.trimEnd('/') + path
+
+    private fun io.ktor.client.request.HttpRequestBuilder.authenticate() {
+        tokenProvider()?.let { header(STUDIO_TOKEN_HEADER, it) }
+    }
+
+    private suspend fun HttpResponse.successText(): String {
+        val body = bodyAsText()
+        if (!status.isSuccess()) {
+            throw StudioApiException(status.value, body)
+        }
+        return body
+    }
+}
