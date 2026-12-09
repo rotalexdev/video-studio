@@ -168,6 +168,6 @@ class WebAppDeliveryTest {
         val error = assertFailsWith<IllegalStateException> {
             runBlocking { delivery("0.2.0", FakeFetcher(emptyMap())).ensureInstalled(null) }
         }
-        assertTrue(error.message.orEmpty().contains("studio build"), "message: ${error.message}")
+        assertTrue(error.message.orEmpty().contains(":studio:web:build"), "message: ${error.message}")
     }
 }
