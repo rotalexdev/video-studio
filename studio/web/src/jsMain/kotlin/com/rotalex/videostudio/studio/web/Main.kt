@@ -117,9 +117,10 @@ private suspend fun loadEngines(strings: Map<String, String>) {
         }
         enginesLoaded = true
         updateEnginesStatus(strings)
-    } catch (_: Throwable) {
+    } catch (error: Throwable) {
         document.getElementById("engines-status")?.textContent =
-            strings["enginesUnavailable"] ?: FALLBACK_EN.getValue("enginesUnavailable")
+            (strings["enginesUnavailable"] ?: FALLBACK_EN.getValue("enginesUnavailable")) +
+                " " + (error.message ?: error::class.simpleName.orEmpty())
     }
 }
 
