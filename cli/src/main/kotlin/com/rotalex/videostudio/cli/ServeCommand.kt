@@ -7,16 +7,20 @@ import com.github.ajalt.clikt.parameters.options.option
 import com.github.ajalt.clikt.parameters.types.int
 import com.rotalex.videostudio.core.data.Workspace
 import com.rotalex.videostudio.studio.server.StudioServer
+import com.rotalex.videostudio.studio.server.WebAppDelivery
 import com.rotalex.videostudio.studio.server.generateStudioToken
+import kotlinx.coroutines.runBlocking
 
 /**
  * `serve [--port] [--token] [--public]` — starts the studio server
  * (blocking) with a per-session auth token (§14.6): supplied via
  * `--token` or generated and printed once. `--public` binds all
  * interfaces (tunnel support lands in a later Phase 4 unit) and
- * always resolves a token. When a web distribution was built
- * (`studio build`), its assets directory is served at the root and
- * under the assets subtree.
+ * always resolves a token. The webApp is ensured before serving:
+ * a local `studio build` distribution wins, then the per-version
+ * cache, then a verified download from the matching GitHub
+ * Release; without any bundle the API still runs and the root
+ * answers JSON 404.
  */
 open class ServeCommand(name: String = "serve") : CliktCommand(name = name) {
     private val port by option("--port").int().default(StudioServer.DEFAULT_PORT)
@@ -33,7 +37,15 @@ open class ServeCommand(name: String = "serve") : CliktCommand(name = name) {
         if (generated) {
             echo("studio token: $resolvedToken")
         }
-        val assetsDir = StudioBuild.findAssets(workspaceRoot)
+        val localAssets = StudioBuild.findAssets(workspaceRoot)
+        val assetsDir = try {
+            runBlocking {
+                WebAppDelivery.create(AppVersion.VERSION).ensureInstalled(localAssets)
+            }
+        } catch (error: Exception) {
+            echo("studio web unavailable: ${error.message}")
+            null
+        }
         if (assetsDir != null) {
             echo("studio web: $assetsDir")
         }

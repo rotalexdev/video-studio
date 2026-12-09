@@ -24,13 +24,15 @@ S7. **Testability.** The HTTP fetch is behind an injectable interface (like `Stu
 
 | ID | Specs | Route | Status | Evidence |
 |---|---|---|---|---|
-| T1 | S1–S4, S7 | inline | pending | RED: delivery tests against absent fetcher/installer |
-| T2 | S1–S4 | inline | pending | `WebAppDelivery` (resolve → verify → extract → cache), `serve` wiring |
-| T3 | S5 | inline | pending | Release workflow uploads bundle zip + checksums |
-| T4 | S1–S7 | inline | pending | CI green; docs; PR; merge on green |
+| T1 | S1–S4, S7 | inline | completed | RED run `48193612356`: unresolved `WebAppDelivery`/`WebAppFetcher` |
+| T2 | S1–S4 | inline | completed | `WebAppDelivery` + `KtorWebAppFetcher`, `serve` wiring (commits `6422b03`, `d987efc`) |
+| T3 | S5 | inline | completed | Release workflow packages `video-studio-webapp-<version>.zip` + `checksums.txt` (commit `6422b03`) |
+| T4 | S1–S7 | inline | completed | CI green `48194451532` (Ubuntu+Windows+acceptance); README; PR; merge on green |
 
 ## Log
 
 L1 (user): "El modo dev doble puerto no es necesario… `video-studio studio build` no me gusta porque en producción, cuando lanzamos `video-studio studio`, va a descargarse desde los releases disponible (la última) los archivos necesarios de la webApp" — production must download the webApp from releases instead of building locally; drop the double-port dev mode.
 
 L2 (assistant): Recorded in PLAN §18 same day. Deterministic versioned URL preferred over "latest" API lookup for released CLIs (embedded version is exact); latest-release resolution only for SNAPSHOT builds. `studio build` stays as the developer path and takes precedence when a local build exists.
+
+L3 (assistant): GREEN `48194451532` after one compile fix (`Stream.max(...).orElse(null)` instead of the collection-only `maxWithOrNull`). Tests pin: deterministic release URLs, checksum verification and mismatch rejection, zip traversal rejection, missing-index rejection, SNAPSHOT latest-resolution, offline newest-cache fallback, local-build precedence with zero fetches, cache-hit without refetch, and the guidance error. No network in tests (injectable fetcher).

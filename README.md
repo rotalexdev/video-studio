@@ -507,11 +507,23 @@ Releases are cut manually from `main` via the **Release** workflow
 SemVer from Conventional Commits since the last `v*` tag
 (`scripts/next-version.sh`: `feat` minor, `fix`/`perf` patch, breaking
 major — minor while still on `0.x`), builds with that version
-embedded (`-PappVersion=<version>`), and only when dry-run is off
-creates the annotated tag `v<version>` and the GitHub Release with
-generated notes. After a release, bump the `appVersion` default in
+embedded (`-PappVersion=<version>`), packs the webApp distribution
+into `video-studio-webapp-<version>.zip` with `checksums.txt`, and
+only when dry-run is off creates the annotated tag `v<version>` and
+the GitHub Release (with generated notes and both assets attached).
+After a release, bump the `appVersion` default in
 `gradle.properties` to `<next-target>-SNAPSHOT` so local and CI builds
 keep announcing the in-progress version rather than the shipped one.
+
+Launching `serve` never compiles the webApp in production: a local
+`studio build` distribution wins when present, then the per-version
+cache (`~/.cache/video-studio/webapp/<version>/`), then a verified
+download from the matching GitHub Release (the deterministic
+`releases/download/v<version>/` URL for released CLIs; the latest
+release for SNAPSHOT builds). The bundle is sha256-checked against
+the release `checksums.txt` and extracted traversal-safely; offline
+launches fall back to the cache. Without any bundle the API still
+runs and `/` answers a JSON 404.
 
 ## Status
 
