@@ -21,6 +21,34 @@ jobs:
           distribution: temurin
           java-version: '21'
       - uses: gradle/actions/setup-gradle@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install Android SDK 37
+        shell: bash
+        run: |
+          ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-$HOME/Android/Sdk}}"
+          case "$(uname -s)" in MINGW*|MSYS*|CYGWIN*) ROOT_BASH="$(cygpath -u "$ROOT")" ;; *) ROOT_BASH="$ROOT" ;; esac
+          if [ -f "$ROOT_BASH/platforms/android-37/android.jar" ]; then
+            echo "Android SDK 37 already present at $ROOT"
+            exit 0
+          fi
+          echo "Android SDK 37 missing at $ROOT; installing explicitly"
+          case "$(uname -s)" in MINGW*|MSYS*|CYGWIN*) PKG=win ;; *) PKG=linux ;; esac
+          TOOLS="$RUNNER_TEMP/cmdline-tools-pkg"
+          mkdir -p "$TOOLS"
+          curl -fL -o "$RUNNER_TEMP/cmdtools.zip" "https://dl.google.com/android/repository/commandlinetools-${PKG}_latest.zip"
+          unzip -q -o "$RUNNER_TEMP/cmdtools.zip" -d "$TOOLS"
+          SM="$TOOLS/cmdline-tools/bin/sdkmanager"
+          case "$(uname -s)" in MINGW*|MSYS*|CYGWIN*) SM="$SM.bat" ;; esac
+          yes | "$SM" --sdk_root="$ROOT" --licenses >/dev/null 2>&1 || true
+          "$SM" --sdk_root="$ROOT" "platforms;android-37" "build-tools;37.0.0" \
+            || "$SM" --sdk_root="$ROOT" --channel=3 "platforms;android-37" "build-tools;37.0.0" || true
+          if [ -f "$ROOT_BASH/platforms/android-37/android.jar" ]; then
+            echo "Android SDK 37 installed at $ROOT"
+          else
+            echo "::warning::platforms;android-37 not listed by sdkmanager; AGP will auto-download it during the build (proven in the foundation unit)"
+          fi
       - name: Make wrapper executable
         if: runner.os != 'Windows'
         run: chmod +x gradlew

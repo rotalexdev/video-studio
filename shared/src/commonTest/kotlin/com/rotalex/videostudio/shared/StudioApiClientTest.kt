@@ -142,6 +142,16 @@ class StudioApiClientTest {
     }
 
     @Test
+    fun listThemeAccountsParsesTheBundledList() = runBlocking {
+        val client = clientReturning(
+            HttpStatusCode.OK,
+            """{"accounts":["estoico_diario","riqueza_mental"]}""",
+        )
+
+        assertEquals(listOf("estoico_diario", "riqueza_mental"), client.listThemeAccounts())
+    }
+
+    @Test
     fun listAccountsParsesBundledAccounts() = runBlocking {
         val account = Account(
             id = "demo",

@@ -20,6 +20,10 @@ import io.ktor.http.isSuccess
 import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.jsonObject
 
 /** The session token header every protected API route requires. */
 const val STUDIO_TOKEN_HEADER: String = "X-Studio-Token"
@@ -99,6 +103,13 @@ class StudioApiClient(
         val response = client.get(url("/api/theme/$account")) { authenticate() }
         if (response.status == HttpStatusCode.NotFound) return null
         return json.decodeFromString(ThemeTokens.serializer(), response.successText())
+    }
+
+    /** Bundled theme account ids offered by `GET /api/theme`. */
+    suspend fun listThemeAccounts(): List<String> {
+        val body = client.get(url("/api/theme")) { authenticate() }.successText()
+        val accounts = json.parseToJsonElement(body).jsonObject["accounts"] as? JsonArray
+        return accounts?.mapNotNull { (it as? JsonPrimitive)?.contentOrNull }.orEmpty()
     }
 
     private fun url(path: String): String = baseUrl.trimEnd('/') + path

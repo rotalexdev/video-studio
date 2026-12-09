@@ -53,7 +53,7 @@ class GeneratedChunkRenderTest {
         var dir: Path? = Path.of("").toAbsolutePath()
         repeat(6) {
             val current = dir ?: return@repeat
-            if (Files.isDirectory(current.resolve("render/cards/src/main/kotlin"))) return current
+            if (Files.isDirectory(current.resolve("render/cards/src/commonMain/kotlin"))) return current
             dir = current.parent
         }
         error("repo root not found from ${Path.of("").toAbsolutePath()}")
@@ -136,7 +136,7 @@ class GeneratedChunkRenderTest {
     }
 
     private fun renderWithLibrary(source: String): Triple<ByteArray, ComposeCode, String> {
-        val provider = CardSourceProvider(repoRoot().resolve("render/cards/src/main/kotlin"))
+        val provider = CardSourceProvider(repoRoot().resolve("render/cards/src/commonMain/kotlin"))
         var codeRef: ComposeCode? = null
         var entryDesc = "none"
         val scene = ImageComposeScene(width = 1080, height = 1920, density = Density(4f)) {
@@ -218,7 +218,7 @@ class GeneratedChunkRenderTest {
             chunk = chunk,
             density = 4,
             size = "270x480",
-            sourceRoots = listOf(root.resolve("render/cards/src/main/kotlin")),
+            sourceRoots = listOf(root.resolve("render/cards/src/commonMain/kotlin")),
         )
         val binaryPng = Files.list(outDir).use { stream ->
             stream.filter { it.fileName.toString().endsWith(".png") }.sorted().findFirst().orElse(null)
