@@ -361,11 +361,12 @@ class StudioServer(
     private val host: String = DEFAULT_HOST,
     private val authToken: String? = null,
     private val assetsDir: Path? = null,
+    private val jobConcurrency: Int = 1,
 ) {
     fun start() {
         requireTokenForHost(host, authToken)
         val store = ProjectStore(workspaceRoot.resolve("projects"))
-        val jobs = JobService(workspaceRoot, LocalRenderRunner(workspaceRoot))
+        val jobs = JobService(workspaceRoot, LocalRenderRunner(workspaceRoot), concurrency = jobConcurrency)
         val accounts = FileAccountStore(workspaceRoot)
         val audio = StudioAudioServices.defaults(workspaceRoot.resolve("cache").resolve("audio"))
         embeddedServer(CIO, port = port, host = host) {

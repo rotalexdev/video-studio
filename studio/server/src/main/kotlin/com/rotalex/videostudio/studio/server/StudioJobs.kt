@@ -8,6 +8,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
@@ -31,6 +32,12 @@ data class StudioJob(
     val message: String = "",
     val artifacts: List<String> = emptyList(),
     val error: String? = null,
+    val script: String? = null,
+    val narration: String? = null,
+    val draft: Boolean = false,
+    val themeAccount: String? = null,
+    val chunkSize: Int? = null,
+    val density: Int? = null,
 ) {
     val terminal: Boolean
         get() = status == DONE || status == FAILED
@@ -131,6 +138,7 @@ class JobService(
     private val workspaceRoot: Path,
     private val runner: RenderRunner,
     private val pollMillis: Long = 250,
+    private val concurrency: Int = 1,
     private val idFactory: () -> String = {
         "job-" + UUID.randomUUID().toString().replace("-", "").substring(0, 12)
     },
@@ -144,41 +152,119 @@ class JobService(
         ignoreUnknownKeys = true
     }
 
+    private val queue = Channel<StudioJob>(Channel.UNLIMITED)
+
     init {
+        require(concurrency >= 1) { "concurrency must be >= 1: $concurrency" }
         Files.createDirectories(jobsDir)
+        repeat(concurrency) {
+            scope.launch {
+                for (job in queue) {
+                    runJob(job)
+                }
+            }
+        }
+        recoverPersistedJobs()
     }
 
     fun submit(spec: RenderSpec): StudioJob {
         val id = idFactory()
-        val job = StudioJob(id = id, slug = spec.slug, status = StudioJob.QUEUED)
+        val job = StudioJob(
+            id = id,
+            slug = spec.slug,
+            status = StudioJob.QUEUED,
+            script = spec.script.toString(),
+            narration = spec.narration.toString(),
+            draft = spec.draft,
+            themeAccount = spec.themeAccount,
+            chunkSize = spec.chunkSize,
+            density = spec.density,
+        )
         save(job)
-        scope.launch {
-            try {
-                update(id) { it.copy(status = StudioJob.RUNNING, progress = 0.05, message = "starting") }
-                val artifacts = runner.run(spec, jobDir(id).resolve("package")) { progress, message ->
-                    updateIfRunning(id) {
-                        it.copy(progress = progress.coerceIn(0.0, 1.0), message = message)
-                    }
+        queue.trySend(job)
+        return job
+    }
+
+    private fun runJob(job: StudioJob) {
+        val id = job.id
+        val spec = job.toSpec()
+        if (spec == null) {
+            update(id) {
+                it.copy(
+                    status = StudioJob.FAILED,
+                    message = "failed",
+                    error = "missing render spec in persisted job",
+                )
+            }
+            return
+        }
+        try {
+            update(id) { it.copy(status = StudioJob.RUNNING, progress = 0.05, message = "starting") }
+            val artifacts = runner.run(spec, jobDir(id).resolve("package")) { progress, message ->
+                updateIfRunning(id) {
+                    it.copy(progress = progress.coerceIn(0.0, 1.0), message = message)
                 }
-                update(id) {
-                    it.copy(
-                        status = StudioJob.DONE,
-                        progress = 1.0,
-                        message = "done",
-                        artifacts = artifacts,
-                    )
-                }
-            } catch (error: Throwable) {
-                update(id) {
+            }
+            update(id) {
+                it.copy(
+                    status = StudioJob.DONE,
+                    progress = 1.0,
+                    message = "done",
+                    artifacts = artifacts,
+                )
+            }
+        } catch (error: Throwable) {
+            update(id) {
+                it.copy(
+                    status = StudioJob.FAILED,
+                    message = "failed",
+                    error = error.message ?: error::class.simpleName,
+                )
+            }
+        }
+    }
+
+    private fun StudioJob.toSpec(): RenderSpec? {
+        val scriptPath = script ?: return null
+        val narrationPath = narration ?: return null
+        return RenderSpec(
+            slug = slug,
+            script = Path.of(scriptPath),
+            narration = Path.of(narrationPath),
+            draft = draft,
+            themeAccount = themeAccount,
+            chunkSize = chunkSize,
+            density = density,
+        )
+    }
+
+    /**
+     * Restart recovery: persisted queued jobs re-enqueue in
+     * directory order; jobs left `running` by a dead session are
+     * marked failed instead of silently resuming mid-artifact.
+     */
+    private fun recoverPersistedJobs() {
+        if (!Files.isDirectory(jobsDir)) return
+        val ids = Files.list(jobsDir).use { stream ->
+            stream
+                .filter { Files.isDirectory(it) }
+                .map { it.fileName.toString() }
+                .sorted()
+                .toList()
+        }
+        for (id in ids) {
+            val job = runCatching { get(id) }.getOrNull() ?: continue
+            when (job.status) {
+                StudioJob.QUEUED -> queue.trySend(job)
+                StudioJob.RUNNING -> update(job.id) {
                     it.copy(
                         status = StudioJob.FAILED,
                         message = "failed",
-                        error = error.message ?: error::class.simpleName,
+                        error = "interrupted by server restart",
                     )
                 }
             }
         }
-        return job
     }
 
     fun get(id: String): StudioJob? {
