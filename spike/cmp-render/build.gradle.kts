@@ -13,7 +13,7 @@ kotlin {
     sourceSets {
         commonMain {
             dependencies {
-                implementation(rootLibs.fastcompose)
+                implementation(libs.fastcompose)
                 implementation(rootLibs.jetbrains.compose.ui)
                 implementation(rootLibs.jetbrains.compose.foundation)
                 implementation(rootLibs.jetbrains.compose.material3)
@@ -30,7 +30,7 @@ kotlin {
     }
 }
 
-tasks.jvmTest {
+tasks.named<org.gradle.api.tasks.testing.Test>("jvmTest") {
     useJUnitPlatform()
     testLogging {
         events("passed", "skipped", "failed")
