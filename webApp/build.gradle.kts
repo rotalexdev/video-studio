@@ -5,17 +5,16 @@ plugins {
 }
 
 kotlin {
-    // Compile/link proof only in this unit (like wasmJs below):
-    // two production JS executables in one build OOM the CI
-    // runners. Executable packaging follows with the
-    // distribution switch.
     js {
-        browser()
+        browser {
+            binaries.executable()
+        }
     }
-    // Compile/link proof only in this unit (like the spike): the
-    // executable browser packaging follows with the distribution
-    // switch, after the Windows yarn-lock store task is tamed.
-    wasmJs()
+    wasmJs {
+        browser {
+            binaries.executable()
+        }
+    }
 
     sourceSets {
         commonMain {
@@ -46,4 +45,14 @@ kotlin {
 // and link proof only); there are no browser test sources.
 tasks.matching { it.name.contains("BrowserTest") }.configureEach {
     enabled = false
+}
+
+// Serialize the heavy production compiles: two concurrent
+// production JS compilations OOM-ed a CI runner. The wasm
+// compile additionally waits for this project's js compile.
+tasks.matching { it.name.contains("ProductionExecutable") }.configureEach {
+    mustRunAfter(":studio:web:compileProductionExecutableKotlinJs")
+    if (name.contains("Wasm")) {
+        mustRunAfter(":webApp:compileProductionExecutableKotlinJs")
+    }
 }
