@@ -28,12 +28,9 @@ kotlin {
         }
         jsMain {
             dependencies {
-                implementation(libs.ktor.client.js)
-            }
-        }
-        wasmJsMain {
-            dependencies {
-                implementation(libs.ktor.client.js)
+                // CanvasBasedWindow lives in web-core; the Ktor Js
+                // engine ships inside ktor-client-core for js/wasm.
+                implementation(libs.jetbrains.compose.web.core)
             }
         }
     }
