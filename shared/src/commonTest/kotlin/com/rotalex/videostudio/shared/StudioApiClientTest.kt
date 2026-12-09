@@ -10,8 +10,11 @@ import io.ktor.client.request.HttpRequestData
 import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpMethod
 import io.ktor.http.HttpStatusCode
+import io.ktor.http.content.TextContent
 import io.ktor.http.headersOf
 import kotlinx.coroutines.runBlocking
+import kotlinx.serialization.builtins.ListSerializer
+import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -25,14 +28,15 @@ class StudioApiClientTest {
     private val jsonHeaders = headersOf(HttpHeaders.ContentType, "application/json")
 
     private fun clientReturning(
+        status: HttpStatusCode,
+        body: String,
         token: String? = "s3cret",
         captured: MutableList<HttpRequestData>? = null,
-        handler: suspend io.ktor.client.engine.mock.MockRequestHandleScope.(HttpRequestData) -> io.ktor.client.engine.HttpResponseData,
     ): StudioApiClient {
         val engine = MockEngine.create {
             addHandler { request ->
                 captured?.add(request)
-                handler(request)
+                respond(body, status, jsonHeaders)
             }
         }
         return StudioApiClient(
@@ -44,8 +48,8 @@ class StudioApiClientTest {
 
     @Test
     fun healthReflectsStatus() = runBlocking {
-        val ok = clientReturning { respond("{}", HttpStatusCode.OK, jsonHeaders) }
-        val down = clientReturning { respond("{}", HttpStatusCode.NotFound, jsonHeaders) }
+        val ok = clientReturning(HttpStatusCode.OK, "{}")
+        val down = clientReturning(HttpStatusCode.NotFound, "{}")
 
         assertTrue(ok.health())
         assertFalse(down.health())
@@ -55,13 +59,8 @@ class StudioApiClientTest {
     fun listProjectsParsesAndSendsToken() = runBlocking {
         val captured = mutableListOf<HttpRequestData>()
         val client = clientReturning(
-            handler = {
-                respond(
-                    """[{"id":"demo","name":"Demo","account":"riqueza_mental","cues":[]}]""",
-                    HttpStatusCode.OK,
-                    jsonHeaders,
-                )
-            },
+            status = HttpStatusCode.OK,
+            body = """[{"id":"demo","name":"Demo","account":"riqueza_mental","cues":[]}]""",
             captured = captured,
         )
 
@@ -73,52 +72,42 @@ class StudioApiClientTest {
 
     @Test
     fun createProjectPostsTheDraft() = runBlocking {
-        var seenMethod: HttpMethod? = null
-        var seenBody: String? = null
+        val captured = mutableListOf<HttpRequestData>()
         val client = clientReturning(
-            handler = { request ->
-                seenMethod = request.method
-                seenBody = request.body.toString()
-                respond(
-                    """{"id":"demo","name":"Demo","account":"riqueza_mental","cues":[]}""",
-                    HttpStatusCode.Created,
-                    jsonHeaders,
-                )
-            },
+            status = HttpStatusCode.Created,
+            body = """{"id":"demo","name":"Demo","account":"riqueza_mental","cues":[]}""",
+            captured = captured,
         )
 
         val created = client.createProject(StudioProjectDraft(name = "Demo", account = "riqueza_mental"))
 
-        assertEquals(HttpMethod.Post, seenMethod)
-        assertTrue(seenBody.orEmpty().contains("\"account\":\"riqueza_mental\""), "body: $seenBody")
+        val request = captured.single()
+        assertEquals(HttpMethod.Post, request.method)
+        val sentText = (request.body as? TextContent)?.text.orEmpty()
+        assertTrue(sentText.contains("\"account\":\"riqueza_mental\""), "body: $sentText")
         assertEquals("demo", created.id)
     }
 
     @Test
     fun getProjectMaps404ToNullAndSaveUsesPut() = runBlocking {
-        val missing = clientReturning { respond("""{"error":"missing"}""", HttpStatusCode.NotFound, jsonHeaders) }
+        val missing = clientReturning(HttpStatusCode.NotFound, """{"error":"missing"}""")
         assertNull(missing.getProject("nope"))
 
-        var seenMethod: HttpMethod? = null
+        val captured = mutableListOf<HttpRequestData>()
         val saving = clientReturning(
-            handler = { request ->
-                seenMethod = request.method
-                respond(
-                    """{"id":"demo","name":"Demo 2","account":"riqueza_mental","cues":[]}""",
-                    HttpStatusCode.OK,
-                    jsonHeaders,
-                )
-            },
+            status = HttpStatusCode.OK,
+            body = """{"id":"demo","name":"Demo 2","account":"riqueza_mental","cues":[]}""",
+            captured = captured,
         )
         val saved = saving.saveProject(StudioProject(id = "demo", name = "Demo 2", account = "riqueza_mental"))
-        assertEquals(HttpMethod.Put, seenMethod)
+        assertEquals(HttpMethod.Put, captured.single().method)
         assertEquals("Demo 2", saved.name)
     }
 
     @Test
     fun deleteMaps204ToTrueAnd404ToFalse() = runBlocking {
-        val deleted = clientReturning { respond("", HttpStatusCode.NoContent) }
-        val missing = clientReturning { respond("""{"error":"missing"}""", HttpStatusCode.NotFound, jsonHeaders) }
+        val deleted = clientReturning(HttpStatusCode.NoContent, "")
+        val missing = clientReturning(HttpStatusCode.NotFound, """{"error":"missing"}""")
 
         assertTrue(deleted.deleteProject("demo"))
         assertFalse(missing.deleteProject("demo"))
@@ -126,7 +115,7 @@ class StudioApiClientTest {
 
     @Test
     fun nonSuccessResponsesThrowWithStatusAndBody() = runBlocking {
-        val client = clientReturning { respond("""{"error":"boom"}""", HttpStatusCode.InternalServerError, jsonHeaders) }
+        val client = clientReturning(HttpStatusCode.InternalServerError, """{"error":"boom"}""")
 
         val error = assertFailsWith<StudioApiException> { client.listProjects() }
         assertEquals(500, error.status)
@@ -143,10 +132,10 @@ class StudioApiClientTest {
             voiceId = "em_alex",
         )
         val body = Json { encodeDefaults = true }.encodeToString(
-            kotlinx.serialization.builtins.ListSerializer(Account.serializer()),
+            ListSerializer(Account.serializer()),
             listOf(account),
         )
-        val client = clientReturning { respond(body, HttpStatusCode.OK, jsonHeaders) }
+        val client = clientReturning(HttpStatusCode.OK, body)
 
         assertEquals(listOf(account), client.listAccounts())
     }
