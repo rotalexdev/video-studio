@@ -433,6 +433,16 @@ answers a JSON 404 and the API still works. Developers build the
 bundle from source with `./gradlew :studio:web:build` (there is no
 dedicated build command).
 
+Desktop app (Compose Desktop, native card preview):
+
+```bash
+./gradlew :desktopApp:run --args="--url=http://127.0.0.1:8080 --token=<token>"
+```
+
+It consumes the same studio API (projects/cues via `:shared`), with
+backend URL/token from `--url`/`--token` args or the
+`VIDEO_STUDIO_API_URL` / `VIDEO_STUDIO_TOKEN` env vars.
+
 The shell loads the vendored legacy visual engines (`cuelib`,
 `captionkit`, `posterkit`, `m3kit`, `guionstyles`) plus the 35
 cuelib cards from `/assets/engines/manifest.json`, in dependency

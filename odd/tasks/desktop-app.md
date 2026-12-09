@@ -20,12 +20,14 @@ S5. No backend changes and no regressions: `:shared`, domain conversion, spike m
 
 | ID | Specs | Route | Status | Evidence |
 |---|---|---|---|---|
-| T1 | S2–S4 | inline | pending | RED: desktop tests against absent app/scene builder |
-| T2 | S1–S3 | inline | pending | `:desktopApp` module, window entry, native preview wiring |
-| T3 | S1–S5 | inline | pending | CI green Ubuntu+Windows+acceptance; docs; PR; merge on green |
+| T1 | S2–S4 | inline | completed | RED run `48277452921`: unresolved `sceneFromState`/`DesktopStudioApp` |
+| T2 | S1–S3 | inline | completed | `:desktopApp` module, window entry, native preview (commits `c4a18af`, `b821de7`) |
+| T3 | S1–S5 | inline | completed | CI green `48278504893` (Ubuntu+Windows+acceptance, incl. headless render); PR; merge on green |
 
 ## Log
 
 L1 (user): "Sigue" — continuing the CMP client sequence after the shared extraction: desktopApp first, with native `render:cards` preview.
 
 L2 (assistant): External catalog pins Compose Multiplatform 1.11.1 (same resolution fast-compose 0.3.0 produces), so the spike's Skiko 0.144.6 natives pairing carries over unchanged for the headless render test.
+
+L3 (assistant): GREEN `48278504893`. One mapping fix along the way: domain `SceneCue` and render-cards `SceneCue` are distinct types, so `sceneFromState` maps field-by-field (the same conversion `FramesGenerator` encodes as literals). The headless capture polls until pixels are drawn, same lesson as the spike.
