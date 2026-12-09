@@ -41,6 +41,7 @@ kotlin {
 
 dependencies {
     implementation(projects.shared)
+    implementation(projects.core.domain)
     implementation(platform(rootLibs.androidx.compose.bom))
     implementation(rootLibs.androidx.compose.ui)
     implementation(rootLibs.androidx.compose.material3)
