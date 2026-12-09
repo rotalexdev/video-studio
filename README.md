@@ -433,6 +433,12 @@ answers a JSON 404 and the API still works. Developers build the
 bundle from source with `./gradlew :studio:web:build` (there is no
 dedicated build command).
 
+Web app (Compose Multiplatform, js + wasmJs): the `:webApp` module
+builds the CMP browser client on the shared state/API client with
+the native card preview. It is compile/link-proven in CI; the
+served shell remains the Kotlin/JS distribution until the webApp
+reaches parity and the release asset switches.
+
 Android app (Compose): build/install with `./gradlew :androidApp:installDebug`
 (needs Android SDK 37; CI installs it). It talks to the backend like
 the other clients (`--api_url`/`token` intent extras, defaulting to

@@ -20,7 +20,12 @@ kotlin {
         }
     }
 
-    wasmJs()
+    wasmJs {
+        browser()
+    }
+    js {
+        browser()
+    }
 
     sourceSets {
         commonMain {

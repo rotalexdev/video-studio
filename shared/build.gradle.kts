@@ -8,7 +8,12 @@ plugins {
 
 kotlin {
     jvm()
-    wasmJs()
+    wasmJs {
+        browser()
+    }
+    js {
+        browser()
+    }
     android {
         namespace = "com.rotalex.videostudio.shared"
         compileSdk = 37
@@ -59,4 +64,10 @@ kotlin {
 
 tasks.named<org.gradle.api.tasks.testing.Test>("jvmTest") {
     useJUnitPlatform()
+}
+
+// Browser test execution is out of scope here; common tests run
+// on the JVM target and the Android host tests.
+tasks.matching { it.name.contains("BrowserTest") }.configureEach {
+    enabled = false
 }

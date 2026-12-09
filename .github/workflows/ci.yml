@@ -38,7 +38,7 @@ jobs:
           TOOLS="$RUNNER_TEMP/cmdline-tools-pkg"
           mkdir -p "$TOOLS"
           curl -fL -o "$RUNNER_TEMP/cmdtools.zip" "https://dl.google.com/android/repository/commandlinetools-${PKG}_latest.zip"
-          unzip -q -o "$RUNNER_TEMP/cmdtools.zip" -d "$TOOLS"
+          (cd "$TOOLS" && jar xf "$RUNNER_TEMP/cmdtools.zip")
           SM="$TOOLS/cmdline-tools/bin/sdkmanager"
           case "$(uname -s)" in MINGW*|MSYS*|CYGWIN*) SM="$SM.bat" ;; esac
           yes | "$SM" --sdk_root="$ROOT" --licenses >/dev/null 2>&1 || true
