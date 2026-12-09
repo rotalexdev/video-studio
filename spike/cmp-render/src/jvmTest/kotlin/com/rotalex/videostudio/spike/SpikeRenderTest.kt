@@ -16,7 +16,7 @@ import org.junit.jupiter.api.Test
 class SpikeRenderTest {
 
     @Test
-    fun `fast compose library version is the pinned 0.3.0`() {
+    fun `fast compose library version is the pinned spike version`() {
         assertEquals("0.3.0", FastComposeInfo.VERSION)
     }
 
