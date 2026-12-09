@@ -24,11 +24,13 @@ S5. No other changes: existing jobs (build matrix, acceptance) are untouched in 
 
 | ID | Specs | Route | Status | Evidence |
 |---|---|---|---|---|
-| T1 | S1–S4 | inline | pending | Harness + batch 1 specs; CI parity job |
-| T2 | S1–S5 | inline | pending | CI parity green; docs; PR; merge on green |
+| T1 | S1–S4 | inline | completed | Harness + batch 1 (5 checks); dedicated `parity` CI job |
+| T2 | S1–S5 | inline | completed | CI green `48426373131` (parity + build matrix + acceptance); PR; merge on green |
 
 ## Log
 
 L1 (user): "Bueno" — approving the parity front as the next step after the webApp distribution switch.
 
 L2 (assistant): Scope is deliberately the harness plus the surface that already exists (boot/engines/i18n/auth). Editor-surface checks (timeline edits, audio lane, mixdown, recipes, soundtrack, safe zones) port in later batches as those UIs land in the CMP shells; the legacy suite itself needs the legacy single-file studio and myth-tear package fixtures, so batches are re-expressed against the new API/shells rather than transliterated.
+
+L3 (assistant): GREEN `48426373131`. The harness immediately earned its keep — three real shell bugs found and fixed: `main()` never launched engine loading on first boot (only the language-switch path did); `RequestInit(headers = ...)` throws in browsers (dictionary types cannot be constructed — now built as an object literal), which had silently turned wrong-token `401`s into the generic load-failed message; and the engines summary called a nonexistent `CueLib.cards()` (real API: `CueLib.list()`/`registry`). The probe in the boot test now also guards manifest/script loading directly.
