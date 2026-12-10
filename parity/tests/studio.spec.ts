@@ -1,10 +1,9 @@
 import { expect, test, type Page } from '@playwright/test';
 
 // Parity against the CMP webApp (served by the real backend).
-// Batch 1 surface: boot + title. Batch 2: project load, cue
-// selection/seek, text edit + undo/redo, save round-trip and
-// timeline drag. Legacy editor checks (stacking, hide, recipes,
-// soundtrack, safe zones) port as those surfaces land.
+// Canvas exposes an accessibility tree (roles/text) but not
+// data-testid attributes, so assertions go through visible
+// text; clicks dispatch real pointer events at element centers.
 
 const TOKEN = 'parity-token';
 
@@ -50,47 +49,72 @@ async function seedProject(page: Page): Promise<void> {
   expect(res.status()).toBe(200);
 }
 
-function testTag(page: Page, tag: string) {
-  const byText: Record<string, string> = {
-    'app-title': 'Video Studio',
-    undo: 'Undo',
-    redo: 'Redo',
-    save: 'Save',
-    'project-demo': 'Parity Demo',
-    'cue-definicion': 'definicion: EL 92',
-    'cue-porque': 'porque: NO ES CAPACIDAD',
-    'apply-text': 'Apply text',
-  };
-  const text = byText[tag];
-  if (text) return page.getByText(text, { exact: false }).first();
-  return page.locator('body');
+function byText(page: Page, text: string) {
+  return page.getByText(text, { exact: false }).first();
+}
+
+async function openSeededProject(page: Page): Promise<void> {
+  await seedToken(page);
+  await seedProject(page);
+  await page.goto('/');
+  await byText(page, 'Parity Demo').click();
+  await expect(byText(page, 'definicion: EL 92')).toBeAttached({ timeout: 15_000 });
 }
 
 test('boots the webApp shell', async ({ page }) => {
   await page.goto('/');
-  // Canvas roots the ARIA tree shallowly; "attached" is the
-  // honest assertion for composed nodes here.
-  await expect(testTag(page, 'app-title')).toBeAttached();
-  await expect(page.getByText('Playhead frame 0')).toBeAttached();
+  await expect(byText(page, 'Video Studio')).toBeAttached();
+  await expect(byText(page, 'Playhead frame 0')).toBeAttached();
 });
 
-test('seeded project is served by the API the shell uses', async ({ page }) => {
-  await seedToken(page);
-  await seedProject(page);
-  await page.goto('/');
+test('seeded project loads and seeking follows cue selection', async ({ page }) => {
+  await openSeededProject(page);
 
-  // The project button renders from the API list; clicking it in
-  // Canvas currently dies on the Skiko paragraph runtime error
-  // (tracked in odd/tasks/parity-batch2.md), so this batch
-  // asserts the load path at the API level the shell consumes.
-  await expect(testTag(page, 'project-demo')).toBeAttached({ timeout: 15_000 });
-
-  const res = await page.request.get('/api/projects/demo', {
-    headers: { 'X-Studio-Token': TOKEN },
-  });
-  expect(res.status()).toBe(200);
-  const json = (await res.json()) as { name: string; cues: unknown[] };
-  expect(json.name).toBe('Parity Demo');
-  expect(json.cues).toHaveLength(2);
+  await expect(byText(page, 'Playhead frame 0')).toBeAttached();
+  await byText(page, 'porque: NO ES CAPACIDAD').click();
+  await expect(byText(page, 'Playhead frame 60')).toBeAttached({ timeout: 15_000 });
 });
 
+test('cue text edit applies, undoes, redoes and saves', async ({ page }) => {
+  await openSeededProject(page);
+
+  await page.getByRole('textbox').fill('EL 93');
+  await byText(page, 'Apply text').click();
+  await expect(byText(page, 'definicion: EL 93')).toBeAttached({ timeout: 15_000 });
+
+  await byText(page, 'Undo').click();
+  await expect(byText(page, 'definicion: EL 92')).toBeAttached({ timeout: 15_000 });
+
+  await byText(page, 'Redo').click();
+  await expect(byText(page, 'definicion: EL 93')).toBeAttached({ timeout: 15_000 });
+
+  await byText(page, 'Save').click();
+  await expect.poll(async () => {
+    const res = await page.request.get('/api/projects/demo', {
+      headers: { 'X-Studio-Token': TOKEN },
+    });
+    const json = (await res.json()) as { cues: { beatId: string; onText: string }[] };
+    return json.cues.find((c) => c.beatId === 'definicion')?.onText ?? '';
+  }).toBe('EL 93');
+});
+
+test('dragging a cue bar on the timeline moves it', async ({ page }) => {
+  await openSeededProject(page);
+
+  // The timeline strip is the wide surface at the bottom; find
+  // it through the playhead label's ancestors and drag inside
+  // the "porque" bar (frames 60..119 of 0..119 => right half).
+  const timeline = page.getByText('Playhead frame').locator('..').locator('..');
+  const box = await timeline.boundingBox();
+  expect(box).not.toBeNull();
+  await page.mouse.move(box!.x + box!.width * 0.55, box!.y + box!.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(box!.x + box!.width * 0.65, box!.y + box!.height / 2, { steps: 8 });
+  await page.mouse.up();
+
+  await byText(page, 'porque: NO ES CAPACIDAD').click();
+  await expect.poll(async () => {
+    const label = await page.getByText(/Playhead frame \d+/).innerText();
+    return Number(label.replace(/\D/g, ''));
+  }).toBeGreaterThan(60);
+});

@@ -16,3 +16,21 @@ plugins {
 tasks.matching { it.name == "kotlinWasmStoreYarnLock" }.configureEach {
     enabled = false
 }
+
+// Skiko 0.148.2 is the first release exporting
+// Paragraph__1nGetUnresolvedCodepointsCount for JS/Wasm, which
+// the Compose 1.11.1 Kotlin API already calls; 0.144.6 (bundled
+// by Compose 1.11.1) crashes composed text at runtime on web.
+allprojects {
+    configurations.configureEach {
+        if (name.startsWith("detachedConfiguration") || name.contains("runtimeClasspath") || name.contains("compileClasspath")) {
+            resolutionStrategy {
+                force(
+                    "org.jetbrains.skiko:skiko:0.148.2",
+                    "org.jetbrains.skiko:skiko-js:0.148.2",
+                    "org.jetbrains.skiko:skiko-wasm-js:0.148.2",
+                )
+            }
+        }
+    }
+}
