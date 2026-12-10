@@ -2,6 +2,7 @@ package com.rotalex.videostudio.webapp
 
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.ExperimentalComposeUiApi
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.window.ComposeViewport
 import com.rotalex.videostudio.shared.StudioApiClient
 import io.ktor.client.HttpClient
@@ -15,7 +16,7 @@ fun main() {
         tokenProvider = { null },
         client = HttpClient(Js),
     )
-    ComposeViewport(document.body!!) {
+    ComposeViewport(document.body!!, density = Density(1f)) {
         MaterialTheme {
             WebStudioApp(apiClient = client)
         }
