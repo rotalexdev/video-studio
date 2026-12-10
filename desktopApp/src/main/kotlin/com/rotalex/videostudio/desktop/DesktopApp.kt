@@ -208,6 +208,44 @@ fun DesktopStudioApp(
                             },
                             enabled = selectedCue != null && draft != selectedCue.onText,
                         ) { Text("Apply text") }
+                        Spacer(modifier = Modifier.height(8.dp))
+                        Row {
+                            OutlinedButton(
+                                onClick = {
+                                    state.selectedBeatId?.let { beatId -> state = state.stackCard(beatId, "host/follow-cta") }
+                                },
+                                enabled = selectedCue != null,
+                            ) { Text("Stack card") }
+                            OutlinedButton(
+                                onClick = {
+                                    state.selectedBeatId?.let { beatId -> state = state.unstackCard(beatId, "host/follow-cta") }
+                                },
+                                enabled = selectedCue != null && selectedCue.stack.isNotEmpty(),
+                            ) { Text("Clear stack") }
+                        }
+                        Spacer(modifier = Modifier.height(8.dp))
+                        Row {
+                            OutlinedButton(
+                                onClick = {
+                                    state.selectedBeatId?.let { beatId ->
+                                        state = if (selectedCue?.onScreen == null) state.showCue(beatId) else state.hideCue(beatId)
+                                    }
+                                },
+                                enabled = selectedCue != null,
+                            ) { Text(if (selectedCue?.onScreen == null) "Show cue" else "Hide cue") }
+                            OutlinedButton(
+                                onClick = {
+                                    state.selectedBeatId?.let { beatId -> state = state.duplicateCue(beatId) }
+                                },
+                                enabled = selectedCue != null,
+                            ) { Text("Duplicate") }
+                            OutlinedButton(
+                                onClick = {
+                                    state.selectedBeatId?.let { beatId -> state = state.deleteCue(beatId) }
+                                },
+                                enabled = selectedCue != null,
+                            ) { Text("Delete") }
+                        }
                         Spacer(modifier = Modifier.height(16.dp))
                         Text(
                             "Playhead frame ${state.playheadFrame}",
