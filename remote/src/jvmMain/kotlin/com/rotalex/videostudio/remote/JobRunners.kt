@@ -288,7 +288,7 @@ class LocalJobRunner(
         val tracked = TrackedJob(spec)
         synchronized(jobs) { jobs[spec.id] = tracked }
         val job = scope.launch {
-            tracked.emit(JobEvent.Running)
+            synchronized(jobs) { tracked.events += JobEvent.Running }
             val dir = (workspaceRoot ?: Path.of("").toAbsolutePath()).resolve("jobs/${spec.id}")
             runCatching { Files.createDirectories(dir) }
             val code = runCatching { commandRunner(spec.command, dir) }.getOrDefault(-1)
