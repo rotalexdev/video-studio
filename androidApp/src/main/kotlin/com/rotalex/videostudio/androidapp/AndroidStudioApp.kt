@@ -26,6 +26,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.rotalex.videostudio.core.domain.StudioProject
+import com.rotalex.videostudio.shared.AutosaveController
 import com.rotalex.videostudio.shared.StudioState
 import com.rotalex.videostudio.shared.StudioPreview
 import com.rotalex.videostudio.shared.StudioTimeline
