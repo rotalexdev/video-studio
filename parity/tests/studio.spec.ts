@@ -53,11 +53,21 @@ function byText(page: Page, text: string) {
   return page.getByText(text, { exact: false }).first();
 }
 
+async function clickText(page: Page, text: string): Promise<void> {
+  const target = byText(page, text);
+  const box = await target.boundingBox();
+  if (box) {
+    await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+  } else {
+    await target.click();
+  }
+}
+
 async function openSeededProject(page: Page): Promise<void> {
   await seedToken(page);
   await seedProject(page);
   await page.goto('/');
-  await byText(page, 'Parity Demo').click();
+  await clickText(page, 'Parity Demo');
   await expect(byText(page, 'definicion: EL 92')).toBeAttached({ timeout: 15_000 });
 }
 
@@ -71,7 +81,7 @@ test('seeded project loads and seeking follows cue selection', async ({ page }) 
   await openSeededProject(page);
 
   await expect(byText(page, 'Playhead frame 0')).toBeAttached();
-  await byText(page, 'porque: NO ES CAPACIDAD').click();
+  await clickText(page, 'porque: NO ES CAPACIDAD');
   await expect(byText(page, 'Playhead frame 60')).toBeAttached({ timeout: 15_000 });
 });
 
@@ -79,16 +89,16 @@ test('cue text edit applies, undoes, redoes and saves', async ({ page }) => {
   await openSeededProject(page);
 
   await page.getByRole('textbox').fill('EL 93');
-  await byText(page, 'Apply text').click();
+  await clickText(page, 'Apply text');
   await expect(byText(page, 'definicion: EL 93')).toBeAttached({ timeout: 15_000 });
 
-  await byText(page, 'Undo').click();
+  await clickText(page, 'Undo');
   await expect(byText(page, 'definicion: EL 92')).toBeAttached({ timeout: 15_000 });
 
-  await byText(page, 'Redo').click();
+  await clickText(page, 'Redo');
   await expect(byText(page, 'definicion: EL 93')).toBeAttached({ timeout: 15_000 });
 
-  await byText(page, 'Save').click();
+  await clickText(page, 'Save');
   await expect.poll(async () => {
     const res = await page.request.get('/api/projects/demo', {
       headers: { 'X-Studio-Token': TOKEN },
@@ -112,7 +122,7 @@ test('dragging a cue bar on the timeline moves it', async ({ page }) => {
   await page.mouse.move(box!.x + box!.width * 0.65, box!.y + box!.height / 2, { steps: 8 });
   await page.mouse.up();
 
-  await byText(page, 'porque: NO ES CAPACIDAD').click();
+  await clickText(page, 'porque: NO ES CAPACIDAD');
   await expect.poll(async () => {
     const label = await page.getByText(/Playhead frame \d+/).innerText();
     return Number(label.replace(/\D/g, ''));
