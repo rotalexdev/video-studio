@@ -21,6 +21,8 @@ data class StudioState(
     val jobId: String? = null,
     val undoStack: List<StudioProject> = emptyList(),
     val redoStack: List<StudioProject> = emptyList(),
+    val revision: Int = 0,
+    val savedRevision: Int = 0,
 ) {
     fun load(project: StudioProject): StudioState = copy(
         project = project,
@@ -31,6 +33,8 @@ data class StudioState(
         jobId = null,
         undoStack = emptyList(),
         redoStack = emptyList(),
+        revision = 0,
+        savedRevision = 0,
     )
 
     fun selectCue(beatId: String): StudioState {
@@ -60,6 +64,7 @@ data class StudioState(
             dirty = true,
             undoStack = undoStack + current,
             redoStack = emptyList(),
+            revision = revision + 1,
         )
     }
 
@@ -136,6 +141,7 @@ data class StudioState(
             dirty = true,
             undoStack = undoStack.dropLast(1),
             redoStack = redoStack + current,
+            revision = revision + 1,
         )
     }
 
@@ -147,10 +153,19 @@ data class StudioState(
             dirty = true,
             undoStack = undoStack + current,
             redoStack = redoStack.dropLast(1),
+            revision = revision + 1,
         )
     }
 
-    fun markSaved(): StudioState = copy(dirty = false)
+    /**
+     * Marks the state saved up to [savedRevisionValue]: only a
+     * completion for the current revision clears the dirty flag;
+     * a stale completion leaves newer edits dirty.
+     */
+    fun markSaved(savedRevisionValue: Int = revision): StudioState = copy(
+        dirty = savedRevisionValue < revision,
+        savedRevision = maxOf(this.savedRevision, savedRevisionValue),
+    )
 
     fun withJob(jobId: String?): StudioState = copy(jobId = jobId)
 

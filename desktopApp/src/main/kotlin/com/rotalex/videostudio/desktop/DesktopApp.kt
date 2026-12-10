@@ -25,6 +25,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -39,6 +40,7 @@ import com.rotalex.videostudio.core.engine.render.ThemeTokensLoader
 import com.rotalex.videostudio.shared.StudioPreview
 import com.rotalex.videostudio.shared.StudioTimeline
 import com.rotalex.videostudio.shared.themeAccountFor
+import com.rotalex.videostudio.shared.AutosaveController
 import com.rotalex.videostudio.shared.StudioApiClient
 import com.rotalex.videostudio.shared.StudioState
 import com.rotalex.videostudio.shared.createStudioApiClient
@@ -64,6 +66,16 @@ fun DesktopStudioApp(
     var projects by remember { mutableStateOf<List<StudioProject>>(emptyList()) }
     var errorText by remember { mutableStateOf<String?>(null) }
     val scope = rememberCoroutineScope()
+    val autosave = remember(client) {
+        AutosaveController(
+            save = { proj -> client.saveProject(proj) },
+            scope = scope,
+            onError = { errorText = it.message },
+        )
+    }
+    LaunchedEffect(state) {
+        autosave.submit(state)
+    }
 
     LaunchedEffect(client, loadOnStart) {
         if (loadOnStart) {
@@ -111,9 +123,7 @@ fun DesktopStudioApp(
                             val project = state.project
                             if (project != null) {
                                 scope.launch {
-                                    runCatching { client.saveProject(project) }
-                                        .onSuccess { state = state.markSaved() }
-                                        .onFailure { errorText = it.message }
+                                    state = autosave.flushNow(state)
                                 }
                             }
                         },

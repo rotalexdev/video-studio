@@ -27,6 +27,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.rotalex.videostudio.core.domain.StudioProject
+import com.rotalex.videostudio.shared.AutosaveController
 import com.rotalex.videostudio.shared.StudioApiClient
 import com.rotalex.videostudio.shared.StudioPreview
 import com.rotalex.videostudio.shared.StudioTimeline
@@ -52,6 +53,16 @@ fun WebStudioApp(apiClient: StudioApiClient) {
     var themeRoles by remember { mutableStateOf<Map<String, String>>(emptyMap()) }
     var errorText by remember { mutableStateOf<String?>(null) }
     val scope = rememberCoroutineScope()
+    val autosave = remember(apiClient) {
+        AutosaveController(
+            save = { proj -> apiClient.saveProject(proj) },
+            scope = scope,
+            onError = { errorText = it.message },
+        )
+    }
+    LaunchedEffect(state) {
+        autosave.submit(state)
+    }
 
     LaunchedEffect(apiClient) {
         runCatching { apiClient.listProjects() }
@@ -109,10 +120,8 @@ fun WebStudioApp(apiClient: StudioApiClient) {
                     val project = state.project
                     if (project != null) {
                         scope.launch {
-                            runCatching { apiClient.saveProject(project) }
-                                .onSuccess { state = state.markSaved() }
-                                .onFailure { errorText = it.message }
-                        }
+                                    state = autosave.flushNow(state)
+                                }
                     }
                 },
                 enabled = state.project != null && state.dirty,
