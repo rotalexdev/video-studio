@@ -116,12 +116,10 @@ class ColabJobRunner(
 
     private suspend fun execute(spec: JobSpec, config: ColabConfig, tracked: TrackedJob) {
         tracked.emit(JobEvent.Uploading())
-        val newCommand = listOfNotNull(
-            "new", "-s", config.session,
-            config.gpu?.let { listOf("--gpu", it) },
-            config.tpu?.let { listOf("--tpu", it) },
-            if (config.highMem) listOf("--high-mem") else null,
-        ).flatten()
+        val newCommand = mutableListOf("new", "-s", config.session)
+        config.gpu?.let { newCommand += listOf("--gpu", it) }
+        config.tpu?.let { newCommand += listOf("--tpu", it) }
+        if (config.highMem) newCommand += "--high-mem"
         if (withRetries { cli.run(newCommand) } != 0) {
             finish(tracked, JobEvent.Failed("colab new failed for session ${config.session}"))
             return
