@@ -1,5 +1,6 @@
 package com.rotalex.videostudio.shared
 
+import com.rotalex.videostudio.core.domain.Recipe
 import com.rotalex.videostudio.core.domain.StudioProject
 
 const val MIN_ZOOM: Float = 0.25f
@@ -23,6 +24,7 @@ data class StudioState(
     val redoStack: List<StudioProject> = emptyList(),
     val revision: Int = 0,
     val savedRevision: Int = 0,
+    val themeAccount: String? = null,
 ) {
     fun load(project: StudioProject): StudioState = copy(
         project = project,
@@ -35,6 +37,7 @@ data class StudioState(
         redoStack = emptyList(),
         revision = 0,
         savedRevision = 0,
+        themeAccount = project.account,
     )
 
     fun selectCue(beatId: String): StudioState {
@@ -168,6 +171,30 @@ data class StudioState(
     )
 
     fun withJob(jobId: String?): StudioState = copy(jobId = jobId)
+
+    /**
+     * Applies a whole account recipe as ONE undoable edit:
+     * retimed/stacked frames plus the recipe's theme account.
+     */
+    fun applyRecipe(recipe: Recipe): StudioState {
+        val edited = editProject { current ->
+            current.copy(cues = applyRecipeFrames(current.cues, recipe))
+        }
+        return edited.copy(themeAccount = recipe.name)
+    }
+
+    /** Switches only the preview theme account (undoable). */
+    fun setThemeAccount(account: String): StudioState {
+        val current = project ?: return this
+        if (account == themeAccount) return this
+        return copy(
+            themeAccount = account,
+            dirty = true,
+            revision = revision + 1,
+            undoStack = undoStack + current,
+            redoStack = emptyList(),
+        )
+    }
 
     private companion object {
         const val ZOOM_STEP: Float = 1.25f

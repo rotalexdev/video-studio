@@ -35,6 +35,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.dp
+import com.rotalex.videostudio.core.domain.Account
 import com.rotalex.videostudio.core.domain.StudioProject
 import com.rotalex.videostudio.core.engine.render.ThemeTokensLoader
 import com.rotalex.videostudio.shared.StudioPreview
@@ -42,6 +43,7 @@ import com.rotalex.videostudio.shared.StudioTimeline
 import com.rotalex.videostudio.shared.themeAccountFor
 import com.rotalex.videostudio.shared.AutosaveController
 import com.rotalex.videostudio.shared.StudioApiClient
+import com.rotalex.videostudio.shared.recipeForAccount
 import com.rotalex.videostudio.shared.StudioState
 import com.rotalex.videostudio.shared.createStudioApiClient
 import kotlinx.coroutines.launch
@@ -64,6 +66,7 @@ fun DesktopStudioApp(
         apiClient ?: createStudioApiClient(baseUrl = baseUrl, tokenProvider = { token })
     }
     var projects by remember { mutableStateOf<List<StudioProject>>(emptyList()) }
+    var accounts by remember { mutableStateOf<List<Account>>(emptyList()) }
     var errorText by remember { mutableStateOf<String?>(null) }
     val scope = rememberCoroutineScope()
     val autosave = remember(client) {
@@ -75,6 +78,10 @@ fun DesktopStudioApp(
     }
     LaunchedEffect(state) {
         autosave.submit(state)
+    }
+    LaunchedEffect(client) {
+        runCatching { client.listAccounts() }
+            .onSuccess { accounts = it }
     }
 
     LaunchedEffect(client, loadOnStart) {
@@ -89,7 +96,7 @@ fun DesktopStudioApp(
     var draft by remember(state.selectedBeatId, state.project) {
         mutableStateOf(selectedCue?.onText.orEmpty())
     }
-    val themeAccount = themeAccountFor(state.project?.account, ThemeTokensLoader.bundledAccounts())
+    val themeAccount = themeAccountFor(state.themeAccount ?: state.project?.account, ThemeTokensLoader.bundledAccounts())
     val themeRoles = remember(themeAccount) {
         ThemeTokensLoader.paletteRoles(ThemeTokensLoader().loadBundled(themeAccount))
     }
@@ -193,6 +200,15 @@ fun DesktopStudioApp(
 
                     Spacer(modifier = Modifier.width(16.dp))
 
+                        Text("Recipes", style = MaterialTheme.typography.titleMedium)
+                        accounts.forEach { account ->
+                            val recipe = account.recipe
+                            OutlinedButton(
+                                onClick = { state = state.applyRecipe(recipe) },
+                                enabled = state.project != null
+                            ) { Text(recipe.name) }
+                        }
+                        Text("Theme: " + (state.themeAccount ?: "default"), style = MaterialTheme.typography.bodySmall)
                     StudioPreview(
                         state = state,
                         themeAccount = themeAccount,
