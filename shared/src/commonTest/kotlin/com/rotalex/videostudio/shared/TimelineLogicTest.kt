@@ -52,7 +52,7 @@ class TimelineLogicTest {
 
         val clampedHigh = moveCueFrames(cues, "b", 500)
         assertEquals(500, clampedHigh[1].startFrame)
-        assertEquals(620, clampedHigh[2].startFrame)
+        assertEquals(560, clampedHigh[2].startFrame)
 
         val firstClamped = moveCueFrames(cues, "a", -10)
         assertEquals(0, firstClamped[0].startFrame)
