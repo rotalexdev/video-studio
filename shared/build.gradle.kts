@@ -71,3 +71,8 @@ tasks.named<org.gradle.api.tasks.testing.Test>("jvmTest") {
 tasks.matching { it.name.contains("BrowserTest") }.configureEach {
     enabled = false
 }
+
+// Browser test compilations OOM the CI runners and are never
+// executed (common tests run on JVM + Android host tests).
+tasks.matching { it.name.contains("TestDevelopmentExecutableKotlin") && (it.name.endsWith("Js") || it.name.endsWith("WasmJs")) }
+    .configureEach { enabled = false }

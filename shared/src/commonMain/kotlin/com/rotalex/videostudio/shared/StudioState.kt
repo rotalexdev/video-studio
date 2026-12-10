@@ -71,6 +71,17 @@ data class StudioState(
         )
     }
 
+    /** Moves one cue so it starts at [newStart] (clamped by neighbors). */
+    fun moveCue(beatId: String, newStart: Int): StudioState = editProject { current ->
+        current.copy(cues = moveCueFrames(current.cues, beatId, newStart))
+    }
+
+    /** Resizes one cue from either edge (clamped, duration ≥ 1). */
+    fun resizeCue(beatId: String, newStart: Int? = null, newEnd: Int? = null): StudioState =
+        editProject { current ->
+            current.copy(cues = resizeCueFrames(current.cues, beatId, newStart, newEnd))
+        }
+
     fun undo(): StudioState {
         val current = project ?: return this
         val previous = undoStack.lastOrNull() ?: return this

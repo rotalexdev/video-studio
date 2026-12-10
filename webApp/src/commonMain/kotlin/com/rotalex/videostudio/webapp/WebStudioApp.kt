@@ -14,7 +14,6 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -29,6 +28,7 @@ import androidx.compose.ui.unit.dp
 import com.rotalex.videostudio.core.domain.StudioProject
 import com.rotalex.videostudio.shared.StudioApiClient
 import com.rotalex.videostudio.shared.StudioPreview
+import com.rotalex.videostudio.shared.StudioTimeline
 import com.rotalex.videostudio.shared.StudioState
 import com.rotalex.videostudio.shared.paletteRolesFromTokens
 import com.rotalex.videostudio.shared.themeAccountFor
@@ -147,11 +147,6 @@ fun WebStudioApp(apiClient: StudioApiClient) {
                     "Playhead frame ${state.playheadFrame}",
                     style = MaterialTheme.typography.titleMedium,
                 )
-                Slider(
-                    value = state.playheadFrame.toFloat(),
-                    onValueChange = { state = state.setPlayhead(it.toInt()) },
-                    valueRange = 0f..maxOf(maxFrame, 1).toFloat(),
-                )
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     OutlinedButton(onClick = { state = state.zoomOut() }) { Text("Zoom −") }
                     Text(" ${(state.zoom * 100).toInt()}% ")
@@ -186,5 +181,7 @@ fun WebStudioApp(apiClient: StudioApiClient) {
                 ) { Text("Apply text") }
             }
         }
+        Spacer(modifier = Modifier.height(16.dp))
+        StudioTimeline(state = state, onStateChange = { state = it })
     }
 }

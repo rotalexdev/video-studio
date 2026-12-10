@@ -21,7 +21,6 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -38,6 +37,7 @@ import androidx.compose.ui.unit.dp
 import com.rotalex.videostudio.core.domain.StudioProject
 import com.rotalex.videostudio.core.engine.render.ThemeTokensLoader
 import com.rotalex.videostudio.shared.StudioPreview
+import com.rotalex.videostudio.shared.StudioTimeline
 import com.rotalex.videostudio.shared.themeAccountFor
 import com.rotalex.videostudio.shared.StudioApiClient
 import com.rotalex.videostudio.shared.StudioState
@@ -213,17 +213,14 @@ fun DesktopStudioApp(
                             "Playhead frame ${state.playheadFrame}",
                             style = MaterialTheme.typography.titleMedium,
                         )
-                        Slider(
-                            value = state.playheadFrame.toFloat(),
-                            onValueChange = { state = state.setPlayhead(it.toInt()) },
-                            valueRange = 0f..maxOf(maxFrame, 1).toFloat(),
-                        )
                         Text(
                             "Preview renders natively from the shared Compose cards.",
                             style = MaterialTheme.typography.bodySmall,
                         )
                     }
                 }
+                Spacer(modifier = Modifier.height(12.dp))
+                StudioTimeline(state = state, onStateChange = { state = it })
             }
         }
     }
