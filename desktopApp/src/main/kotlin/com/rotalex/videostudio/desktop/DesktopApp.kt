@@ -31,6 +31,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
@@ -283,6 +284,18 @@ fun DesktopStudioApp(
                         )
                     }
                 }
+                Spacer(modifier = Modifier.height(16.dp))
+                Text("Soundtrack", style = MaterialTheme.typography.titleMedium)
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    OutlinedButton(
+                        onClick = { state = state.toggleBand(!state.bandEnabled) },
+                    ) { Text(if (state.bandEnabled) "Band on" else "Band off") }
+                    Text(" style=" + state.bandStyle)
+                }
+                Text(
+                    "gain " + state.bandGainDb + " dB · duck " + state.bandDuckDb + " dB · sfx " + state.bandSfxDb + " dB",
+                    style = MaterialTheme.typography.bodySmall,
+                )
                 Spacer(modifier = Modifier.height(12.dp))
                 StudioTimeline(state = state, onStateChange = { state = it })
             }

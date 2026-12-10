@@ -1,10 +1,26 @@
 package com.rotalex.videostudio.shared
 
+import com.rotalex.videostudio.core.domain.Band
 import com.rotalex.videostudio.core.domain.Recipe
 import com.rotalex.videostudio.core.domain.StudioProject
 
 const val MIN_ZOOM: Float = 0.25f
 const val MAX_ZOOM: Float = 4f
+
+/**
+ * One undoable step: the full editable slice of the state
+ * (project + theme + band), restored wholesale by undo/redo.
+ */
+data class StateSnapshot(
+    val project: StudioProject,
+    val themeAccount: String?,
+    val bandEnabled: Boolean,
+    val bandStyle: String,
+    val bandGainDb: Double,
+    val bandDuckDb: Double,
+    val bandSfxDb: Double,
+    val bandSfx: List<String>,
+)
 
 /**
  * Editor state every studio client shares (PLAN §14.2): the
@@ -20,11 +36,17 @@ data class StudioState(
     val zoom: Float = 1f,
     val dirty: Boolean = false,
     val jobId: String? = null,
-    val undoStack: List<StudioProject> = emptyList(),
-    val redoStack: List<StudioProject> = emptyList(),
+    val undoStack: List<StateSnapshot> = emptyList(),
+    val redoStack: List<StateSnapshot> = emptyList(),
     val revision: Int = 0,
     val savedRevision: Int = 0,
     val themeAccount: String? = null,
+    val bandEnabled: Boolean = false,
+    val bandStyle: String = "percusion",
+    val bandGainDb: Double = -18.0,
+    val bandDuckDb: Double = -4.0,
+    val bandSfxDb: Double = -12.0,
+    val bandSfx: List<String> = listOf("hook", "cta"),
 ) {
     fun load(project: StudioProject): StudioState = copy(
         project = project,
@@ -38,6 +60,12 @@ data class StudioState(
         revision = 0,
         savedRevision = 0,
         themeAccount = project.account,
+        bandEnabled = false,
+        bandStyle = "percusion",
+        bandGainDb = -18.0,
+        bandDuckDb = -4.0,
+        bandSfxDb = -12.0,
+        bandSfx = listOf("hook", "cta"),
     )
 
     fun selectCue(beatId: String): StudioState {
@@ -52,11 +80,26 @@ data class StudioState(
 
     fun zoomOut(): StudioState = copy(zoom = (zoom / ZOOM_STEP).coerceAtLeast(MIN_ZOOM))
 
+    private fun snapshot(): StateSnapshot? = project?.let {
+        StateSnapshot(it, themeAccount, bandEnabled, bandStyle, bandGainDb, bandDuckDb, bandSfxDb, bandSfx)
+    }
+
+    private fun withSnapshot(snapshot: StateSnapshot): StudioState = copy(
+        project = snapshot.project,
+        themeAccount = snapshot.themeAccount,
+        bandEnabled = snapshot.bandEnabled,
+        bandStyle = snapshot.bandStyle,
+        bandGainDb = snapshot.bandGainDb,
+        bandDuckDb = snapshot.bandDuckDb,
+        bandSfxDb = snapshot.bandSfxDb,
+        bandSfx = snapshot.bandSfx,
+    )
+
     /**
-     * Applies an edit as one undoable step: the previous project
-     * goes onto the undo stack, the redo stack clears, and the
-     * state is dirty. A transform returning the same project (or a
-     * state without a project) is a no-op.
+     * Applies an edit as one undoable step: the previous
+     * snapshot goes onto the undo stack, the redo stack clears,
+     * and the state is dirty. A transform returning the same
+     * project (or a state without a project) is a no-op.
      */
     fun editProject(transform: (StudioProject) -> StudioProject): StudioState {
         val current = project ?: return this
@@ -65,7 +108,7 @@ data class StudioState(
         return copy(
             project = edited,
             dirty = true,
-            undoStack = undoStack + current,
+            undoStack = undoStack + snapshot()!!,
             redoStack = emptyList(),
             revision = revision + 1,
         )
@@ -137,10 +180,9 @@ data class StudioState(
     }
 
     fun undo(): StudioState {
-        val current = project ?: return this
+        val current = snapshot() ?: return this
         val previous = undoStack.lastOrNull() ?: return this
-        return copy(
-            project = previous,
+        return withSnapshot(previous).copy(
             dirty = true,
             undoStack = undoStack.dropLast(1),
             redoStack = redoStack + current,
@@ -149,12 +191,11 @@ data class StudioState(
     }
 
     fun redo(): StudioState {
-        val current = project ?: return this
+        val current = snapshot() ?: return this
         val next = redoStack.lastOrNull() ?: return this
-        return copy(
-            project = next,
+        return withSnapshot(next).copy(
             dirty = true,
-            undoStack = undoStack + current,
+            undoStack = undoStack + snapshot()!!,
             redoStack = redoStack.dropLast(1),
             revision = revision + 1,
         )
@@ -169,6 +210,40 @@ data class StudioState(
         dirty = savedRevisionValue < revision,
         savedRevision = maxOf(this.savedRevision, savedRevisionValue),
     )
+
+    /** Enables or disables the soundtrack band (one undoable edit). */
+    fun toggleBand(enabled: Boolean): StudioState {
+        val current = project ?: return this
+        if (enabled == bandEnabled) return this
+        return copy(
+            bandEnabled = enabled,
+            dirty = true,
+            revision = revision + 1,
+            undoStack = undoStack + snapshot()!!,
+            redoStack = emptyList(),
+        )
+    }
+
+    /** Replaces the whole band config (one undoable edit). */
+    fun setBand(band: Band): StudioState {
+        val current = project ?: return this
+        if (band.style == bandStyle && band.gainDb == bandGainDb &&
+            band.duckDb == bandDuckDb && band.sfxDb == bandSfxDb && band.sfx == bandSfx
+        ) {
+            return this
+        }
+        return copy(
+            bandStyle = band.style,
+            bandGainDb = band.gainDb,
+            bandDuckDb = band.duckDb,
+            bandSfxDb = band.sfxDb,
+            bandSfx = band.sfx,
+            dirty = true,
+            revision = revision + 1,
+            undoStack = undoStack + snapshot()!!,
+            redoStack = emptyList(),
+        )
+    }
 
     fun withJob(jobId: String?): StudioState = copy(jobId = jobId)
 
@@ -191,7 +266,7 @@ data class StudioState(
             themeAccount = account,
             dirty = true,
             revision = revision + 1,
-            undoStack = undoStack + current,
+            undoStack = undoStack + snapshot()!!,
             redoStack = emptyList(),
         )
     }

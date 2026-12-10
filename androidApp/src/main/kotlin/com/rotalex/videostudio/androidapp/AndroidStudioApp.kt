@@ -152,6 +152,18 @@ fun AndroidStudioApp(
 
         Spacer(modifier = Modifier.height(12.dp))
         Text("Playhead frame ${state.playheadFrame}", style = MaterialTheme.typography.titleMedium)
+        Spacer(modifier = Modifier.height(16.dp))
+        Text("Soundtrack", style = MaterialTheme.typography.titleMedium)
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            OutlinedButton(
+                onClick = { state = state.toggleBand(!state.bandEnabled) },
+            ) { Text(if (state.bandEnabled) "Band on" else "Band off") }
+            Text(" style=" + state.bandStyle)
+        }
+        Text(
+            "gain " + state.bandGainDb + " dB · duck " + state.bandDuckDb + " dB · sfx " + state.bandSfxDb + " dB",
+            style = MaterialTheme.typography.bodySmall,
+        )
         StudioTimeline(state = state, onStateChange = { state = it })
         Row(verticalAlignment = Alignment.CenterVertically) {
             OutlinedButton(onClick = { state = state.zoomOut() }) { Text("Zoom −") }
