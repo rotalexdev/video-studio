@@ -13,7 +13,7 @@ plugins {
 // The Wasm yarn-lock store task intermittently fails validation
 // on Windows (its input yarn.lock is produced by a racing npm
 // install); it only caches the lock between runs, so disable it.
-tasks.matching { it.name == "kotlinWasmStoreYarnLock" }.configureEach {
+tasks.matching { it.name == "kotlinWasmStoreYarnLock" || it.name == "kotlinStoreYarnLock" }.configureEach {
     enabled = false
 }
 

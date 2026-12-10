@@ -12,7 +12,7 @@ jobs:
           - os: ubuntu-latest
             command: ./gradlew build
           - os: windows-latest
-            command: .\gradlew.bat build
+            command: .\gradlew.bat build --max-workers=2
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
