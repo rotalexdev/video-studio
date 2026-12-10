@@ -153,14 +153,14 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Build CLI distribution and web shell
+      - name: Build CLI distribution and webApp
         run: |
           chmod +x gradlew
-          ./gradlew :cli:installDist :studio:web:build
-          ls cli/build/install/cli/bin
+          ./gradlew :cli:installDist :webApp:jsBrowserDistribution
+          ls webApp/build/dist/js/productionExecutable
       - name: Start studio server
         run: |
-          nohup cli/build/install/cli/bin/cli serve --port 18080 --token parity-token > "$RUNNER_TEMP/studio-server.log" 2>&1 &
+          nohup cli/build/install/cli/bin/cli serve --port 18080 --token parity-token --web-assets webApp/build/dist/js/productionExecutable > "$RUNNER_TEMP/studio-server.log" 2>&1 &
           for i in $(seq 1 60); do
             curl -fs http://127.0.0.1:18080/api/health && break
             sleep 2

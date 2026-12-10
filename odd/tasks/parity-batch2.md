@@ -1,0 +1,28 @@
+# Studio parity batch 2: webApp served in CI + timeline/editor checks (Phase 4)
+
+Objective: point the parity job at the CMP webApp distribution and add the first editor-surface checks (project load, cue select/seek, text edit + undo/redo, save round-trip, timeline drag move), following the legacy qa_studio.py edits section.
+Branch: `feat/parity-batch2`.
+Test runner: Playwright (Chromium) only in the dedicated `parity` CI job; nothing is installed locally.
+
+## Specs
+
+S1. The parity job builds `:webApp:jsBrowserDistribution` and starts the server with its assets dir (`StudioBuild.findAssets` precedence is bypassed by pointing the server at the webApp dist through the existing `assetsDir` mechanism used in tests; the job passes the dist path explicitly).
+
+S2. Batch 1 checks are re-expressed against the webApp surface: title testTag, Spanish/English headings via `getByText` (webApp strings are hardcoded English in this unit — the locale checks assert the English shell loads; the es-AR context still renders the English shell until i18n lands in shared, recorded in the Log), token-required state via an API probe + the empty projects panel.
+
+S3. Batch 2 checks: seed a demo project through the API (token header), load it in the webApp, assert cue buttons and playhead label; select a cue (playhead jumps to its start); edit cue text + apply (dirty indicator, undo restores, redo reapplies); bounding-box drag on the timeline moves the cue (playhead label/frames reflect the seek after clicking) — asserted via the playhead label and cue button text, not pixels.
+
+S4. The old shell-specific checks (batch 1 selectors `#engines-status`, `#projects-status`, token input) are removed from this suite; engine loading stays covered by the distribution guard and the studio:web build. The legacy shell remains the parity baseline only until the webApp reaches the full legacy surface.
+
+S5. No regressions: regular build matrix, acceptance and the parity job are green.
+
+## Tasks
+
+| ID | Specs | Route | Status | Evidence |
+|---|---|---|---|---|
+| T1 | S1–S4 | inline | pending | webApp testTags (done in branch base), job serves webApp dist, batch 2 specs |
+| T2 | S1–S5 | inline | pending | CI parity green incl. timeline checks; docs; PR; merge on green |
+
+## Log
+
+L1 (assistant): The webApp has no token input UI and no i18n yet (strings are hardcoded English in WebStudioApp); batch 2 therefore seeds state through the API and asserts editor behavior. Token-required and locale checks that depended on the old shell move to API-level probes until the webApp gains those surfaces.

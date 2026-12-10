@@ -15,6 +15,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
+import androidx.compose.ui.platform.testTag
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -84,6 +85,7 @@ fun WebStudioApp(apiClient: StudioApiClient) {
             Text(
                 text = state.project?.name ?: "Video Studio",
                 style = MaterialTheme.typography.headlineSmall,
+                modifier = Modifier.testTag("app-title"),
             )
             Spacer(modifier = Modifier.width(12.dp))
             if (state.dirty) {
@@ -92,11 +94,15 @@ fun WebStudioApp(apiClient: StudioApiClient) {
             }
             OutlinedButton(
                 onClick = { state = state.undo() },
+                modifier = Modifier.testTag("undo"),
+            )
                 enabled = state.undoStack.isNotEmpty(),
             ) { Text("Undo") }
             Spacer(modifier = Modifier.width(8.dp))
             OutlinedButton(
                 onClick = { state = state.redo() },
+                modifier = Modifier.testTag("redo"),
+            )
                 enabled = state.redoStack.isNotEmpty(),
             ) { Text("Redo") }
             Spacer(modifier = Modifier.width(8.dp))
@@ -112,6 +118,7 @@ fun WebStudioApp(apiClient: StudioApiClient) {
                     }
                 },
                 enabled = state.project != null && state.dirty,
+                modifier = Modifier.testTag("save"),
             ) { Text("Save") }
         }
         errorText?.let { message ->
@@ -129,7 +136,7 @@ fun WebStudioApp(apiClient: StudioApiClient) {
                             .onFailure { errorText = it.message }
                     }
                 },
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().testTag("project-${project.id}"),
             ) { Text(project.name) }
             Spacer(modifier = Modifier.height(6.dp))
         }
@@ -146,6 +153,7 @@ fun WebStudioApp(apiClient: StudioApiClient) {
                 Text(
                     "Playhead frame ${state.playheadFrame}",
                     style = MaterialTheme.typography.titleMedium,
+                    modifier = Modifier.testTag("playhead-label"),
                 )
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     OutlinedButton(onClick = { state = state.zoomOut() }) { Text("Zoom −") }
@@ -159,7 +167,7 @@ fun WebStudioApp(apiClient: StudioApiClient) {
                         onClick = {
                             state = state.selectCue(cue.beatId).setPlayhead(cue.startFrame)
                         },
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = Modifier.fillMaxWidth().testTag("cue-${cue.beatId}"),
                     ) { Text("${cue.beatId}: ${cue.onText}") }
                     Spacer(modifier = Modifier.height(6.dp))
                 }
@@ -168,7 +176,7 @@ fun WebStudioApp(apiClient: StudioApiClient) {
                     value = draft,
                     onValueChange = { draft = it },
                     label = { Text(state.selectedBeatId ?: "no cue selected") },
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier.fillMaxWidth().testTag("cue-text"),
                 )
                 Spacer(modifier = Modifier.height(8.dp))
                 Button(
@@ -178,10 +186,15 @@ fun WebStudioApp(apiClient: StudioApiClient) {
                         }
                     },
                     enabled = selectedCue != null && draft != selectedCue.onText,
+                    modifier = Modifier.testTag("apply-text"),
                 ) { Text("Apply text") }
             }
         }
         Spacer(modifier = Modifier.height(16.dp))
-        StudioTimeline(state = state, onStateChange = { state = it })
+        StudioTimeline(
+            state = state,
+            onStateChange = { state = it },
+            modifier = Modifier.testTag("timeline"),
+        )
     }
 }

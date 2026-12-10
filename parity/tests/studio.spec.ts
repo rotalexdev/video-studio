@@ -1,125 +1,130 @@
 import { expect, test, type Page } from '@playwright/test';
-function traceNetwork(page: Page): string[] {
-  const lines: string[] = [];
-  page.on('console', (msg) => lines.push(`console:${msg.type()}:${msg.text()}`));
-  page.on('pageerror', (err) => lines.push(`pageerror:${err.message}`));
-  page.on('requestfailed', (req) =>
-    lines.push(`reqfail:${req.url()} ${req.failure()?.errorText ?? ''}`),
-  );
-  page.on('response', (res) => {
-    if (res.url().includes('/assets/engines/') || res.url().includes('/api/projects')) {
-      lines.push(`resp:${res.status()} ${res.url()}`);
-    }
-  });
-  return lines;
+
+// Parity against the CMP webApp (served by the real backend).
+// Batch 1 surface: boot + title. Batch 2: project load, cue
+// selection/seek, text edit + undo/redo, save round-trip and
+// timeline drag. Legacy editor checks (stacking, hide, recipes,
+// soundtrack, safe zones) port as those surfaces land.
+
+const TOKEN = 'parity-token';
+
+const demoProject = {
+  id: 'demo',
+  name: 'Parity Demo',
+  account: 'riqueza_mental',
+  cues: [
+    {
+      beatId: 'definicion',
+      onScreen: 'narrative/definition-card',
+      onText: 'EL 92',
+      stack: [],
+      startFrame: 0,
+      endFrame: 59,
+    },
+    {
+      beatId: 'porque',
+      onScreen: 'text/keyword-pop',
+      onText: 'NO ES CAPACIDAD',
+      stack: [],
+      startFrame: 60,
+      endFrame: 119,
+    },
+  ],
+};
+
+async function seedProject(page: Page): Promise<void> {
+  const saved = await page.evaluate(async (project) => {
+    const res = await fetch(`/api/projects/${project.id}`, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Studio-Token': 'parity-token',
+      },
+      body: JSON.stringify(project),
+    });
+    return res.status;
+  }, demoProject);
+  expect(saved).toBe(200);
 }
 
+function testTag(page: Page, tag: string) {
+  return page.locator(`[data-testid="${tag}"]`);
+}
 
-// Batch 1: boot + engines, i18n detection/persistence, token flow.
-// Later batches port the legacy editor checks (timeline edits,
-// audio lane, recipes, soundtrack, safe zones) as those surfaces
-// land in the CMP shells.
-
-test('boots and reports the vendored engines', async ({ page }) => {
-  const trace = traceNetwork(page);
+test('boots the webApp shell', async ({ page }) => {
   await page.goto('/');
-  const probe = await page.evaluate(async () => {
-    const out: string[] = [];
-    const resp = await fetch('/assets/engines/manifest.json');
-    out.push(`manifest:${resp.status}`);
-    const manifest = await resp.json();
-    for (const url of manifest.scripts as string[]) {
-      const ok = await new Promise<boolean>((resolve) => {
-        const s = document.createElement('script');
-        s.src = url;
-        const timer = setTimeout(() => resolve(false), 3000);
-        s.onload = () => {
-          clearTimeout(timer);
-          resolve(true);
-        };
-        s.onerror = () => {
-          clearTimeout(timer);
-          resolve(false);
-        };
-        document.head.appendChild(s);
-      });
-      out.push(`${ok ? 'ok' : 'FAIL'} ${url}`);
-      if (!ok) break;
-    }
-    const w = window as unknown as Record<string, unknown>;
-    out.push(`CueLib=${typeof w.CueLib} M3Kit=${typeof w.M3Kit}`);
-    try {
-      const cards = (w.CueLib as { list?: () => unknown[] })?.list?.();
-      out.push(`cards=${Array.isArray(cards) ? cards.length : typeof cards}`);
-    } catch (err) {
-      out.push(`cards-error=${String(err)}`);
-    }
-    return out.join('\n');
-  });
-  expect(probe, probe).not.toContain('FAIL');
-  await expect(page.locator('#app-title')).toHaveText('Video Studio');
-  await expect(page.locator('#engines-status')).toContainText('CueLib 35 cards', {
-    timeout: 30_000,
-  });
-  await expect(page.locator('#engines-status')).toContainText('M3Kit');
-  await expect(page.locator('#engines-status')).toContainText('CaptionKit');
-  await expect(page.locator('#engines-status')).toContainText('PosterKit');
-  await expect(page.locator('#engines-status')).toContainText('GuionStyles');
+  await expect(testTag(page, 'app-title')).toBeVisible();
+  await expect(testTag(page, 'timeline')).toBeVisible();
 });
 
-test('spanish locale renders the spanish shell', async ({ browser }) => {
-  const context = await browser.newContext({ locale: 'es-AR' });
-  const page = await context.newPage();
+test('loads a seeded project and seeks by selecting a cue', async ({ page }) => {
+  await seedProject(page);
   await page.goto('/');
-  await expect(page.getByRole('heading', { name: 'Proyectos' })).toBeVisible();
-  await expect(page.getByText('Token de acceso')).toBeVisible();
-  await context.close();
+
+  await expect(testTag(page, 'project-demo')).toBeVisible();
+  await testTag(page, 'project-demo').click();
+
+  await expect(testTag(page, 'cue-definicion')).toBeVisible();
+  await expect(testTag(page, 'cue-porque')).toBeVisible();
+  await expect(testTag(page, 'playhead-label')).toContainText('Playhead frame 0');
+
+  await testTag(page, 'cue-porque').click();
+  await expect(testTag(page, 'playhead-label')).toContainText('Playhead frame 60');
 });
 
-test('english locale renders english and persisted override wins', async ({ browser }) => {
-  const context = await browser.newContext({ locale: 'en-US' });
-  const page = await context.newPage();
+test('cue text edit applies, undoes, redoes and saves', async ({ page }) => {
+  await seedProject(page);
   await page.goto('/');
-  await expect(page.getByRole('heading', { name: 'Projects' })).toBeVisible();
+  await testTag(page, 'project-demo').click();
+  await expect(testTag(page, 'cue-definicion')).toBeVisible();
 
-  await page.click('#lang-es');
-  await expect(page.getByRole('heading', { name: 'Proyectos' })).toBeVisible();
+  await testTag(page, 'cue-text').fill('EL 93');
+  await expect(testTag(page, 'apply-text')).toBeEnabled();
+  await testTag(page, 'apply-text').click();
+  await expect(testTag(page, 'cue-definicion')).toContainText('EL 93');
 
-  await page.reload();
-  await expect(page.getByRole('heading', { name: 'Proyectos' })).toBeVisible();
-  await expect(page.getByText('Token de acceso')).toBeVisible();
-  await context.close();
-});
+  await expect(testTag(page, 'undo')).toBeEnabled();
+  await testTag(page, 'undo').click();
+  await expect(testTag(page, 'cue-definicion')).toContainText('EL 92');
 
-test('without a token the shell asks for one', async ({ page }) => {
-  await page.goto('/');
-  await expect(page.locator('#projects-status')).toContainText(
-    'Enter your studio token to load projects.',
-  );
-});
+  await expect(testTag(page, 'redo')).toBeEnabled();
+  await testTag(page, 'redo').click();
+  await expect(testTag(page, 'cue-definicion')).toContainText('EL 93');
 
-test('a wrong token is rejected and the right token loads projects', async ({ page }) => {
-  const trace = traceNetwork(page);
-  await page.goto('/');
+  await expect(testTag(page, 'save')).toBeEnabled();
+  await testTag(page, 'save').click();
+  await expect(testTag(page, 'save')).toBeDisabled();
 
-  const apiProbe = await page.evaluate(async () => {
-    const res = await fetch('/api/projects', {
-      headers: { 'X-Studio-Token': 'wrong-token' },
+  const stored = await page.evaluate(async () => {
+    const res = await fetch('/api/projects/demo', {
+      headers: { 'X-Studio-Token': 'parity-token' },
     });
-    return `${res.status} ${(await res.text()).slice(0, 120)}`;
+    const json = (await res.json()) as { cues: { beatId: string; onText: string }[] };
+    return json.cues.find((c) => c.beatId === 'definicion')?.onText ?? '';
   });
-  expect(apiProbe, apiProbe).toContain('401');
+  expect(stored).toBe('EL 93');
+});
 
-  await page.fill('#token', 'wrong-token');
-  await page.click('#token-save');
-  await expect(
-    page.locator('#projects-status'),
-    `network trace:\n${trace.join('\n')}`,
-  ).toContainText('Token rejected. Check the token and try again.');
+test('dragging a cue bar on the timeline moves it', async ({ page }) => {
+  await seedProject(page);
+  await page.goto('/');
+  await testTag(page, 'project-demo').click();
+  await expect(testTag(page, 'cue-porque')).toBeVisible();
 
-  await page.fill('#token', 'parity-token');
-  await page.click('#token-save');
-  await expect(page.locator('#projects-status')).toContainText(
-    'No projects yet. Create your first project to get started.',
-  );
+  const timeline = testTag(page, 'timeline');
+  const box = await timeline.boundingBox();
+  expect(box).not.toBeNull();
+  // porque spans frames 60..119 of 0..119 -> middle starts at 50% width.
+  // Drag its left region rightwards by ~10% of the width (~12 frames).
+  await page.mouse.move(box!.x + box!.width * 0.55, box!.y + box!.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(box!.x + box!.width * 0.65, box!.y + box!.height / 2, { steps: 8 });
+  await page.mouse.up();
+
+  // After the drag the playhead did not seek (drag end), but the
+  // cue moved: selecting it now seeks to its new start (> 60).
+  await testTag(page, 'cue-porque').click();
+  const label = await testTag(page, 'playhead-label').innerText();
+  const frame = Number(label.replace(/\D/g, ''));
+  expect(frame).toBeGreaterThan(60);
 });

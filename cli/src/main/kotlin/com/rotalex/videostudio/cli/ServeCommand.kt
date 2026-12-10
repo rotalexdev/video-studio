@@ -6,6 +6,7 @@ import com.github.ajalt.clikt.parameters.options.default
 import com.github.ajalt.clikt.parameters.options.flag
 import com.github.ajalt.clikt.parameters.options.option
 import com.github.ajalt.clikt.parameters.types.int
+import com.github.ajalt.clikt.parameters.types.path
 import com.rotalex.videostudio.core.data.Workspace
 import com.rotalex.videostudio.studio.server.CloudflareTunnel
 import com.rotalex.videostudio.studio.server.ProcessTunnelLauncher
@@ -15,7 +16,7 @@ import com.rotalex.videostudio.studio.server.generateStudioToken
 import kotlinx.coroutines.runBlocking
 
 /**
- * `serve [--port] [--token] [--public] [--concurrency] [--tunnel quick|named] [--tunnel-name <name>]` — starts the studio server
+ * `serve [--port] [--token] [--public] [--concurrency] [--tunnel quick|named] [--tunnel-name <name>] [--web-assets <dir>]` — starts the studio server
  * (blocking) with a per-session auth token (§14.6): supplied via
  * `--token` or generated and printed once. `--public` binds all
  * interfaces; with `--tunnel` the server stays on loopback
@@ -32,6 +33,7 @@ open class ServeCommand(name: String = "serve") : CliktCommand(name = name) {
     private val concurrency by option("--concurrency").int().default(1)
     private val tunnel by option("--tunnel")
     private val tunnelName by option("--tunnel-name")
+    private val webAssets by option("--web-assets").path()
 
     override fun run() {
         if (concurrency < 1) {
@@ -61,7 +63,7 @@ open class ServeCommand(name: String = "serve") : CliktCommand(name = name) {
         if (generated) {
             echo("studio token: $resolvedToken")
         }
-        val localAssets = StudioAssets.findAssets(workspaceRoot)
+        val localAssets = webAssets ?: StudioAssets.findAssets(workspaceRoot)
         val assetsDir = try {
             runBlocking {
                 WebAppDelivery.create(AppVersion.VERSION).ensureInstalled(localAssets)
