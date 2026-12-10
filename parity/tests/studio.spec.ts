@@ -1,9 +1,13 @@
 import { expect, test, type Page } from '@playwright/test';
 
 // Parity against the CMP webApp (served by the real backend).
-// Canvas exposes an accessibility tree (roles/text) but not
-// data-testid attributes, so assertions go through visible
-// text; clicks dispatch real pointer events at element centers.
+// Compose Canvas exposes an accessibility tree (roles/text)
+// but semantics nodes report a 0x0 bounding box in this
+// Compose version, and Playwright's element clicks land on
+// those phantom boxes. Interactions therefore use absolute
+// canvas coordinates derived from the fixed test viewport
+// (1280x720) and the known layout offsets of WebStudioApp;
+// assertions use attached text + the API as source of truth.
 
 const TOKEN = 'parity-token';
 
@@ -49,60 +53,64 @@ async function seedProject(page: Page): Promise<void> {
   expect(res.status()).toBe(200);
 }
 
-function byText(page: Page, text: string) {
-  return page.getByText(text, { exact: false }).first();
+function boxCenter(box: { x: number; y: number; width: number; height: number }) {
+  return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
 }
 
-async function clickText(page: Page, text: string): Promise<void> {
-  const target = byText(page, text);
-  const box = await target.boundingBox();
-  if (box) {
-    await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
-  } else {
-    await target.click();
-  }
-}
-
+// The canvas fills the viewport; layout offsets measured from
+// the accessibility snapshot order in WebStudioApp:
+// padding 16, title row, Projects heading, first project button.
 async function openSeededProject(page: Page): Promise<void> {
   await seedToken(page);
   await seedProject(page);
   await page.goto('/');
-  const demoBox = await byText(page, 'Parity Demo').boundingBox();
-  const bodyBox = await page.locator('body').boundingBox();
-  const canvases = await page.locator('canvas').count();
-  console.log(`PROBE demoBox=${JSON.stringify(demoBox)} bodyBox=${JSON.stringify(bodyBox)} canvases=${canvases}`);
-  await clickText(page, 'Parity Demo');
-  await expect(byText(page, 'definicion: EL 92')).toBeAttached({ timeout: 15_000 });
+  await expect(page.getByText('Parity Demo').first()).toBeAttached({ timeout: 15_000 });
+  // Project button: full-width row under the Projects heading.
+  await page.mouse.click(640, 132);
+  await expect(page.getByText('definicion: EL 92').first()).toBeAttached({
+    timeout: 15_000,
+  });
 }
 
 test('boots the webApp shell', async ({ page }) => {
   await page.goto('/');
-  await expect(byText(page, 'Video Studio')).toBeAttached();
-  await expect(byText(page, 'Playhead frame 0')).toBeAttached();
+  await expect(page.getByText('Video Studio').first()).toBeAttached();
+  await expect(page.getByText('Playhead frame 0')).toBeAttached();
 });
 
 test('seeded project loads and seeking follows cue selection', async ({ page }) => {
   await openSeededProject(page);
 
-  await expect(byText(page, 'Playhead frame 0')).toBeAttached();
-  await clickText(page, 'porque: NO ES CAPACIDAD');
-  await expect(byText(page, 'Playhead frame 60')).toBeAttached({ timeout: 15_000 });
+  // Cue buttons live in the right column (preview 270dp + spacer
+  // from x=302), second row under the Cues heading.
+  await page.mouse.click(500, 300);
+  await expect(page.getByText('Playhead frame 60')).toBeAttached({ timeout: 15_000 });
 });
 
 test('cue text edit applies, undoes, redoes and saves', async ({ page }) => {
   await openSeededProject(page);
 
-  await page.getByRole('textbox').fill('EL 93');
-  await clickText(page, 'Apply text');
-  await expect(byText(page, 'definicion: EL 93')).toBeAttached({ timeout: 15_000 });
+  // Text field sits below the cue buttons in the right column.
+  await page.mouse.click(500, 420);
+  await page.keyboard.type('EL 93');
+  await page.mouse.click(340, 470);
+  await expect(page.getByText('definicion: EL 93').first()).toBeAttached({
+    timeout: 15_000,
+  });
 
-  await clickText(page, 'Undo');
-  await expect(byText(page, 'definicion: EL 92')).toBeAttached({ timeout: 15_000 });
+  // Undo/Redo buttons are in the title row.
+  await page.mouse.click(430, 44);
+  await expect(page.getByText('definicion: EL 92').first()).toBeAttached({
+    timeout: 15_000,
+  });
 
-  await clickText(page, 'Redo');
-  await expect(byText(page, 'definicion: EL 93')).toBeAttached({ timeout: 15_000 });
+  await page.mouse.click(500, 44);
+  await expect(page.getByText('definicion: EL 93').first()).toBeAttached({
+    timeout: 15_000,
+  });
 
-  await clickText(page, 'Save');
+  // Save button (title row, after Redo) persists through the API.
+  await page.mouse.click(555, 44);
   await expect.poll(async () => {
     const res = await page.request.get('/api/projects/demo', {
       headers: { 'X-Studio-Token': TOKEN },
@@ -115,18 +123,15 @@ test('cue text edit applies, undoes, redoes and saves', async ({ page }) => {
 test('dragging a cue bar on the timeline moves it', async ({ page }) => {
   await openSeededProject(page);
 
-  // The timeline strip is the wide surface at the bottom; find
-  // it through the playhead label's ancestors and drag inside
-  // the "porque" bar (frames 60..119 of 0..119 => right half).
-  const timeline = page.getByText('Playhead frame').locator('..').locator('..');
-  const box = await timeline.boundingBox();
-  expect(box).not.toBeNull();
-  await page.mouse.move(box!.x + box!.width * 0.55, box!.y + box!.height / 2);
+  // Timeline strip: bottom full-width band. Drag inside the
+  // "porque" half (frames 60..119 of 0..119) rightwards.
+  await page.mouse.move(760, 690);
   await page.mouse.down();
-  await page.mouse.move(box!.x + box!.width * 0.65, box!.y + box!.height / 2, { steps: 8 });
+  await page.mouse.move(900, 690, { steps: 8 });
   await page.mouse.up();
 
-  await clickText(page, 'porque: NO ES CAPACIDAD');
+  // Selecting the cue afterwards seeks to its (moved) start.
+  await page.mouse.click(500, 300);
   await expect.poll(async () => {
     const label = await page.getByText(/Playhead frame \d+/).innerText();
     return Number(label.replace(/\D/g, ''));
