@@ -39,23 +39,16 @@ async function seedToken(page: Page): Promise<void> {
 }
 
 async function seedProject(page: Page): Promise<void> {
-  const saved = await page.evaluate(async (project) => {
-    const res = await fetch(`/api/projects/${project.id}`, {
-      method: 'PUT',
-      headers: {
-        'Content-Type': 'application/json',
-        'X-Studio-Token': 'parity-token',
-      },
-      body: JSON.stringify(project),
-    });
-    return res.status;
-  }, demoProject);
-  expect(saved).toBe(200);
+  const res = await page.request.put(`/api/projects/${demoProject.id}`, {
+    headers: {
+      'Content-Type': 'application/json',
+      'X-Studio-Token': TOKEN,
+    },
+    data: demoProject,
+  });
+  expect(res.status()).toBe(200);
 }
 
-// Compose Canvas exposes an accessibility tree but not
-// data-testid attributes, so assertions go through visible
-// roles/text instead of the test tags used by native shells.
 function testTag(page: Page, tag: string) {
   const byText: Record<string, string> = {
     'app-title': 'Video Studio',
@@ -120,13 +113,14 @@ test('cue text edit applies, undoes, redoes and saves', async ({ page }) => {
   await testTag(page, 'save').click();
   await expect(testTag(page, 'save')).toBeAttached(); // enabled state is not exposed on Canvas
 
-  const stored = await page.evaluate(async () => {
-    const res = await fetch('/api/projects/demo', {
-      headers: { 'X-Studio-Token': 'parity-token' },
-    });
-    const json = (await res.json()) as { cues: { beatId: string; onText: string }[] };
-    return json.cues.find((c) => c.beatId === 'definicion')?.onText ?? '';
+  const storedResponse = await page.request.get('/api/projects/demo', {
+    headers: { 'X-Studio-Token': TOKEN },
   });
+  const storedJson = (await storedResponse.json()) as {
+    cues: { beatId: string; onText: string }[];
+  };
+  const stored =
+    storedJson.cues.find((c) => c.beatId === 'definicion')?.onText ?? '';
   expect(stored).toBe('EL 93');
 });
 
