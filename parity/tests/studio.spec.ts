@@ -67,6 +67,10 @@ async function openSeededProject(page: Page): Promise<void> {
   await seedToken(page);
   await seedProject(page);
   await page.goto('/');
+  const demoBox = await byText(page, 'Parity Demo').boundingBox();
+  const bodyBox = await page.locator('body').boundingBox();
+  const canvases = await page.locator('canvas').count();
+  console.log(`PROBE demoBox=${JSON.stringify(demoBox)} bodyBox=${JSON.stringify(bodyBox)} canvases=${canvases}`);
   await clickText(page, 'Parity Demo');
   await expect(byText(page, 'definicion: EL 92')).toBeAttached({ timeout: 15_000 });
 }
