@@ -20,10 +20,12 @@ S5. No regressions: band state/toggle, existing loops determinism tests (updated
 
 | ID | Specs | Route | Status | Evidence |
 |---|---|---|---|---|
-| T1 | S1–S4 | inline | pending | RED: synth/mixdown/targets tests |
-| T2 | S1–S4 | inline | pending | Legacy-faithful synths + mixer in `:shared` |
-| T3 | S5 | inline | pending | CI green Ubuntu+Windows+parity+acceptance; docs; PR; merge on green |
+| T1 | S1–S4 | inline | completed | RED run `48610168564`: absent synths/mixer |
+| T2 | S1–S4 | inline | completed | Legacy-faithful synths + mixer (commit `32dcf92`) |
+| T3 | S5 | inline | completed | CI green `48611439336` (Ubuntu+Windows+parity+acceptance); PR; merge on green |
 
 ## Log
 
 L1 (assistant): Legacy T7 (§444 p3_core.js): seeded PRNG loop per style (percusion aggressive, pad calm, piano arpeggiated), synthesized SFX (impact/shimmer/tick), ducking gain events following live voice windows, mixed in the same OfflineAudioContext as the T1 mixdown (deterministic). This unit ports that math to pure Kotlin PCM so every client and the render pipeline share identical output.
+
+L2 (assistant): GREEN `48611439336` first try. The percusion synth was rewritten to the legacy pattern (150 BPM kick sweep/snare/noise hats/bass stab), pad and piano ported with their chord sets and envelopes; normalization is 0.85 like the legacy. `pulse` is retired as a style name (unknown styles now fall back to pad, matching the legacy default branch) — the earlier band test was updated accordingly. Mixdown ducks per-sample while voice is non-silent and peak-rescales mixtures over full scale.
