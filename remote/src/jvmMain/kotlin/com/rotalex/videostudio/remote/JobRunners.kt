@@ -87,7 +87,18 @@ class ColabJobRunner(
                 emit(events[emitted])
                 emitted++
             }
-            if (tracked.terminal != null && emitted >= events.size) return@flow
+            if (tracked.terminal != null) {
+                // Re-read once: the snapshot may predate the
+                // terminal event append that raced with it.
+                val latest = synchronized(jobs) {
+                    jobs[id.value]?.events?.toList().orEmpty()
+                }
+                while (emitted < latest.size) {
+                    emit(latest[emitted])
+                    emitted++
+                }
+                return@flow
+            }
             delay(heartbeatIntervalMs.coerceAtLeast(10))
         }
     }
@@ -317,7 +328,16 @@ class LocalJobRunner(
                 emit(events[emitted])
                 emitted++
             }
-            if (tracked.terminal != null && emitted >= events.size) return@flow
+            if (tracked.terminal != null) {
+                val latest = synchronized(jobs) {
+                    jobs[id.value]?.events?.toList().orEmpty()
+                }
+                while (emitted < latest.size) {
+                    emit(latest[emitted])
+                    emitted++
+                }
+                return@flow
+            }
             delay(25)
         }
     }
