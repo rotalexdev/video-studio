@@ -10,7 +10,7 @@ S1. The parity job builds `:webApp:jsBrowserDistribution` and starts the server 
 
 S2. Batch 1 checks are re-expressed against the webApp surface: title testTag, Spanish/English headings via `getByText` (webApp strings are hardcoded English in this unit — the locale checks assert the English shell loads; the es-AR context still renders the English shell until i18n lands in shared, recorded in the Log), token-required state via an API probe + the empty projects panel.
 
-S3. Batch 2 checks: seed a demo project through the API (token header), load it in the webApp, assert cue buttons and playhead label; select a cue (playhead jumps to its start); edit cue text + apply (dirty indicator, undo restores, redo reapplies); bounding-box drag on the timeline moves the cue (playhead label/frames reflect the seek after clicking) — asserted via the playhead label and cue button text, not pixels.
+S3. Batch 2 checks: seed a demo project through the API (token header), load it in the webApp, assert cue buttons and playhead label; select a cue (playhead jumps to its start); edit cue text + apply (dirty indicator, undo restores, redo reapplies); bounding-box drag on the timeline moves the cue (playhead label/frames reflect the seek after clicking) — asserted via visible roles/text, because Compose Canvas (js/wasm) exposes an accessibility tree but not `data-testid` attributes. The token is seeded through `localStorage` (`studio.token`) via init script, matching the js entry point.
 
 S4. The old shell-specific checks (batch 1 selectors `#engines-status`, `#projects-status`, token input) are removed from this suite; engine loading stays covered by the distribution guard and the studio:web build. The legacy shell remains the parity baseline only until the webApp reaches the full legacy surface.
 
@@ -26,3 +26,5 @@ S5. No regressions: regular build matrix, acceptance and the parity job are gree
 ## Log
 
 L1 (assistant): The webApp has no token input UI and no i18n yet (strings are hardcoded English in WebStudioApp); batch 2 therefore seeds state through the API and asserts editor behavior. Token-required and locale checks that depended on the old shell move to API-level probes until the webApp gains those surfaces.
+
+L2 (assistant): First parity run against the webApp proved the shell boots and renders (accessibility snapshot visible) but `testTag` locators never match on Canvas and every API call 401s without a seeded token. Spec rewritten to role/text assertions + init-script token seeding; the drag check targets the timeline region through its playhead label ancestors.

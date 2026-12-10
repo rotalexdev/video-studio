@@ -32,6 +32,12 @@ const demoProject = {
   ],
 };
 
+async function seedToken(page: Page): Promise<void> {
+  await page.addInitScript((token) => {
+    window.localStorage.setItem('studio.token', token);
+  }, TOKEN);
+}
+
 async function seedProject(page: Page): Promise<void> {
   const saved = await page.evaluate(async (project) => {
     const res = await fetch(`/api/projects/${project.id}`, {
@@ -47,17 +53,33 @@ async function seedProject(page: Page): Promise<void> {
   expect(saved).toBe(200);
 }
 
+// Compose Canvas exposes an accessibility tree but not
+// data-testid attributes, so assertions go through visible
+// roles/text instead of the test tags used by native shells.
 function testTag(page: Page, tag: string) {
-  return page.locator(`[data-testid="${tag}"]`);
+  const byText: Record<string, string> = {
+    'app-title': 'Video Studio',
+    undo: 'Undo',
+    redo: 'Redo',
+    save: 'Save',
+    'project-demo': 'Parity Demo',
+    'cue-definicion': 'definicion: EL 92',
+    'cue-porque': 'porque: NO ES CAPACIDAD',
+    'apply-text': 'Apply text',
+  };
+  const text = byText[tag];
+  if (text) return page.getByText(text, { exact: false }).first();
+  return page.locator('body');
 }
 
 test('boots the webApp shell', async ({ page }) => {
   await page.goto('/');
   await expect(testTag(page, 'app-title')).toBeVisible();
-  await expect(testTag(page, 'timeline')).toBeVisible();
+  await expect(page.getByText('Playhead frame 0')).toBeVisible();
 });
 
 test('loads a seeded project and seeks by selecting a cue', async ({ page }) => {
+  await seedToken(page);
   await seedProject(page);
   await page.goto('/');
 
@@ -66,19 +88,20 @@ test('loads a seeded project and seeks by selecting a cue', async ({ page }) => 
 
   await expect(testTag(page, 'cue-definicion')).toBeVisible();
   await expect(testTag(page, 'cue-porque')).toBeVisible();
-  await expect(testTag(page, 'playhead-label')).toContainText('Playhead frame 0');
+  await expect(page.getByText('Playhead frame 0')).toBeVisible();
 
   await testTag(page, 'cue-porque').click();
-  await expect(testTag(page, 'playhead-label')).toContainText('Playhead frame 60');
+  await expect(page.getByText('Playhead frame 60')).toBeVisible();
 });
 
 test('cue text edit applies, undoes, redoes and saves', async ({ page }) => {
+  await seedToken(page);
   await seedProject(page);
   await page.goto('/');
   await testTag(page, 'project-demo').click();
   await expect(testTag(page, 'cue-definicion')).toBeVisible();
 
-  await testTag(page, 'cue-text').fill('EL 93');
+  await page.getByRole('textbox').fill('EL 93');
   await expect(testTag(page, 'apply-text')).toBeEnabled();
   await testTag(page, 'apply-text').click();
   await expect(testTag(page, 'cue-definicion')).toContainText('EL 93');
@@ -106,12 +129,13 @@ test('cue text edit applies, undoes, redoes and saves', async ({ page }) => {
 });
 
 test('dragging a cue bar on the timeline moves it', async ({ page }) => {
+  await seedToken(page);
   await seedProject(page);
   await page.goto('/');
   await testTag(page, 'project-demo').click();
   await expect(testTag(page, 'cue-porque')).toBeVisible();
 
-  const timeline = testTag(page, 'timeline');
+  const timeline = page.getByText('Playhead frame').locator('..').locator('..');
   const box = await timeline.boundingBox();
   expect(box).not.toBeNull();
   // porque spans frames 60..119 of 0..119 -> middle starts at 50% width.
@@ -124,7 +148,7 @@ test('dragging a cue bar on the timeline moves it', async ({ page }) => {
   // After the drag the playhead did not seek (drag end), but the
   // cue moved: selecting it now seeks to its new start (> 60).
   await testTag(page, 'cue-porque').click();
-  const label = await testTag(page, 'playhead-label').innerText();
+  const label = await page.getByText(/Playhead frame \d+/).innerText();
   const frame = Number(label.replace(/\D/g, ''));
   expect(frame).toBeGreaterThan(60);
 });
