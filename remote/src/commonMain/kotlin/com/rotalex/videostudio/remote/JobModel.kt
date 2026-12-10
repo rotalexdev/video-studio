@@ -25,7 +25,7 @@ data class ColabConfig(
 
 /** Stable job identifier (also the idempotency key with the bundle sha256). */
 @Serializable
-value class JobId(val value: String)
+data class JobId(val value: String)
 
 /**
  * A unit of remote work: CLI command plus workspace inputs to
