@@ -25,6 +25,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.rotalex.videostudio.core.domain.Account
 import com.rotalex.videostudio.core.domain.StudioProject
 import com.rotalex.videostudio.shared.AutosaveController
 import com.rotalex.videostudio.shared.StudioState
@@ -53,6 +54,7 @@ fun AndroidStudioApp(
         createStudioApiClient(baseUrl = baseUrl, tokenProvider = { token })
     }
     var projects by remember { mutableStateOf<List<StudioProject>>(emptyList()) }
+    var accounts by remember { mutableStateOf<List<Account>>(emptyList()) }
     var bundled by remember { mutableStateOf(FALLBACK_BUNDLED) }
     var themeRoles by remember { mutableStateOf<Map<String, String>>(emptyMap()) }
     var errorText by remember { mutableStateOf<String?>(null) }
@@ -67,6 +69,10 @@ fun AndroidStudioApp(
     LaunchedEffect(state) {
         autosave.submit(state)
     }
+    LaunchedEffect(client) {
+        runCatching { client.listAccounts() }
+            .onSuccess { accounts = it }
+    }
 
     LaunchedEffect(client) {
         runCatching { client.listProjects() }
@@ -76,7 +82,7 @@ fun AndroidStudioApp(
             .onSuccess { if (it.isNotEmpty()) bundled = it }
     }
 
-    val themeAccount = themeAccountFor(state.project?.account, bundled)
+    val themeAccount = themeAccountFor(state.themeAccount ?: state.project?.account, bundled)
     LaunchedEffect(client, themeAccount) {
         themeRoles = runCatching { client.themeTokens(themeAccount) }
             .getOrNull()
@@ -128,6 +134,15 @@ fun AndroidStudioApp(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.Center,
         ) {
+        Text("Recipes", style = MaterialTheme.typography.titleMedium)
+        accounts.forEach { account ->
+            val recipe = account.recipe
+            OutlinedButton(
+                onClick = { state = state.applyRecipe(recipe) },
+                enabled = state.project != null
+            ) { Text(recipe.name) }
+        }
+        Text("Theme: " + (state.themeAccount ?: "default"), style = MaterialTheme.typography.bodySmall)
             StudioPreview(
                 state = state,
                 themeAccount = themeAccount,

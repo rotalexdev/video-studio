@@ -26,9 +26,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.rotalex.videostudio.core.domain.Account
 import com.rotalex.videostudio.core.domain.StudioProject
 import com.rotalex.videostudio.shared.AutosaveController
 import com.rotalex.videostudio.shared.StudioApiClient
+import com.rotalex.videostudio.shared.recipeForAccount
 import com.rotalex.videostudio.shared.StudioPreview
 import com.rotalex.videostudio.shared.StudioTimeline
 import com.rotalex.videostudio.shared.StudioState
@@ -49,6 +51,7 @@ private val FALLBACK_BUNDLED = listOf("estoico_diario")
 fun WebStudioApp(apiClient: StudioApiClient) {
     var state by remember { mutableStateOf(StudioState()) }
     var projects by remember { mutableStateOf<List<StudioProject>>(emptyList()) }
+    var accounts by remember { mutableStateOf<List<Account>>(emptyList()) }
     var bundled by remember { mutableStateOf(FALLBACK_BUNDLED) }
     var themeRoles by remember { mutableStateOf<Map<String, String>>(emptyMap()) }
     var errorText by remember { mutableStateOf<String?>(null) }
@@ -63,6 +66,10 @@ fun WebStudioApp(apiClient: StudioApiClient) {
     LaunchedEffect(state) {
         autosave.submit(state)
     }
+    LaunchedEffect(apiClient) {
+        runCatching { apiClient.listAccounts() }
+            .onSuccess { accounts = it }
+    }
 
     LaunchedEffect(apiClient) {
         runCatching { apiClient.listProjects() }
@@ -72,7 +79,7 @@ fun WebStudioApp(apiClient: StudioApiClient) {
             .onSuccess { if (it.isNotEmpty()) bundled = it }
     }
 
-    val themeAccount = themeAccountFor(state.project?.account, bundled)
+    val themeAccount = themeAccountFor(state.themeAccount ?: state.project?.account, bundled)
     LaunchedEffect(apiClient, themeAccount) {
         themeRoles = runCatching { apiClient.themeTokens(themeAccount) }
             .getOrNull()
@@ -150,6 +157,15 @@ fun WebStudioApp(apiClient: StudioApiClient) {
 
         Spacer(modifier = Modifier.height(16.dp))
         Row(modifier = Modifier.fillMaxWidth()) {
+        Text("Recipes", style = MaterialTheme.typography.titleMedium)
+        accounts.forEach { account ->
+            val recipe = account.recipe
+            OutlinedButton(
+                onClick = { state = state.applyRecipe(recipe) },
+                enabled = state.project != null
+            ) { Text(recipe.name) }
+        }
+        Text("Theme: " + (state.themeAccount ?: "default"), style = MaterialTheme.typography.bodySmall)
             StudioPreview(
                 state = state,
                 themeAccount = themeAccount,
