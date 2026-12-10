@@ -283,6 +283,18 @@ fun DesktopStudioApp(
                         )
                     }
                 }
+                Spacer(modifier = Modifier.height(16.dp))
+                Text("Soundtrack", style = MaterialTheme.typography.titleMedium)
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    OutlinedButton(
+                        onClick = { state = state.toggleBand(!state.bandEnabled) },
+                    ) { Text(if (state.bandEnabled) "Band on" else "Band off") }
+                    Text(" style=" + state.bandStyle)
+                }
+                Text(
+                    "gain " + state.bandGainDb + " dB · duck " + state.bandDuckDb + " dB · sfx " + state.bandSfxDb + " dB",
+                    style = MaterialTheme.typography.bodySmall,
+                )
                 Spacer(modifier = Modifier.height(12.dp))
                 StudioTimeline(state = state, onStateChange = { state = it })
             }

@@ -1,5 +1,6 @@
 package com.rotalex.videostudio.shared
 
+import com.rotalex.videostudio.core.domain.Band
 import com.rotalex.videostudio.core.domain.Recipe
 import com.rotalex.videostudio.core.domain.StudioProject
 
@@ -25,6 +26,12 @@ data class StudioState(
     val revision: Int = 0,
     val savedRevision: Int = 0,
     val themeAccount: String? = null,
+    val bandEnabled: Boolean = false,
+    val bandStyle: String = "percusion",
+    val bandGainDb: Double = -18.0,
+    val bandDuckDb: Double = -4.0,
+    val bandSfxDb: Double = -12.0,
+    val bandSfx: List<String> = listOf("hook", "cta"),
 ) {
     fun load(project: StudioProject): StudioState = copy(
         project = project,
@@ -38,6 +45,12 @@ data class StudioState(
         revision = 0,
         savedRevision = 0,
         themeAccount = project.account,
+        bandEnabled = false,
+        bandStyle = "percusion",
+        bandGainDb = -18.0,
+        bandDuckDb = -4.0,
+        bandSfxDb = -12.0,
+        bandSfx = listOf("hook", "cta"),
     )
 
     fun selectCue(beatId: String): StudioState {
@@ -169,6 +182,40 @@ data class StudioState(
         dirty = savedRevisionValue < revision,
         savedRevision = maxOf(this.savedRevision, savedRevisionValue),
     )
+
+    /** Enables or disables the soundtrack band (one undoable edit). */
+    fun toggleBand(enabled: Boolean): StudioState {
+        val current = project ?: return this
+        if (enabled == bandEnabled) return this
+        return copy(
+            bandEnabled = enabled,
+            dirty = true,
+            revision = revision + 1,
+            undoStack = undoStack + current,
+            redoStack = emptyList(),
+        )
+    }
+
+    /** Replaces the whole band config (one undoable edit). */
+    fun setBand(band: Band): StudioState {
+        val current = project ?: return this
+        if (band.style == bandStyle && band.gainDb == bandGainDb &&
+            band.duckDb == bandDuckDb && band.sfxDb == bandSfxDb && band.sfx == bandSfx
+        ) {
+            return this
+        }
+        return copy(
+            bandStyle = band.style,
+            bandGainDb = band.gainDb,
+            bandDuckDb = band.duckDb,
+            bandSfxDb = band.sfxDb,
+            bandSfx = band.sfx,
+            dirty = true,
+            revision = revision + 1,
+            undoStack = undoStack + current,
+            redoStack = emptyList(),
+        )
+    }
 
     fun withJob(jobId: String?): StudioState = copy(jobId = jobId)
 
