@@ -158,7 +158,7 @@ fun Application.registerStudioRoutes(
     // and vendored engines on every response (API, SSE, static).
     install(DefaultHeaders) {
         header(
-            HttpHeaders.ContentSecurityPolicy,
+            "Content-Security-Policy",
             "default-src 'self'; " +
                 "script-src 'self' 'unsafe-inline' 'unsafe-eval' blob:; " +
                 "style-src 'self' 'unsafe-inline'; " +
