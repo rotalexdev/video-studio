@@ -84,7 +84,7 @@ class JobRunnerContractTest {
         val local = spec.copy(id = "job-local", target = ExecutionTarget.Local)
         val id = runner.submit(local)
         val events = runner.monitor(id).toList()
-        assertEquals("done", events.last().stateName)
+        assertEquals("done", events.lastOrNull()?.stateName, "events: $events")
     }
 
     @Test
