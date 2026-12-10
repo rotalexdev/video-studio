@@ -20,10 +20,12 @@ S5. No regressions: recipes/timeline/autosave tests, desktop headless capture, p
 
 | ID | Specs | Route | Status | Evidence |
 |---|---|---|---|---|
-| T1 | S1–S3 | inline | pending | RED: loop determinism + state ops tests |
-| T2 | S1–S3 | inline | pending | `StudioBand.kt` + state fields/ops in `:shared` |
-| T3 | S4–S5 | inline | pending | Shell sections wired; CI green; docs; PR; merge on green |
+| T1 | S1–S3 | inline | completed | RED runs `48559910593`/`48562261435`: absent loop/state APIs, snapshot-model mismatch in undo |
+| T2 | S1–S3 | inline | completed | Deterministic loop + level math + band state (commits `63fec07`, `ad63593`, `c120f8d`) |
+| T3 | S4–S5 | inline | completed | Soundtrack sections in desktop/web/Android; CI green `48565890471`; PR; merge on green |
 
 ## Log
 
 L1 (assistant): Legacy T7 (p3_core.js §444): seeded PRNG loop (8s), per-style synth (percusion et al.), normalize to peak, ducking against voice, SFX at hook/cta. This unit ports the deterministic loop + level model + toggle semantics; audible playback (WebAudio/AAudio/desktop) and mixdown rendering are follow-up units.
+
+L2 (assistant): GREEN `48565890471`. Notable refactor forced by the tests: undo snapshots now cover the whole editable slice (project + theme + band) via `StateSnapshot`, so undoing a band/recipe/theme change restores those fields too — project-only snapshots silently dropped them. Loop generation is byte-deterministic (seeded LCG), styles percusion/pulse with percusion fallback, peak-normalized; playback/mixdown remains a follow-up unit.
