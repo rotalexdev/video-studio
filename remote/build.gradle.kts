@@ -1,0 +1,41 @@
+plugins {
+    alias(rootLibs.plugins.kotlin.multiplatform)
+    alias(rootLibs.plugins.kotlin.serialization)
+}
+
+kotlin {
+    jvm()
+    wasmJs {
+        browser()
+    }
+
+    sourceSets {
+        commonMain {
+            dependencies {
+                implementation(libs.kotlinx.coroutines.core)
+                implementation(rootLibs.kotlinx.serialization.core)
+                implementation(rootLibs.kotlinx.serialization.json)
+            }
+        }
+        commonTest {
+            dependencies {
+                implementation(kotlin("test"))
+            }
+        }
+        jvmTest {
+            dependencies {
+                implementation(libs.junit.jupiter)
+                runtimeOnly(libs.junit.platform.launcher)
+            }
+        }
+    }
+}
+
+tasks.named<org.gradle.api.tasks.testing.Test>("jvmTest") {
+    useJUnitPlatform()
+}
+
+// Browser test compilations are never executed in this module.
+tasks.matching { it.name.contains("BrowserTest") }.configureEach {
+    enabled = false
+}
