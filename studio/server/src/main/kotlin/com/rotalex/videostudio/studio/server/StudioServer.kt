@@ -13,6 +13,7 @@ import io.ktor.server.application.call
 import io.ktor.server.application.install
 import io.ktor.server.cio.CIO
 import io.ktor.server.engine.embeddedServer
+import io.ktor.server.plugins.defaultheaders.DefaultHeaders
 import io.ktor.server.request.receiveChannel
 import io.ktor.utils.io.readAvailable
 import io.ktor.server.response.respond
@@ -151,6 +152,24 @@ fun Application.registerStudioRoutes(
     val json = Json {
         ignoreUnknownKeys = true
         encodeDefaults = true
+    }
+
+    // P2 hardening: nosniff + a CSP fitted to the served shells
+    // and vendored engines on every response (API, SSE, static).
+    install(DefaultHeaders) {
+        header(
+            HttpHeaders.ContentSecurityPolicy,
+            "default-src 'self'; " +
+                "script-src 'self' 'unsafe-inline' 'unsafe-eval' blob:; " +
+                "style-src 'self' 'unsafe-inline'; " +
+                "img-src 'self' data: blob:; " +
+                "font-src 'self' data:; " +
+                "connect-src 'self'; " +
+                "object-src 'none'; " +
+                "base-uri 'self'; " +
+                "frame-ancestors 'none'",
+        )
+        header("X-Content-Type-Options", "nosniff")
     }
 
     suspend fun ApplicationCall.requireStudioToken(): Boolean = checkStudioToken(authToken, json)
