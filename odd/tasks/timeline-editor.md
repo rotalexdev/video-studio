@@ -20,10 +20,12 @@ S5. No regressions: shared/desktop/android/webApp/spike builds, API tests, web d
 
 | ID | Specs | Route | Status | Evidence |
 |---|---|---|---|---|
-| T1 | S1–S2 | inline | pending | RED: timeline logic tests against absent functions/ops |
-| T2 | S1–S3 | inline | pending | Pure logic + `StudioTimeline` composable in `:shared` |
-| T3 | S4–S5 | inline | pending | Shells wired; CI green; docs; PR; merge on green |
+| T1 | S1–S2 | inline | completed | RED runs `48432295533`/`48434169481`: absent logic + ripple clamp corrections |
+| T2 | S1–S3 | inline | completed | Pure logic (ripple move/resize), state ops, `StudioTimeline` (commits `edaa570`, `871e59f`, `e5a55b8`) |
+| T3 | S4–S5 | inline | completed | Desktop/web/Android wired; CI green `48439337622`; PR; merge on green |
 
 ## Log
 
 L1 (assistant): Sequencing after the parity harness: timeline is the first editor surface the legacy checks exercise (edits section: text, swap, hide, stack, edge drag), so it lands in shared code first and the desktop/Android/web shells consume it. Stacking/hiding operations remain for the next parity batch.
+
+L2 (assistant): GREEN `48439337622` across all four jobs. Notable: Windows Wasm webpack needed `@js-joda/core` pinned via `YarnRootExtension.resolution(...)` (the transitive resolution fails there intermittently); timeline semantics settled on ripple — moving/extends a cue shifts following cues by the same delta, matching sequential beat timelines.
