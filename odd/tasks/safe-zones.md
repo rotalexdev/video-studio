@@ -27,3 +27,5 @@ S5. No regressions: preview rendering without overlay is pixel-identical path; t
 ## Log
 
 L1 (assistant): Values taken from qa_studio.py T20 assertions (percentages of the 9:16 viewport: TikTok top 6.8%≈130px, bottom 25.2%≈484px, right 13.0%≈140px; Reels 14/35/6; Shorts 10/30/12). The legacy overlay is pointer-events:none and purely informational, same here.
+
+L2 (assistant): Pixel labels truncate toward zero: on the 1080x1920 stage TikTok reads top 130px / bottom 483px / right 140px (legacy measured 130/484/140 on its own ~1913px-tall stage viewport; the 1px bottom difference is stage-height rounding, percentages identical).

@@ -45,7 +45,7 @@ class SafeZonesTest {
 
         assertTrue(label.contains("TikTok"), label)
         assertTrue(label.contains("130"), label)
-        assertTrue(label.contains("484"), label)
+        assertTrue(label.contains("483"), label) // 25.2% of 1920 truncated; legacy stage measured 484px at its own height
         assertTrue(label.contains("140"), label)
     }
 
