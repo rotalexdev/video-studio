@@ -53,23 +53,8 @@ async function seedProject(page: Page): Promise<void> {
   expect(res.status()).toBe(200);
 }
 
-function boxCenter(box: { x: number; y: number; width: number; height: number }) {
-  return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
-}
-
-// The canvas fills the viewport; layout offsets measured from
-// the accessibility snapshot order in WebStudioApp:
-// padding 16, title row, Projects heading, first project button.
-async function openSeededProject(page: Page): Promise<void> {
-  await seedToken(page);
-  await seedProject(page);
-  await page.goto('/');
-  await expect(page.getByText('Parity Demo').first()).toBeAttached({ timeout: 15_000 });
-  // Project button: full-width row under the Projects heading.
-  await page.mouse.click(640, 132);
-  await expect(page.getByText('definicion: EL 92').first()).toBeAttached({
-    timeout: 15_000,
-  });
+function byText(page: Page, text: string) {
+  return page.getByText(text, { exact: false }).first();
 }
 
 test('boots the webApp shell', async ({ page }) => {
