@@ -65,10 +65,8 @@ async function openSeededProject(page: Page): Promise<void> {
   await seedProject(page);
   await page.goto('/');
   await expect(page.getByText('Parity Demo').first()).toBeAttached({ timeout: 15_000 });
-  await page.screenshot({ path: 'test-results/before-click.png' });
   // Project button: full-width row under the Projects heading.
   await page.mouse.click(640, 132);
-  await page.screenshot({ path: 'test-results/after-click.png' });
   await expect(page.getByText('definicion: EL 92').first()).toBeAttached({
     timeout: 15_000,
   });
