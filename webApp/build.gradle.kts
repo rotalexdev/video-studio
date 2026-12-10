@@ -17,6 +17,11 @@ kotlin {
     }
 
     sourceSets {
+        val commonMain by getting
+        val wasmJsMain by getting
+        wasmJsMain.dependencies {
+            implementation(npm("@js-joda/core", "3.2.0"))
+        }
         commonMain {
             dependencies {
                 implementation(projects.shared)
@@ -64,5 +69,5 @@ rootProject.plugins.withType(
     org.jetbrains.kotlin.gradle.targets.js.yarn.YarnPlugin::class.java,
 ) {
     rootProject.the<org.jetbrains.kotlin.gradle.targets.js.yarn.YarnRootExtension>()
-        .resolution("@js-joda/core", "^5.6.5")
+        .resolution("@js-joda/core", "3.2.0")
 }
