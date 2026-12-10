@@ -22,10 +22,12 @@ S4. No regressions: all existing server tests (auth, CRUD, jobs/SSE, accounts, a
 
 | ID | Specs | Route | Status | Evidence |
 |---|---|---|---|---|
-| T1 | S1–S3 | inline | pending | RED: header tests against absent plugin |
-| T2 | S1–S2 | inline | pending | DefaultHeaders install + catalog dep |
-| T3 | S1–S4 | inline | pending | CI green Ubuntu+Windows+acceptance; docs; PR; merge on green |
+| T1 | S1–S3 | inline | completed | RED run `48523763243`: headers absent on all responses |
+| T2 | S1–S2 | inline | completed | DefaultHeaders install + catalog dep (commits `38efea4`, `2fb1d86`) |
+| T3 | S1–S4 | inline | completed | CI green `48525700429` (Ubuntu+Windows+parity+acceptance); PR; merge on green |
 
 ## Log
 
 L1 (assistant): P2 from the PLAN §18 security record. The CSP is deliberately permissive only where the vendored engine runtime requires it (`unsafe-inline`/`unsafe-eval`/`blob:` for classic script loading and Skiko workers); tightening further is possible once the webApp fully replaces the legacy shell.
+
+L2 (assistant): GREEN `48525700429`. Note: Ktor 3.6 has no `HttpHeaders.ContentSecurityPolicy` constant, so the literal header name is used. The CSP keeps `unsafe-inline`/`unsafe-eval`/`blob:` only where the classic-script engines and Skiko workers require them; tightening is revisited when the webApp replaces the legacy shell.
