@@ -71,7 +71,7 @@ class StudioStateTest {
         assertEquals("NUEVO TEXTO", state.project?.cues?.get(1)?.onText)
         assertTrue(state.dirty)
         assertEquals(1, state.undoStack.size)
-        assertEquals("EL 92", state.undoStack.single().cues.first().onText)
+        assertEquals("EL 92", state.undoStack.single().project.cues.first().onText)
     }
 
     @Test
