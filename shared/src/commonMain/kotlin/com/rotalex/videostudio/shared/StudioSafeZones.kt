@@ -46,7 +46,12 @@ fun safeZonesLabel(platform: String, widthPx: Int, heightPx: Int): String {
     val topPx = (zones.topPct / 100.0 * heightPx).toInt()
     val bottomPx = (zones.bottomPct / 100.0 * heightPx).toInt()
     val rightPx = (zones.rightPct / 100.0 * widthPx).toInt()
-    val name = platform.replaceFirstChar { it.uppercase() }
+    val name = when (platform) {
+        "tiktok" -> "TikTok"
+        "reels" -> "Reels"
+        "shorts" -> "Shorts"
+        else -> platform.replaceFirstChar { it.uppercase() }
+    }
     return buildString {
         append(name)
         append(" · top ").append(topPx).append("px")
