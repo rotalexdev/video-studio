@@ -20,12 +20,14 @@ S5. No regressions: preview rendering without overlay is pixel-identical path; t
 
 | ID | Specs | Route | Status | Evidence |
 |---|---|---|---|---|
-| T1 | S1–S2 | inline | pending | RED: zone math + platform state tests |
-| T2 | S1–S3 | inline | pending | `StudioSafeZones.kt`, overlay in `StudioPreview` |
-| T3 | S4–S5 | inline | pending | Shell selectors wired; CI green; docs; PR; merge on green |
+| T1 | S1–S2 | inline | completed | RED runs `48581670529`/`48583523231`: absent zone model (label naming/rounding corrected in iteration) |
+| T2 | S1–S3 | inline | completed | Zone model + overlay (commits `a82f0af`, `9310485`, `ca5ef83`, `435c3bc`) |
+| T3 | S4–S5 | inline | completed | Selectors in desktop/web/Android; CI green `48592941377` (Windows rerun for node-tooling flake); merge on green |
 
 ## Log
 
 L1 (assistant): Values taken from qa_studio.py T20 assertions (percentages of the 9:16 viewport: TikTok top 6.8%≈130px, bottom 25.2%≈484px, right 13.0%≈140px; Reels 14/35/6; Shorts 10/30/12). The legacy overlay is pointer-events:none and purely informational, same here.
 
 L2 (assistant): Pixel labels truncate toward zero: on the 1080x1920 stage TikTok reads top 130px / bottom 483px / right 140px (legacy measured 130/484/140 on its own ~1913px-tall stage viewport; the 1px bottom difference is stage-height rounding, percentages identical).
+
+L2 (assistant): GREEN `48592941377` after rerun (Windows wasm webpack node-tooling flake). Label pixels truncate toward zero at the concrete stage size; platform display names use the legacy forms (TikTok/Reels/Shorts).
