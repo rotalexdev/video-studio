@@ -121,6 +121,7 @@ class ColabJobRunner(
         config.tpu?.let { newCommand += listOf("--tpu", it) }
         if (config.highMem) newCommand += "--high-mem"
         if (withRetries { cli.run(newCommand) } != 0) {
+            stopUnlessKept(config)
             finish(tracked, JobEvent.Failed("colab new failed for session ${config.session}"))
             return
         }
@@ -130,28 +131,28 @@ class ColabJobRunner(
             BundleBuilder.build(spec, root, buffer)
             buffer.toByteArray()
         } catch (error: Exception) {
-            finish(tracked, JobEvent.Failed(error.message ?: "bundle failed"))
             stopUnlessKept(config)
+            finish(tracked, JobEvent.Failed(error.message ?: "bundle failed"))
             return
         }
         if (withRetries { cli.upload(config.session, bundleBytes, "/content/bundle.zip") } != 0) {
-            finish(tracked, JobEvent.Failed("colab upload failed"))
             stopUnlessKept(config)
+            finish(tracked, JobEvent.Failed("colab upload failed"))
             return
         }
         tracked.emit(JobEvent.Running)
         val execCode = withRetries { cli.run(listOf("exec", "-s", config.session, "-f", "bootstrap.sh")) }
         if (execCode != 0) {
             downloadDiagnostics(config)
-            finish(tracked, JobEvent.Failed("colab exec exited $execCode"))
             stopUnlessKept(config)
+            finish(tracked, JobEvent.Failed("colab exec exited $execCode"))
             return
         }
         if (!awaitHeartbeat(spec, config, tracked)) {
             if (tracked.cancelled) return
             downloadDiagnostics(config)
-            finish(tracked, JobEvent.Failed("heartbeat lost for job ${spec.id}"))
             stopUnlessKept(config)
+            finish(tracked, JobEvent.Failed("heartbeat lost for job ${spec.id}"))
             return
         }
         tracked.emit(JobEvent.Downloading())
@@ -159,8 +160,8 @@ class ColabJobRunner(
             withRetries { cli.download(config.session, "out.zip") }
         } catch (error: Exception) {
             downloadDiagnostics(config)
-            finish(tracked, JobEvent.Failed(error.message ?: "download failed"))
             stopUnlessKept(config)
+            finish(tracked, JobEvent.Failed(error.message ?: "download failed"))
             return
         }
         val dest = (workspaceRoot ?: Path.of("").toAbsolutePath()).resolve("jobs/${spec.id}")
@@ -168,12 +169,12 @@ class ColabJobRunner(
             Files.createDirectories(dest)
             extract(outZip, dest)
         }.onFailure { error ->
-            finish(tracked, JobEvent.Failed(error.message ?: "extract failed"))
             stopUnlessKept(config)
+            finish(tracked, JobEvent.Failed(error.message ?: "extract failed"))
             return
         }
-        finish(tracked, JobEvent.Done)
         stopUnlessKept(config)
+        finish(tracked, JobEvent.Done)
     }
 
     private suspend fun awaitHeartbeat(spec: JobSpec, config: ColabConfig, tracked: TrackedJob): Boolean {
