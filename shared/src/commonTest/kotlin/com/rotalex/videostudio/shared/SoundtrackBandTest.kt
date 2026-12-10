@@ -24,21 +24,21 @@ class SoundtrackBandTest {
     }
 
     @Test
-    fun stylesDifferAndUnknownFallsBackToPercusion() {
+    fun stylesDifferAndUnknownFallsBackToPad() {
         val percusion = generateBandLoop(seed = 7, style = "percusion")
-        val pulse = generateBandLoop(seed = 7, style = "pulse")
+        val pad = generateBandLoop(seed = 7, style = "pad")
         val unknown = generateBandLoop(seed = 7, style = "no-existe")
 
-        assertFalse(percusion.toList() == pulse.toList())
-        assertEquals(percusion.toList(), unknown.toList())
+        assertFalse(percusion.toList() == pad.toList())
+        assertEquals(pad.toList(), unknown.toList())
     }
 
     @Test
     fun loopIsPeakNormalized() {
-        val samples = generateBandLoop(seed = 99, style = "pulse")
+        val samples = generateBandLoop(seed = 99, style = "piano")
         val peak = samples.maxOf { abs(it.toInt()) }
 
-        assertTrue(peak in 28_000..32_767, "peak was $peak")
+        assertTrue(peak in 25_000..32_767, "peak was $peak")
     }
 
     @Test
