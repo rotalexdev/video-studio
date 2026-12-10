@@ -28,3 +28,4 @@ fastcompose = { module = "io.github.fast-compose:fast-compose", version.ref = "f
 ktor-client-mock = { module = "io.ktor:ktor-client-mock", version.ref = "ktor" }
 androidx-activity-compose = { module = "androidx.activity:activity-compose", version.ref = "androidx-activity" }
 jetbrains-compose-web-core = { module = "org.jetbrains.compose.web:web-core", version.ref = "jetbrains-compose" }
+kotlinx-coroutines-test = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-test", version.ref = "coroutines" }
