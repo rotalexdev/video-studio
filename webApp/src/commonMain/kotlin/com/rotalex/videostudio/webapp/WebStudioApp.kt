@@ -256,6 +256,17 @@ fun WebStudioApp(apiClient: StudioApiClient) {
                 }
             }
         }
+        Text("Platform", style = MaterialTheme.typography.titleMedium)
+        Row {
+            OutlinedButton(onClick = { state = state.setPlatform("off") },
+                modifier = Modifier.testTag("platform-off")) { Text("Off") }
+            OutlinedButton(onClick = { state = state.setPlatform("tiktok") },
+                modifier = Modifier.testTag("platform-tiktok")) { Text("TikTok") }
+            OutlinedButton(onClick = { state = state.setPlatform("reels") },
+                modifier = Modifier.testTag("platform-reels")) { Text("Reels") }
+            OutlinedButton(onClick = { state = state.setPlatform("shorts") },
+                modifier = Modifier.testTag("platform-shorts")) { Text("Shorts") }
+        }
         Spacer(modifier = Modifier.height(16.dp))
         Text("Soundtrack", style = MaterialTheme.typography.titleMedium)
         Row(verticalAlignment = Alignment.CenterVertically) {

@@ -1,13 +1,19 @@
 package com.rotalex.videostudio.shared
 
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.dp
@@ -83,6 +89,7 @@ fun StudioPreview(
     modifier: Modifier = Modifier,
 ) {
     val scene = sceneFromState(state, themeAccount, themeRoles)
+    val zones = PLATFORM_ZONES[state.platform]
     Box(
         modifier = modifier
             .size(270.dp, 480.dp)
@@ -103,5 +110,54 @@ fun StudioPreview(
                 registry = CardRegistry,
             )
         }
+        if (zones != null) {
+            SafeZonesOverlay(platform = state.platform, zones = zones)
+        }
     }
+}
+
+/**
+ * The platform blocked-zone overlay (legacy T20): translucent
+ * bands over the stage edges. Purely visual — it draws after
+ * the card and never intercepts input.
+ */
+@Composable
+private fun androidx.compose.foundation.layout.BoxScope.SafeZonesOverlay(platform: String, zones: SafeZones) {
+    val blocked = Color.Red.copy(alpha = 0.25f)
+    Canvas(modifier = Modifier.fillMaxSize()) {
+        val w = size.width
+        val h = size.height
+        drawRect(
+            color = blocked,
+            topLeft = Offset(0f, 0f),
+            size = Size(w, h * zones.topPct.toFloat() / 100f),
+        )
+        drawRect(
+            color = blocked,
+            topLeft = Offset(0f, h * (1f - zones.bottomPct.toFloat() / 100f)),
+            size = Size(w, h * zones.bottomPct.toFloat() / 100f),
+        )
+        if (zones.rightPct > 0.0) {
+            drawRect(
+                color = blocked,
+                topLeft = Offset(w * (1f - zones.rightPct.toFloat() / 100f), 0f),
+                size = Size(w * zones.rightPct.toFloat() / 100f, h),
+            )
+        }
+        if (zones.leftPct > 0.0) {
+            drawRect(
+                color = blocked,
+                topLeft = Offset(0f, 0f),
+                size = Size(w * zones.leftPct.toFloat() / 100f, h),
+            )
+        }
+    }
+    Text(
+        text = safeZonesLabel(platform, widthPx = 1080, heightPx = 1920),
+        style = MaterialTheme.typography.labelSmall,
+        color = MaterialTheme.colorScheme.error,
+        modifier = Modifier
+            .align(Alignment.BottomStart)
+            .padding(4.dp),
+    )
 }

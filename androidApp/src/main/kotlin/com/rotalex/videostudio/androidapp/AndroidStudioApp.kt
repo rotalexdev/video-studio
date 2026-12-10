@@ -153,6 +153,13 @@ fun AndroidStudioApp(
         Spacer(modifier = Modifier.height(12.dp))
         Text("Playhead frame ${state.playheadFrame}", style = MaterialTheme.typography.titleMedium)
         Spacer(modifier = Modifier.height(16.dp))
+        Text("Platform", style = MaterialTheme.typography.titleMedium)
+        Row {
+            OutlinedButton(onClick = { state = state.setPlatform("off") }) { Text("Off") }
+            OutlinedButton(onClick = { state = state.setPlatform("tiktok") }) { Text("TikTok") }
+            OutlinedButton(onClick = { state = state.setPlatform("reels") }) { Text("Reels") }
+            OutlinedButton(onClick = { state = state.setPlatform("shorts") }) { Text("Shorts") }
+        }
         Text("Soundtrack", style = MaterialTheme.typography.titleMedium)
         Row(verticalAlignment = Alignment.CenterVertically) {
             OutlinedButton(

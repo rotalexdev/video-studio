@@ -47,6 +47,7 @@ data class StudioState(
     val bandDuckDb: Double = -4.0,
     val bandSfxDb: Double = -12.0,
     val bandSfx: List<String> = listOf("hook", "cta"),
+    val platform: String = "off",
 ) {
     fun load(project: StudioProject): StudioState = copy(
         project = project,
@@ -66,6 +67,7 @@ data class StudioState(
         bandDuckDb = -4.0,
         bandSfxDb = -12.0,
         bandSfx = listOf("hook", "cta"),
+        platform = "off",
     )
 
     fun selectCue(beatId: String): StudioState {
@@ -246,6 +248,16 @@ data class StudioState(
     }
 
     fun withJob(jobId: String?): StudioState = copy(jobId = jobId)
+
+    /**
+     * Selects the preview platform overlay. View preference:
+     * unknown ids are rejected and the switch itself is neither
+     * dirty nor undoable (it is not part of the saved project).
+     */
+    fun setPlatform(id: String): StudioState {
+        if (id != "off" && id !in PLATFORM_ZONES) return this
+        return copy(platform = id)
+    }
 
     /**
      * Applies a whole account recipe as ONE undoable edit:
