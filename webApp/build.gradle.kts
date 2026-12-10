@@ -56,3 +56,11 @@ tasks.matching { it.name.contains("ProductionExecutable") }.configureEach {
         mustRunAfter(":webApp:compileProductionExecutableKotlinJs")
     }
 }
+
+// Compose Wasm pulls @js-joda/core transitively; on Windows the
+// Wasm webpack cannot resolve it unless the version is pinned
+// through yarn resolutions at the root npm project.
+rootProject.plugins.withType<org.jetbrains.kotlin.gradle.targets.js.KotlinNpmProjectPlugin> {
+    rootProject.the<org.jetbrains.kotlin.gradle.targets.js.npm.NpmResolutionExtension>()
+        .resolutions["@js-joda/core"] = "@js-joda/core@^5.6.5"
+}
