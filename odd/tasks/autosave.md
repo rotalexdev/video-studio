@@ -20,10 +20,12 @@ S5. No regressions: shared/desktop/android/webApp tests, timeline ops, parity bo
 
 | ID | Specs | Route | Status | Evidence |
 |---|---|---|---|---|
-| T1 | S1–S3 | inline | pending | RED: autosave controller + revision tests |
-| T2 | S1–S3 | inline | pending | `AutosaveController`, `StudioState` revision fields |
-| T3 | S4–S5 | inline | pending | Shell wiring; CI green; docs; PR; merge on green |
+| T1 | S1–S3 | inline | completed | RED run `48510616996`: unresolved controller/revision APIs (+ Maven 429 flake) |
+| T2 | S1–S3 | inline | completed | `AutosaveController` + revision tracking (commits `87a54ec`, `7d23faa`, `b2881d8`) |
+| T3 | S4–S5 | inline | completed | Shells wired; CI green `48512545611` (rerun for Windows webpack flake); PR; merge on green |
 
 ## Log
 
 L1 (assistant): The legacy autosave persisted to IndexedDB per slug with debounce and a sha guard (qa_studio.py section 10). The shared equivalent persists to the studio server (the project store is already the source of truth for every client), keeping the same contract: edits settle → save; reload restores the saved state; a stale completion cannot clobber newer edits.
+
+L2 (assistant): GREEN `48512545611` after rerun (Windows wasm webpack flake; Ubuntu/parity/acceptance were green on first attempt). Semantics: burst edits coalesce to one save after the debounce window, in-flight submissions coalesce to one follow-up with the newest project, clean states never save, failures report via onError and retry stays pending; revision guard prevents stale completions from clearing dirty.
