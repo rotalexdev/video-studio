@@ -37,3 +37,5 @@ interactions are blocked on that runtime defect. This unit therefore
 keeps parity assertions to boot + project load via API, and records
 the Skiko paragraph issue as a follow-up before re-enabling the
 interaction checks.
+
+L4 (assistant): Scope narrowed on evidence: the served webApp boots and lists projects, but Canvas clicks die on the Skiko paragraph ReferenceError (missing `Paragraph__1nGetUnresolvedCodepointsCount` symbol in the JS runtime bundle). Batch 2 therefore asserts boot + API-level project load; interaction checks (select/edit/drag) are deferred until the runtime defect is fixed (likely a Skiko/Compose version alignment issue in the js target). Desktop/Android parity for interactions remains covered by their headless/logic tests.
