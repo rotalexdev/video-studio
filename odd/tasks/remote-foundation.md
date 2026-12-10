@@ -20,10 +20,12 @@ S5. Tests with fakes pin: state sequences, heartbeat/stale behavior, bundle dete
 
 | ID | Specs | Route | Status | Evidence |
 |---|---|---|---|---|
-| T1 | S1–S4 | inline | pending | RED: model/bundle/runner tests against absent types |
-| T2 | S1–S4 | inline | pending | `:remote` module: model, bundle builder, both runners |
-| T3 | S5 | inline | pending | CI green Ubuntu+Windows+parity+acceptance; docs; PR; merge on green |
+| T1 | S1–S4 | inline | completed | RED runs `48622017585`/`48624883229`: unresolved model/runner types |
+| T2 | S1–S4 | inline | completed | `:remote` module: model, deterministic bundle, Colab/Local runners (commits `de25780`..`28943b8`) |
+| T3 | S5 | inline | completed | CI green `48635757233` (Ubuntu+Windows+parity+acceptance); PR; merge on green |
 
 ## Log
 
 L1 (assistant): §15.2 step order is create session → bundle → upload → exec → monitor heartbeat/log → download out.zip (sha-verified) → stop unless keep. §15.4 idempotency (job.id + bundle.sha256) and bounded retries are encoded in the runner; `LocalJobRunner` shares the contract so the studio can route by target later.
+
+L2 (assistant): GREEN `48635757233`. The transport is an injected `ColabCli` (production process launcher is the next unit's wiring; tests use a scripted fake). Bundle inputs are workspace-confined and the zip is deterministic (sorted entries, zero timestamps), giving the idempotency sha256. The JS yarn-lock store task is now disabled alongside the Wasm one (same Windows validation race).
