@@ -1,7 +1,10 @@
 package com.rotalex.videostudio.remote
 
 import kotlinx.coroutines.flow.Flow
+import java.nio.file.Files
+import java.nio.file.Path
 import kotlinx.coroutines.flow.toList
+import org.junit.jupiter.api.io.TempDir
 import kotlinx.coroutines.runBlocking
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -12,6 +15,15 @@ import kotlin.test.Test
  * The JVM suite drives ColabJobRunner through the same fakes.
  */
 class JobRunnerContractTest {
+
+    @TempDir
+    lateinit var temp: Path
+
+    private fun seedInputs() {
+        Files.createDirectories(temp.resolve("audio"))
+        Files.writeString(temp.resolve("demo.yaml"), "style: test\n")
+        Files.writeString(temp.resolve("audio/demo.wav"), "RIFFfake")
+    }
 
     private val spec = JobSpec(
         id = "job-1",
@@ -27,7 +39,8 @@ class JobRunnerContractTest {
     @Test
     fun colabStateMachineHappyPath() = runBlocking {
         val cli = FakeColabCli()
-        val runner = ColabJobRunner(cli, heartbeatIntervalMs = 20)
+        seedInputs()
+        val runner = ColabJobRunner(cli, workspaceRoot = temp, heartbeatIntervalMs = 20)
 
         val id = runner.submit(spec)
         val events = runner.monitor(id).toList()
@@ -49,8 +62,10 @@ class JobRunnerContractTest {
     @Test
     fun missingHeartbeatsGoStaleThenFail() = runBlocking {
         val cli = FakeColabCli(heartbeat = null)
+        seedInputs()
         val runner = ColabJobRunner(
             cli,
+            workspaceRoot = temp,
             heartbeatIntervalMs = 20,
             staleAfterMisses = 2,
             maxPolls = 8,
@@ -75,7 +90,8 @@ class JobRunnerContractTest {
     @Test
     fun failedExecDownloadsDiagnostics() = runBlocking {
         val cli = FakeColabCli(execFails = true)
-        val runner = ColabJobRunner(cli, heartbeatIntervalMs = 20)
+        seedInputs()
+        val runner = ColabJobRunner(cli, workspaceRoot = temp, heartbeatIntervalMs = 20)
 
         val id = runner.submit(spec.copy(id = "job-3"))
         val events = runner.monitor(id).toList()
