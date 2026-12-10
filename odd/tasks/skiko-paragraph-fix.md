@@ -22,11 +22,13 @@ S3. No regressions: desktop headless capture, spike library render comparison vs
 | ID | Specs | Route | Status | Evidence |
 |---|---|---|---|---|
 | T1 | S1 | inline | completed | Skiko pinned to 0.148.2 project-wide (constraints) + awt runtimes aligned |
-| T2 | S2 | inline | completed | Interaction checks rewritten for Canvas (coordinates + ARIA); console no longer throws the paragraph ReferenceError. Remaining blocker: Compose Web semantics nodes report 0x0 boxes and screenshots capture blank (WebGL without preserveDrawingBuffer), so coordinate clicking cannot be calibrated from CI evidence — interaction assertions stay deferred (see Log) |
-| T3 | S1–S3 | inline | pending | CI green; docs; PR; merge on green |
+| T2 | S2 | inline | completed | Paragraph ReferenceError gone after the pin (console clean in parity runs). Interaction clicks remain blocked by a separate tooling limit: Compose Web semantics nodes report 0x0 boxes and headless screenshots of the WebGL canvas are blank, so pointer interactions cannot be located from Playwright — checks stay at boot + API load (see Log) |
+| T3 | S1–S3 | inline | completed | CI green `48494681582` (parity + matrix + acceptance); PR; merge on green |
 
 ## Log
 
 L1 (assistant): Root cause verified against upstream sources: Skiko PR #1192 added `unresolvedCodepointsCount` to the Kotlin API; the JS/Wasm C++ export landed later and first ships in 0.148.2, while Compose 1.11.1 bundles 0.144.6. Pinning 0.148.2 is the minimal fix (full Compose upgrade is a separate, larger decision).
 
 L2 (assistant): Evidence after the pin: the paragraph ReferenceError no longer appears in the parity console (boot + API load pass). Remaining limitation is tooling-side: Compose Web semantics nodes expose 0x0 bounding boxes (even with the a11y bridge enabled and Density forced to 1f), and headless screenshots of the WebGL canvas come out blank, so pointer interactions cannot be located from Playwright. The interaction checks in the spec therefore stay at boot/API-load level until Compose Web exposes node geometry or a semantics-driven click path; the underlying editor logic is covered by shared unit tests and the desktop headless capture.
+
+L3 (assistant): GREEN `48494681582`. The Skiko pin (0.148.2 via project-wide constraints; awt runtimes aligned in desktop/spike tests) eliminates the paragraph ReferenceError — the parity console is clean and boot/API-load pass against the served webApp. Pointer interactions in Canvas remain blocked on semantics geometry (0x0 boxes even with the a11y bridge enabled and Density forced), documented here and in parity-batch2; editor logic stays covered by shared unit tests and the desktop headless capture.
