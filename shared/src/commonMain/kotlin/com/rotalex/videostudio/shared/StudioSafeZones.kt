@@ -1,6 +1,5 @@
 package com.rotalex.videostudio.shared
 
-import kotlin.math.roundToInt
 
 /**
  * Blocked areas of a publishing platform over the 9:16 stage,
@@ -44,9 +43,9 @@ fun safeRectPct(zones: SafeZones): SafeRect = SafeRect(
  */
 fun safeZonesLabel(platform: String, widthPx: Int, heightPx: Int): String {
     val zones = PLATFORM_ZONES[platform] ?: return platform
-    val topPx = (zones.topPct / 100.0 * heightPx).roundToInt()
-    val bottomPx = (zones.bottomPct / 100.0 * heightPx).roundToInt()
-    val rightPx = (zones.rightPct / 100.0 * widthPx).roundToInt()
+    val topPx = (zones.topPct / 100.0 * heightPx).toInt()
+    val bottomPx = (zones.bottomPct / 100.0 * heightPx).toInt()
+    val rightPx = (zones.rightPct / 100.0 * widthPx).toInt()
     val name = platform.replaceFirstChar { it.uppercase() }
     return buildString {
         append(name)
@@ -54,7 +53,7 @@ fun safeZonesLabel(platform: String, widthPx: Int, heightPx: Int): String {
         append(" · bottom ").append(bottomPx).append("px")
         append(" · right ").append(rightPx).append("px")
         if (zones.leftPct > 0.0) {
-            append(" · left ").append((zones.leftPct / 100.0 * widthPx).roundToInt()).append("px")
+            append(" · left ").append((zones.leftPct / 100.0 * widthPx).toInt()).append("px")
         }
     }
 }
