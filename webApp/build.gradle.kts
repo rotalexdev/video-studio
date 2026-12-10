@@ -60,7 +60,9 @@ tasks.matching { it.name.contains("ProductionExecutable") }.configureEach {
 // Compose Wasm pulls @js-joda/core transitively; on Windows the
 // Wasm webpack cannot resolve it unless the version is pinned
 // through yarn resolutions at the root npm project.
-rootProject.plugins.withType<org.jetbrains.kotlin.gradle.targets.js.KotlinNpmProjectPlugin> {
-    rootProject.the<org.jetbrains.kotlin.gradle.targets.js.npm.NpmResolutionExtension>()
+rootProject.plugins.withType(
+    org.jetbrains.kotlin.gradle.targets.js.yarn.YarnPlugin::class.java,
+) {
+    rootProject.the<org.jetbrains.kotlin.gradle.targets.js.yarn.YarnRootExtension>()
         .resolutions["@js-joda/core"] = "@js-joda/core@^5.6.5"
 }
