@@ -23,9 +23,9 @@ S4. No regressions: shared/desktop/android/webApp tests, timeline logic, preview
 
 | ID | Specs | Route | Status | Evidence |
 |---|---|---|---|---|
-| T1 | S1–S2 | inline | pending | RED: ops tests against absent functions |
-| T2 | S1–S2 | inline | pending | Pure logic + state ops in `:shared` |
-| T3 | S3–S4 | inline | pending | Shell buttons wired; CI green; docs; PR; merge on green |
+| T1 | S1–S2 | inline | completed | RED run `48501628702`: unresolved ops functions |
+| T2 | S1–S2 | inline | completed | Pure logic + state ops (commit `8d9e9df`) |
+| T3 | S3–S4 | inline | completed | Buttons in desktop/web/Android; CI green `48502153102`; PR; merge on green |
 
 ## Log
 
