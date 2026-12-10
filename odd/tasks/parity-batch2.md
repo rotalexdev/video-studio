@@ -20,8 +20,8 @@ S5. No regressions: regular build matrix, acceptance and the parity job are gree
 
 | ID | Specs | Route | Status | Evidence |
 |---|---|---|---|---|
-| T1 | S1–S4 | inline | pending | webApp testTags (done in branch base), job serves webApp dist, batch 2 specs |
-| T2 | S1–S5 | inline | pending | CI parity green incl. timeline checks; docs; PR; merge on green |
+| T1 | S1–S4 | inline | completed | `--web-assets` flag, webApp testTags, parity job serves the webApp dist |
+| T2 | S1–S5 | inline | completed | CI green `48460738680` (parity boot+API load, matrix, acceptance); PR; merge on green |
 
 ## Log
 
@@ -39,3 +39,5 @@ the Skiko paragraph issue as a follow-up before re-enabling the
 interaction checks.
 
 L4 (assistant): Scope narrowed on evidence: the served webApp boots and lists projects, but Canvas clicks die on the Skiko paragraph ReferenceError (missing `Paragraph__1nGetUnresolvedCodepointsCount` symbol in the JS runtime bundle). Batch 2 therefore asserts boot + API-level project load; interaction checks (select/edit/drag) are deferred until the runtime defect is fixed (likely a Skiko/Compose version alignment issue in the js target). Desktop/Android parity for interactions remains covered by their headless/logic tests.
+
+L5 (assistant): GREEN `48460738680` with the narrowed batch (boot + API project load against the served webApp). Interaction checks (cue select/edit/drag) remain deferred behind the Skiko paragraph runtime defect documented in L3/L4 — re-enable them when the JS runtime bundles cleanly.
