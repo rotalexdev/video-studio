@@ -122,7 +122,7 @@ fun StudioPreview(
  * the card and never intercepts input.
  */
 @Composable
-private fun SafeZonesOverlay(platform: String, zones: SafeZones) {
+private fun androidx.compose.foundation.layout.BoxScope.SafeZonesOverlay(platform: String, zones: SafeZones) {
     val blocked = Color.Red.copy(alpha = 0.25f)
     Canvas(modifier = Modifier.fillMaxSize()) {
         val w = size.width
