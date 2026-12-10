@@ -1,6 +1,8 @@
 package com.rotalex.videostudio.webapp
 
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.window.ComposeViewport
@@ -17,9 +19,11 @@ fun main() {
         tokenProvider = { window.localStorage.getItem("studio.token") },
         client = HttpClient(Js),
     )
-    ComposeViewport(document.body!!, density = Density(1f)) {
-        MaterialTheme {
-            WebStudioApp(apiClient = client)
+    ComposeViewport(document.body!!) {
+        CompositionLocalProvider(LocalDensity provides Density(1f)) {
+            MaterialTheme {
+                WebStudioApp(apiClient = client)
+            }
         }
     }
 }
