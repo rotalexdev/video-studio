@@ -15,7 +15,7 @@ fun main() {
         tokenProvider = { null },
         client = HttpClient(Js),
     )
-    ComposeViewport(document.body!!) {
+    ComposeViewport(document.body!!, configure = { isA11YEnabled = true }) {
         MaterialTheme {
             WebStudioApp(apiClient = client)
         }
