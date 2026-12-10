@@ -284,6 +284,13 @@ fun DesktopStudioApp(
                         )
                     }
                 }
+                Text("Platform", style = MaterialTheme.typography.titleMedium)
+                Row {
+                    OutlinedButton(onClick = { state = state.setPlatform("off") }) { Text("Off") }
+                    OutlinedButton(onClick = { state = state.setPlatform("tiktok") }) { Text("TikTok") }
+                    OutlinedButton(onClick = { state = state.setPlatform("reels") }) { Text("Reels") }
+                    OutlinedButton(onClick = { state = state.setPlatform("shorts") }) { Text("Shorts") }
+                }
                 Spacer(modifier = Modifier.height(16.dp))
                 Text("Soundtrack", style = MaterialTheme.typography.titleMedium)
                 Row(verticalAlignment = Alignment.CenterVertically) {
