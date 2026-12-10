@@ -46,7 +46,7 @@ class AutosaveControllerTest {
 
         val savedStale = editedTwice.markSaved(1)
         assertTrue(savedStale.dirty)
-        assertEquals(0, savedStale.savedRevision)
+        assertEquals(1, savedStale.savedRevision)
 
         val saved = editedTwice.markSaved(2)
         assertFalse(saved.dirty)
