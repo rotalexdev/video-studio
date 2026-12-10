@@ -94,16 +94,14 @@ fun WebStudioApp(apiClient: StudioApiClient) {
             }
             OutlinedButton(
                 onClick = { state = state.undo() },
-                modifier = Modifier.testTag("undo"),
-            )
                 enabled = state.undoStack.isNotEmpty(),
+                modifier = Modifier.testTag("undo"),
             ) { Text("Undo") }
             Spacer(modifier = Modifier.width(8.dp))
             OutlinedButton(
                 onClick = { state = state.redo() },
-                modifier = Modifier.testTag("redo"),
-            )
                 enabled = state.redoStack.isNotEmpty(),
+                modifier = Modifier.testTag("redo"),
             ) { Text("Redo") }
             Spacer(modifier = Modifier.width(8.dp))
             Button(
