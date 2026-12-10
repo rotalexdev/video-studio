@@ -18,9 +18,9 @@ S4. No regressions: timeline ops, autosave, desktop headless capture, parity boo
 
 | ID | Specs | Route | Status | Evidence |
 |---|---|---|---|---|
-| T1 | S1–S2 | inline | pending | RED: recipe logic/state tests |
-| T2 | S1–S2 | inline | pending | Pure logic + state ops in `:shared` |
-| T3 | S3–S4 | inline | pending | Shell panels wired; CI green; docs; PR; merge on green |
+| T1 | S1–S2 | inline | completed | RED run `48539973962`: unresolved recipe APIs |
+| T2 | S1–S2 | inline | completed | Pure logic + state ops (commit `f6d5ede`) |
+| T3 | S3–S4 | inline | completed | Panels in desktop/web/Android; CI green `48542076010` (parity rerun for Playwright install flake); merge on green |
 
 ## Log
 
