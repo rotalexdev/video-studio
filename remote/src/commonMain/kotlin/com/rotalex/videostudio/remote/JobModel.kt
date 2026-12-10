@@ -25,7 +25,6 @@ data class ColabConfig(
 
 /** Stable job identifier (also the idempotency key with the bundle sha256). */
 @Serializable
-@JvmInline
 value class JobId(val value: String)
 
 /**
