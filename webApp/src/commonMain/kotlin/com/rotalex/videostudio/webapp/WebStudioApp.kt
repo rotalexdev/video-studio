@@ -186,6 +186,49 @@ fun WebStudioApp(apiClient: StudioApiClient) {
                     enabled = selectedCue != null && draft != selectedCue.onText,
                     modifier = Modifier.testTag("apply-text"),
                 ) { Text("Apply text") }
+                Spacer(modifier = Modifier.height(8.dp))
+                Row {
+                    OutlinedButton(
+                        onClick = {
+                            state.selectedBeatId?.let { beatId -> state = state.stackCard(beatId, "host/follow-cta") }
+                        },
+                        enabled = selectedCue != null,
+                modifier = Modifier.testTag("stack-card"),
+                    ) { Text("Stack card") }
+                    OutlinedButton(
+                        onClick = {
+                            state.selectedBeatId?.let { beatId -> state = state.unstackCard(beatId, "host/follow-cta") }
+                        },
+                        enabled = selectedCue != null && selectedCue.stack.isNotEmpty(),
+                modifier = Modifier.testTag("unstack-card"),
+                    ) { Text("Clear stack") }
+                }
+                Spacer(modifier = Modifier.height(8.dp))
+                Row {
+                    OutlinedButton(
+                        onClick = {
+                            state.selectedBeatId?.let { beatId ->
+                                state = if (selectedCue?.onScreen == null) state.showCue(beatId) else state.hideCue(beatId)
+                            }
+                        },
+                        enabled = selectedCue != null,
+                modifier = Modifier.testTag("toggle-cue"),
+                    ) { Text(if (selectedCue?.onScreen == null) "Show cue" else "Hide cue") }
+                    OutlinedButton(
+                        onClick = {
+                            state.selectedBeatId?.let { beatId -> state = state.duplicateCue(beatId) }
+                        },
+                        enabled = selectedCue != null,
+                modifier = Modifier.testTag("duplicate-cue"),
+                    ) { Text("Duplicate") }
+                    OutlinedButton(
+                        onClick = {
+                            state.selectedBeatId?.let { beatId -> state = state.deleteCue(beatId) }
+                        },
+                        enabled = selectedCue != null,
+                modifier = Modifier.testTag("delete-cue"),
+                    ) { Text("Delete") }
+                }
             }
         }
         Spacer(modifier = Modifier.height(16.dp))

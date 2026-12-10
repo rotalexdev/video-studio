@@ -125,6 +125,108 @@ fun resizeCueFrames(
 }
 
 /**
+ * Adds [card] to the end of one cue's stack. Blank cards and
+ * unknown beats are no-ops; duplicates are allowed.
+ */
+fun stackCardFrames(cues: List<SceneCue>, beatId: String, card: String): List<SceneCue> {
+    if (card.isBlank()) return cues
+    if (cues.none { it.beatId == beatId }) return cues
+    return cues.map { cue ->
+        if (cue.beatId == beatId) cue.copy(stack = cue.stack + card) else cue
+    }
+}
+
+/** Removes the first matching stack entry from one cue. */
+fun unstackCardFrames(cues: List<SceneCue>, beatId: String, card: String): List<SceneCue> {
+    if (cues.none { it.beatId == beatId }) return cues
+    return cues.map { cue ->
+        if (cue.beatId == beatId) {
+            cue.copy(stack = cue.stack.toMutableList().apply { remove(card) })
+        } else {
+            cue
+        }
+    }
+}
+
+/**
+ * Shows or hides one cue: hidden cues carry `onScreen = null`
+ * (the renderer draws the quiet stage for their frames), shown
+ * cues carry [restoreScreen].
+ */
+fun setCueVisibleFrames(
+    cues: List<SceneCue>,
+    beatId: String,
+    visible: Boolean,
+    restoreScreen: String = "text/keyword-pop",
+): List<SceneCue> = cues.map { cue ->
+    if (cue.beatId != beatId) {
+        cue
+    } else if (visible) {
+        cue.copy(onScreen = cue.onScreen ?: restoreScreen)
+    } else {
+        cue.copy(onScreen = null)
+    }
+}
+
+/**
+ * Duplicates one cue right after itself with a unique
+ * `<beatId>-copy` id; following cues ripple by the copied
+ * duration so the timeline stays packed.
+ */
+fun duplicateCueFrames(cues: List<SceneCue>, beatId: String): List<SceneCue> {
+    val sorted = cues.sortedBy { it.startFrame }
+    val index = sorted.indexOfFirst { it.beatId == beatId }
+    if (index < 0) return cues
+    val source = sorted[index]
+    val duration = source.endFrame - source.startFrame + 1
+    val takenIds = cues.map { it.beatId }.toSet()
+    var candidate = "$beatId-copy"
+    var suffix = 2
+    while (candidate in takenIds) {
+        candidate = "$beatId-copy-$suffix"
+        suffix++
+    }
+    val copy = source.copy(
+        beatId = candidate,
+        startFrame = source.endFrame + 1,
+        endFrame = source.endFrame + duration,
+    )
+    return cues.flatMap { cue ->
+        val position = sorted.indexOfFirst { it.beatId == cue.beatId }
+        when {
+            cue.beatId == beatId -> listOf(cue, copy)
+            position > index -> listOf(
+                cue.copy(
+                    startFrame = cue.startFrame + duration,
+                    endFrame = cue.endFrame + duration,
+                ),
+            )
+            else -> listOf(cue)
+        }
+    }
+}
+
+/** Deletes one cue; following cues shift back by its duration. */
+fun deleteCueFrames(cues: List<SceneCue>, beatId: String): List<SceneCue> {
+    val sorted = cues.sortedBy { it.startFrame }
+    val index = sorted.indexOfFirst { it.beatId == beatId }
+    if (index < 0) return cues
+    val removed = sorted[index]
+    val duration = removed.endFrame - removed.startFrame + 1
+    return cues.filter { it.beatId != beatId }.map { cue ->
+        val position = sorted.indexOfFirst { it.beatId == cue.beatId }
+        if (position > index) {
+            cue.copy(
+                startFrame = cue.startFrame - duration,
+                endFrame = cue.endFrame - duration,
+            )
+        } else {
+            cue
+        }
+    }
+}
+
+/**
  * The shared timeline strip: one bar per cue, a playhead line,
  * tap-to-seek, drag-to-move and edge-drag resize. All edits flow
  * through `onStateChange` using the pure frame functions above.

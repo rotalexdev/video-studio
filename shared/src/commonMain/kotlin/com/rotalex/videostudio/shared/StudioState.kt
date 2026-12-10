@@ -82,6 +82,52 @@ data class StudioState(
             current.copy(cues = resizeCueFrames(current.cues, beatId, newStart, newEnd))
         }
 
+    /** Stacks [card] onto one cue (see [stackCardFrames]). */
+    fun stackCard(beatId: String, card: String): StudioState = editProject { current ->
+        current.copy(cues = stackCardFrames(current.cues, beatId, card))
+    }
+
+    /** Removes the first matching stacked card from one cue. */
+    fun unstackCard(beatId: String, card: String): StudioState = editProject { current ->
+        current.copy(cues = unstackCardFrames(current.cues, beatId, card))
+    }
+
+    /** Hides one cue so its frames render the quiet stage. */
+    fun hideCue(beatId: String): StudioState = editProject { current ->
+        current.copy(cues = setCueVisibleFrames(current.cues, beatId, visible = false))
+    }
+
+    /** Shows a hidden cue again on [screen]. */
+    fun showCue(beatId: String, screen: String = "text/keyword-pop"): StudioState =
+        editProject { current ->
+            current.copy(cues = setCueVisibleFrames(current.cues, beatId, visible = true, restoreScreen = screen))
+        }
+
+    /** Duplicates one cue after itself and selects the copy. */
+    fun duplicateCue(beatId: String): StudioState {
+        val current = project ?: return this
+        val before = current.cues.map { it.beatId }.toSet()
+        val edited = editProject { proj ->
+            proj.copy(cues = duplicateCueFrames(proj.cues, beatId))
+        }
+        val copyId = edited.project?.cues
+            ?.map { it.beatId }
+            ?.firstOrNull { it !in before }
+            ?: return edited
+        return edited.copy(selectedBeatId = copyId)
+    }
+
+    /** Deletes one cue; selection moves to the next remaining cue. */
+    fun deleteCue(beatId: String): StudioState {
+        val edited = editProject { current ->
+            current.copy(cues = deleteCueFrames(current.cues, beatId))
+        }
+        if (edited.selectedBeatId != beatId) return edited
+        val remaining = edited.project?.cues.orEmpty()
+        val next = remaining.firstOrNull { it.beatId >= beatId } ?: remaining.lastOrNull()
+        return edited.copy(selectedBeatId = next?.beatId)
+    }
+
     fun undo(): StudioState {
         val current = project ?: return this
         val previous = undoStack.lastOrNull() ?: return this
