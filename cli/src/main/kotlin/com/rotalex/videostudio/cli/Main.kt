@@ -42,6 +42,7 @@ fun main(args: Array<String>) {
     val snapshot = SnapshotCommand()
     val identity = IdentityCommand()
     val playbook = PlaybookCommand()
+    val optimize = OptimizeCommand()
     val audio = AudioCommand().subcommands(
         AudioModelsCommand(),
         AudioTtsCommand(),
@@ -107,6 +108,7 @@ fun main(args: Array<String>) {
         snapshot,
         identity,
         playbook,
+        optimize,
         pipeline,
         audio,
         qa,

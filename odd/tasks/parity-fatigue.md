@@ -17,7 +17,7 @@ S4. No regressions: full build matrix, parity and acceptance stay green.
 |---|---|---|---|---|
 | T1 | S1–S2 | inline | done | `FormatFatigueAnalyzer` + domain models + unit tests (F1/F2/F3/F4, thresholds, both calendar shapes, F0) |
 | T2 | S3 | inline | done | `format fatigue` command wired in `Main.kt` |
-| T3 | S4 | inline | pending | CI green on PR; merge on green; main CI verified |
+| T3 | S4 | inline | done | PR #93 squash `3408dc4`; main CI 48885122219 success |
 
 ## Log
 
