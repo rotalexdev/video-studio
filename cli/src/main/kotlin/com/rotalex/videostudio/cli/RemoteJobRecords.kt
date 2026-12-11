@@ -76,8 +76,8 @@ object RemoteJobRecords {
                 .filter { Files.isDirectory(it) }
                 .map { it.fileName.toString() }
                 .sorted()
-                .mapNotNull { read(workspaceRoot, it) }
                 .toList()
+                .mapNotNull { read(workspaceRoot, it) }
         }
     }
 

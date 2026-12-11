@@ -39,7 +39,7 @@ class RemoteColabCommand : CliktCommand(name = "colab") {
 
 private fun colabCli(): ProcessColabCli = ProcessColabCli()
 
-private fun remoteError(message: String): Nothing {
+private fun CliktCommand.remoteError(message: String): Nothing {
     echo(message)
     throw ProgramResult(6)
 }
@@ -68,7 +68,7 @@ class RemoteColabNewCommand : CliktCommand(name = "new") {
 /** `remote colab exec --session <s> -- <command…>` */
 class RemoteColabExecCommand : CliktCommand(name = "exec") {
     private val session by option("--session").required()
-    private val commandArgs by argument("command").multiple()
+    private val commandArgs: List<String> by argument("command").multiple()
 
     override fun run() {
         if (commandArgs.isEmpty()) {
@@ -154,9 +154,9 @@ class RemoteColabRunCommand : CliktCommand(name = "run") {
     private val tpu by option("--tpu")
     private val highMem by option("--high-mem").flag()
     private val keep by option("--keep").flag()
-    private val inputs by option("--input").multiple()
+    private val inputs: List<String> by option("--input").multiple()
     private val timeout by option("--timeout").int().default(3600)
-    private val commandArgs by argument("command").multiple()
+    private val commandArgs: List<String> by argument("command").multiple()
 
     override fun run() {
         if (commandArgs.isEmpty()) {
