@@ -17,7 +17,7 @@ S4. No regressions: full build matrix, parity and acceptance stay green.
 |---|---|---|---|---|
 | T1 | S1–S2 | inline | done | `RetentionAnalyzer` + domain models + unit tests (mapping, boundary 20.0, malformed rows, suggestions, R0/R1/R3) |
 | T2 | S3 | inline | done | `retention` command wired in `Main.kt` |
-| T3 | S4 | inline | pending | CI green on PR; merge on green; main CI verified |
+| T3 | S4 | inline | done | PR #89 squash `c126661`; main CI 48856702994 success |
 
 ## Log
 
