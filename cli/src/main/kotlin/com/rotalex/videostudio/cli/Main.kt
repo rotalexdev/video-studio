@@ -5,6 +5,11 @@ import com.github.ajalt.clikt.core.main
 import com.github.ajalt.clikt.core.subcommands
 
 fun main(args: Array<String>) {
+    videoStudioRoot().main(args)
+}
+
+/** The full command tree, shared by `main` and the manual inventory. */
+fun videoStudioRoot(): CliktCommand {
     val config = ConfigCommand().subcommands(
         ConfigListCommand(),
         ConfigGetCommand(),
@@ -43,6 +48,7 @@ fun main(args: Array<String>) {
     val identity = IdentityCommand()
     val playbook = PlaybookCommand()
     val optimize = OptimizeCommand()
+    val manual = ManualCommand()
     val audio = AudioCommand().subcommands(
         AudioModelsCommand(),
         AudioTtsCommand(),
@@ -88,7 +94,7 @@ fun main(args: Array<String>) {
     val studio = StudioCommand().subcommands(
         StudioServeCommand(),
     )
-    VideoStudioCommand().subcommands(
+    return VideoStudioCommand().subcommands(
         VersionCommand(),
         InitCommand(),
         DoctorCommand(),
@@ -109,6 +115,7 @@ fun main(args: Array<String>) {
         identity,
         playbook,
         optimize,
+        manual,
         pipeline,
         audio,
         qa,
@@ -123,7 +130,7 @@ fun main(args: Array<String>) {
         remoteCommand(),
         jobCommand(),
         TuiCommand(),
-    ).main(args)
+    )
 }
 
 class VideoStudioCommand : CliktCommand(name = "video-studio") {
