@@ -110,6 +110,7 @@ class TuiActionExecutor(
         val logTail = RemoteJobRecords.logs(workspaceRoot, jobId)
             .lineSequence()
             .filter { it.isNotBlank() }
+            .toList()
             .takeLast(5)
             .joinToString("\n")
         return TuiActionResult(
