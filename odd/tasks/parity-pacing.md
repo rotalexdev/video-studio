@@ -17,7 +17,7 @@ S4. No regressions: full build matrix, parity and acceptance stay green.
 |---|---|---|---|---|
 | T1 | S1–S2 | inline | done | `PacingAnalyzer` + domain models + unit tests (rules, wpm derivation, summary) |
 | T2 | S3 | inline | done | `pacing` command wired in `Main.kt` |
-| T3 | S4 | inline | pending | CI green on PR; merge on green; main CI verified |
+| T3 | S4 | inline | done | PR #87 squash `08f6718`; main CI 48846231726 success |
 
 ## Log
 

@@ -33,6 +33,7 @@ fun main(args: Array<String>) {
     val status = StatusCommand()
     val pacing = PacingCommand()
     val calendar = CalendarCommand()
+    val retention = RetentionCommand()
     val audio = AudioCommand().subcommands(
         AudioModelsCommand(),
         AudioTtsCommand(),
@@ -91,6 +92,7 @@ fun main(args: Array<String>) {
         status,
         pacing,
         calendar,
+        retention,
         pipeline,
         audio,
         qa,
