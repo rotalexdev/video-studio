@@ -49,6 +49,7 @@ fun videoStudioRoot(): CliktCommand {
     val playbook = PlaybookCommand()
     val optimize = OptimizeCommand()
     val manual = ManualCommand()
+    val campaign = CampaignCommand()
     val audio = AudioCommand().subcommands(
         AudioModelsCommand(),
         AudioTtsCommand(),
@@ -116,6 +117,7 @@ fun videoStudioRoot(): CliktCommand {
         playbook,
         optimize,
         manual,
+        campaign,
         pipeline,
         audio,
         qa,
