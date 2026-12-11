@@ -18,7 +18,7 @@ S5. No regressions: full build matrix, parity and acceptance stay green.
 |---|---|---|---|---|
 | T1 | S1–S4 | inline | done | `SnapshotManager` + domain models + unit tests (determinism, exclusions, restore round-trip, traversal refusal, verify, purge, gate) |
 | T2 | S4 | inline | done | `snapshot` command wired in `Main.kt` |
-| T3 | S5 | inline | pending | CI green on PR; merge on green; main CI verified |
+| T3 | S5 | inline | done | PR #92 squash `a02803f`; main CI 48882057781 success |
 
 ## Log
 
