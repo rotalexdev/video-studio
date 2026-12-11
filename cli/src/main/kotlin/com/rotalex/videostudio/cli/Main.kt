@@ -100,6 +100,7 @@ fun main(args: Array<String>) {
         studio,
         remoteCommand(),
         jobCommand(),
+        TuiCommand(),
     ).main(args)
 }
 
