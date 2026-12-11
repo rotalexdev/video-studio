@@ -177,6 +177,22 @@ class ManualGenerator {
             "snapshot" to "gate behavior is built into the default report",
             "remote" to "session operations surface",
             "job" to "job records surface",
+            // Execution builders: the verdict travels in the exit code
+            // (legacy dub_build precedent), not in a --gate flag.
+            "audio tts" to "execution tool (nonzero exit on provider/input failure)",
+            "audio doctor" to "diagnostics reporter (exit 1 on FAIL checks)",
+            "audio asr" to "execution tool (nonzero exit on failure)",
+            "audio align" to "execution tool (nonzero exit on failure)",
+            "voice test" to "measurement tool (nonzero exit on failure)",
+            "render plan" to "execution tool (nonzero exit on invalid input)",
+            "render theme" to "execution tool (nonzero exit on invalid input)",
+            "render frames" to "execution tool (nonzero exit on generation failure)",
+            "render video" to "execution tool (nonzero exit on render failure)",
+            "render status" to "status reporter (nonzero exit on failed renders)",
+            "captions build" to "builder (nonzero exit on invalid input)",
+            "publish kit" to "builder (nonzero exit on invalid input)",
+            "covers build" to "builder (nonzero exit on invalid input)",
+            "posters build" to "builder (nonzero exit on invalid input)",
         )
     }
 }
