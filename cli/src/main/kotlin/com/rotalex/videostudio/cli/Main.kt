@@ -33,6 +33,7 @@ fun videoStudioRoot(): CliktCommand {
     val script = ScriptCommand().subcommands(
         ScriptValidateCommand(),
         ScriptLintCommand(),
+        ScriptAbCommand(),
     )
     val bible = BibleCommand().subcommands(
         BibleLintCommand(),
