@@ -24,9 +24,10 @@ S6. No regressions: CLI commands, remote records, build matrix, parity and accep
 |---|---|---|---|---|
 | T1 | S1–S4 | inline | done | Snapshot/render/job-reader tests in `TuiSnapshotTest` (CI-run) |
 | T2 | S1–S4 | inline | done | `:tui` module: `TuiSnapshotService`, shared `tuiLines`, Mordant `printTuiPlain`, Mosaic `TuiScreen`/`runTuiMosaic` |
-| T3 | S5–S6 | inline | pending | `tui` command wired (`--no-tui`, `--json`, `--legacy`, exit 5); CI pending on PR |
+| T3 | S5–S6 | inline | done | `tui` command wired (`--no-tui`, `--json`, `--legacy`, exit 5); PR #83 squash `160c3d6`, main CI 48808416591 green |
 
 ## Log
 
 L1 (assistant): Scope is the foundation slice of §11 (isolated module, shared snapshot, both renderers, command). Interactive actions (starting the pipeline, opening jobs in a browser) wire up in follow-up units on top of the same snapshot.
 L2 (assistant, 2026-12-11): Implemented `:tui` (Mosaic 0.18.0 `com.jakewharton.mosaic:mosaic-runtime`, Mordant 3.1.1), `TuiSnapshotService` over `AccountStore`/`BoardBuilder`/`TandaStatusChecker`/`HardwareProbe` with injected providers and error-line degradation, tolerant `TuiJobReader` over `jobs/<id>/job.json` (the CLI record type stays in `:cli`, so no cycle), shared line rendering for both surfaces, and `video-studio tui [--no-tui] [--json] [--legacy <payload>]`. Non-interactive terminals fall back to plain rendering. Action execution + account screens remain follow-ups.
+L3 (assistant, 2026-12-11): Merged PR #83 (`160c3d6`); main CI 48808416591 green on Ubuntu + Windows + parity + acceptance. Follow-up: first Release dry-run found `gradlew` stored non-executable (100644) in Git — CI compensates with `chmod +x`, `release.yml` did not (exit 126). Fixed by setting the executable bit in the index (`fix/gradlew-executable`).
