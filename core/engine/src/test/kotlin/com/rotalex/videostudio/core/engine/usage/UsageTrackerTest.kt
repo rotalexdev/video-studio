@@ -30,6 +30,7 @@ class UsageTrackerTest {
         Files.createDirectories(pkg)
         Files.writeString(pkg.resolve("manifest.json"), manifest)
         if (cacheEntries != null) {
+            Files.createDirectories(pkg.resolve("audio"))
             val entries = (0 until cacheEntries).joinToString(",") { "\"k$it\": {}" }
             Files.writeString(pkg.resolve("audio/cache.json"), "{$entries}")
         }
