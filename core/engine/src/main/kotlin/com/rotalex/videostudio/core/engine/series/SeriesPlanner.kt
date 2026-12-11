@@ -177,9 +177,9 @@ class SeriesPlanner(
     }
 
     /**
-     * Reads the legacy series files of a payload
-     * (`fabrica-guiones/series/*.yml`, sorted by file name). Malformed
-     * files are skipped.
+     * Reads the legacy series files of a payload (the `.yml` files of
+     * its `fabrica-guiones/series` directory, sorted by file name).
+     * Malformed files are skipped.
      */
     fun readSeries(payloadRoot: Path): List<SeriesInput> {
         val seriesDir = payloadRoot.resolve("fabrica-guiones").resolve("series")
