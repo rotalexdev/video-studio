@@ -18,7 +18,7 @@ S5. No regressions: full build matrix, parity and acceptance stay green.
 |---|---|---|---|---|
 | T1 | S1–S2 | inline | done | `PlaybookGenerator` + domain models + templates resource + unit tests (next-episode derivation, sheet rendering, bundled catalogue, payload override, tone fallback, gate P1/P2) |
 | T2 | S3–S4 | inline | done | `playbook` command wired in `Main.kt` |
-| T3 | S5 | inline | pending | CI green on PR; merge on green; main CI verified |
+| T3 | S5 | inline | done | PR #95 squash `5edc9e9`; main CI 48889373165 success |
 
 ## Log
 
