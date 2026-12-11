@@ -5,6 +5,7 @@ import com.github.ajalt.clikt.core.ProgramResult
 import com.github.ajalt.clikt.core.subcommands
 import com.github.ajalt.clikt.parameters.arguments.argument
 import com.github.ajalt.clikt.parameters.arguments.convert
+import com.github.ajalt.clikt.parameters.arguments.multiple
 import com.github.ajalt.clikt.parameters.options.default
 import com.github.ajalt.clikt.parameters.options.flag
 import com.github.ajalt.clikt.parameters.options.convert
@@ -70,7 +71,7 @@ class RemoteColabNewCommand : CliktCommand(name = "new") {
 /** `remote colab exec --session <s> -- <command…>` */
 class RemoteColabExecCommand : CliktCommand(name = "exec") {
     private val session by option("--session").required()
-    private val args: List<String> by argument().convert<String, String> { it }.multiple()
+    private val args: List<String> by argument().multiple()
 
     override fun run() {
         if (args.isEmpty()) {
@@ -156,9 +157,9 @@ class RemoteColabRunCommand : CliktCommand(name = "run") {
     private val tpu by option("--tpu")
     private val highMem by option("--high-mem").flag()
     private val keep by option("--keep").flag()
-    private val inputs: List<String> by option("--input").convert<String, String> { it }.multiple()
+    private val inputs: List<String> by option("--input").multiple()
     private val timeout by option("--timeout").int().default(3600)
-    private val args: List<String> by argument().convert<String, String> { it }.multiple()
+    private val args: List<String> by argument().multiple()
 
     override fun run() {
         if (args.isEmpty()) {
