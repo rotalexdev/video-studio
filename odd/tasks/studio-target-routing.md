@@ -20,10 +20,12 @@ S5. No regressions: existing job tests (local completion, SSE, artifacts, token,
 
 | ID | Specs | Route | Status | Evidence |
 |---|---|---|---|---|
-| T1 | S1–S3 | inline | pending | RED: routing tests against absent target plumbing |
-| T2 | S1–S4 | inline | pending | Request/spec fields, runner routing, `--colab` wiring |
-| T3 | S5 | inline | pending | CI green Ubuntu+Windows+parity+acceptance; docs; PR; merge on green |
+| T1 | S1–S3 | inline | completed | RED run `48776699193`: unresolved target plumbing |
+| T2 | S1–S4 | inline | completed | Target fields + routing + ColabRenderRunner + `--colab` (commit `044987d`) |
+| T3 | S5 | inline | completed | CI green `48778307519` (Ubuntu+Windows+parity+acceptance); PR; merge on green |
 
 ## Log
 
 L1 (assistant): §15.3 keeps the API identical across targets (“the server uses the same API; the tunnel is only transport”), so routing lives behind `POST /api/render`'s existing surface with one additive field. Default stays local; Colab is opt-in per request and per server.
+
+L2 (assistant): GREEN `48778307519` first try. `ProcessColabCli` moved from `:cli` to `:remote` jvmMain (the server cannot depend on the CLI). Colab remains opt-in on both axes: per-request `target` and server-side `--colab`; a colab request against a server without the runner fails the job explicitly instead of silently rendering locally.
