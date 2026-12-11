@@ -23,6 +23,8 @@ import com.rotalex.videostudio.remote.JobEvent
 import com.rotalex.videostudio.remote.JobId
 import com.rotalex.videostudio.remote.JobSpec
 import com.rotalex.videostudio.remote.ProcessColabCli
+import com.rotalex.videostudio.remote.RemoteJobRecord
+import com.rotalex.videostudio.remote.RemoteJobRecords
 import java.io.ByteArrayOutputStream
 import java.nio.file.Files
 import java.nio.file.Path

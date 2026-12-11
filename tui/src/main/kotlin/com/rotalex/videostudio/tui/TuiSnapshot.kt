@@ -261,7 +261,8 @@ object TuiJobReader {
         }.getOrNull() ?: return null
         return TuiJob(
             id = root.stringField("id") ?: dir.fileName.toString(),
-            state = root.stringField("state") ?: "unknown",
+            // Remote CLI records carry `state`; studio server jobs carry `status`.
+            state = root.stringField("state") ?: root.stringField("status") ?: "unknown",
             target = root.stringField("target") ?: "local",
             session = root.stringField("session"),
         )

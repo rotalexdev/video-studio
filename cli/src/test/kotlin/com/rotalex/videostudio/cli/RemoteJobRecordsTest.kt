@@ -3,6 +3,8 @@ package com.rotalex.videostudio.cli
 import com.rotalex.videostudio.remote.ColabConfig
 import com.rotalex.videostudio.remote.ExecutionTarget
 import com.rotalex.videostudio.remote.JobSpec
+import com.rotalex.videostudio.remote.RemoteJobRecord
+import com.rotalex.videostudio.remote.RemoteJobRecords
 import java.nio.file.Files
 import java.nio.file.Path
 import kotlin.test.assertEquals

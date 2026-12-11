@@ -1,8 +1,5 @@
-package com.rotalex.videostudio.cli
+package com.rotalex.videostudio.remote
 
-import com.rotalex.videostudio.remote.ColabConfig
-import com.rotalex.videostudio.remote.ExecutionTarget
-import com.rotalex.videostudio.remote.JobSpec
 import java.nio.file.Files
 import java.nio.file.Path
 import kotlinx.serialization.Serializable
