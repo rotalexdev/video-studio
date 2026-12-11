@@ -40,6 +40,7 @@ fun main(args: Array<String>) {
     val usage = UsageCommand()
     val series = SeriesCommand()
     val snapshot = SnapshotCommand()
+    val identity = IdentityCommand()
     val audio = AudioCommand().subcommands(
         AudioModelsCommand(),
         AudioTtsCommand(),
@@ -103,6 +104,7 @@ fun main(args: Array<String>) {
         usage,
         series,
         snapshot,
+        identity,
         pipeline,
         audio,
         qa,

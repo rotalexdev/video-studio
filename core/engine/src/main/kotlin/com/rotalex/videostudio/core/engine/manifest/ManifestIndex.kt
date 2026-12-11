@@ -19,6 +19,8 @@ data class ManifestEntry(
     val account: String,
     val wpmEst: Double? = null,
     val durationS: Double? = null,
+    val voiceId: String? = null,
+    val posters: List<String> = emptyList(),
 )
 
 /**
@@ -56,8 +58,12 @@ object ManifestIndex {
         // freshness by hash) must not depend on the file field.
         val scriptFile = guion.stringField("file") ?: ""
         val account = guion.stringField("cuenta") ?: ""
-        val wpm = (root["voz"] as? JsonObject)?.doubleField("wpm_est")
+        val voz = root["voz"] as? JsonObject
+        val wpm = voz?.doubleField("wpm_est")
         val duration = (root["timeline"] as? JsonObject)?.doubleField("duracion_s")
+        val posters = (root["posters"] as? kotlinx.serialization.json.JsonArray)
+            ?.mapNotNull { ((it as? JsonObject)?.get("file") as? JsonPrimitive)?.contentOrNull }
+            ?: emptyList()
         return ManifestEntry(
             folder = folder,
             sha256 = sha,
@@ -65,6 +71,8 @@ object ManifestIndex {
             account = account,
             wpmEst = wpm,
             durationS = duration,
+            voiceId = voz?.stringField("vozId"),
+            posters = posters,
         )
     }
 
