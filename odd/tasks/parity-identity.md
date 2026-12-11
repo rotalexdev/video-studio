@@ -17,7 +17,7 @@ S4. No regressions: full build matrix, parity and acceptance stay green.
 |---|---|---|---|---|
 | T1 | S1–S3 | inline | done | `IdentityChecker` + domain models + unit tests (C1–C5 order, sheet rendering, legacy cuentas/bible/palette parsing, package poster resolution) |
 | T2 | S2–S3 | inline | done | `identity` command wired in `Main.kt` |
-| T3 | S4 | inline | pending | CI green on PR; merge on green; main CI verified |
+| T3 | S4 | inline | done | PR #94 squash `dac5426`; main CI 48887007797 success |
 
 ## Log
 
