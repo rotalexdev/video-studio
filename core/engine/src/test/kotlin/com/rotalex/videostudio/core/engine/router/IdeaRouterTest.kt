@@ -87,7 +87,7 @@ class IdeaRouterTest {
         val routed = router.route(
             ideas = listOf(idea("alpha beta gamma delta")),
             episodes = listOf(episode("alpha beta gamma extra")),
-            scripts = listOf(script("alpha beta gamma otra")),
+            scripts = listOf(script("alpha beta gamma unico")),
         )
         assertEquals("ep", routed.single().destinationType)
     }
