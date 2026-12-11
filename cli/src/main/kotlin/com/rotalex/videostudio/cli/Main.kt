@@ -34,6 +34,7 @@ fun main(args: Array<String>) {
     val pacing = PacingCommand()
     val calendar = CalendarCommand()
     val retention = RetentionCommand()
+    val usage = UsageCommand()
     val audio = AudioCommand().subcommands(
         AudioModelsCommand(),
         AudioTtsCommand(),
@@ -93,6 +94,7 @@ fun main(args: Array<String>) {
         pacing,
         calendar,
         retention,
+        usage,
         pipeline,
         audio,
         qa,

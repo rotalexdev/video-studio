@@ -20,7 +20,7 @@ S7. No regressions: full build matrix, parity and acceptance stay green.
 |---|---|---|---|---|
 | T1 | S1–S4, S6 | inline | done | `CalendarPlanner`, `ManifestIndex`, pacing refactor, planner/unit tests |
 | T2 | S5 | inline | done | `calendar` command wired in `Main.kt` |
-| T3 | S7 | inline | pending | CI green on PR; merge on green; main CI verified |
+| T3 | S7 | inline | done | PR #88 squash `04677c5`; main CI 48852362925 success |
 
 ## Log
 
