@@ -392,6 +392,7 @@ Start the studio server (Ktor API on localhost; projects persist as
 ./gradlew :cli:run --args="serve --port 8080 --token <secret>"
 ./gradlew :cli:run --args="serve --port 8080 --public"
 ./gradlew :cli:run --args="serve --port 8080 --concurrency 2"
+./gradlew :cli:run --args="serve --port 8080 --colab"  # enable colab renders
 ./gradlew :cli:run --args="serve --port 8080 --public --tunnel quick"
 ./gradlew :cli:run --args="studio serve --port 8080"
 ```
