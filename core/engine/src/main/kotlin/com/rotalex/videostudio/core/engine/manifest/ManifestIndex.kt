@@ -52,7 +52,9 @@ object ManifestIndex {
         }.getOrNull() ?: return null
         val guion = root["guion"] as? JsonObject ?: return null
         val sha = guion.stringField("sha256") ?: return null
-        val scriptFile = guion.stringField("file") ?: return null
+        // Only the sha is required: sha-only consumers (package
+        // freshness by hash) must not depend on the file field.
+        val scriptFile = guion.stringField("file") ?: ""
         val account = guion.stringField("cuenta") ?: ""
         val wpm = (root["voz"] as? JsonObject)?.doubleField("wpm_est")
         val duration = (root["timeline"] as? JsonObject)?.doubleField("duracion_s")
