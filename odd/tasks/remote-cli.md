@@ -23,10 +23,12 @@ S5. No regressions: `:remote` contract tests, build matrix, parity and acceptanc
 
 | ID | Specs | Route | Status | Evidence |
 |---|---|---|---|---|
-| T1 | S1, S4 | inline | pending | RED: stub-driven transport tests |
-| T2 | S1–S3 | inline | pending | `ProcessColabCli`, job records, `RemoteCommands` + wiring |
-| T3 | S4–S5 | inline | pending | CI green Ubuntu+Windows+parity+acceptance; docs; PR; merge on green |
+| T1 | S1, S4 | inline | completed | RED runs `48757294172`/`48758530405`: unresolved transport/records; Clikt delegate API alignment |
+| T2 | S1–S3 | inline | completed | `ProcessColabCli`, `RemoteJobRecords`, `RemoteCommands` + wiring (commits `9c976c2`..`b319d1a`) |
+| T3 | S4–S5 | inline | completed | CI green `48768149816` (Ubuntu+Windows+parity+acceptance); PR; merge on green |
 
 ## Log
 
 L1 (assistant): §15.2/§10.1 shapes the surface. The stub-script test exercises the real process transport (argument lists, exit codes, temp files) without network or a real `colab` binary, keeping §15.5's manual real-session check as the only non-CI step.
+
+L2 (assistant): GREEN `48768149816`. Iteration notes: Clikt 5.2 variadic delegates need the arguments-package `multiple()` import and typed `List<String>` properties (the options `multiple` does not apply to arguments); the Windows stub initially wrote the download payload to the wrong positional argument. The stub-script test drives the real process transport (argv recording, heartbeat cat, download bytes, missing-binary 127) on both OSes.
