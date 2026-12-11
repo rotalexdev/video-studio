@@ -18,7 +18,7 @@ S5. No regressions: full build matrix, parity and acceptance stay green.
 |---|---|---|---|---|
 | T1 | S1–S4 | inline | done | `UsageTracker` + domain models + unit tests (stock, totals, malformed skip, empty payload, mb rounding) |
 | T2 | S5 | inline | done | `usage` command wired in `Main.kt` |
-| T3 | S5 | inline | pending | CI green on PR; merge on green; main CI verified |
+| T3 | S5 | inline | done | PR #90 squash `636d5f4`; main CI 48864366430 success |
 
 ## Log
 

@@ -36,6 +36,7 @@ fun main(args: Array<String>) {
     val retention = RetentionCommand()
     val usage = UsageCommand()
     val series = SeriesCommand()
+    val snapshot = SnapshotCommand()
     val audio = AudioCommand().subcommands(
         AudioModelsCommand(),
         AudioTtsCommand(),
@@ -97,6 +98,7 @@ fun main(args: Array<String>) {
         retention,
         usage,
         series,
+        snapshot,
         pipeline,
         audio,
         qa,
