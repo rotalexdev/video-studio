@@ -1,6 +1,7 @@
 package com.rotalex.videostudio.cli
 
 import com.github.ajalt.clikt.core.CliktCommand
+import com.github.ajalt.clikt.core.CoreCliktCommand
 import com.rotalex.videostudio.core.domain.ManualTool
 
 /**
@@ -13,7 +14,7 @@ object ManualInventory {
 
     fun build(root: CliktCommand): List<ManualTool> {
         val out = mutableListOf<ManualTool>()
-        fun walk(command: CliktCommand, prefix: String) {
+        fun walk(command: CoreCliktCommand, prefix: String) {
             val path = if (prefix.isEmpty()) {
                 command.commandName
             } else {
@@ -34,7 +35,7 @@ object ManualInventory {
         return out
     }
 
-    private fun leaf(path: String, command: CliktCommand): ManualTool {
+    private fun leaf(path: String, command: CoreCliktCommand): ManualTool {
         val flags = command.registeredOptions()
             .flatMap { it.names }
             .filter { it.startsWith("--") && it != "--help" }
