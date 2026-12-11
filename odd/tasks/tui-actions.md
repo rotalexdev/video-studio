@@ -18,7 +18,7 @@ S5. No regressions: full build matrix (Ubuntu/Windows), parity and acceptance st
 |---|---|---|---|---|
 | T1 | S1, S4 | inline | done | Records moved to `:remote`; CLI imports updated; reader status fallback + test |
 | T2 | S2–S3 | inline | done | `TuiActionExecutor`, `tui --action/--job` wiring, executor tests |
-| T3 | S5 | inline | pending | CI green on PR; merge on green; main CI verified |
+| T3 | S5 | inline | done | PR #86 squash `2ec98bc`; main CI 48832401770 green (Ubuntu/Windows/parity/acceptance) |
 
 ## Log
 

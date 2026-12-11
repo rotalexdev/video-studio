@@ -31,6 +31,7 @@ fun main(args: Array<String>) {
     )
     val board = BoardCommand()
     val status = StatusCommand()
+    val pacing = PacingCommand()
     val audio = AudioCommand().subcommands(
         AudioModelsCommand(),
         AudioTtsCommand(),
@@ -87,6 +88,7 @@ fun main(args: Array<String>) {
         bible,
         board,
         status,
+        pacing,
         pipeline,
         audio,
         qa,
