@@ -35,6 +35,7 @@ fun main(args: Array<String>) {
     val calendar = CalendarCommand()
     val retention = RetentionCommand()
     val usage = UsageCommand()
+    val series = SeriesCommand()
     val audio = AudioCommand().subcommands(
         AudioModelsCommand(),
         AudioTtsCommand(),
@@ -95,6 +96,7 @@ fun main(args: Array<String>) {
         calendar,
         retention,
         usage,
+        series,
         pipeline,
         audio,
         qa,
