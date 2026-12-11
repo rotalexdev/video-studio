@@ -17,7 +17,7 @@ S4. No regressions: full build matrix, parity and acceptance stay green.
 |---|---|---|---|---|
 | T1 | S1–S2 | inline | done | `ManualGenerator` + domain models + `ManualInventory` tree walk + unit/inventory tests |
 | T2 | S3 | inline | done | `manual` command wired in `Main.kt` (tree extracted to `videoStudioRoot()`) |
-| T3 | S4 | inline | pending | CI green on PR; merge on green; main CI verified |
+| T3 | S4 | inline | done | PR #97 squash `e8ed511`; main CI 48895836338 success |
 
 ## Log
 

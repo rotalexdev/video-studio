@@ -131,6 +131,7 @@ fun videoStudioRoot(): CliktCommand {
         studio,
         remoteCommand(),
         jobCommand(),
+        radarCommand(),
         TuiCommand(),
     )
 }
