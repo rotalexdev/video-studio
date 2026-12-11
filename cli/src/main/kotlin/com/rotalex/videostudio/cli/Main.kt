@@ -11,6 +11,9 @@ fun main(args: Array<String>) {
         ConfigSetCommand(),
         ConfigRemoveCommand(),
     )
+    val format = FormatCommand().subcommands(
+        FatigueCommand(),
+    )
     val account = AccountCommand().subcommands(
         AccountListCommand(),
         AccountShowCommand(),
@@ -94,6 +97,7 @@ fun main(args: Array<String>) {
         board,
         status,
         pacing,
+        format,
         calendar,
         retention,
         usage,
