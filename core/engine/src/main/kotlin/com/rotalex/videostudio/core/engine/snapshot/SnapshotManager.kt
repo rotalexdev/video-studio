@@ -53,22 +53,22 @@ class SnapshotManager {
         val out = mutableListOf<Path>()
         for (name in INCLUDED_FILES) {
             val file = pkgDir.resolve(name)
-            if (Files.isRegularFile(file)) out += file
+            if (Files.isRegularFile(file)) out.add(file)
         }
         for (dirName in INCLUDED_DIRS) {
             val dir = pkgDir.resolve(dirName)
             if (Files.isDirectory(dir)) {
                 val found = mutableListOf<Path>()
                 Files.walk(dir).use { stream ->
-                    stream.filter { Files.isRegularFile(it) }.forEach { found += it }
+                    stream.filter { Files.isRegularFile(it) }.forEach { found.add(it) }
                 }
                 found.sort()
-                out += found
+                out.addAll(found)
             }
         }
         if (withRender) {
             val render = pkgDir.resolve("render.mp4")
-            if (Files.isRegularFile(render)) out += render
+            if (Files.isRegularFile(render)) out.add(render)
         }
         return out.filter { it.fileName.toString() !in EXCLUDED_NAMES }
     }
@@ -92,7 +92,6 @@ class SnapshotManager {
                 val entry = ZipEntry("$slug/${pkgDir.relativize(path)}")
                 entry.method = ZipEntry.DEFLATED
                 entry.timeLocal = ZIP_TIMESTAMP
-                entry.setExternalAttributes(0x1A4 shl 16)
                 zip.putNextEntry(entry)
                 zip.write(Files.readAllBytes(path))
                 zip.closeEntry()
@@ -162,14 +161,14 @@ class SnapshotManager {
         if (!Files.isDirectory(snapshots)) return emptyList()
         val bySlug = mutableMapOf<String, MutableList<Path>>()
         for (zip in listZips(snapshots)) {
-            bySlug.getOrPut(slugOfZip(zip.fileName.toString())) { mutableListOf() } += zip
+            bySlug.getOrPut(slugOfZip(zip.fileName.toString())) { mutableListOf() }.add(zip)
         }
         val deleted = mutableListOf<Path>()
         for ((_, zips) in bySlug) {
             if (zips.size > keep) {
                 for (zip in zips.dropLast(keep.coerceAtLeast(0))) {
                     Files.delete(zip)
-                    deleted += zip
+                    deleted.add(zip)
                 }
             }
         }
