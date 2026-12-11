@@ -9,9 +9,13 @@ kotlinx-browser = "0.6.1"
 fastcompose = "0.3.0"
 androidx-activity = "1.13.0"
 jetbrains-compose = "1.11.1"
+mosaic = "0.18.0"
+mordant = "3.1.1"
 
 [libraries]
 clikt = { module = "com.github.ajalt.clikt:clikt", version.ref = "clikt" }
+mosaic-runtime = { module = "com.jakewharton.mosaic:mosaic-runtime", version.ref = "mosaic" }
+mordant = { module = "com.github.ajalt.mordant:mordant", version.ref = "mordant" }
 kaml = { module = "com.charleskorn.kaml:kaml", version.ref = "kaml" }
 kotlinx-coroutines-core = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-core", version.ref = "coroutines" }
 junit-jupiter = { module = "org.junit.jupiter:junit-jupiter", version.ref = "junit-jupiter" }
