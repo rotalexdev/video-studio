@@ -34,6 +34,7 @@ open class ServeCommand(name: String = "serve") : CliktCommand(name = name) {
     private val tunnel by option("--tunnel")
     private val tunnelName by option("--tunnel-name")
     private val webAssets by option("--web-assets").path()
+    private val colab by option("--colab").flag()
 
     override fun run() {
         if (concurrency < 1) {
@@ -100,6 +101,7 @@ open class ServeCommand(name: String = "serve") : CliktCommand(name = name) {
                 authToken = resolvedToken,
                 assetsDir = assetsDir,
                 jobConcurrency = concurrency,
+                colabEnabled = colab,
             ).start()
         } finally {
             tunnelRunner?.close()

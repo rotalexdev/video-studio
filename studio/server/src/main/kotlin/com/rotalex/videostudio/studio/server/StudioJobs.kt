@@ -38,6 +38,7 @@ data class StudioJob(
     val themeAccount: String? = null,
     val chunkSize: Int? = null,
     val density: Int? = null,
+    val target: String = "local",
 ) {
     val terminal: Boolean
         get() = status == DONE || status == FAILED
@@ -62,6 +63,7 @@ data class RenderSpec(
     val themeAccount: String? = null,
     val chunkSize: Int? = null,
     val density: Int? = null,
+    val target: String = "local",
 )
 
 /**
@@ -90,6 +92,7 @@ data class RenderRequest(
     val themeAccount: String? = null,
     val chunkSize: Int? = null,
     val density: Int? = null,
+    val target: String? = null,
 )
 
 /**
@@ -102,6 +105,8 @@ object RenderRequests {
 
     fun resolve(workspaceRoot: Path, request: RenderRequest): RenderSpec {
         require(SLUG.matches(request.slug)) { "invalid slug: ${request.slug}" }
+        val target = request.target ?: "local"
+        require(target == "local" || target == "colab") { "invalid target: $target (expected local or colab)" }
         return RenderSpec(
             slug = request.slug,
             script = resolveInsideWorkspace(workspaceRoot, request.script, "script"),
@@ -110,6 +115,7 @@ object RenderRequests {
             themeAccount = request.themeAccount,
             chunkSize = request.chunkSize,
             density = request.density,
+            target = target,
         )
     }
 
@@ -139,6 +145,7 @@ class JobService(
     private val runner: RenderRunner,
     private val pollMillis: Long = 250,
     private val concurrency: Int = 1,
+    private val remoteRunner: RenderRunner? = null,
     private val idFactory: () -> String = {
         "job-" + UUID.randomUUID().toString().replace("-", "").substring(0, 12)
     },
@@ -179,6 +186,7 @@ class JobService(
             themeAccount = spec.themeAccount,
             chunkSize = spec.chunkSize,
             density = spec.density,
+            target = spec.target,
         )
         save(job)
         queue.trySend(job)
@@ -200,7 +208,13 @@ class JobService(
         }
         try {
             update(id) { it.copy(status = StudioJob.RUNNING, progress = 0.05, message = "starting") }
-            val artifacts = runner.run(spec, jobDir(id).resolve("package")) { progress, message ->
+            val activeRunner = if (spec.target == "colab") {
+                remoteRunner
+                    ?: throw IllegalStateException("target colab is not configured on this server")
+            } else {
+                runner
+            }
+            val artifacts = activeRunner.run(spec, jobDir(id).resolve("package")) { progress, message ->
                 updateIfRunning(id) {
                     it.copy(progress = progress.coerceIn(0.0, 1.0), message = message)
                 }
@@ -235,6 +249,7 @@ class JobService(
             themeAccount = themeAccount,
             chunkSize = chunkSize,
             density = density,
+            target = target,
         )
     }
 

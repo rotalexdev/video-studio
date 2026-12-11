@@ -11,6 +11,7 @@ dependencies {
     implementation(projects.core.accounts)
     implementation(projects.core.domain)
     implementation(projects.core.engine)
+    implementation(projects.remote)
     implementation(libs.ktor.server.core)
     implementation(libs.ktor.server.cio)
     implementation(libs.ktor.server.content.negotiation)
