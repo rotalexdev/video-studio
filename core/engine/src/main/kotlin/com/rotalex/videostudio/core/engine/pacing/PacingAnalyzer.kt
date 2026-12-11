@@ -6,16 +6,11 @@ import com.rotalex.videostudio.core.domain.PacingReport
 import com.rotalex.videostudio.core.domain.PacingSummary
 import com.rotalex.videostudio.core.domain.Script
 import com.rotalex.videostudio.core.domain.ports.AccountStore
+import com.rotalex.videostudio.core.engine.manifest.ManifestIndex
 import java.nio.file.Files
 import java.nio.file.Path
-import java.security.MessageDigest
 import kotlin.math.max
 import kotlin.math.round
-import kotlinx.serialization.json.Json
-import kotlinx.serialization.json.JsonObject
-import kotlinx.serialization.json.JsonPrimitive
-import kotlinx.serialization.json.contentOrNull
-import kotlinx.serialization.json.doubleOrNull
 
 /**
  * Structural pacing analysis (legacy T39): pre-render retention-risk
@@ -211,50 +206,23 @@ class PacingAnalyzer(
          * skipped, exactly like the legacy tool.
          */
         fun wpmByAccount(payloadRoot: Path): Map<String, Double> {
-            val fabrica = payloadRoot.resolve("fabrica-guiones")
-            val salidas = fabrica.resolve("salidas")
-            if (!Files.isDirectory(salidas)) return emptyMap()
+            // Freshness is still verified against the script bytes on
+            // disk; only entries whose script file exists and matches
+            // the recorded sha256 are averaged.
+            val guiones = payloadRoot.resolve("fabrica-guiones").resolve("guiones")
             val grouped = mutableMapOf<String, MutableList<Double>>()
-            val manifests = Files.list(salidas).use { stream ->
-                stream
-                    .filter { Files.isDirectory(it) }
-                    .sorted()
-                    .toList()
-                    .mapNotNull { dir ->
-                        val file = dir.resolve("manifest.json")
-                        if (Files.isRegularFile(file)) file else null
-                    }
-            }
-            for (manifest in manifests) {
-                val root = runCatching {
-                    Json.parseToJsonElement(Files.readString(manifest)) as? JsonObject
-                }.getOrNull() ?: continue
-                val guion = root["guion"] as? JsonObject ?: continue
-                val account = guion.stringField("cuenta") ?: continue
-                val file = guion.stringField("file") ?: continue
-                val sha = guion.stringField("sha256") ?: continue
-                val wpm = (root["voz"] as? JsonObject)?.doubleField("wpm_est") ?: continue
-                val scriptFile = fabrica.resolve("guiones").resolve(file)
+            for (entry in ManifestIndex.scan(payloadRoot)) {
+                val wpm = entry.wpmEst ?: continue
+                if (entry.account.isEmpty()) continue
+                val scriptFile = guiones.resolve(entry.scriptFile)
                 if (!Files.isRegularFile(scriptFile)) continue
-                if (sha256(scriptFile) != sha) continue
-                grouped.getOrPut(account) { mutableListOf() } += wpm
+                if (ManifestIndex.sha256Hex(scriptFile) != entry.sha256) continue
+                grouped.getOrPut(entry.account) { mutableListOf() } += wpm
             }
             return grouped.mapValues { (_, values) ->
                 oneDecimalValue(values.sum() / values.size)
             }
         }
-
-        private fun sha256(file: Path): String {
-            val digest = MessageDigest.getInstance("SHA-256")
-            digest.update(Files.readAllBytes(file))
-            return digest.digest().joinToString("") { "%02x".format(it) }
-        }
-
-        private fun JsonObject.stringField(name: String): String? =
-            ((this[name]) as? JsonPrimitive)?.contentOrNull?.takeIf { it.isNotBlank() }
-
-        private fun JsonObject.doubleField(name: String): Double? =
-            ((this[name]) as? JsonPrimitive)?.doubleOrNull
 
         private fun oneDecimal(value: Double): String {
             val rounded = oneDecimalValue(value)
