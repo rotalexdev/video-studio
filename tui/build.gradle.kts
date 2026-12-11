@@ -14,6 +14,7 @@ dependencies {
     implementation(projects.core.accounts)
     implementation(projects.core.data)
     implementation(projects.core.engine)
+    implementation(projects.remote)
     implementation(libs.mosaic.runtime)
     implementation(libs.mordant)
     implementation(rootLibs.kotlinx.serialization.core)
