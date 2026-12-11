@@ -43,6 +43,7 @@ dependencies {
     implementation(projects.core.engine)
     implementation(projects.render.cards)
     implementation(projects.studio.server)
+    implementation(projects.remote)
     implementation(libs.clikt)
     implementation(libs.kotlinx.coroutines.core)
     implementation(rootLibs.kotlinx.serialization.core)
