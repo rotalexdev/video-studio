@@ -11,6 +11,7 @@ import com.github.ajalt.clikt.parameters.options.option
 import com.github.ajalt.clikt.parameters.options.required
 import com.github.ajalt.clikt.parameters.types.double
 import com.github.ajalt.clikt.parameters.types.int
+import com.github.ajalt.clikt.parameters.types.string
 import com.rotalex.videostudio.core.data.Workspace
 import com.rotalex.videostudio.remote.BundleBuilder
 import com.rotalex.videostudio.remote.ColabConfig
