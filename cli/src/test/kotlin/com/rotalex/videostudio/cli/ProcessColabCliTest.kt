@@ -30,7 +30,7 @@ class ProcessColabCliTest {
                       exit /b 0
                     )
                     if "%~1"=="download" (
-                      echo fake-out > "%~4"
+                      echo fake-out > "%~5"
                       exit /b 0
                     )
                     exit /b 0
@@ -80,7 +80,7 @@ class ProcessColabCliTest {
         val downloaded = cli.download("demo", "out.zip")
 
         assertTrue(heartbeat.orEmpty().contains("running"), "heartbeat: $heartbeat")
-        assertEquals("fake-out", downloaded.decodeToString())
+        assertEquals("fake-out", downloaded.decodeToString().trim())
         assertEquals(0, cli.stop("demo"))
 
         val calls = Files.readString(log)
