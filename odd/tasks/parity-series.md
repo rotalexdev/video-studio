@@ -18,7 +18,7 @@ S5. No regressions: full build matrix, parity and acceptance stay green.
 |---|---|---|---|---|
 | T1 | S1–S3 | inline | done | `SeriesPlanner` + domain models + unit tests (states, G1/G2/G3/G5, G4, tokens, overlap asymmetry, --nuevo matching, YAML parse) |
 | T2 | S4 | inline | done | `series` command wired in `Main.kt` |
-| T3 | S5 | inline | pending | CI green on PR; merge on green; main CI verified |
+| T3 | S5 | inline | done | PR #91 squash `1457058`; main CI 48876143689 success |
 
 ## Log
 
