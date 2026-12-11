@@ -112,7 +112,7 @@ class TuiSnapshotTest {
             accounts = listOf(account("acc-a")),
         ).snapshot()
 
-        assertEquals("/ws", snapshot.workspaceRoot)
+        assertEquals(Path.of("/ws").toString(), snapshot.workspaceRoot)
         assertEquals(42L, snapshot.generatedAtEpochMs)
         assertEquals(
             listOf(TuiAccount(id = "acc-a", label = "Label acc-a", status = "active")),
