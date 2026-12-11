@@ -381,11 +381,17 @@ class StudioServer(
     private val authToken: String? = null,
     private val assetsDir: Path? = null,
     private val jobConcurrency: Int = 1,
+    private val colabEnabled: Boolean = false,
 ) {
     fun start() {
         requireTokenForHost(host, authToken)
         val store = ProjectStore(workspaceRoot.resolve("projects"))
-        val jobs = JobService(workspaceRoot, LocalRenderRunner(workspaceRoot), concurrency = jobConcurrency)
+        val jobs = JobService(
+            workspaceRoot,
+            LocalRenderRunner(workspaceRoot),
+            concurrency = jobConcurrency,
+            remoteRunner = if (colabEnabled) ColabRenderRunner(workspaceRoot) else null,
+        )
         val accounts = FileAccountStore(workspaceRoot)
         val audio = StudioAudioServices.defaults(workspaceRoot.resolve("cache").resolve("audio"))
         embeddedServer(CIO, port = port, host = host) {

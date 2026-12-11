@@ -1,4 +1,4 @@
-package com.rotalex.videostudio.cli
+package com.rotalex.videostudio.remote
 
 import com.rotalex.videostudio.remote.ColabCli
 import java.nio.file.Files

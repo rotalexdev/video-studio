@@ -1,5 +1,6 @@
 package com.rotalex.videostudio.cli
 
+import com.rotalex.videostudio.remote.ProcessColabCli
 import java.nio.file.Files
 import java.nio.file.Path
 import kotlin.test.assertEquals
