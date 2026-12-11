@@ -89,7 +89,8 @@ class SnapshotManager {
         ZipOutputStream(BufferedOutputStream(FileOutputStream(zipPath.toFile()))).use { zip ->
             zip.setLevel(6)
             for (path in paths) {
-                val entry = ZipEntry("$slug/${pkgDir.relativize(path)}")
+                // Zip entry names always use '/' (Windows relativize yields '\').
+                val entry = ZipEntry("$slug/${pkgDir.relativize(path).toString().replace('\\', '/')}")
                 entry.method = ZipEntry.DEFLATED
                 entry.timeLocal = ZIP_TIMESTAMP
                 zip.putNextEntry(entry)
@@ -131,6 +132,7 @@ class SnapshotManager {
         ZipFile(zipPath.toFile()).use { zip ->
             val entries = zip.entries().toList().filter { !it.isDirectory }
             val firstParts = entries.firstOrNull()?.name
+                ?.replace('\\', '/')
                 ?.split("/")?.filter { it.isNotEmpty() && it != "." }.orEmpty()
             val slug = destinationSlug
                 ?: firstParts.firstOrNull()
@@ -138,7 +140,8 @@ class SnapshotManager {
             val targetDir = salidas.resolve(slug).normalize()
             var written = 0
             for (entry in entries) {
-                val parts = entry.name.split("/").filter { it.isNotEmpty() && it != "." }
+                val parts = entry.name.replace('\\', '/')
+                    .split("/").filter { it.isNotEmpty() && it != "." }
                 if (parts.isEmpty()) continue
                 val relative = if (parts.size > 1) parts.drop(1) else parts
                 val target = targetDir.resolve(relative.joinToString("/")).normalize()
