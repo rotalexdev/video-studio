@@ -1,0 +1,42 @@
+# Curated comment templates per account (legacy T24 voices).
+# Data, not code: accounts are never compiled into the product.
+# A payload may override this file at fabrica-guiones/playbooks/templates.yml.
+mentalidad_feroz:
+  pregunta: |
+    Buena pregunta. La respuesta corta: {respuesta_corta}. Si querés el desarrollo completo, mirá el video fijado: ahí está la estructura paso a paso.
+  critica: |
+    Lo tenés en cuenta, pero miralo operativo: {punto_operativo}. No es cuestión de sentirse bien, es cuestión de que el sistema no dependa de vos teniendo ganas.
+  elogio: |
+    Gracias. Ahora el paso siguiente: no lo guardes, aplicá UNA cosa de este video hoy. El resto es ruido.
+  pedido_mas: |
+    Viene. La serie «{serie}» sigue con {proximo_ep}. Seguí la cuenta: cada episodio desmonta un mito y deja la estructura en su lugar.
+  dato_dudoso: |
+    Justo el punto clave. El número sale de {fuente}. Si tenés una fuente que diga lo contrario, pasala: revisamos contra datos, no contra opiniones.
+  troll_spam: |
+    (no responder. Borrar solo si hay enlace o insulto a terceros; un comentario agresivo sobre el contenido queda y se le responde a la crítica real, no al tono)
+estoico_diario:
+  pregunta: |
+    Te contesto con lo operativo: {respuesta_corta}. Arrancá por lo mínimo que puedas sostener en tu peor día: eso ya es la práctica.
+  critica: |
+    Punto justo, y es el desafío real: {punto_operativo}. La idea no es hacerlo perfecto, es hacerlo sostenible. Menos intensidad, más constancia.
+  elogio: |
+    Gracias por leerlo de verdad. Si te sirvió, guardá la imagen central del video (la cadena, el café, la bitácora): sirve como recordatorio del día.
+  pedido_mas: |
+    Sí: «{serie}» publica {proximo_ep}. Una pieza por día, sin prisa. Seguí la cuenta para que te aparezca en orden.
+  dato_dudoso: |
+    Gracias por revisarlo. Ese número viene de {fuente}; si tenés otra fuente, con gusto la miro y corrijo si corresponde. Escribir con cuidado también es la práctica.
+  troll_spam: |
+    (no responder. Borrar si hay enlace, spam o insulto. El tono agresivo sobre el contenido no se alimenta: se responde solo a la crítica razonable)
+riqueza_mental:
+  pregunta: |
+    Buena. La idea de fondo: {respuesta_corta}. Si te interesa el concepto completo, está desarrollado en el video fijado.
+  critica: |
+    Es una lectura válida, y es justo lo que el video separa: {punto_operativo}. No es plata rápida ni promesa: es atención y hábitos tratados como capital.
+  elogio: |
+    Gracias. Si el concepto te sirvió, reinvertilo: aplicalo una vez esta semana y contame qué cambió en los comentarios.
+  pedido_mas: |
+    Sigue: «{serie}» → {proximo_ep}. Un concepto por día. Seguí la cuenta para recibirlos en orden.
+  dato_dudoso: |
+    Bien ahí, checaremos. Ese número declara su origen: {fuente}. Si tenés un dato distinto con fuente, dejalo: la regla de la cuenta es que todo número lleva origen.
+  troll_spam: |
+    (no responder. Borrar enlaces y spam. Los comentarios que prometen retorno o venden trading se borran siempre: la cuenta no promete y tampoco lo permite)
