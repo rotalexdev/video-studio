@@ -42,7 +42,9 @@ data class CalendarScriptInput(
  * (impossible by construction; kept as the honest legacy assert).
  */
 class CalendarPlanner(
-    private val yaml: Yaml = Yaml(configuration = YamlConfiguration(encodeDefaults = true)),
+    private val yaml: Yaml = Yaml(
+        configuration = YamlConfiguration(encodeDefaults = true, strictMode = false),
+    ),
 ) {
     fun build(
         payloadRoot: Path,
@@ -251,7 +253,9 @@ class CalendarPlanner(
          */
         fun legacyAccounts(
             payloadRoot: Path,
-            yaml: Yaml = Yaml(configuration = YamlConfiguration(encodeDefaults = true)),
+            yaml: Yaml = Yaml(
+                configuration = YamlConfiguration(encodeDefaults = true, strictMode = false),
+            ),
         ): List<CalendarAccountInput>? {
             val file = payloadRoot.resolve("fabrica-guiones").resolve("cuentas.yml")
             if (!Files.isRegularFile(file)) return null

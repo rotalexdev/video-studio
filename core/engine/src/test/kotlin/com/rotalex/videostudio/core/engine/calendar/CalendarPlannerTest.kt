@@ -79,23 +79,24 @@ class CalendarPlannerTest {
 
         assertEquals(3, report.entries.size)
         assertTrue(report.findings.isEmpty(), report.findings.toString())
-        // Sorted by (date, account): both accounts start on day one.
-        assertEquals("uno-acc-a", report.entries[0].slug)
+        // Within an account videos fill slug-sorted (dos before uno);
+        // the plan itself is sorted by (date, account).
+        assertEquals("dos-acc-a", report.entries[0].slug)
         assertEquals("2026-11-23", report.entries[0].date)
-        assertEquals("18:00", report.entries[0].schedules["tiktok"])
         assertEquals("18:30", report.entries[0].schedules["reels"])
-        assertEquals("19:00", report.entries[0].schedules["shorts"])
-        assertEquals(42.0, report.entries[0].durationS)
-        assertEquals("tema uno", report.entries[0].topic)
-        assertTrue(report.entries[0].kitReady)
+        assertEquals(false, report.entries[0].kitReady)
+        assertEquals(null, report.entries[0].durationS)
         assertEquals("tres-acc-b", report.entries[1].slug)
         assertEquals("2026-11-23", report.entries[1].date)
         assertEquals("23:30", report.entries[1].schedules["tiktok"])
         assertEquals("00:30", report.entries[1].schedules["shorts"])
-        assertEquals("dos-acc-a", report.entries[2].slug)
+        assertEquals("uno-acc-a", report.entries[2].slug)
         assertEquals("2026-11-24", report.entries[2].date)
-        assertEquals(false, report.entries[2].kitReady)
-        assertEquals(null, report.entries[2].durationS)
+        assertEquals("18:00", report.entries[2].schedules["tiktok"])
+        assertEquals("19:00", report.entries[2].schedules["shorts"])
+        assertEquals(42.0, report.entries[2].durationS)
+        assertEquals("tema uno", report.entries[2].topic)
+        assertTrue(report.entries[2].kitReady)
     }
 
     @Test
