@@ -98,6 +98,8 @@ fun main(args: Array<String>) {
         posters,
         ServeCommand(),
         studio,
+        remoteCommand(),
+        jobCommand(),
     ).main(args)
 }
 
