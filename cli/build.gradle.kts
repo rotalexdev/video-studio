@@ -87,27 +87,52 @@ tasks.register<Jar>("fatJar") {
     }
 }
 
-// Native app image via jpackage (bundled runtime). Requires a JDK
-// with jpackage on PATH (JDK 21 in CI). The release version must be
-// a plain numeric dotted version for jpackage/MSI acceptance.
-tasks.register<Exec>("jpackageImage") {
+// Native distributions via jpackage (bundled runtime). Requires a
+// JDK with jpackage on PATH (JDK 21 in CI). The release version must
+// be a plain numeric dotted version for jpackage/MSI acceptance.
+// Installer types are OS-bound: deb/rpm on Linux (needs fakeroot and
+// rpmbuild on the host), msi/exe on Windows (needs WiX Toolset).
+fun registerJpackageTask(
+    taskName: String,
+    type: String,
+    destSubdir: String,
+    extraArgs: List<String> = emptyList(),
+): TaskProvider<Exec> = tasks.register<Exec>(taskName) {
     group = "distribution"
-    description = "Builds a jpackage app image under build/jpackage/."
+    description = "Builds the jpackage $type distribution under build/$destSubdir/."
     dependsOn("fatJar")
     val fatJar = tasks.named<Jar>("fatJar").get()
-    val destDir = layout.buildDirectory.dir("jpackage")
+    val destDir = layout.buildDirectory.dir(destSubdir)
     workingDir = projectDir
     commandLine(
-        "jpackage",
-        "--type", "app-image",
-        "--input", fatJar.destinationDirectory.get().asFile.absolutePath,
-        "--dest", destDir.get().asFile.absolutePath,
-        "--name", "video-studio",
-        "--main-jar", fatJar.archiveFileName.get(),
-        "--main-class", "com.rotalex.videostudio.cli.MainKt",
-        "--app-version", appVersion,
-        "--vendor", "video-studio",
+        listOf(
+            "jpackage",
+            "--type", type,
+            "--input", fatJar.destinationDirectory.get().asFile.absolutePath,
+            "--dest", destDir.get().asFile.absolutePath,
+            "--name", "video-studio",
+            "--main-jar", fatJar.archiveFileName.get(),
+            "--main-class", "com.rotalex.videostudio.cli.MainKt",
+            "--app-version", appVersion,
+            "--vendor", "video-studio",
+        ) + extraArgs,
     )
     outputs.dir(destDir)
     outputs.upToDateWhen { false }
 }
+
+registerJpackageTask("jpackageImage", "app-image", "jpackage")
+registerJpackageTask(
+    "jpackageDeb",
+    "deb",
+    "jpackage-deb",
+    listOf("--linux-deb-maintainer", "video-studio contributors"),
+)
+registerJpackageTask(
+    "jpackageRpm",
+    "rpm",
+    "jpackage-rpm",
+    listOf("--linux-rpm-license-type", "Apache-2.0"),
+)
+registerJpackageTask("jpackageMsi", "msi", "jpackage-msi")
+registerJpackageTask("jpackageExe", "exe", "jpackage-exe")
