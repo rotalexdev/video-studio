@@ -6,6 +6,9 @@ name: Generate yarn.lock (temporary)
 # the lockfile is committed at the repository root.
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - fix/js-reproducibility
 
 jobs:
   gen:
