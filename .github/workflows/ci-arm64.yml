@@ -74,7 +74,6 @@ jobs:
             :render:cards:compileKotlinJvm :render:cards:compileKotlinJs :render:cards:compileKotlinWasmJs \
             :render:cards:jvmTest \
             :webApp:jsBrowserDistribution :webApp:wasmJsBrowserDistribution \
-            :spike:cmp-render:compileKotlinJvm :spike:cmp-render:jvmTest \
             :androidApp:compileDebugKotlin
       - name: Verify web distribution
         shell: bash
