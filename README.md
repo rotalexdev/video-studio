@@ -3,8 +3,9 @@
 Kotlin/JVM rewrite of the Colab-Farm video pipeline. The full product
 specification lives in [PLAN.md](PLAN.md).
 
-This repository is at Phase 1: the Gradle multi-module scaffold, the account
-store, the legacy importer, and the first CLI commands.
+This repository has Phases 0–6 complete (scaffold through full legacy
+parity and the executing pipeline) and Phase 7 (hardening and release)
+in progress; see "Status" below.
 
 ## Requirements
 
@@ -30,9 +31,10 @@ The build compiles the modules, runs the tests, and produces the CLI
 distribution.
 
 The application version reported by `version` and `doctor` comes from
-the `appVersion` Gradle property (default `0.3.0-SNAPSHOT`, the
-in-progress marker for work toward the first release). A plain build
-always embeds that snapshot value; only a release build overrides it.
+the single `appVersion` property in the root `gradle.properties`
+(currently `0.4.0-SNAPSHOT`, the in-progress marker after `v0.3.0`).
+A plain build always embeds that snapshot value; only a release build
+overrides it (`-PappVersion=<version>`).
 Release numbers are computed automatically from Conventional Commits
 with the repo-owned `scripts/next-version.sh` (see "Releases" below).
 
@@ -536,8 +538,18 @@ limit violations exit with code `1`.
 | `core/domain` | Serializable domain models and the `AccountStore` port |
 | `core/accounts` | File-backed account store, deterministic zip export/import |
 | `core/data` | Workspace detection and configuration |
-| `core/engine` | Pipeline engine boundary and script validation |
+| `core/engine` | Pipeline engine: scripts, audio, board/status, legacy parity tools, pipeline DAG |
+| `render:cards` | Compose card scenes shared by MP4 frame rendering and previews |
+| `studio:server` | Ktor studio backend: HTTP/SSE API, token auth, job queue, webApp delivery |
+| `studio:web` | Kotlin/JS studio shell with the vendored legacy visual engines |
 | `cli` | Clikt command-line application |
+| `shared` | Multiplatform state, timeline logic and API client for the CMP clients |
+| `desktopApp` | Desktop CMP client (JVM) |
+| `androidApp` | Android CMP client |
+| `webApp` | Web CMP client (JS + Wasm) |
+| `remote` | Remote execution: Colab CLI transport, job runners, job records |
+| `tui` | Isolated terminal UI (Mosaic dashboard, Mordant fallback) |
+| `spike:cmp-render` | fast-compose feasibility spike (not part of the product build) |
 
 ## Language policy
 
@@ -592,8 +604,9 @@ runs and `/` answers a JSON 404.
 - Phase 6: full legacy parity — all 47 PLAN §16.2 tools ported with
   tests, plus the executing pipeline DAG (`pipeline daily` and
   friends run the real stages in-process).
-- Phase 7 (in progress): packaging (fat jar + app images in every
-  release), Linux arm64 CI leg, docs and release hardening.
+- Phase 7 (in progress): packaging (fat jar, app images and deb/rpm/
+  msi/exe installers in every release since v0.3.0), Linux arm64 CI
+  leg, docs and release hardening.
 
 Migrating from the legacy Python farm? See [MIGRATION.md](MIGRATION.md).
 The complete roadmap and acceptance criteria live in

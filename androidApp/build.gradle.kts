@@ -12,7 +12,8 @@ android {
         minSdk = 26
         targetSdk = 37
         versionCode = 1
-        versionName = providers.gradleProperty("appVersion").getOrElse("0.3.0-SNAPSHOT")
+        versionName = providers.gradleProperty("appVersion")
+            .orElse(rootProject.providers.gradleProperty("appVersion")).get()
     }
 
     buildTypes {

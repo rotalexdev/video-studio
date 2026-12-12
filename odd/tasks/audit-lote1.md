@@ -15,8 +15,8 @@ S4. **Spike out of default build:** `spike/cmp-render` excluded from settings by
 
 | ID | Specs | Route | Status | Evidence |
 |---|---|---|---|---|
-| T1 | S1 | inline | pending | zip-bomb caps + rejection tests per reader |
-| T2 | S2 | inline | pending | docs/version sync |
+| T1 | S1 | inline | done | PR #126 squash `52662f2`; caps + rejection tests per reader; PR CI green (x64/Windows/arm64/acceptance/parity) |
+| T2 | S2 | inline | done | this PR: gradle.properties single source (0.4.0-SNAPSHOT after v0.3.0), module literal defaults removed, AppVersion fallback `unknown`, README phase/modules, PLAN historical header |
 | T3 | S3 | inline | pending | KMP scope note in README |
 | T4 | S4 | inline | pending | conditional spike include; CI green |
 
@@ -26,3 +26,5 @@ L1 (assistant): Evidence collected before edits. Item 1 confirmed: all four read
 L2 (assistant): Item 2 confirmed: README says Phase 1 scaffold while Status lists phases 0\u20136 done; modules table lists 5 of 15; PLAN header says specification proposal/no production code/no commits at ~50k Kotlin LOC (50,132 measured); `gradle.properties` carries `appVersion=0.1.0-SNAPSHOT` while cli/androidApp build defaults and AppVersion fallback say `0.3.0-SNAPSHOT` (README line 33 repeats 0.3.0).
 L3 (assistant): Item 3 confirmed: 6 product modules use the multiplatform plugin (core:domain, render:cards, studio:web, shared, webApp, remote) with jvm/android/js/wasmJs subsets; no iOS or native targets anywhere. Spike would be a 7th.
 L4 (assistant): Item 4 confirmed: `include(":spike:cmp-render")` unconditional in settings.gradle.kts; the arm64 CI leg invokes spike tasks explicitly and must be adjusted with the exclusion. Nothing else depends on the spike module.
+
+L5 (assistant): Item 1 merged as PR #126 (`52662f2`). v0.3.0 release (cut from `858c43f`) verified against the published assets: 8 checksum lines, jar/deb/rpm sha256 OK, `video-studio 0.3.0` runs, deb metadata sane. Item 2: the bump lifecycle in earlier PRs edited module defaults instead of `gradle.properties`, which is how the drift formed; restoring the original S4 design (studio-versioning.md) makes gradle.properties the only literal.

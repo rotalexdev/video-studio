@@ -4,9 +4,12 @@
 > cross-platform (Linux amd64/arm64 and Windows amd64), with an optional web studio served
 > by Ktor and frame rendering via `fast-compose`.
 >
-> **Status:** specification proposal for approval. No production code yet.
-> **Repository:** `video-studio` (private, `main`, no commits).
-> **Legacy payload:** `/home/alexander/dev/colab-farm-todo-en-uno_2026-11-23` (76 MB, 555 files).
+> **Status:** original specification (2026-12-08), kept as the historical
+> record. Implementation has landed: Phases 0-6 complete, Phase 7 in
+> progress (see §18 phase statuses and `odd/tasks/`). Where this document
+> and the code disagree, the code and the phase-status notes win.
+> **Repository:** `video-studio` (public, `main`).
+> **Legacy payload:** `/root/dev/kotlin/colab-farm-todo-en-uno_2026-11-23` (76 MB, 555 files).
 > **Implementation tracking:** `odd/tasks/<feature>.md` (versioned). This document is the
 > specification, not the board.
 
@@ -954,7 +957,7 @@ Recorded during Phase 4 for later implementation; they do not block the current 
 
 ### Phase 7 — Hardening and release
 
-**Status (2026-12-12): in progress.** Packaging landed (fat jar + Linux/Windows jpackage app images in every release, checksums merged across jobs, PR #118), Linux arm64 CI leg landed (PR #119; AGP aapt2 is x86_64-only, so the arm leg builds JVM/JS/Wasm + Android Kotlin compilation without resource processing), migration documentation landed (`MIGRATION.md`), v0.2.0 cut and smoke-tested end to end (published fat jar runs and downloads its verified webApp bundle), and `.deb`/`.rpm`/`.msi`/`.exe` installer tasks added to the release workflow pending dry-run proof. Remaining: the next release cut carrying the installers, and the manual-only verifications listed in `odd/handover-2026-12-11.md` (real Colab session, served-webApp interaction parity).
+**Status (2026-12-12): in progress.** Packaging landed (fat jar + Linux/Windows jpackage app images in every release, checksums merged across jobs, PR #118), Linux arm64 CI leg landed (PR #119; AGP aapt2 is x86_64-only, so the arm leg builds JVM/JS/Wasm + Android Kotlin compilation without resource processing), migration documentation landed (`MIGRATION.md`), v0.2.0 cut and smoke-tested end to end (published fat jar runs and downloads its verified webApp bundle), and `.deb`/`.rpm`/`.msi`/`.exe` installers landed (PR #125, dry-run 48991611810 green on both OSes) and shipped in v0.3.0 (assets and checksums verified against the published release). Remaining: the manual-only verifications listed in `odd/handover-2026-12-11.md` (real Colab session, served-webApp interaction parity).
 
 **Delivery:** packaging, CI matrix, docs, manual, performance, security, release.
 
