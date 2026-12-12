@@ -160,7 +160,11 @@ class TopicRadar(
                 limpias += null
                 continue
             }
-            limpias += if (word.isUpperCase()) word.lowercase() else word
+            limpias += if (word.any { it.isUpperCase() } && word.none { it.isLowerCase() }) {
+                word.lowercase()
+            } else {
+                word
+            }
         }
         var best: List<String>? = null
         var run = mutableListOf<String>()
