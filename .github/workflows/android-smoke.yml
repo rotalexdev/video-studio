@@ -43,6 +43,38 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match kvm
+      - name: Write launch script
+        shell: bash
+        run: |
+          cat > smoke-launch.sh <<'EOS'
+          set -e
+          adb wait-for-device
+          adb shell input keyevent 82 || true
+          APK=$(ls androidApp/build/outputs/apk/release/*.apk | head -n 1)
+          echo "signing $APK with a CI debug key"
+          keytool -genkeypair -keystore ci-debug.keystore -storepass android \
+            -alias androiddebugkey -keypass android -dname "CN=Android Debug,O=Android,C=US" \
+            -keyalg RSA -keysize 2048 -validity 10000 >/dev/null 2>&1
+          SIGNER=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort | tail -n 1)
+          "$SIGNER" sign --ks ci-debug.keystore --ks-pass pass:android --key-pass pass:android \
+            --out smoke-app.apk "$APK"
+          echo "installing signed release apk"
+          adb install smoke-app.apk
+          adb shell am start -W -n com.rotalex.videostudio.androidapp/.MainActivity
+          sleep 8
+          PID=$(adb shell pidof com.rotalex.videostudio.androidapp | tr -d '\r' || true)
+          if [ -z "$PID" ]; then
+            echo "app process died after launch"
+            adb logcat -d | tail -n 200
+            exit 1
+          fi
+          if adb logcat -d | grep -q "FATAL EXCEPTION"; then
+            echo "fatal exception during launch"
+            adb logcat -d | tail -n 200
+            exit 1
+          fi
+          echo "release app running with pid $PID"
+          EOS
       - name: Launch release app on emulator
         uses: reactivecircus/android-emulator-runner@v2
         with:
@@ -50,23 +82,6 @@ jobs:
           target: google_apis
           arch: x86_64
           profile: pixel_6
-          script: |
-            adb wait-for-device
-            adb shell input keyevent 82 || true
-            APK=$(ls androidApp/build/outputs/apk/release/*.apk | head -n 1)
-            echo "installing $APK"
-            adb install "$APK"
-            adb shell am start -W -n com.rotalex.videostudio.androidapp/.MainActivity
-            sleep 8
-            PID=$(adb shell pidof com.rotalex.videostudio.androidapp | tr -d '\r')
-            if [ -z "$PID" ]; then
-              echo "app process died after launch"
-              adb logcat -d | tail -n 200
-              exit 1
-            fi
-            if adb logcat -d | grep -q "FATAL EXCEPTION"; then
-              echo "fatal exception during launch"
-              adb logcat -d | tail -n 200
-              exit 1
-            fi
-            echo "release app running with pid $PID"
+          # the runner executes the script line by line in separate
+          # shells, so all logic lives in the file written above
+          script: bash smoke-launch.sh
