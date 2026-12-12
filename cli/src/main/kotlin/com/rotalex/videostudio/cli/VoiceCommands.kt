@@ -7,6 +7,7 @@ import com.github.ajalt.clikt.parameters.options.default
 import com.github.ajalt.clikt.parameters.options.flag
 import com.github.ajalt.clikt.parameters.options.option
 import com.github.ajalt.clikt.parameters.types.int
+import com.github.ajalt.clikt.parameters.types.path
 import com.rotalex.videostudio.core.data.Workspace
 import com.rotalex.videostudio.core.domain.VoiceProfile
 import com.rotalex.videostudio.core.engine.audio.MockProvider
@@ -88,12 +89,12 @@ class VoiceTestCommand : CliktCommand(name = "test") {
 
 private fun voiceprintAccounts(
     payload: java.nio.file.Path,
+    fail: (String) -> Nothing,
 ): List<VoiceprintAccount> {
     val legacy = try {
         IdentityChecker().readLegacyAccounts(payload)
     } catch (error: Exception) {
-        echo("Could not read legacy cuentas.yml: ${error.message}")
-        throw ProgramResult(5)
+        fail("Could not read legacy cuentas.yml: ${error.message}")
     }
     if (legacy != null) {
         return legacy.map { VoiceprintAccount(id = it.id, voiceAlias = it.voiceId) }
@@ -118,7 +119,10 @@ class VoiceCheckCommand : CliktCommand(name = "check") {
         val payload = legacy ?: Workspace.detect().root
         val checker = VoiceprintChecker(ProcessVoiceSynthProvider())
         val (voices, _) = checker.loadCatalog(payload)
-        val accounts = voiceprintAccounts(payload)
+        val accounts = voiceprintAccounts(payload) { message ->
+            echo(message)
+            throw ProgramResult(5)
+        }
 
         val packages = ManifestIndex.scan(payload).map { entry ->
             VoicePackageInput(
@@ -193,7 +197,10 @@ class VoiceProbeCommand : CliktCommand(name = "probe") {
             asrProvider = if (asr) ProcessAsrProvider() else null,
         )
         val (voices, reference) = checker.loadCatalog(payload)
-        val accounts = voiceprintAccounts(payload)
+        val accounts = voiceprintAccounts(payload) { message ->
+            echo(message)
+            throw ProgramResult(5)
+        }
         val tmpDir = payload.resolve("tmp").resolve("voz_huella")
 
         echo("PROBE live fingerprint (reference phrase from voces.yml):")
