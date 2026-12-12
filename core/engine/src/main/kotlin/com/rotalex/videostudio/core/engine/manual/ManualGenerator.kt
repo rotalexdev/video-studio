@@ -184,6 +184,7 @@ class ManualGenerator {
             "audio asr" to "execution tool (nonzero exit on failure)",
             "audio align" to "execution tool (nonzero exit on failure)",
             "voice test" to "measurement tool (nonzero exit on failure)",
+            "dub build" to "builder T10 with nonzero exit on invalid input (legacy exemption)",
             "render plan" to "execution tool (nonzero exit on invalid input)",
             "render theme" to "execution tool (nonzero exit on invalid input)",
             "render frames" to "execution tool (nonzero exit on generation failure)",
