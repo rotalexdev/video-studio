@@ -92,6 +92,8 @@ fun videoStudioRoot(): CliktCommand {
         VoiceListCommand(),
         VoiceShowCommand(),
         VoiceTestCommand(),
+        VoiceCheckCommand(),
+        VoiceProbeCommand(),
     )
     val qa = QaCommand().subcommands(
         QaAudioCommand(),

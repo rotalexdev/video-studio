@@ -21,6 +21,9 @@ data class ManifestEntry(
     val durationS: Double? = null,
     val voiceId: String? = null,
     val posters: List<String> = emptyList(),
+    val voiceZai: String? = null,
+    val voiceSpeed: Double? = null,
+    val voiceWpm: Double? = null,
 )
 
 /**
@@ -73,6 +76,9 @@ object ManifestIndex {
             durationS = duration,
             voiceId = voz?.stringField("vozId"),
             posters = posters,
+            voiceZai = voz?.stringField("zai_voice"),
+            voiceSpeed = voz?.doubleField("speed"),
+            voiceWpm = voz?.doubleField("wpm_est"),
         )
     }
 
