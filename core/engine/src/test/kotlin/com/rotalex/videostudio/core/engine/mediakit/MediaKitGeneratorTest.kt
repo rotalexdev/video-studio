@@ -83,7 +83,7 @@ class MediaKitGeneratorTest {
             generatedOn = "2026-12-12",
         )
         val text = String(pdf, Charsets.ISO_8859_1)
-        assertTrue(text.contains("Active series: (none declared)"), text)
+        assertTrue(text.contains("Active series: \\(none declared\\)"), text)
         assertTrue(text.contains("verifiable metrics available on request"), text)
         assertTrue(text.contains("0.53 0.53 0.53 rg"), text)
     }
