@@ -1,5 +1,6 @@
 package com.rotalex.videostudio.core.engine.adapt
 
+import com.rotalex.videostudio.core.domain.AdaptationFeasibility
 import com.rotalex.videostudio.core.domain.Beat
 import com.rotalex.videostudio.core.domain.Script
 import com.rotalex.videostudio.core.domain.VaultItem
