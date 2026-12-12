@@ -1,0 +1,62 @@
+name: Android smoke
+
+# Installs the minified release APK on an emulator, launches the
+# launcher activity and asserts the process stays alive with no
+# fatal exception. This is the runtime proof that the R8/shrink
+# rules keep the app working; the debug build alone would not catch
+# stripped serializers or engines.
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - "androidApp/**"
+      - "shared/**"
+      - "core/domain/**"
+      - ".github/workflows/android-smoke.yml"
+
+jobs:
+  release-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: "platform-tools emulator platforms;android-35 platforms;android-37 build-tools;35.0.0 build-tools;37.0.0 system-images;android-35;google_apis;x86_64"
+      - name: Build minified release APK
+        run: |
+          chmod +x gradlew
+          ./gradlew :androidApp:assembleRelease
+          ls -lh androidApp/build/outputs/apk/release/
+      - name: Launch release app on emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          script: |
+            adb wait-for-device
+            adb shell input keyevent 82 || true
+            APK=$(ls androidApp/build/outputs/apk/release/*.apk | head -n 1)
+            echo "installing $APK"
+            adb install "$APK"
+            adb shell am start -W -n com.rotalex.videostudio.androidapp/.MainActivity
+            sleep 8
+            PID=$(adb shell pidof com.rotalex.videostudio.androidapp | tr -d '\r')
+            if [ -z "$PID" ]; then
+              echo "app process died after launch"
+              adb logcat -d | tail -n 200
+              exit 1
+            fi
+            if adb logcat -d | grep -q "FATAL EXCEPTION"; then
+              echo "fatal exception during launch"
+              adb logcat -d | tail -n 200
+              exit 1
+            fi
+            echo "release app running with pid $PID"
