@@ -17,7 +17,7 @@ S4. No regressions: full build matrix, parity and acceptance stay green.
 |---|---|---|---|---|
 | T1 | S1–S3 | inline | done | `SkillsSync` + domain models + unit tests (compare/root-strip, restore, build order/timestamps, pairing, bundle exclusions/LEEME/CRC, missing-roots tolerance) |
 | T2 | S1–S3 | inline | done | `skills check/restore` + `package bundle` commands wired in `Main.kt` + manual inventory entries (M1-exempt sync utilities) |
-| T3 | S4 | inline | pending | CI green on PR; merge on green; main CI verified |
+| T3 | S4 | inline | done | PR #107 squash `0b9a480`; main CI 48920247499 success |
 
 ## Log
 

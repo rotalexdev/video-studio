@@ -59,6 +59,7 @@ fun videoStudioRoot(): CliktCommand {
     val skills = skillsCommand()
     val packageGroup = packageCommand()
     val mediakit = MediaKitCommand()
+    val verify = verifyCommand()
     val audio = AudioCommand().subcommands(
         AudioModelsCommand(),
         AudioTtsCommand(),
@@ -134,6 +135,7 @@ fun videoStudioRoot(): CliktCommand {
         skills,
         packageGroup,
         mediakit,
+        verify,
         pipeline,
         audio,
         qa,
