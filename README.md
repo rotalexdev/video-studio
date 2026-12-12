@@ -453,6 +453,15 @@ the native card preview. It is compile/link-proven in CI; the
 served shell remains the Kotlin/JS distribution until the webApp
 reaches parity and the release asset switches.
 
+Multiplatform scope today: six product modules use the Kotlin
+Multiplatform plugin (`:core:domain`, `:render:cards`,
+`:studio:web`, `:shared`, `:webApp`, `:remote`), each with a subset
+of the JVM, Android, JS and Wasm targets. The rest of the product
+(`:core:engine`, `:core:accounts`, `:core:data`, `:studio:server`,
+`:cli`, `:tui`, `:desktopApp`, `:androidApp`) is JVM/Android-only,
+and there are no iOS or other native targets. This is the current
+state of the build, not a roadmap commitment.
+
 Android app (Compose): build/install with `./gradlew :androidApp:installDebug`
 (needs Android SDK 37; CI installs it). It talks to the backend like
 the other clients (`--api_url`/`token` intent extras, defaulting to

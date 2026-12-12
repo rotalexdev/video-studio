@@ -16,8 +16,8 @@ S4. **Spike out of default build:** `spike/cmp-render` excluded from settings by
 | ID | Specs | Route | Status | Evidence |
 |---|---|---|---|---|
 | T1 | S1 | inline | done | PR #126 squash `52662f2`; caps + rejection tests per reader; PR CI green (x64/Windows/arm64/acceptance/parity) |
-| T2 | S2 | inline | done | this PR: gradle.properties single source (0.4.0-SNAPSHOT after v0.3.0), module literal defaults removed, AppVersion fallback `unknown`, README phase/modules, PLAN historical header |
-| T3 | S3 | inline | pending | KMP scope note in README |
+| T2 | S2 | inline | done | PR #127 squash `66437d8`: gradle.properties single source (0.4.0-SNAPSHOT after v0.3.0), module literal defaults removed, AppVersion fallback `unknown`, README phase/modules, PLAN historical header |
+| T3 | S3 | inline | done | this PR: README declares the real KMP scope (6 modules, JVM/Android/JS/Wasm subsets, no iOS/native) with per-module targets verified in each build file |
 | T4 | S4 | inline | pending | conditional spike include; CI green |
 
 ## Log
@@ -28,3 +28,5 @@ L3 (assistant): Item 3 confirmed: 6 product modules use the multiplatform plugin
 L4 (assistant): Item 4 confirmed: `include(":spike:cmp-render")` unconditional in settings.gradle.kts; the arm64 CI leg invokes spike tasks explicitly and must be adjusted with the exclusion. Nothing else depends on the spike module.
 
 L5 (assistant): Item 1 merged as PR #126 (`52662f2`). v0.3.0 release (cut from `858c43f`) verified against the published assets: 8 checksum lines, jar/deb/rpm sha256 OK, `video-studio 0.3.0` runs, deb metadata sane. Item 2: the bump lifecycle in earlier PRs edited module defaults instead of `gradle.properties`, which is how the drift formed; restoring the original S4 design (studio-versioning.md) makes gradle.properties the only literal.
+
+L6 (assistant): Item 2 merged as PR #127 (`66437d8`); its CI build proved the property resolves from gradle.properties with the module defaults removed. Item 3 targets verified per build file: core:domain jvm+wasmJs+js, render:cards jvm+android+wasmJs+js, studio:web js, shared jvm+wasmJs+js+android, webApp js+wasmJs, remote jvm+wasmJs; no ios/linux/macos/mingw target anywhere.
