@@ -18,7 +18,8 @@ android {
 
     buildTypes {
         release {
-            isMinifyEnabled = false
+            isMinifyEnabled = true
+            isShrinkResources = true
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro",
@@ -40,6 +41,15 @@ kotlin {
     }
 }
 
+// AGP unit tests run on the JUnit Platform (the repo's tests are
+// JUnit 5); testOptions.unitTests.all does not expose
+// useJUnitPlatform() in AGP 9 Kotlin DSL, so configure tasks directly.
+tasks.withType<org.gradle.api.tasks.testing.Test>().configureEach {
+    if (name.startsWith("test")) {
+        useJUnitPlatform()
+    }
+}
+
 dependencies {
     implementation(projects.shared)
     implementation(projects.core.domain)
@@ -47,4 +57,7 @@ dependencies {
     implementation(rootLibs.androidx.compose.ui)
     implementation(rootLibs.androidx.compose.material3)
     implementation(libs.androidx.activity.compose)
+    testImplementation(kotlin("test"))
+    testImplementation(libs.junit.jupiter)
+    testRuntimeOnly(libs.junit.platform.launcher)
 }
