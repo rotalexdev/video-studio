@@ -53,7 +53,7 @@ fixtures instead.
 | ID | Specs | Route | Status | Evidence |
 |---|---|---|---|---|
 | T1 | mapping + gap assertions | inline | done | This document; inventory-size and determinism assertions added to `ManualInventoryTest`, `BrollAdvisorTest`, `CalendarPlannerTest` |
-| T2 | CI | inline | pending | CI green on PR; merge on green; main CI verified |
+| T2 | CI | inline | done | PR #114 squash `390ba4d`; main CI 48955557206 success |
 
 ## Log
 

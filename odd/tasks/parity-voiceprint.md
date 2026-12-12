@@ -17,7 +17,7 @@ S4. No regressions: full build matrix, parity and acceptance stay green.
 |---|---|---|---|---|
 | T1 | S1–S3 | inline | done | `VoiceprintChecker` (+ process providers) + domain models + unit tests (V1–V4, probe retry/band/rate-limit/error, ASR overlap, catalog parsing) |
 | T2 | S1–S2 | inline | done | `voice check`/`voice probe` commands wired in `Main.kt` + manual inventory entries |
-| T3 | S4 | inline | pending | CI green on PR; merge on green; main CI verified |
+| T3 | S4 | inline | done | PR #113 squash `76ce34b`; main CI 48954016505 success |
 
 ## Log
 
