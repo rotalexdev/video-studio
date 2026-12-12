@@ -17,7 +17,7 @@ S4. No regressions: full build matrix, parity and acceptance stay green.
 |---|---|---|---|---|
 | T1 | S1–S2 | inline | done | `AccountAdapter` + domain models + unit tests (review flags, CTA selection, feasibility verdicts, draft YAML, blocking scan) |
 | T2 | S3 | inline | done | `script adapt` command wired in `Main.kt` + manual inventory entry |
-| T3 | S4 | inline | pending | CI green on PR; merge on green; main CI verified |
+| T3 | S4 | inline | done | PR #102 squash `81cb14f`; main CI 48909846522 success |
 
 ## Log
 
