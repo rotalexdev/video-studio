@@ -58,6 +58,7 @@ fun videoStudioRoot(): CliktCommand {
     val dub = dubCommand()
     val skills = skillsCommand()
     val packageGroup = packageCommand()
+    val mediakit = MediaKitCommand()
     val audio = AudioCommand().subcommands(
         AudioModelsCommand(),
         AudioTtsCommand(),
@@ -132,6 +133,7 @@ fun videoStudioRoot(): CliktCommand {
         dub,
         skills,
         packageGroup,
+        mediakit,
         pipeline,
         audio,
         qa,

@@ -53,6 +53,7 @@ data class IdentityBibleInput(
     val maxWords: Int? = null,
     val averageMax: Int? = null,
     val avoidedVocab: List<String> = emptyList(),
+    val preferredVocab: List<String> = emptyList(),
 )
 
 /**
@@ -333,6 +334,7 @@ class IdentityChecker(
             maxWords = bible.maxPalabras,
             averageMax = bible.promedioMax,
             avoidedVocab = bible.vocabEvitado ?: emptyList(),
+            preferredVocab = bible.vocabPreferido ?: emptyList(),
         )
     }
 
@@ -392,6 +394,7 @@ class IdentityChecker(
         @SerialName("max_palabras") val maxPalabras: Int? = null,
         @SerialName("promedio_max") val promedioMax: Int? = null,
         @SerialName("vocab_evitado") val vocabEvitado: List<String>? = null,
+        @SerialName("vocab_preferido") val vocabPreferido: List<String>? = null,
     )
 
     companion object {
