@@ -27,6 +27,7 @@ jobs:
           ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-$HOME/Android/Sdk}}"
           echo "ANDROID_HOME=$ROOT" >> "$GITHUB_ENV"
           echo "ANDROID_SDK_ROOT=$ROOT" >> "$GITHUB_ENV"
+          echo "sdk.dir=$ROOT" > local.properties
           if [ -f "$ROOT/platforms/android-37/android.jar" ]; then
             echo "Android SDK 37 already present at $ROOT"
             exit 0
@@ -36,6 +37,7 @@ jobs:
           mkdir -p "$TOOLS"
           curl -fL -o "$RUNNER_TEMP/cmdtools.zip" "https://dl.google.com/android/repository/commandlinetools-linux_latest.zip"
           (cd "$TOOLS" && jar xf "$RUNNER_TEMP/cmdtools.zip")
+          chmod +x "$TOOLS/cmdline-tools/bin/sdkmanager"
           SM="$TOOLS/cmdline-tools/bin/sdkmanager"
           yes | "$SM" --sdk_root="$ROOT" --licenses >/dev/null 2>&1 || true
           "$SM" --sdk_root="$ROOT" "platforms;android-37" "build-tools;37.0.0" \
