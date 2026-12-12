@@ -30,7 +30,7 @@ The build compiles the modules, runs the tests, and produces the CLI
 distribution.
 
 The application version reported by `version` and `doctor` comes from
-the `appVersion` Gradle property (default `0.2.0-SNAPSHOT`, the
+the `appVersion` Gradle property (default `0.3.0-SNAPSHOT`, the
 in-progress marker for work toward the first release). A plain build
 always embeds that snapshot value; only a release build overrides it.
 Release numbers are computed automatically from Conventional Commits
