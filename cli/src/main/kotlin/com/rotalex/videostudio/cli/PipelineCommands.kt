@@ -16,7 +16,6 @@ import com.rotalex.videostudio.core.engine.calendar.CalendarScriptInput
 import com.rotalex.videostudio.core.engine.campaign.CampaignPlanner
 import com.rotalex.videostudio.core.engine.collision.CollisionChecker
 import com.rotalex.videostudio.core.engine.collision.CollisionScriptInput
-import com.rotalex.videostudio.core.engine.collision.CollisionScriptInput
 import com.rotalex.videostudio.core.engine.doctor.ReferenceDoctor
 import com.rotalex.videostudio.core.engine.dub.DubPlanner
 import com.rotalex.videostudio.core.engine.fatigue.CalendarRead
@@ -33,7 +32,6 @@ import com.rotalex.videostudio.core.engine.pipeline.PipelineRunner
 import com.rotalex.videostudio.core.engine.pipeline.PipelineStepExecutor
 import com.rotalex.videostudio.core.engine.pipeline.StepVerdict
 import com.rotalex.videostudio.core.engine.render.RenderGestorChecker
-import com.rotalex.videostudio.core.engine.retention.RetentionAnalyzer
 import com.rotalex.videostudio.core.engine.retention.RetentionAnalyzer
 import com.rotalex.videostudio.core.engine.router.IdeaRouter
 import com.rotalex.videostudio.core.engine.router.ScriptDestination
@@ -72,9 +70,10 @@ abstract class BasePipelineCommand(name: String) : CliktCommand(name = name) {
 
     override fun run() {
         val stageList = stages()
-        val payload = legacy ?: Workspace.detect().root
-        val accounts = if (legacy != null) {
-            PipelinePlanner.countLegacyAccounts(legacy)
+        val legacyPath = legacy
+        val payload = legacyPath ?: Workspace.detect().root
+        val accounts = if (legacyPath != null) {
+            PipelinePlanner.countLegacyAccounts(legacyPath)
         } else {
             FileAccountStore(Workspace.detect().root).list().size
         }
@@ -95,7 +94,7 @@ abstract class BasePipelineCommand(name: String) : CliktCommand(name = name) {
             throw ProgramResult(5)
         }
 
-        val executors = PipelineStepWiring.build(payload, legacy)
+        val executors = PipelineStepWiring.build(payload, legacyPath)
         val resumeTools = if (resume) {
             PipelineStepWiring.readResumeTools(payload)
         } else {
