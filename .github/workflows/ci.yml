@@ -138,7 +138,7 @@ jobs:
         run: |
           chmod +x gradlew
           ./gradlew :core:engine:test --tests "*RealRenderAcceptanceTest*" || { cat core/engine/build/test-results/test/*.xml; exit 1; }
-          ./gradlew :spike:cmp-render:jvmTest --tests "*GeneratedChunkRenderTest*" || { cat spike/cmp-render/build/test-results/jvmTest/*.xml; exit 1; }
+          ./gradlew -PincludeSpike=true :spike:cmp-render:jvmTest --tests "*GeneratedChunkRenderTest*" || { cat spike/cmp-render/build/test-results/jvmTest/*.xml; exit 1; }
 
   parity:
     runs-on: ubuntu-latest

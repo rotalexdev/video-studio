@@ -44,7 +44,12 @@ include(":render:cards")
 include(":studio:server")
 include(":studio:web")
 include(":cli")
-include(":spike:cmp-render")
+// The fast-compose spike is a completed feasibility proof, not part
+// of the product build. It is excluded by default; opt in with
+// -PincludeSpike=true (see spike/cmp-render/README.md).
+if (gradle.startParameter.projectProperties.containsKey("includeSpike")) {
+    include(":spike:cmp-render")
+}
 include(":shared")
 include(":desktopApp")
 include(":androidApp")
