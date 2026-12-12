@@ -10,9 +10,15 @@ import com.github.ajalt.clikt.parameters.types.path
 import com.rotalex.videostudio.core.accounts.FileAccountStore
 import com.rotalex.videostudio.core.data.Workspace
 import com.rotalex.videostudio.core.domain.WordLintReport
+import com.rotalex.videostudio.core.domain.AdaptationFinding
 import com.rotalex.videostudio.core.engine.ab.AbHookPlanner
 import com.rotalex.videostudio.core.engine.ab.HookBibleInput
 import com.rotalex.videostudio.core.engine.ab.HookScriptInput
+import com.rotalex.videostudio.core.engine.adapt.AccountAdapter
+import com.rotalex.videostudio.core.engine.identity.IdentityChecker
+import com.rotalex.videostudio.core.engine.vault.VaultBuilder
+import com.rotalex.videostudio.core.engine.vault.VaultScriptInput
+import java.time.LocalDate
 import com.rotalex.videostudio.core.engine.script.BibleLintService
 import com.rotalex.videostudio.core.engine.script.LegacyScriptReader
 import com.rotalex.videostudio.core.engine.script.ScriptValidator
@@ -255,6 +261,192 @@ class ScriptAbCommand : CliktCommand(name = "ab") {
         if (gate) {
             echo()
             echo("GATE ab_hooks: OK (${report.findings.size} warnings, 0 fails)")
+        }
+    }
+}
+
+/**
+ * `script adapt` (T32) — cross-account adaptation drafts. Default
+ * prints the origin→destination feasibility matrix; `--escribir
+ * <slug>:<cuenta>` writes the mechanical draft under
+ * `adaptaciones/` (never into `guiones/`).
+ */
+class ScriptAdaptCommand : CliktCommand(name = "adapt") {
+    private val legacy by option("--legacy").path()
+    private val escribir by option("--escribir")
+        .help("Write the adaptation draft for SLUG:DESTINATION_ACCOUNT")
+    private val words by option("--words").path()
+    private val gate by option("--gate").flag()
+    private val json by option("--json").flag()
+
+    override fun run() {
+        val payload = legacy ?: Workspace.detect().root
+        val fabrica = payload.resolve("fabrica-guiones")
+        val guionesDir = fabrica.resolve("guiones")
+        if (!Files.isDirectory(guionesDir)) {
+            echo("Scripts directory not found: $guionesDir")
+            throw ProgramResult(5)
+        }
+        val files = Files.list(guionesDir).use { stream ->
+            stream
+                .filter { Files.isRegularFile(it) }
+                .filter { it.fileName.toString().startsWith("guion") && it.fileName.toString().endsWith(".yaml") }
+                .sorted()
+                .toList()
+        }
+        val reader = LegacyScriptReader()
+        val inputs = try {
+            files.map { file ->
+                val script = reader.read(file)
+                HookScriptInput(
+                    slug = BibleLintService.slugOf(file.fileName.toString()),
+                    account = script.account,
+                    fileName = file.fileName.toString(),
+                    script = script,
+                )
+            }
+        } catch (error: IllegalArgumentException) {
+            echo(error.message)
+            throw ProgramResult(5)
+        }
+
+        val store = FileAccountStore(Workspace.detect().root)
+        val accounts = try {
+            IdentityChecker().readLegacyAccounts(payload)?.map { it.id }
+        } catch (error: Exception) {
+            echo("Could not read legacy cuentas.yml: ${error.message}")
+            throw ProgramResult(5)
+        } ?: store.list().map { it.id }
+
+        val wordList = words?.let { WordListLoader().load(it) } ?: WordListLoader().loadBundled()
+        val adapter = AccountAdapter(wordList)
+        val abPlanner = AbHookPlanner(wordList)
+        fun bibleOf(account: String): HookBibleInput =
+            abPlanner.readLegacyBible(payload, account)
+                ?: store.get(account)?.bible?.let { bible ->
+                    HookBibleInput(
+                        forbiddenPhrases = bible.forbiddenPhrases,
+                        avoidedVocab = bible.avoidedVocab,
+                        maxWords = bible.maxWords,
+                    )
+                }
+                ?: HookBibleInput()
+
+        val manualFile = fabrica.resolve("boveda").resolve("manual.yml")
+        val manualText = if (Files.isRegularFile(manualFile)) Files.readString(manualFile) else null
+        val (vaultItems, vaultFindings) = VaultBuilder().build(
+            inputs.map { VaultScriptInput(it.slug, it.account, it.script) },
+            manualText,
+        )
+
+        val findings = mutableListOf<AdaptationFinding>()
+        val writtenFiles = mutableListOf<String>()
+
+        val escribirSpec = escribir
+        if (escribirSpec != null) {
+            val separator = escribirSpec.indexOf(':')
+            if (separator <= 0) {
+                echo("[error] --escribir expects SLUG:ACCOUNT, got $escribirSpec")
+                throw ProgramResult(5)
+            }
+            val slug = escribirSpec.substring(0, separator)
+            val destination = escribirSpec.substring(separator + 1)
+            val source = inputs.firstOrNull { it.slug == slug }
+            if (source == null || destination !in accounts) {
+                echo("[error] slug '$slug' or account '$destination' does not exist")
+                throw ProgramResult(5)
+            }
+            findings += vaultFindings.map { finding ->
+                AdaptationFinding(finding.severity, finding.rule, finding.detail)
+            }
+            val bible = bibleOf(destination)
+            val reviews = adapter.reviewBeats(source.script, destination, bible)
+            val cta = adapter.ctaOfDestination(vaultItems, destination)
+            if (cta == null) {
+                findings += AdaptationFinding(
+                    "AVISO",
+                    "A2-sin-cta",
+                    "$destination: no CTA in the vault — the CTA stayed the origin one, rewrite it by hand",
+                )
+            }
+            val ctaIndex = source.script.beats.indexOfLast { beat ->
+                beat.role.lowercase() == "cta" || beat.id == "cta"
+            }
+            val adaptedBeats = source.script.beats.mapIndexed { index, beat ->
+                if (cta != null && index == ctaIndex) beat.copy(voice = cta.text) else beat
+            }
+            val adapted = source.script.copy(account = destination, beats = adaptedBeats)
+            val draftYaml = adapter.draftYaml(
+                source = source.script,
+                originSlug = slug,
+                destination = destination,
+                dateIso = LocalDate.now().toString(),
+                reviewsByBeat = reviews,
+                destinationCta = cta,
+            )
+            val adaptDir = fabrica.resolve("adaptaciones")
+            Files.createDirectories(adaptDir)
+            val target = adaptDir.resolve(adapter.draftFileName(source.fileName, destination))
+            Files.writeString(target, draftYaml)
+            writtenFiles += target.toString()
+            echo("[ok] draft written: $target")
+
+            val blocking = adapter.blockingTermsOfDraft(adapted, destination)
+            if (blocking.isNotEmpty()) {
+                findings += AdaptationFinding(
+                    "FAIL",
+                    "A1-bloqueante",
+                    "draft ${target.fileName}: blocking terms $blocking — DO NOT publish until rewritten",
+                )
+            }
+            val flagged = reviews.values.count { it.flags.isNotEmpty() }
+            if (flagged > 0) {
+                findings += AdaptationFinding(
+                    "AVISO",
+                    "A3-revision-pendiente",
+                    "draft ${target.fileName}: $flagged beats flagged for voice review " +
+                        "(see adaptacion.beats_a_revisar)",
+                )
+            }
+        }
+
+        val feasibility = adapter.feasibility(inputs, accounts, vaultItems, ::bibleOf)
+        val report = adapter.report(feasibility, writtenFiles, findings)
+        val summary = report.summary
+
+        if (json) {
+            echo(Json { prettyPrint = true; encodeDefaults = true }.encodeToString(report))
+        } else {
+            echo("# adaptador (T32) — cross-account adapter")
+            echo()
+            echo(
+                "Origin→destination pairs: ${summary.pairs} · clean: ${summary.clean} · " +
+                    "needs review: ${summary.needsReview} · drafts written: ${summary.written}",
+            )
+            echo()
+            for (row in feasibility) {
+                val ctaText = if (row.destinationCtaAvailable) "yes" else "NO"
+                echo(
+                    "- **${row.origin}** -> ${row.destination}: ${row.verdict} " +
+                        "(${row.beatsToReview}/${row.beats} beats to review · destination CTA: $ctaText)",
+                )
+            }
+            if (findings.isNotEmpty()) {
+                echo()
+                for (finding in findings) {
+                    echo("- [${finding.severity}] ${finding.rule}: ${finding.detail}")
+                }
+            }
+        }
+
+        if (gate) {
+            if (summary.fails > 0) {
+                echo()
+                echo("GATE adaptador: ${summary.fails} FAIL")
+                throw ProgramResult(1)
+            }
+            echo()
+            echo("GATE adaptador: OK (${summary.warnings} warnings)")
         }
     }
 }

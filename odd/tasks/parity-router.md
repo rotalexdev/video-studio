@@ -17,7 +17,7 @@ S4. No regressions: full build matrix, parity and acceptance stay green.
 |---|---|---|---|---|
 | T1 | S1–S2 | inline | done | `IdeaRouter` + domain models + unit tests (Jaccard symmetry, ep/reinforcement/pool decisions, tie + taken note, thresholds, payload E1/E2/E3/E4) |
 | T2 | S3 | inline | done | `radar route` command wired in `Main.kt` + manual inventory entry |
-| T3 | S4 | inline | pending | CI green on PR; merge on green; main CI verified |
+| T3 | S4 | inline | done | PR #99 squash `5f5f1a1`; main CI 48900997611 success |
 
 ## Log
 
