@@ -94,6 +94,7 @@ object ManualInventory {
         "captions build" to "T30",
         "publish kit" to "T8",
         "render status" to "T29",
+        "render gestor" to "T29",
     )
 
     private val SUMMARIES = mapOf(
@@ -172,6 +173,7 @@ object ManualInventory {
         "render frames" to "Render still frames through fast-compose.",
         "render video" to "Render the final video through ffmpeg.",
         "render status" to "Resumable render status of a package (T29).",
+        "render gestor" to "Per-package render currency states vs manifest timeline (T29b).",
         "captions build" to "Build per-beat captions (ASS/SRT/VTT) (T30).",
         "publish kit" to "Deterministic publishing kit zip (T8).",
         "covers build" to "Build 1080x1920 covers (T31).",

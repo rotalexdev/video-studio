@@ -18,6 +18,7 @@ import com.rotalex.videostudio.core.engine.render.FramePlanner
 import com.rotalex.videostudio.core.engine.render.FramesGenerator
 import com.rotalex.videostudio.core.domain.ThemeTokens
 import com.rotalex.videostudio.core.engine.render.PublishKitBuilder
+import com.rotalex.videostudio.core.engine.render.RenderGestorChecker
 import com.rotalex.videostudio.core.engine.render.RenderStatusService
 import com.rotalex.videostudio.core.engine.render.RenderVideoRequest
 import com.rotalex.videostudio.core.engine.render.RenderVideoService
@@ -375,6 +376,55 @@ class RenderStatusCommand : CliktCommand(name = "status") {
 
         if (status.reportError != null || status.state == "failed") {
             throw ProgramResult(1)
+        }
+    }
+}
+
+/**
+ * `render gestor` (T29b) — per-package render states against the
+ * manifest timeline: CURRENT only when QA passes, frames match and
+ * the script sha is current. `--gate` exits 1 on BROKEN packages.
+ */
+class RenderGestorCommand : CliktCommand(name = "gestor") {
+    private val legacy by option("--legacy").path()
+    private val pkg by option("--pkg")
+    private val gate by option("--gate").flag()
+    private val json by option("--json").flag()
+
+    override fun run() {
+        val payload = legacy ?: Workspace.detect().root
+        val report = RenderGestorChecker().analyze(payload, pkg)
+        val fails = report.findings.count { it.severity == "FAIL" }
+
+        if (json) {
+            echo(Json { prettyPrint = true; encodeDefaults = true }.encodeToString(report))
+        } else {
+            echo("# render_gestor (T29b) — render states")
+            echo()
+            echo(
+                "Packages: ${report.packages} · CURRENT: ${report.current} · " +
+                    "FAIL: $fails · AVISO: ${report.findings.size - fails}",
+            )
+            echo()
+            for (state in report.states) {
+                echo("- **${state.slug}**: ${state.state} — ${state.detail.take(100)}")
+            }
+            if (report.findings.isNotEmpty()) {
+                echo()
+                for (finding in report.findings) {
+                    echo("- [${finding.severity}] ${finding.rule}: ${finding.detail}")
+                }
+            }
+        }
+
+        if (gate) {
+            if (fails > 0) {
+                echo()
+                echo("GATE render_gestor: $fails FAIL")
+                throw ProgramResult(1)
+            }
+            echo()
+            echo("GATE render_gestor: OK (${report.current}/${report.packages} renders current)")
         }
     }
 }

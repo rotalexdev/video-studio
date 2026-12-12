@@ -76,6 +76,7 @@ fun videoStudioRoot(): CliktCommand {
         RenderFramesCommand(),
         RenderVideoCommand(),
         RenderStatusCommand(),
+        RenderGestorCommand(),
     )
     val captions = CaptionsCommand().subcommands(
         CaptionsBuildCommand(),
