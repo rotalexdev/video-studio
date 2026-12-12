@@ -170,13 +170,13 @@ class AbHookPlannerTest {
         // The strict legacy reader does not know the `ab` block; the
         // variant file is consumed by the legacy farm tooling, so we
         // pin the emitted shape textually instead of round-tripping.
-        assertTrue(yaml.contains("estilo: story-turn"), yaml)
-        assertTrue(yaml.contains("cuenta: acc-a"), yaml)
-        assertTrue(yaml.contains("voz: hook variante nuevo"), yaml)
-        assertTrue(yaml.contains("voz: cuerpo"), yaml)
-        assertTrue(yaml.contains("experimento: uno-acc-a"), yaml)
-        assertTrue(yaml.contains("hook_origen: dos-acc-a"), yaml)
-        assertTrue(yaml.contains("hook_texto: hook variante nuevo"), yaml)
+        assertTrue(yaml.contains("estilo: \"story-turn\""), yaml)
+        assertTrue(yaml.contains("cuenta: \"acc-a\""), yaml)
+        assertTrue(yaml.contains("voz: \"hook variante nuevo\""), yaml)
+        assertTrue(yaml.contains("voz: \"cuerpo\""), yaml)
+        assertTrue(yaml.contains("experimento: \"uno-acc-a\""), yaml)
+        assertTrue(yaml.contains("hook_origen: \"dos-acc-a\""), yaml)
+        assertTrue(yaml.contains("hook_texto: \"hook variante nuevo\""), yaml)
     }
 
     @Test
