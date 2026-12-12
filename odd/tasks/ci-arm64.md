@@ -15,7 +15,7 @@ S3. No regressions: existing x64/Windows/parity/acceptance jobs unchanged.
 | ID | Specs | Route | Status | Evidence |
 |---|---|---|---|---|
 | T1 | S1–S3 | inline | done | `ci-arm64.yml` workflow added |
-| T2 | S1 | inline | pending | arm64 run green on the PR |
+| T2 | S1 | inline | done | arm64 run green on PR #119 (48977551480) and on main since |
 
 ## Log
 

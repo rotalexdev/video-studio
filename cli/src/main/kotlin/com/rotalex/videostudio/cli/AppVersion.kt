@@ -12,5 +12,5 @@ object AppVersion {
         ?.bufferedReader()
         ?.use { it.readText().trim() }
         ?.takeIf { it.isNotBlank() }
-        ?: "0.2.0-SNAPSHOT"
+        ?: "0.3.0-SNAPSHOT"
 }

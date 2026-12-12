@@ -14,7 +14,7 @@ application {
     mainClass.set("com.rotalex.videostudio.cli.MainKt")
 }
 
-val appVersion = providers.gradleProperty("appVersion").getOrElse("0.2.0-SNAPSHOT")
+val appVersion = providers.gradleProperty("appVersion").getOrElse("0.3.0-SNAPSHOT")
 
 // ReplaceTokens (not an expand closure) keeps processResources
 // compatible with the configuration cache; the cli module ships a
