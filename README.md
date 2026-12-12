@@ -555,9 +555,14 @@ SemVer from Conventional Commits since the last `v*` tag
 (`scripts/next-version.sh`: `feat` minor, `fix`/`perf` patch, breaking
 major — minor while still on `0.x`), builds with that version
 embedded (`-PappVersion=<version>`), packs the webApp distribution
-into `video-studio-webapp-<version>.zip` with `checksums.txt`, and
+into `video-studio-webapp-<version>.zip`, the portable fat jar
+(`video-studio-<version>-all.jar`, JDK 21+ on PATH to run), and
+jpackage app images (`video-studio-<version>-linux-x64.tar.gz`,
+`video-studio-<version>-windows-x64.zip`) with `checksums.txt`, and
 only when dry-run is off creates the annotated tag `v<version>` and
-the GitHub Release (with generated notes and both assets attached).
+the GitHub Release (with generated notes and all assets attached).
+The Windows job merges its sha256 lines into the published
+`checksums.txt`.
 After a release, bump the `appVersion` default in
 `gradle.properties` to `<next-target>-SNAPSHOT` so local and CI builds
 keep announcing the in-progress version rather than the shipped one.
@@ -574,8 +579,19 @@ runs and `/` answers a JSON 404.
 
 ## Status
 
-- Phase 0: scaffold, account store, CLI, tests.
-- Phase 1: workspace `init`, legacy importer, canonical English YAML, `script validate`.
-- Next: remaining Phase 1 core commands, then audio and render stages, studio UI.
+- Phases 0–3: scaffold, accounts, script/bible/board/status, audio
+  subsystem, cards/posters/captions/publish-kit, real-binary render.
+- Phase 4: Ktor studio backend (API, token auth, job queue, tunnel,
+  vendored engines) and the Kotlin/JS shell.
+- Phase 5: remote execution — Colab transport, job records, studio
+  target routing.
+- Phase 6: full legacy parity — all 47 PLAN §16.2 tools ported with
+  tests, plus the executing pipeline DAG (`pipeline daily` and
+  friends run the real stages in-process).
+- Phase 7 (in progress): packaging (fat jar + app images in every
+  release), Linux arm64 CI leg, docs and release hardening.
 
-See [PLAN.md](PLAN.md) for the complete roadmap and acceptance criteria.
+Migrating from the legacy Python farm? See [MIGRATION.md](MIGRATION.md).
+The complete roadmap and acceptance criteria live in
+[PLAN.md](PLAN.md); the generated operations manual is available via
+`video-studio manual --write`.
