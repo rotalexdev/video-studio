@@ -9,6 +9,7 @@ import com.github.ajalt.clikt.parameters.options.option
 import com.github.ajalt.clikt.parameters.types.double
 import com.github.ajalt.clikt.parameters.types.path
 import com.rotalex.videostudio.core.data.Workspace
+import com.rotalex.videostudio.core.engine.radar.MetricsRadar
 import com.rotalex.videostudio.core.engine.router.IdeaRouter
 import com.rotalex.videostudio.core.engine.router.ScriptDestination
 import com.rotalex.videostudio.core.engine.script.BibleLintService
@@ -23,7 +24,8 @@ class RadarCommand : CliktCommand(name = "radar") {
     override fun run() = Unit
 }
 
-fun radarCommand(): RadarCommand = RadarCommand().subcommands(RadarRouteCommand())
+fun radarCommand(): RadarCommand =
+    RadarCommand().subcommands(RadarRouteCommand(), RadarMetricsCommand())
 
 /**
  * `radar route` (T33) — routes the latest radar snapshot ideas to
@@ -121,5 +123,121 @@ class RadarRouteCommand : CliktCommand(name = "route") {
             echo()
             echo("GATE router: OK (${report.findings.size} warnings)")
         }
+    }
+}
+
+/**
+ * `radar metrics` (T9) — performance radar over `metricas.csv`:
+ * per-slug scores, format×account combos and next-batch
+ * recommendations. `--init` creates the CSV template when absent;
+ * `--demo` runs the synthetic selftest in a temp dir (never touches
+ * real data). Missing/empty metrics exit 1 with guidance.
+ */
+class RadarMetricsCommand : CliktCommand(name = "metrics") {
+    private val legacy by option("--legacy").path()
+    private val init by option("--init").flag()
+    private val demo by option("--demo").flag()
+    private val json by option("--json").flag()
+
+    override fun run() {
+        val payload = legacy ?: Workspace.detect().root
+        val metricsDir = payload.resolve("fabrica-guiones").resolve("metricas")
+        val csvFile = metricsDir.resolve("metricas.csv")
+        val radar = MetricsRadar()
+
+        if (demo) {
+            runDemo(radar)
+            return
+        }
+        if (init) {
+            Files.createDirectories(metricsDir)
+            if (Files.isRegularFile(csvFile)) {
+                echo("[ok] template already exists: $csvFile")
+            } else {
+                val template = (MetricsRadar.TEMPLATE_NOTE + MetricsRadar.TEMPLATE_HEADER.joinToString(","))
+                    .joinToString("\n") + "\n"
+                Files.writeString(csvFile, template)
+                echo("[ok] template created: $csvFile")
+            }
+            return
+        }
+
+        if (!Files.isRegularFile(csvFile)) {
+            echo("[no data] $csvFile does not exist — run first: video-studio radar metrics --init")
+            throw ProgramResult(1)
+        }
+        val rows = radar.parseRows(Files.readString(csvFile))
+        if (rows.isEmpty()) {
+            echo(
+                "[no data] $csvFile has no loaded rows yet — export the platform metrics " +
+                    "and fill the template",
+            )
+            throw ProgramResult(1)
+        }
+        val report = radar.buildReport(rows)
+        if (json) {
+            echo(Json { prettyPrint = true; encodeDefaults = true }.encodeToString(report))
+            return
+        }
+        for (score in report.slugs) {
+            echo(
+                "  ${score.slug.padEnd(24)} score=${score.score.toString().padStart(10)} " +
+                    "views=${score.views.toString().padStart(7)} ret=${score.avgRetentionPct}%",
+            )
+        }
+        for (recommendation in report.recommendations) {
+            echo(" - $recommendation")
+        }
+        echo()
+        echo("[ok] ${report.rows} rows")
+    }
+
+    private fun runDemo(radar: MetricsRadar) {
+        val demoDir = Files.createTempDirectory("radar-demo")
+        val csvFile = demoDir.resolve("metricas.csv")
+        val header = MetricsRadar.TEMPLATE_HEADER.joinToString(",")
+        val body = MetricsRadar.DEMO_ROWS.joinToString("\n") { row ->
+            listOf(
+                row.date, row.slug, row.platform, row.views.toString(), row.likes.toString(),
+                row.comments.toString(), row.shares.toString(), row.retentionPct.toString(), row.source,
+            ).joinToString(",")
+        }
+        Files.writeString(csvFile, "$header\n$body\n")
+        val report = radar.buildReport(radar.parseRows(Files.readString(csvFile)))
+        val outFile = demoDir.resolve("radar-report.json")
+        Files.writeString(
+            outFile,
+            Json { prettyPrint = true; encodeDefaults = true }.encodeToString(report) + "\n",
+        )
+        echo("[demo] synthetic data in $demoDir — not real metrics")
+        for (score in report.slugs) {
+            echo(
+                "  ${score.slug.padEnd(24)} score=${score.score.toString().padStart(10)} " +
+                    "views=${score.views.toString().padStart(7)} ret=${score.avgRetentionPct}%",
+            )
+        }
+        echo(
+            "  combos: " + report.combos.joinToString(" | ") { combo ->
+                "${combo.format} × ${combo.account}=${combo.score.toInt()}"
+            },
+        )
+        echo("  recommendations:")
+        for (recommendation in report.recommendations) {
+            echo("   - $recommendation")
+        }
+        val topSlug = report.slugs.firstOrNull()?.slug
+        val topCombo = report.combos.firstOrNull().let { combo ->
+            if (combo == null) null else "${combo.format} × ${combo.account}"
+        }
+        if (topSlug != "myth-tear-feroz" ||
+            topCombo != "myth-tear × mentalidad_feroz" ||
+            report.rows != MetricsRadar.DEMO_ROWS.size ||
+            !Files.isRegularFile(outFile)
+        ) {
+            echo("== RADAR SELFTEST FAILED ==")
+            throw ProgramResult(1)
+        }
+        echo()
+        echo("== RADAR SELFTEST OK (synthetic data in temp dir, nothing in the payload touched) ==")
     }
 }

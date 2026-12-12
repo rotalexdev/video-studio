@@ -17,7 +17,7 @@ S4. No regressions: full build matrix, parity and acceptance stay green.
 |---|---|---|---|---|
 | T1 | S1–S3 | inline | done | `DubBuilder` + domain model + unit tests (parsing, missing/extra beats, assembly shape, overflow thresholds, naming) |
 | T2 | S2–S3 | inline | done | `dub build` command wired in `Main.kt` + manual inventory entry (M1 exempt like the legacy SIN_GATE_OK) |
-| T3 | S4 | inline | pending | CI green on PR; merge on green; main CI verified |
+| T3 | S4 | inline | done | PR #106 squash `5bed6c1`; main CI 48917221127 success |
 
 ## Log
 

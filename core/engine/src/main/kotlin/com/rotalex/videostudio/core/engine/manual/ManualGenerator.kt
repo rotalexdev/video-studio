@@ -186,6 +186,7 @@ class ManualGenerator {
             "voice test" to "measurement tool (nonzero exit on failure)",
             "dub build" to "builder T10 with nonzero exit on invalid input (legacy exemption)",
             "skills check" to "read-only sync reporter (no decision to gate)",
+            "radar metrics" to "metrics reporter (exit 1 without data)",
             "skills restore" to "sync utility (nonzero exit on invalid input)",
             "package bundle" to "packaging utility (nonzero exit on failure)",
             "render plan" to "execution tool (nonzero exit on invalid input)",
