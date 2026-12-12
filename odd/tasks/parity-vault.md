@@ -18,7 +18,7 @@ S5. No regressions: full build matrix, parity and acceptance stay green.
 |---|---|---|---|---|
 | T1 | S1–S4 | inline | done | `VaultBuilder` + `DifflibRatio` + domain models + unit tests (extraction, manual B1/B2, plan B4, checkNew B3/B6, difflib reference values) |
 | T2 | S3–S4 | inline | done | `vault` command wired in `Main.kt` + manual inventory entry |
-| T3 | S5 | inline | pending | CI green on PR; merge on green; main CI verified |
+| T3 | S5 | inline | done | PR #101 squash `d604de1`; main CI 48907674316 success |
 
 ## Log
 
