@@ -51,6 +51,7 @@ fun videoStudioRoot(): CliktCommand {
     val optimize = OptimizeCommand()
     val manual = ManualCommand()
     val campaign = CampaignCommand()
+    val vault = VaultCommand()
     val audio = AudioCommand().subcommands(
         AudioModelsCommand(),
         AudioTtsCommand(),
@@ -119,6 +120,7 @@ fun videoStudioRoot(): CliktCommand {
         optimize,
         manual,
         campaign,
+        vault,
         pipeline,
         audio,
         qa,
