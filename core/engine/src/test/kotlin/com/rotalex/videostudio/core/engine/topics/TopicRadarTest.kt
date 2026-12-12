@@ -112,7 +112,7 @@ class TopicRadarTest {
 
         assertTrue(lines.any { it.contains("Brief:") }, lines.toString())
         assertTrue(lines.any { it.contains("tone: calmo") }, lines.toString())
-        assertTrue(lines.any { it.contains("format suggested: story-turn") }, lines.toString())
+        assertTrue(lines.any { it.contains("suggested format: story-turn") }, lines.toString())
         assertTrue(lines.any { it.contains("skeleton:") && it.contains("giro") }, lines.toString())
         assertTrue(lines.any { it.contains("possible hook A") }, lines.toString())
         assertTrue(lines.any { it.contains("https://example.com/nota") }, lines.toString())
