@@ -66,9 +66,9 @@ jobs:
             :studio:web:build :tui:build \
             :remote:compileKotlinJvm :remote:compileKotlinWasmJs :remote:jvmTest \
             :shared:compileKotlinJvm :shared:compileKotlinJs :shared:compileKotlinWasmJs \
-            :shared:jvmTest :shared:compileDebugKotlinAndroid \
+            :shared:jvmTest \
             :render:cards:compileKotlinJvm :render:cards:compileKotlinJs :render:cards:compileKotlinWasmJs \
-            :render:cards:compileDebugKotlinAndroid :render:cards:jvmTest \
+            :render:cards:jvmTest \
             :webApp:jsBrowserDistribution :webApp:wasmJsBrowserDistribution \
             :spike:cmp-render:compileKotlinJvm :spike:cmp-render:jvmTest \
             :androidApp:compileDebugKotlin
