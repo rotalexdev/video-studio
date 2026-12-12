@@ -9,6 +9,7 @@ import java.util.zip.ZipFile
 import java.util.zip.ZipOutputStream
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertTrue
 import org.junit.jupiter.api.io.TempDir
 
@@ -37,6 +38,46 @@ class SkillsSyncTest {
             file.parent?.let { Files.createDirectories(it) }
             Files.writeString(file, content)
         }
+    }
+
+    @Test
+    fun `zipTree rejects an entry over the size cap`() {
+        val zipPath = root.resolve("download/huge.zip")
+        Files.createDirectories(zipPath.parent)
+        ZipOutputStream(Files.newOutputStream(zipPath)).use { zip ->
+            zip.putNextEntry(ZipEntry("demo/huge.bin"))
+            val chunk = ByteArray(1024 * 1024)
+            var remaining = SkillsSync.MAX_ZIP_ENTRY_BYTES + 1
+            while (remaining > 0) {
+                val count = minOf(remaining, chunk.size.toLong()).toInt()
+                zip.write(chunk, 0, count)
+                remaining -= count
+            }
+            zip.closeEntry()
+        }
+
+        val error = assertFailsWith<IllegalArgumentException> {
+            sync.zipTree(zipPath, root.resolve("skills"))
+        }
+        assertTrue(error.message.orEmpty().contains("too large"), "message: ${error.message}")
+    }
+
+    @Test
+    fun `zipTree rejects a zip with too many entries`() {
+        val zipPath = root.resolve("download/many.zip")
+        Files.createDirectories(zipPath.parent)
+        ZipOutputStream(Files.newOutputStream(zipPath)).use { zip ->
+            repeat(SkillsSync.MAX_ZIP_ENTRIES + 1) { index ->
+                zip.putNextEntry(ZipEntry("demo/f$index.txt"))
+                zip.write("x".toByteArray())
+                zip.closeEntry()
+            }
+        }
+
+        val error = assertFailsWith<IllegalArgumentException> {
+            sync.zipTree(zipPath, root.resolve("skills"))
+        }
+        assertTrue(error.message.orEmpty().contains("too many"), "message: ${error.message}")
     }
 
     @Test

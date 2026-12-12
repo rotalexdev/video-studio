@@ -1,12 +1,16 @@
 package com.rotalex.videostudio.remote
 
 import kotlinx.coroutines.flow.Flow
+import java.io.ByteArrayOutputStream
 import java.nio.file.Files
 import java.nio.file.Path
+import java.util.zip.ZipEntry
+import java.util.zip.ZipOutputStream
 import kotlinx.coroutines.flow.toList
 import org.junit.jupiter.api.io.TempDir
 import kotlinx.coroutines.runBlocking
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertTrue
 import kotlin.test.Test
 
@@ -98,5 +102,59 @@ class JobRunnerContractTest {
 
         assertEquals("failed", events.last().stateName)
         assertTrue(cli.commands.any { it.first() == "download" }, "commands: ${cli.commands}")
+    }
+
+    @Test
+    fun downloadRejectsAnEntryOverTheSizeCap() = runBlocking {
+        seedInputs()
+        val out = ByteArrayOutputStream()
+        ZipOutputStream(out).use { zip ->
+            zip.putNextEntry(ZipEntry("huge.bin"))
+            val chunk = ByteArray(1024 * 1024)
+            var remaining = ColabJobRunner.MAX_ZIP_ENTRY_BYTES + 1
+            while (remaining > 0) {
+                val count = minOf(remaining, chunk.size.toLong()).toInt()
+                zip.write(chunk, 0, count)
+                remaining -= count
+            }
+            zip.closeEntry()
+        }
+        val runner = ColabJobRunner(
+            FakeColabCli(downloadBytes = out.toByteArray()),
+            workspaceRoot = temp,
+            heartbeatIntervalMs = 20,
+        )
+        val id = runner.submit(spec.copy(id = "job-zip-size"))
+
+        val error = assertFailsWith<IllegalArgumentException> {
+            runner.download(id, temp.resolve("out-size"))
+        }
+        assertTrue(error.message.orEmpty().contains("too large"), "message: ${error.message}")
+        runner.close()
+    }
+
+    @Test
+    fun downloadRejectsAZipWithTooManyEntries() = runBlocking {
+        seedInputs()
+        val out = ByteArrayOutputStream()
+        ZipOutputStream(out).use { zip ->
+            repeat(ColabJobRunner.MAX_ZIP_ENTRIES + 1) { index ->
+                zip.putNextEntry(ZipEntry("f$index.txt"))
+                zip.write("x".toByteArray())
+                zip.closeEntry()
+            }
+        }
+        val runner = ColabJobRunner(
+            FakeColabCli(downloadBytes = out.toByteArray()),
+            workspaceRoot = temp,
+            heartbeatIntervalMs = 20,
+        )
+        val id = runner.submit(spec.copy(id = "job-zip-entries"))
+
+        val error = assertFailsWith<IllegalArgumentException> {
+            runner.download(id, temp.resolve("out-entries"))
+        }
+        assertTrue(error.message.orEmpty().contains("too many"), "message: ${error.message}")
+        runner.close()
     }
 }
