@@ -29,3 +29,27 @@ data class PipelinePlanReport(
     val accounts: Int,
     val steps: List<PipelineStep>,
 )
+
+/**
+ * The outcome of one executed pipeline step: `PASSED`, `FAILED` or
+ * `SKIPPED` (resume/strict/unavailable), with duration and detail.
+ */
+@Serializable
+data class PipelineStepOutcome(
+    val stage: String,
+    val tool: String,
+    val label: String = "",
+    val status: String,
+    val detail: String = "",
+    val durationMs: Long = 0,
+)
+
+/**
+ * The outcome of one pipeline execution over the selected stages.
+ */
+@Serializable
+data class PipelineRunReport(
+    val stages: List<String>,
+    val steps: List<PipelineStepOutcome>,
+    val failures: Int,
+)

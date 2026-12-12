@@ -88,7 +88,7 @@ class PipelinePlannerTest {
     }
 
     @Test
-    fun `availability marks only the ported tools`() {
+    fun `availability marks every ported tool`() {
         val steps = planner.plan(listOf("pre-render", "daily", "weekly"))
         val byTool = steps.associateBy { it.tool }
 
@@ -97,10 +97,11 @@ class PipelinePlannerTest {
         assertTrue(byTool.getValue("doctor").available)
         assertTrue(byTool.getValue("tablero").available)
         assertTrue(byTool.getValue("tanda_status").available)
-        assertFalse(byTool.getValue("anticolision").available)
-        assertFalse(byTool.getValue("calendario").available)
-        assertFalse(byTool.getValue("radar_temas").available)
-        assertEquals(5, steps.count { it.available })
+        assertTrue(byTool.getValue("anticolision").available)
+        assertTrue(byTool.getValue("calendario").available)
+        assertTrue(byTool.getValue("radar_temas").available)
+        assertEquals(22, steps.size)
+        assertEquals(22, steps.count { it.available })
 
         val filtro = byTool.getValue("filtro_palabras")
         assertEquals("T13", filtro.task)
