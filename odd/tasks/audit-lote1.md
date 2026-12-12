@@ -32,3 +32,5 @@ L5 (assistant): Item 1 merged as PR #126 (`52662f2`). v0.3.0 release (cut from `
 L6 (assistant): Item 2 merged as PR #127 (`66437d8`); its CI build proved the property resolves from gradle.properties with the module defaults removed. Item 3 targets verified per build file: core:domain jvm+wasmJs+js, render:cards jvm+android+wasmJs+js, studio:web js, shared jvm+wasmJs+js+android, webApp js+wasmJs, remote jvm+wasmJs; no ios/linux/macos/mingw target anywhere.
 
 L7 (assistant): Item 3 merged as PR #128 (`3e8ebcc`). Item 4: only references to the spike module were settings.gradle.kts and the arm64 workflow's explicit task list (both adjusted); no product module depends on it. CI on this PR proves the default build is green without the spike.
+
+L8 (assistant): First PR CI run found what the initial grep missed: the acceptance job runs :spike:cmp-render:jvmTest (GeneratedChunkRenderTest) against the real fast-compose binary. Instead of deleting that proof, the acceptance step now opts in explicitly with -PincludeSpike=true; the default build (./gradlew build) stays spike-free.
