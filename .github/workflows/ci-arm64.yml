@@ -35,7 +35,9 @@ jobs:
           echo "Android SDK 37 missing at $ROOT; installing explicitly"
           TOOLS="$RUNNER_TEMP/cmdline-tools-pkg"
           mkdir -p "$TOOLS"
-          curl -fL -o "$RUNNER_TEMP/cmdtools.zip" "https://dl.google.com/android/repository/commandlinetools-linux_latest.zip"
+          # Pinned old cmdline-tools: the newest sdkmanager delegates to a native x86_64-only
+          # `android` binary (Exec format error on arm64); 9477386 is pure shell+Java.
+          curl -fL -o "$RUNNER_TEMP/cmdtools.zip" "https://dl.google.com/android/repository/commandlinetools-linux-9477386_latest.zip"
           (cd "$TOOLS" && jar xf "$RUNNER_TEMP/cmdtools.zip")
           chmod +x "$TOOLS/cmdline-tools/bin/"*
           SM="$TOOLS/cmdline-tools/bin/sdkmanager"
