@@ -941,6 +941,8 @@ Recorded during Phase 4 for later implementation; they do not block the current 
 
 ### Phase 6 — Full parity
 
+**Status (2026-12-12): complete.** All 47 §16.2 tools have Kotlin equivalents with tests (ports #87–#117 plus the pipeline runner, strict/resume/silent semantics and the board-reproducing `--gate`); the three smoke suites are mapped to JUnit coverage in `odd/tasks/parity-smoke.md`. Differential evidence is per-rule pinning against legacy semantics (incl. CPython-verified difflib/percentile values) on controlled fixtures rather than a side-by-side harness over the legacy checkout.
+
 **Delivery:** 47/47 tools, reports, gates, cron, full `pipeline`, `tui`.
 
 **Acceptance:**
@@ -951,6 +953,8 @@ Recorded during Phase 4 for later implementation; they do not block the current 
 - No hardcoded accounts; all tools work with N accounts (including zero where applicable).
 
 ### Phase 7 — Hardening and release
+
+**Status (2026-12-12): in progress.** Packaging landed (fat jar + Linux/Windows jpackage app images in every release, checksums merged across jobs, PR #118), Linux arm64 CI leg landed (PR #119; AGP aapt2 is x86_64-only, so the arm leg builds JVM/JS/Wasm + Android Kotlin compilation without resource processing), migration documentation landed (`MIGRATION.md`). Remaining: `.deb/.rpm/.msi` installer types (app-image archives are the documented fallback until installer tooling is proven), the v0.2.0 release cut, and the manual-only verifications listed in `odd/handover-2026-12-11.md` (real Colab session, production webApp download against a live release, served-webApp interaction parity).
 
 **Delivery:** packaging, CI matrix, docs, manual, performance, security, release.
 

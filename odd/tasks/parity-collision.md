@@ -17,7 +17,7 @@ S4. No regressions: full build matrix, parity and acceptance stay green.
 |---|---|---|---|---|
 | T1 | S1–S2 | inline | done | `CollisionChecker` + domain models + unit tests (clone clash via redaccion, shared-hook clash, unrelated below threshold, custom thresholds, ordering, Jaccard edges) |
 | T2 | S3 | inline | done | `script collision` command wired in `Main.kt` + manual inventory entry |
-| T3 | S4 | inline | pending | CI green on PR; merge on green; main CI verified |
+| T3 | S4 | inline | done | PR #115 squash `aa5ca33`; main CI 48967501222 success |
 
 ## Log
 

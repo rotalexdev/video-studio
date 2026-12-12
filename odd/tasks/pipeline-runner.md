@@ -18,7 +18,7 @@ S5. No regressions: full build matrix, parity and acceptance stay green.
 |---|---|---|---|---|
 | T1 | S1–S2 | inline | done | `PipelineRunner` + domain run report + planner availability flipped (22/22) + unit tests (order, strict, resume, missing executor, exception-to-failure, weekly) |
 | T2 | S3–S4 | inline | done | `PipelineCommands` rewritten: execution default, dry-run plan, strict/resume/silent/gate/json flags, report persistence |
-| T3 | S5 | inline | pending | CI green on PR; merge on green; main CI verified |
+| T3 | S5 | inline | done | PR #117 squash `07c4ea5`; main CI 48970498866 success |
 
 ## Log
 

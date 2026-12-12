@@ -17,7 +17,7 @@ S4. No regressions: full build matrix, parity and acceptance stay green; the v0.
 |---|---|---|---|---|
 | T1 | S1–S2 | inline | done | `fatJar` + `jpackageImage` tasks in `cli/build.gradle.kts` |
 | T2 | S3 | inline | done | `release.yml` Linux assets + Windows job with checksum merge |
-| T3 | S4 | inline | pending | CI green on PR; release dry-run green; merge on green |
+| T3 | S4 | inline | done | PR #118 squash `94b6292`; release dry-run 48971791901 green (both OSes); main CI 48972487094 success |
 
 ## Log
 
