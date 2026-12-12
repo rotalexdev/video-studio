@@ -184,6 +184,7 @@ class ManualGenerator {
             "audio asr" to "execution tool (nonzero exit on failure)",
             "audio align" to "execution tool (nonzero exit on failure)",
             "voice test" to "measurement tool (nonzero exit on failure)",
+            "voice probe" to "live probe (exit 3 on rate limit, 1 out of band)",
             "dub build" to "builder T10 with nonzero exit on invalid input (legacy exemption)",
             "skills check" to "read-only sync reporter (no decision to gate)",
             "radar metrics" to "metrics reporter (exit 1 without data)",
