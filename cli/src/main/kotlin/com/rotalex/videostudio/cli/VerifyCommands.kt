@@ -13,6 +13,10 @@ import com.rotalex.videostudio.core.data.Workspace
 import com.rotalex.videostudio.core.domain.ClaimScriptReport
 import com.rotalex.videostudio.core.engine.script.BibleLintService
 import com.rotalex.videostudio.core.engine.script.LegacyScriptReader
+import com.rotalex.videostudio.core.engine.bio.BioPageGenerator
+import com.rotalex.videostudio.core.engine.livesources.HandleChecker
+import com.rotalex.videostudio.core.engine.livesources.JdkHttpFetcher
+import com.rotalex.videostudio.core.engine.livesources.LiveSourceChecker
 import com.rotalex.videostudio.core.engine.verify.ClaimVerifier
 import com.rotalex.videostudio.core.engine.verify.ProcessSearchProvider
 import java.nio.file.Files
@@ -24,7 +28,12 @@ class VerifyCommand : CliktCommand(name = "verify") {
     override fun run() = Unit
 }
 
-fun verifyCommand(): VerifyCommand = VerifyCommand().subcommands(VerifyClaimsCommand())
+fun verifyCommand(): VerifyCommand =
+    VerifyCommand().subcommands(
+        VerifyClaimsCommand(),
+        VerifySourcesCommand(),
+        VerifyHandlesCommand(),
+    )
 
 /**
  * `verify claims` (T12) — checks every numeric claim of the
@@ -140,6 +149,127 @@ class VerifyClaimsCommand : CliktCommand(name = "claims") {
         }
         if (gate) {
             echo("[gate] OK")
+        }
+    }
+}
+
+/**
+ * `verify sources` (T40) — liveness probe of every URL cited by
+ * the claim verification reports. Dead sources fail `V1` (their
+ * claims demote to doubtful on re-verification); anti-bot and
+ * network failures warn `V2`. `--gate` exits 1 on dead sources.
+ */
+class VerifySourcesCommand : CliktCommand(name = "sources") {
+    private val legacy by option("--legacy").path()
+    private val gate by option("--gate").flag()
+    private val timeout by option("--timeout").int().default(LiveSourceChecker.DEFAULT_TIMEOUT_SECONDS)
+    private val json by option("--json").flag()
+
+    override fun run() {
+        val payload = legacy ?: Workspace.detect().root
+        val reportesDir = payload.resolve("fabrica-guiones").resolve("reportes")
+        val checker = LiveSourceChecker(JdkHttpFetcher(ranged = true), timeout)
+        val files = if (Files.isDirectory(reportesDir)) {
+            Files.list(reportesDir).use { stream ->
+                stream
+                    .filter { Files.isRegularFile(it) && it.fileName.toString().startsWith("verificacion-") }
+                    .sorted()
+                    .toList()
+            }
+        } else {
+            emptyList()
+        }
+        val report = checker.check(checker.collectUrls(files))
+        val fails = report.findings.count { it.severity == "FAIL" }
+
+        if (json) {
+            echo(Json { prettyPrint = true; encodeDefaults = true }.encodeToString(report))
+        } else {
+            echo("# fuentes_vivas (T40) — live sources")
+            echo()
+            echo(
+                "URLs checked: ${report.checkedUrls} · alive: ${report.alive} · " +
+                    "dead: ${report.dead} · inconclusive/no-network: ${report.inconclusive} · " +
+                    "FAIL: $fails",
+            )
+            echo()
+            for (result in report.results) {
+                echo("- [${result.kind}] ${result.url.take(95)} (${result.detail})")
+            }
+            if (report.findings.isNotEmpty()) {
+                echo()
+                for (finding in report.findings) {
+                    echo("- [${finding.severity}] ${finding.rule}: ${finding.detail}")
+                }
+            }
+        }
+
+        if (gate) {
+            if (fails > 0) {
+                echo()
+                echo("GATE fuentes_vivas: $fails FAIL")
+                throw ProgramResult(1)
+            }
+            echo()
+            echo("GATE fuentes_vivas: OK (${report.findings.size} warnings)")
+        }
+    }
+}
+
+/**
+ * `verify handles` (T41) — probes every planned bio handle on
+ * TikTok/Instagram/YouTube and classifies conservatively with HTTP
+ * evidence. `--gate` fails only on missing handles (`H1`).
+ */
+class VerifyHandlesCommand : CliktCommand(name = "handles") {
+    private val legacy by option("--legacy").path()
+    private val gate by option("--gate").flag()
+    private val timeout by option("--timeout").int().default(HandleChecker.DEFAULT_TIMEOUT_SECONDS)
+    private val json by option("--json").flag()
+
+    override fun run() {
+        val payload = legacy ?: Workspace.detect().root
+        val bios = try {
+            BioPageGenerator().readLegacyBios(payload)
+        } catch (error: Exception) {
+            echo("Could not read legacy cuentas.yml: ${error.message}")
+            throw ProgramResult(5)
+        } ?: emptyMap()
+        val handles = bios.mapValues { (_, block) -> block.handle ?: "" }
+
+        val report = HandleChecker(JdkHttpFetcher(), timeout).check(handles)
+        val fails = report.findings.count { it.severity == "FAIL" }
+
+        if (json) {
+            echo(Json { prettyPrint = true; encodeDefaults = true }.encodeToString(report))
+        } else {
+            for (result in report.results) {
+                echo(
+                    "  ${result.account.padEnd(18)} ${result.platform.padEnd(10)} " +
+                        "${result.state.padEnd(16)} ${result.evidence.take(60)}",
+                )
+            }
+            echo()
+            echo(
+                "Handles: ${report.accounts} · queries: ${report.queries} · " +
+                    "taken: ${report.taken} · free: ${report.free} · inconclusive: ${report.inconclusive}",
+            )
+            if (report.findings.isNotEmpty()) {
+                echo()
+                for (finding in report.findings) {
+                    echo("- [${finding.severity}] ${finding.rule}: ${finding.detail}")
+                }
+            }
+        }
+
+        if (gate) {
+            if (fails > 0) {
+                echo()
+                echo("GATE handles: $fails FAIL")
+                throw ProgramResult(1)
+            }
+            echo()
+            echo("GATE handles: OK (${report.findings.size} warnings)")
         }
     }
 }
