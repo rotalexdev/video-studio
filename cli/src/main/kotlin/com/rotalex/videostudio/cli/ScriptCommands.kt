@@ -4,8 +4,10 @@ import com.github.ajalt.clikt.core.CliktCommand
 import com.github.ajalt.clikt.core.ProgramResult
 import com.github.ajalt.clikt.parameters.arguments.argument
 import com.github.ajalt.clikt.parameters.options.flag
+import com.github.ajalt.clikt.parameters.options.default
 import com.github.ajalt.clikt.parameters.options.help
 import com.github.ajalt.clikt.parameters.options.option
+import com.github.ajalt.clikt.parameters.types.double
 import com.github.ajalt.clikt.parameters.types.path
 import com.rotalex.videostudio.core.accounts.FileAccountStore
 import com.rotalex.videostudio.core.data.Workspace
@@ -15,6 +17,8 @@ import com.rotalex.videostudio.core.engine.ab.AbHookPlanner
 import com.rotalex.videostudio.core.engine.ab.HookBibleInput
 import com.rotalex.videostudio.core.engine.ab.HookScriptInput
 import com.rotalex.videostudio.core.engine.adapt.AccountAdapter
+import com.rotalex.videostudio.core.engine.collision.CollisionChecker
+import com.rotalex.videostudio.core.engine.collision.CollisionScriptInput
 import com.rotalex.videostudio.core.engine.identity.IdentityChecker
 import com.rotalex.videostudio.core.engine.vault.VaultBuilder
 import com.rotalex.videostudio.core.engine.vault.VaultScriptInput
@@ -448,5 +452,184 @@ class ScriptAdaptCommand : CliktCommand(name = "adapt") {
             echo()
             echo("GATE adaptador: OK (${summary.warnings} warnings)")
         }
+    }
+}
+
+/**
+ * `script collision` (T15) — pairwise topic-collision report over
+ * the official scripts (plus `--nuevo` against the corpus).
+ * Writes `reportes/anticolision.{md,json}` in the legacy shape.
+ * `--gate` exits 1 when any pair clashes.
+ */
+class ScriptCollisionCommand : CliktCommand(name = "collision") {
+    private val legacy by option("--legacy").path()
+    private val nuevo by option("--nuevo").path()
+        .help("New script file to compare against the corpus")
+    private val umbralAviso by option("--umbral-aviso").double()
+        .default(CollisionChecker.DEFAULT_WARNING_THRESHOLD)
+    private val umbralChoque by option("--umbral-choque").double()
+        .default(CollisionChecker.DEFAULT_CLASH_THRESHOLD)
+    private val gate by option("--gate").flag()
+    private val json by option("--json").flag()
+
+    override fun run() {
+        val payload = legacy ?: Workspace.detect().root
+        val fabrica = payload.resolve("fabrica-guiones")
+        val guionesDir = fabrica.resolve("guiones")
+        if (!Files.isDirectory(guionesDir)) {
+            echo("Scripts directory not found: $guionesDir")
+            throw ProgramResult(5)
+        }
+        val reader = LegacyScriptReader()
+        val files = Files.list(guionesDir).use { stream ->
+            stream
+                .filter { Files.isRegularFile(it) }
+                .filter { it.fileName.toString().startsWith("guion") && it.fileName.toString().endsWith(".yaml") }
+                .sorted()
+                .toList()
+        }
+        val corpus = files.mapNotNull { file ->
+            val script = runCatching { reader.read(file) }.getOrNull() ?: return@mapNotNull null
+            CollisionScriptInput(
+                slug = BibleLintService.slugOf(file.fileName.toString()),
+                account = script.account,
+                script = script,
+            )
+        }.toMutableList()
+
+        val nuevoFile = nuevo
+        if (nuevoFile != null) {
+            if (!Files.isRegularFile(nuevoFile)) {
+                echo("[error] $nuevoFile does not exist")
+                throw ProgramResult(5)
+            }
+            val script = try {
+                reader.read(nuevoFile)
+            } catch (error: IllegalArgumentException) {
+                echo(error.message)
+                throw ProgramResult(5)
+            }
+            val stem = nuevoFile.fileName.toString()
+                .removeSuffix(".yaml").removeSuffix(".yml")
+            corpus += CollisionScriptInput(
+                slug = stem.replace("guion-", "NUEVO-"),
+                account = script.account,
+                script = script,
+            )
+        }
+
+        val report = CollisionChecker().check(corpus, umbralAviso, umbralChoque)
+
+        val reportesDir = fabrica.resolve("reportes")
+        Files.createDirectories(reportesDir)
+        Files.writeString(
+            reportesDir.resolve("anticolision.json"),
+            Json { prettyPrint = true; encodeDefaults = true }
+                .encodeToString(legacyCollisionJson(report)) + "\n",
+        )
+        Files.writeString(
+            reportesDir.resolve("anticolision.md"),
+            renderCollisionMarkdown(report, corpus.size) + "\n",
+        )
+
+        if (json) {
+            echo(Json { prettyPrint = true; encodeDefaults = true }.encodeToString(report))
+        } else {
+            echo(
+                "== ANTICOLISION: ${report.pairs.size} pairs · " +
+                    "${report.clashes.size} clashes · ${report.warnings.size} warnings ==",
+            )
+            fun label(pair: com.rotalex.videostudio.core.domain.CollisionPair): String =
+                if (pair.accountA == pair.accountB) {
+                    "[same account: ${pair.accountA}]"
+                } else {
+                    "[different accounts]"
+                }
+            for (pair in report.clashes + report.warnings) {
+                val kind = if (pair in report.clashes) "CLASH" else "warning"
+                echo("  $kind ${format2(pair.sim)} ${pair.via.padEnd(12)} ${pair.a} × ${pair.b} ${label(pair)}")
+            }
+            echo("[ok] ${reportesDir.resolve("anticolision.md")}")
+        }
+
+        if (gate && report.clashes.isNotEmpty()) {
+            echo("[gate] CLASH detected")
+            throw ProgramResult(1)
+        }
+    }
+
+    private fun legacyCollisionJson(
+        report: com.rotalex.videostudio.core.domain.CollisionReport,
+    ): kotlinx.serialization.json.JsonObject {
+        fun pairJson(pair: com.rotalex.videostudio.core.domain.CollisionPair) =
+            kotlinx.serialization.json.buildJsonObject {
+                put("a", kotlinx.serialization.json.JsonPrimitive(pair.a))
+                put("b", kotlinx.serialization.json.JsonPrimitive(pair.b))
+                put("cuenta_a", kotlinx.serialization.json.JsonPrimitive(pair.accountA))
+                put("cuenta_b", kotlinx.serialization.json.JsonPrimitive(pair.accountB))
+                put("sim", kotlinx.serialization.json.JsonPrimitive(pair.sim))
+                put("via", kotlinx.serialization.json.JsonPrimitive(pair.via))
+            }
+        return kotlinx.serialization.json.buildJsonObject {
+            put("pares", kotlinx.serialization.json.JsonArray(report.pairs.map { pairJson(it) }))
+            put("choques", kotlinx.serialization.json.JsonArray(report.clashes.map { pairJson(it) }))
+            put("avisos", kotlinx.serialization.json.JsonArray(report.warnings.map { pairJson(it) }))
+            put(
+                "umbrales",
+                kotlinx.serialization.json.buildJsonObject {
+                    put("aviso", kotlinx.serialization.json.JsonPrimitive(report.warningThreshold))
+                    put("choque", kotlinx.serialization.json.JsonPrimitive(report.clashThreshold))
+                },
+            )
+        }
+    }
+
+    private fun renderCollisionMarkdown(
+        report: com.rotalex.videostudio.core.domain.CollisionReport,
+        corpusSize: Int,
+    ): String {
+        val lines = mutableListOf<String>()
+        lines += "# Topic anticollision — $corpusSize scripts, ${report.pairs.size} pairs"
+        lines += ""
+        fun etiqueta(pair: com.rotalex.videostudio.core.domain.CollisionPair): String =
+            if (pair.accountA == pair.accountB) {
+                "[same account: ${pair.accountA}]"
+            } else {
+                "[different accounts]"
+            }
+        if (report.clashes.isNotEmpty()) {
+            lines += "## CLASHES (sim >= ${format2(report.clashThreshold)}) — rethink before producing"
+            for (pair in report.clashes) {
+                lines += "- ${pair.a} × ${pair.b} — sim ${format2(pair.sim)} via ${pair.via} ${etiqueta(pair)}"
+            }
+            lines += ""
+        }
+        if (report.warnings.isNotEmpty()) {
+            lines += "## WARNINGS (sim >= ${format2(report.warningThreshold)}) — shared language, review the angle"
+            for (pair in report.warnings) {
+                lines += "- ${pair.a} × ${pair.b} — sim ${format2(pair.sim)} via ${pair.via} ${etiqueta(pair)}"
+            }
+            lines += ""
+        }
+        if (report.clashes.isEmpty() && report.warnings.isEmpty()) {
+            lines += "No clashes or warnings: clean matrix."
+            lines += ""
+        }
+        lines += "## All pairs (sorted by similarity)"
+        lines += ""
+        lines += "| sim | via | pair |"
+        lines += "|---|---|---|"
+        for (pair in report.pairs) {
+            lines += "| ${format2(pair.sim)} | ${pair.via} | ${pair.a} × ${pair.b} |"
+        }
+        lines += ""
+        lines += "Thresholds: warning ${format2(report.warningThreshold)} / clash " +
+            "${format2(report.clashThreshold)} (calibrated on the 2026-11 matrix)."
+        return lines.joinToString("\n")
+    }
+
+    private fun format2(value: Double): String {
+        val scaled = kotlin.math.round(value * 100).toInt()
+        return "${scaled / 100}.${(scaled % 100).toString().padStart(2, '0')}"
     }
 }
