@@ -17,7 +17,7 @@ S4. No regressions: full build matrix, parity and acceptance stay green.
 |---|---|---|---|---|
 | T1 | S1–S3 | inline | done | `DubPlanner` + domain models + unit tests (score math, percentile interpolation, threshold parsing, language aliases, plan states, payload run) |
 | T2 | S3 | inline | done | `dub plan` command wired in `Main.kt` + manual inventory entry |
-| T3 | S4 | inline | pending | CI green on PR; merge on green; main CI verified |
+| T3 | S4 | inline | done | PR #105 squash `1ab4044`; main CI 48915753452 success |
 
 ## Log
 

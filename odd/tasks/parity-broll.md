@@ -17,7 +17,7 @@ S4. No regressions: full build matrix, parity and acceptance stay green.
 |---|---|---|---|---|
 | T1 | S1–S2 | inline | done | `BrollAdvisor` + domain models + unit tests (cue placeholders, layered suggestion, generic fallback, durations, coverage, shopping groups, bank parsing, manifest index) |
 | T2 | S3 | inline | done | `broll` command wired in `Main.kt` + manual inventory entry |
-| T3 | S4 | inline | pending | CI green on PR; merge on green; main CI verified |
+| T3 | S4 | inline | done | PR #104 squash `c3a001e`; main CI 48913590120 success |
 
 ## Log
 
