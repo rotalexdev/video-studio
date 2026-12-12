@@ -33,16 +33,20 @@ android {
     buildFeatures {
         compose = true
     }
-    testOptions {
-        unitTests.all {
-            useJUnitPlatform()
-        }
-    }
 }
 
 kotlin {
     compilerOptions {
         jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
+    }
+}
+
+// AGP unit tests run on the JUnit Platform (the repo's tests are
+// JUnit 5); testOptions.unitTests.all does not expose
+// useJUnitPlatform() in AGP 9 Kotlin DSL, so configure tasks directly.
+tasks.withType<org.gradle.api.tasks.testing.Test>().configureEach {
+    if (name.startsWith("test")) {
+        useJUnitPlatform()
     }
 }
 
