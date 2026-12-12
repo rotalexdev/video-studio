@@ -20,3 +20,4 @@ S3. No regressions: existing x64/Windows/parity/acceptance jobs unchanged.
 ## Log
 
 L1 (assistant): Phase 7 unit after packaging. The doctor-on-three-platforms acceptance is exercised by this leg (full build includes doctor tests) once green.
+L2 (assistant): Arm64 bring-up findings: (1) the newest cmdline-tools delegates sdkmanager to a native x86_64-only `android` binary — pinned `9477386` (pure shell+Java) plus `chmod +x bin/*` (zip extraction drops exec bits on this runner) and a written `local.properties`; (2) AGP's bundled aapt2 is x86_64-only, so the leg builds JVM/JS/Wasm modules and Android Kotlin compilation without resource processing; (3) `desktopApp` tests needed the `skiko-awt-runtime-linux-arm64` test runtime (added).

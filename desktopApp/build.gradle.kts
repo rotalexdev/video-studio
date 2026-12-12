@@ -24,6 +24,7 @@ dependencies {
     // (paired with Compose Multiplatform 1.11.1 from the catalog).
     testRuntimeOnly("org.jetbrains.skiko:skiko-awt-runtime-linux-x64:0.148.2")
     testRuntimeOnly("org.jetbrains.skiko:skiko-awt-runtime-windows-x64:0.148.2")
+    testRuntimeOnly("org.jetbrains.skiko:skiko-awt-runtime-linux-arm64:0.148.2")
     testRuntimeOnly(libs.junit.platform.launcher)
 }
 
