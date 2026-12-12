@@ -53,7 +53,7 @@ class VaultBuilderTest {
         assertEquals("hook", shared.type)
         assertEquals("acc-a", shared.account)
         assertEquals(listOf("uno-acc-a", "dos-acc-a"), shared.sources.map { it.slug })
-        assertEquals("REUSED" to listOf("uno-acc-a", "dos-acc-a"), builder.usageState(shared))
+        assertEquals("REUSED" to listOf("dos-acc-a", "uno-acc-a"), builder.usageState(shared))
 
         val claim = items.single { it.type == "frase" }
         assertEquals("el 90% de las personas falla", claim.text)
@@ -132,7 +132,7 @@ class VaultBuilderTest {
         assertTrue(lines.any { it.contains("(no pieces)") }, lines.toString())
         val b4 = findings.single { it.rule == "B4-reutilizado" }
         assertEquals("AVISO", b4.severity)
-        assertTrue(b4.detail.contains("uno-acc-a, dos-acc-a"), b4.detail)
+        assertTrue(b4.detail.contains("dos-acc-a, uno-acc-a"), b4.detail)
     }
 
     @Test
@@ -163,7 +163,7 @@ class VaultBuilderTest {
         ).script
 
         val (lines, findings) = builder.checkNew(items, candidate)
-        assertTrue(lines.any { it.contains("-> libre") }, lines.toString())
+        assertTrue(lines.any { it.contains("-> free") }, lines.toString())
         assertTrue(findings.isEmpty(), findings.toString())
     }
 

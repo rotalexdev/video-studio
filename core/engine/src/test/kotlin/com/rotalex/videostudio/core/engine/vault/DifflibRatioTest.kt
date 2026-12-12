@@ -32,8 +32,12 @@ class DifflibRatioTest {
     }
 
     @Test
-    fun `ratio is symmetric on the reference pairs`() {
+    fun `ratio is symmetric on short pairs without autojunk`() {
+        // With autojunk active (200+ char b) CPython itself is asymmetric,
+        // because purging depends on the second argument; the forward
+        // values above pin that behavior.
         for ((a, b, _) in cases) {
+            if (a.length >= 200 || b.length >= 200) continue
             assertEquals(
                 DifflibRatio.ratio(a, b),
                 DifflibRatio.ratio(b, a),
