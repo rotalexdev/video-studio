@@ -188,6 +188,7 @@ class ManualGenerator {
             "skills check" to "read-only sync reporter (no decision to gate)",
             "radar metrics" to "metrics reporter (exit 1 without data)",
             "verify sources" to "live-network reporter (exit 1 on dead sources)",
+            "radar topics" to "discovery reporter (exit 1 only on zero searches)",
             "verify handles" to "live-network reporter (exit 1 on missing handles)",
             "skills restore" to "sync utility (nonzero exit on invalid input)",
             "package bundle" to "packaging utility (nonzero exit on failure)",
