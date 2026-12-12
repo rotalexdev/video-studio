@@ -17,7 +17,7 @@ S4. No regressions: full build matrix, parity and acceptance stay green.
 |---|---|---|---|---|
 | T1 | S1–S3 | inline | done | `LiveSourceChecker` + `HandleChecker` + `JdkHttpFetcher` + domain models + unit tests (classification tables, V/H findings, both report shapes, soft-404/login-wall patterns, aggregation) |
 | T2 | S3 | inline | done | `verify sources` + `verify handles` commands wired in `Main.kt` + manual inventory entries |
-| T3 | S4 | inline | pending | CI green on PR; merge on green; main CI verified |
+| T3 | S4 | inline | done | PR #111 squash `267c145`; main CI 48950194613 success |
 
 ## Log
 

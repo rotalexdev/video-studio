@@ -17,7 +17,7 @@ S4. No regressions: full build matrix, parity and acceptance stay green.
 |---|---|---|---|---|
 | T1 | S1–S2 | inline | done | `TopicRadar` + domain models + unit tests (scoring signals/penalties, dedupe Jaccard/difflib, title/domain/hook extraction, brief rendering, report shape) |
 | T2 | S3 | inline | done | `radar topics` command wired in `Main.kt` + manual inventory entry (M1-exempt discovery reporter) |
-| T3 | S4 | inline | pending | CI green on PR; merge on green; main CI verified |
+| T3 | S4 | inline | done | PR #112 squash `ade38ca`; main CI 48952084100 success |
 
 ## Log
 

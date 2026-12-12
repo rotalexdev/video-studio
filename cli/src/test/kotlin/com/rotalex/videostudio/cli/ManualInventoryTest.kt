@@ -41,6 +41,11 @@ class ManualInventoryTest {
     }
 
     @Test
+    fun `inventory covers at least 35 tools like the legacy smoke check`() {
+        assertTrue(inventory.size >= 35, "inventory has ${inventory.size} tools")
+    }
+
+    @Test
     fun `every real tool passes M1 and M2`() {
         val findings = ManualGenerator().evaluate(inventory)
         assertTrue(

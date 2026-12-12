@@ -166,6 +166,13 @@ class BrollAdvisorTest {
     }
 
     @Test
+    fun `analyze is deterministic across runs`() {
+        val first = advisor.analyze(listOf(sampleScript()), bank(), emptyMap())
+        val second = advisor.analyze(listOf(sampleScript()), bank(), emptyMap())
+        assertEquals(first, second)
+    }
+
+    @Test
     fun `empty corpus reports full coverage`() {
         val report = advisor.analyze(emptyList(), bank(), emptyMap())
         assertEquals(0, report.totalBeats)

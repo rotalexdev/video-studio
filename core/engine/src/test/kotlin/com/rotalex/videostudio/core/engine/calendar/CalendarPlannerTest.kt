@@ -100,6 +100,20 @@ class CalendarPlannerTest {
     }
 
     @Test
+    fun `build is deterministic for the same inputs`() {
+        val sha = writeScript("guion-uno_acc-a.yaml", "uno")
+        writeManifest("pkg-uno", sha, "acc-a")
+        val scripts = listOf(
+            CalendarScriptInput(slug = "uno-acc-a", account = "acc-a", sha256 = sha),
+        )
+
+        val first = CalendarPlanner().build(root, LocalDate.of(2026, 11, 23), accounts(), scripts)
+        val second = CalendarPlanner().build(root, LocalDate.of(2026, 11, 23), accounts(), scripts)
+
+        assertEquals(first, second)
+    }
+
+    @Test
     fun `published slugs are excluded unless todos is set`() {
         val sha = writeScript("guion-uno_acc-a.yaml", "uno")
         writeManifest("pkg-uno", sha, "acc-a")
