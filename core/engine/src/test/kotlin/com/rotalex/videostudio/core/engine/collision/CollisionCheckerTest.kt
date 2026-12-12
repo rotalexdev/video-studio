@@ -134,6 +134,6 @@ class CollisionCheckerTest {
     @Test
     fun `jaccard handles empty sets`() {
         assertEquals(0.0, CollisionChecker.jaccard(emptySet(), setOf("a")))
-        assertEquals(0.5, CollisionChecker.jaccard(setOf("a", "b"), setOf("b", "c")))
+        assertEquals(1.0 / 3.0, CollisionChecker.jaccard(setOf("a", "b"), setOf("b", "c")))
     }
 }
