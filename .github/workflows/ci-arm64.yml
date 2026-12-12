@@ -1,0 +1,90 @@
+name: CI arm64
+
+# Linux arm64 matrix leg (PLAN §20.1): full build on native arm64 runners
+# so `doctor`/installers are proven on the third platform.
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  build-arm64:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install Android SDK 37
+        shell: bash
+        run: |
+          ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-$HOME/Android/Sdk}}"
+          echo "ANDROID_HOME=$ROOT" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$ROOT" >> "$GITHUB_ENV"
+          echo "sdk.dir=$ROOT" > local.properties
+          if [ -f "$ROOT/platforms/android-37/android.jar" ]; then
+            echo "Android SDK 37 already present at $ROOT"
+            exit 0
+          fi
+          echo "Android SDK 37 missing at $ROOT; installing explicitly"
+          TOOLS="$RUNNER_TEMP/cmdline-tools-pkg"
+          mkdir -p "$TOOLS"
+          # Pinned old cmdline-tools: the newest sdkmanager delegates to a native x86_64-only
+          # `android` binary (Exec format error on arm64); 9477386 is pure shell+Java.
+          curl -fL -o "$RUNNER_TEMP/cmdtools.zip" "https://dl.google.com/android/repository/commandlinetools-linux-9477386_latest.zip"
+          (cd "$TOOLS" && jar xf "$RUNNER_TEMP/cmdtools.zip")
+          chmod +x "$TOOLS/cmdline-tools/bin/"*
+          SM="$TOOLS/cmdline-tools/bin/sdkmanager"
+          yes | "$SM" --sdk_root="$ROOT" --licenses >/dev/null 2>&1 || true
+          "$SM" --sdk_root="$ROOT" "platforms;android-37" "build-tools;37.0.0" \
+            || "$SM" --sdk_root="$ROOT" --channel=3 "platforms;android-37" "build-tools;37.0.0" || true
+          if [ -f "$ROOT/platforms/android-37/android.jar" ]; then
+            echo "Android SDK 37 installed at $ROOT"
+          else
+            echo "::warning::platforms;android-37 not listed by sdkmanager; AGP will auto-download it during the build (proven in the foundation unit)"
+          fi
+      - name: Install EGL libraries (skiko native)
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq libegl1 libgl1
+      - name: Make wrapper executable
+        run: chmod +x gradlew
+      - name: Verify next-version script
+        shell: bash
+        run: bash scripts/next-version-test.sh
+      - name: Build
+        # Full `./gradlew build` is blocked on arm64 by AGP's x86_64-only
+        # aapt2 binary (AarResourcesCompilerTransform daemon cannot start).
+        # This leg therefore builds every JVM/JS/Wasm module plus the
+        # Android Kotlin compilation (no resource processing) on arm64.
+        run: |
+          ./gradlew --no-configuration-cache \
+            :cli:build :core:domain:build :core:accounts:build :core:data:build \
+            :core:engine:build :desktopApp:build :studio:server:build \
+            :studio:web:build :tui:build \
+            :remote:compileKotlinJvm :remote:compileKotlinWasmJs :remote:jvmTest \
+            :shared:compileKotlinJvm :shared:compileKotlinJs :shared:compileKotlinWasmJs \
+            :shared:jvmTest \
+            :render:cards:compileKotlinJvm :render:cards:compileKotlinJs :render:cards:compileKotlinWasmJs \
+            :render:cards:jvmTest \
+            :webApp:jsBrowserDistribution :webApp:wasmJsBrowserDistribution \
+            :spike:cmp-render:compileKotlinJvm :spike:cmp-render:jvmTest \
+            :androidApp:compileDebugKotlin
+      - name: Verify web distribution
+        shell: bash
+        run: |
+          DIST=studio/web/build/dist/js/productionExecutable
+          test -f "$DIST/studio.js"
+          test -f "$DIST/index.html"
+          test -f webApp/build/dist/js/productionExecutable/index.html
+          test -f webApp/build/dist/wasmJs/productionExecutable/index.html
+      - name: Dump test reports on failure
+        if: failure()
+        shell: bash
+        run: find . -path "*/test-results/test/*.xml" -exec cat {} +
