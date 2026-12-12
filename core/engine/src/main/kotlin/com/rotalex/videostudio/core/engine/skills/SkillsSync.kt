@@ -3,6 +3,7 @@ package com.rotalex.videostudio.core.engine.skills
 import com.rotalex.videostudio.core.domain.BundleReport
 import com.rotalex.videostudio.core.domain.SkillDiff
 import java.io.BufferedOutputStream
+import java.io.ByteArrayOutputStream
 import java.io.FileOutputStream
 import java.nio.file.Files
 import java.nio.file.Path
@@ -230,6 +231,9 @@ class SkillsSync {
     fun zipTree(zipPath: Path, skillsRoot: Path): Map<String, ByteArray> {
         ZipFile(zipPath.toFile()).use { zip ->
             val entries = zip.entries().toList().filter { !it.isDirectory }
+            require(entries.size <= MAX_ZIP_ENTRIES) {
+                "zip has too many entries (max $MAX_ZIP_ENTRIES)"
+            }
             val tops = entries.mapNotNull { entry ->
                 entry.name.substringBefore("/", missingDelimiterValue = "")
                     .takeIf { "/" in entry.name }
@@ -240,13 +244,32 @@ class SkillsSync {
                 null
             }
             val out = LinkedHashMap<String, ByteArray>()
+            var totalBytes = 0L
             for (entry in entries) {
                 val relative = if (root != null && entry.name.startsWith("$root/")) {
                     entry.name.removePrefix("$root/")
                 } else {
                     entry.name
                 }
-                out[relative] = zip.getInputStream(entry).use { it.readBytes() }
+                val entryOut = ByteArrayOutputStream()
+                zip.getInputStream(entry).use { input ->
+                    val buffer = ByteArray(8192)
+                    var entryBytes = 0L
+                    while (true) {
+                        val read = input.read(buffer)
+                        if (read < 0) break
+                        entryBytes += read
+                        totalBytes += read
+                        require(entryBytes <= MAX_ZIP_ENTRY_BYTES) {
+                            "zip entry too large: ${entry.name} exceeds ${MAX_ZIP_ENTRY_BYTES / 1024 / 1024} MiB"
+                        }
+                        require(totalBytes <= MAX_ZIP_TOTAL_BYTES) {
+                            "zip too large: exceeds ${MAX_ZIP_TOTAL_BYTES / 1024 / 1024} MiB uncompressed"
+                        }
+                        entryOut.write(buffer, 0, read)
+                    }
+                }
+                out[relative] = entryOut.toByteArray()
             }
             return out
         }
@@ -273,6 +296,12 @@ class SkillsSync {
     }
 
     companion object {
+        // Zip-bomb guards for zipTree, the reader that consumes
+        // downloaded skill zips (same pattern as the account store).
+        // Skill trees are text, so these caps are generous headroom.
+        const val MAX_ZIP_ENTRIES: Int = 8192
+        const val MAX_ZIP_ENTRY_BYTES: Long = 64L * 1024 * 1024
+        const val MAX_ZIP_TOTAL_BYTES: Long = 512L * 1024 * 1024
         val BUILD_TIMESTAMP: LocalDateTime = LocalDateTime.of(2026, 1, 1, 0, 0)
         val BUNDLE_ROOTS = listOf(
             "worklog.md", "scripts", "skills/colab-farm", "fabrica-guiones", "download",

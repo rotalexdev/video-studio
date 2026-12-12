@@ -129,16 +129,38 @@ class WebAppDelivery(
 
     private fun extract(zipBytes: ByteArray, destDir: Path) {
         val destRoot = destDir.toAbsolutePath().normalize()
+        var entries = 0
+        var totalBytes = 0L
         ZipInputStream(ByteArrayInputStream(zipBytes)).use { zip ->
             while (true) {
                 val entry = zip.nextEntry ?: break
+                entries++
+                require(entries <= MAX_ZIP_ENTRIES) {
+                    "zip has too many entries (max $MAX_ZIP_ENTRIES)"
+                }
                 val target = destRoot.resolve(entry.name).normalize()
                 check(target.startsWith(destRoot)) { "unsafe zip entry: ${entry.name}" }
                 if (entry.isDirectory) {
                     Files.createDirectories(target)
                 } else {
                     target.parent?.let { Files.createDirectories(it) }
-                    Files.write(target, zip.readBytes())
+                    var entryBytes = 0L
+                    Files.newOutputStream(target).use { out ->
+                        val buffer = ByteArray(8192)
+                        while (true) {
+                            val read = zip.read(buffer)
+                            if (read < 0) break
+                            entryBytes += read
+                            totalBytes += read
+                            require(entryBytes <= MAX_ZIP_ENTRY_BYTES) {
+                                "zip entry too large: ${entry.name} exceeds ${MAX_ZIP_ENTRY_BYTES / 1024 / 1024} MiB"
+                            }
+                            require(totalBytes <= MAX_ZIP_TOTAL_BYTES) {
+                                "zip too large: exceeds ${MAX_ZIP_TOTAL_BYTES / 1024 / 1024} MiB uncompressed"
+                            }
+                            out.write(buffer, 0, read)
+                        }
+                    }
                 }
             }
         }
@@ -160,6 +182,13 @@ class WebAppDelivery(
     )
 
     companion object {
+        // Zip-bomb guards for downloaded bundles (same pattern as the
+        // account store). The real webApp bundle ships ~10 entries and
+        // ~29 MiB total with a largest entry under 9 MiB, so these caps
+        // leave generous headroom while bounding hostile archives.
+        const val MAX_ZIP_ENTRIES: Int = 1024
+        const val MAX_ZIP_ENTRY_BYTES: Long = 64L * 1024 * 1024
+        const val MAX_ZIP_TOTAL_BYTES: Long = 256L * 1024 * 1024
         const val REPOSITORY = "rotalexdev/video-studio"
         const val LATEST_RELEASE_API = "https://api.github.com/repos/$REPOSITORY/releases/latest"
         val VERSION_REGEX = Regex("^\\d+\\.\\d+\\.\\d+$")

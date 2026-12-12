@@ -106,12 +106,31 @@ class SnapshotManager {
         return try {
             ZipFile(zipPath.toFile()).use { zip ->
                 val entries = zip.entries().toList()
+                if (entries.size > MAX_ZIP_ENTRIES) {
+                    return false to "too many entries (max $MAX_ZIP_ENTRIES)"
+                }
                 if (entries.none { it.name.endsWith("/manifest.json") }) {
                     return false to "no manifest.json inside"
                 }
+                var totalBytes = 0L
                 for (entry in entries) {
                     if (entry.isDirectory) continue
-                    zip.getInputStream(entry).use { input -> input.readBytes() }
+                    zip.getInputStream(entry).use { input ->
+                        val buffer = ByteArray(8192)
+                        var entryBytes = 0L
+                        while (true) {
+                            val read = input.read(buffer)
+                            if (read < 0) break
+                            entryBytes += read
+                            totalBytes += read
+                            require(entryBytes <= MAX_ZIP_ENTRY_BYTES) {
+                                "zip entry too large: ${entry.name} exceeds ${MAX_ZIP_ENTRY_BYTES / 1024 / 1024} MiB"
+                            }
+                            require(totalBytes <= MAX_ZIP_TOTAL_BYTES) {
+                                "zip too large: exceeds ${MAX_ZIP_TOTAL_BYTES / 1024 / 1024} MiB uncompressed"
+                            }
+                        }
+                    }
                 }
                 true to "${entries.size} entries"
             }
@@ -139,6 +158,7 @@ class SnapshotManager {
                 ?: slugOfZip(zipPath.fileName.toString())
             val targetDir = salidas.resolve(slug).normalize()
             var written = 0
+            var totalBytes = 0L
             for (entry in entries) {
                 val parts = entry.name.replace('\\', '/')
                     .split("/").filter { it.isNotEmpty() && it != "." }
@@ -149,8 +169,24 @@ class SnapshotManager {
                     throw SnapshotException("unsafe entry '${entry.name}': escapes the package dir")
                 }
                 Files.createDirectories(target.parent)
-                zip.getInputStream(entry).use { input ->
-                    Files.write(target, input.readBytes())
+                Files.newOutputStream(target).use { out ->
+                    zip.getInputStream(entry).use { input ->
+                        val buffer = ByteArray(8192)
+                        var entryBytes = 0L
+                        while (true) {
+                            val read = input.read(buffer)
+                            if (read < 0) break
+                            entryBytes += read
+                            totalBytes += read
+                            require(entryBytes <= MAX_ZIP_ENTRY_BYTES) {
+                                "zip entry too large: ${entry.name} exceeds ${MAX_ZIP_ENTRY_BYTES / 1024 / 1024} MiB"
+                            }
+                            require(totalBytes <= MAX_ZIP_TOTAL_BYTES) {
+                                "zip too large: exceeds ${MAX_ZIP_TOTAL_BYTES / 1024 / 1024} MiB uncompressed"
+                            }
+                            out.write(buffer, 0, read)
+                        }
+                    }
                 }
                 written++
             }
@@ -245,6 +281,13 @@ class SnapshotManager {
     }
 
     companion object {
+        // Zip-bomb guards for verify/restore (same pattern as the
+        // account store). Snapshot packages legitimately carry hundreds
+        // of frame/audio files and an optional render.mp4, so the caps
+        // are wide but still bound a hostile archive.
+        const val MAX_ZIP_ENTRIES: Int = 8192
+        const val MAX_ZIP_ENTRY_BYTES: Long = 256L * 1024 * 1024
+        const val MAX_ZIP_TOTAL_BYTES: Long = 2L * 1024 * 1024 * 1024
         val INCLUDED_FILES = listOf(
             "manifest.json", "guion-replanado.yaml", "cues.json", "track.json",
             "captions.srt", "captions.ass", "stage.html",

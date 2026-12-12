@@ -1,0 +1,28 @@
+# Audit lote 1 (2026-12-12, base commit 2d2f00b): cheapest external findings
+
+Objective: close four small independent audit findings, one commit/PR per item, applying each only where evidence supports it. No opportunistic refactors, no new dependencies, no version-catalog or vendored-engine changes.
+Branch per item: `fix/zip-limits`, then docs/version and spike branches in order.
+Test runner: Gradle in GitHub Actions only (no local builds on this machine).
+
+## Specs
+
+S1. **Zip limits:** the four unbounded zip readers get the FileAccountStore pattern \u2014 named MAX_ZIP_ENTRIES / MAX_ZIP_ENTRY_BYTES / MAX_ZIP_TOTAL_BYTES constants, streaming counted copies, clear errors past the cap, no file-format change. Readers: `WebAppDelivery.extract`, `SnapshotManager` verify/restore, `SkillsSync.zipTree`, `JobRunners.extract`. Caps are tuned per reader with generous headroom over legitimate payloads (real webApp bundle: 10 entries, ~29 MiB total).
+S2. **Docs/version drift:** README phase/modules table, PLAN stale header, and a single version source (`gradle.properties` `appVersion`; module defaults removed).
+S3. **KMP scope declared:** README states the real multiplatform scope (no iOS/native targets), no new targets.
+S4. **Spike out of default build:** `spike/cmp-render` excluded from settings by default (opt-in property), documented how to run; CI green without it.
+
+## Tasks
+
+| ID | Specs | Route | Status | Evidence |
+|---|---|---|---|---|
+| T1 | S1 | inline | pending | zip-bomb caps + rejection tests per reader |
+| T2 | S2 | inline | pending | docs/version sync |
+| T3 | S3 | inline | pending | KMP scope note in README |
+| T4 | S4 | inline | pending | conditional spike include; CI green |
+
+## Log
+
+L1 (assistant): Evidence collected before edits. Item 1 confirmed: all four readers read unbounded (`zip.readBytes()` / `input.readBytes()`), FileAccountStore caps at `MAX_ZIP_ENTRIES=256`, 5 MiB entry, 20 MiB total. Precision vs audit: in SkillsSync the cited line 185 is bundle()'s CRC re-read of its OWN just-written zip; the external-input reader in that file is `zipTree` (consumes downloaded zips), so the cap lands there.
+L2 (assistant): Item 2 confirmed: README says Phase 1 scaffold while Status lists phases 0\u20136 done; modules table lists 5 of 15; PLAN header says specification proposal/no production code/no commits at ~50k Kotlin LOC (50,132 measured); `gradle.properties` carries `appVersion=0.1.0-SNAPSHOT` while cli/androidApp build defaults and AppVersion fallback say `0.3.0-SNAPSHOT` (README line 33 repeats 0.3.0).
+L3 (assistant): Item 3 confirmed: 6 product modules use the multiplatform plugin (core:domain, render:cards, studio:web, shared, webApp, remote) with jvm/android/js/wasmJs subsets; no iOS or native targets anywhere. Spike would be a 7th.
+L4 (assistant): Item 4 confirmed: `include(":spike:cmp-render")` unconditional in settings.gradle.kts; the arm64 CI leg invokes spike tasks explicitly and must be adjusted with the exclusion. Nothing else depends on the spike module.

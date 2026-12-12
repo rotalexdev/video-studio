@@ -160,6 +160,55 @@ class SnapshotManagerTest {
     }
 
     @Test
+    fun `verify rejects an entry over the size cap and restore refuses it`() {
+        val snapshots = manager.snapshotsDir(root)
+        Files.createDirectories(snapshots)
+        val evil = snapshots.resolve("pkg-a-2026-11-23.zip")
+        ZipOutputStream(Files.newOutputStream(evil)).use { zip ->
+            zip.putNextEntry(ZipEntry("pkg-a/manifest.json"))
+            zip.write("{}".toByteArray())
+            zip.closeEntry()
+            zip.putNextEntry(ZipEntry("pkg-a/huge.bin"))
+            val chunk = ByteArray(1024 * 1024)
+            var remaining = SnapshotManager.MAX_ZIP_ENTRY_BYTES + 1
+            while (remaining > 0) {
+                val count = minOf(remaining, chunk.size.toLong()).toInt()
+                zip.write(chunk, 0, count)
+                remaining -= count
+            }
+            zip.closeEntry()
+        }
+
+        val (ok, detail) = manager.verify(evil)
+        assertEquals(false, ok)
+        assertTrue(detail.contains("too large"), detail)
+        assertFailsWith<SnapshotException> { manager.restore(root, evil) }
+        assertTrue(Files.notExists(root.resolve("fabrica-guiones/salidas/pkg-a/huge.bin")))
+    }
+
+    @Test
+    fun `verify rejects a zip with too many entries`() {
+        val snapshots = manager.snapshotsDir(root)
+        Files.createDirectories(snapshots)
+        val evil = snapshots.resolve("pkg-a-2026-11-23.zip")
+        ZipOutputStream(Files.newOutputStream(evil)).use { zip ->
+            zip.putNextEntry(ZipEntry("pkg-a/manifest.json"))
+            zip.write("{}".toByteArray())
+            zip.closeEntry()
+            repeat(SnapshotManager.MAX_ZIP_ENTRIES) { index ->
+                zip.putNextEntry(ZipEntry("pkg-a/f$index.txt"))
+                zip.write("x".toByteArray())
+                zip.closeEntry()
+            }
+        }
+
+        val (ok, detail) = manager.verify(evil)
+        assertEquals(false, ok)
+        assertTrue(detail.contains("too many"), detail)
+        assertFailsWith<SnapshotException> { manager.restore(root, evil) }
+    }
+
+    @Test
     fun `slug of zip strips the three-part date`() {
         assertEquals("pkg-a", SnapshotManager.slugOfZip("pkg-a-2026-11-23.zip"))
         assertEquals("myth-tear-feroz", SnapshotManager.slugOfZip("myth-tear-feroz-2026-01-01.zip"))

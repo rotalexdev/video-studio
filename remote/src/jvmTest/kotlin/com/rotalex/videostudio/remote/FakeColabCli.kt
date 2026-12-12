@@ -7,6 +7,7 @@ import java.util.zip.ZipOutputStream
 class FakeColabCli(
     private val heartbeat: String? = """{"ts":1,"state":"running"}""",
     private val execFails: Boolean = false,
+    private val downloadBytes: ByteArray? = null,
 ) : ColabCli {
 
     val commands = mutableListOf<List<String>>()
@@ -23,6 +24,7 @@ class FakeColabCli(
 
     override fun download(session: String, remotePath: String): ByteArray {
         commands += listOf("download", "-s", session, remotePath)
+        downloadBytes?.let { return it }
         val out = java.io.ByteArrayOutputStream()
         ZipOutputStream(out).use { zip ->
             zip.putNextEntry(ZipEntry("render.mp4"))

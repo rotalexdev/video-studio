@@ -245,16 +245,38 @@ class ColabJobRunner(
     private fun extract(bytes: ByteArray, dest: Path) {
         val root = dest.toAbsolutePath().normalize()
         Files.createDirectories(root)
+        var entries = 0
+        var totalBytes = 0L
         ZipInputStream(ByteArrayInputStream(bytes)).use { zip ->
             while (true) {
                 val entry = zip.nextEntry ?: break
+                entries++
+                require(entries <= MAX_ZIP_ENTRIES) {
+                    "zip has too many entries (max $MAX_ZIP_ENTRIES)"
+                }
                 val target = root.resolve(entry.name).normalize()
                 require(target.startsWith(root)) { "unsafe zip entry: ${entry.name}" }
                 if (entry.isDirectory) {
                     Files.createDirectories(target)
                 } else {
                     target.parent?.let { Files.createDirectories(it) }
-                    Files.write(target, zip.readBytes())
+                    var entryBytes = 0L
+                    Files.newOutputStream(target).use { out ->
+                        val buffer = ByteArray(8192)
+                        while (true) {
+                            val read = zip.read(buffer)
+                            if (read < 0) break
+                            entryBytes += read
+                            totalBytes += read
+                            require(entryBytes <= MAX_ZIP_ENTRY_BYTES) {
+                                "zip entry too large: ${entry.name} exceeds ${MAX_ZIP_ENTRY_BYTES / 1024 / 1024} MiB"
+                            }
+                            require(totalBytes <= MAX_ZIP_TOTAL_BYTES) {
+                                "zip too large: exceeds ${MAX_ZIP_TOTAL_BYTES / 1024 / 1024} MiB uncompressed"
+                            }
+                            out.write(buffer, 0, read)
+                        }
+                    }
                 }
             }
         }
@@ -271,6 +293,16 @@ class ColabJobRunner(
                 tracked.events += terminal
             }
         }
+    }
+
+    companion object {
+        // Zip-bomb guards for downloaded result archives (same pattern
+        // as the account store). Result packages legitimately carry an
+        // mp4 plus hundreds of frames, so the caps are wide but still
+        // bound a hostile archive from a remote session.
+        const val MAX_ZIP_ENTRIES: Int = 8192
+        const val MAX_ZIP_ENTRY_BYTES: Long = 256L * 1024 * 1024
+        const val MAX_ZIP_TOTAL_BYTES: Long = 2L * 1024 * 1024 * 1024
     }
 
 }

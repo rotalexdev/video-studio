@@ -63,6 +63,15 @@ class WebAppDeliveryTest {
         )
     }
 
+    private fun responsesWithBundle(version: String, bundle: ByteArray): Map<String, ByteArray> {
+        val asset = "video-studio-webapp-$version.zip"
+        return mapOf(
+            "https://github.com/rotalexdev/video-studio/releases/download/v$version/$asset" to bundle,
+            "https://github.com/rotalexdev/video-studio/releases/download/v$version/checksums.txt" to
+                "${sha256(bundle)}  $asset\n".toByteArray(),
+        )
+    }
+
     private fun delivery(
         version: String,
         fetcher: WebAppFetcher,
@@ -161,6 +170,49 @@ class WebAppDeliveryTest {
 
         assertEquals(local, installed)
         assertTrue(fetcher.requested.isEmpty())
+    }
+
+    @Test
+    fun `an entry over the size cap is rejected and never installed`() = runBlocking {
+        val out = ByteArrayOutputStream()
+        ZipOutputStream(out).use { zip ->
+            zip.putNextEntry(ZipEntry("index.html"))
+            zip.write("<html/>".toByteArray())
+            zip.closeEntry()
+            zip.putNextEntry(ZipEntry("huge.bin"))
+            val chunk = ByteArray(1024 * 1024)
+            var remaining = WebAppDelivery.MAX_ZIP_ENTRY_BYTES + 1
+            while (remaining > 0) {
+                val count = minOf(remaining, chunk.size.toLong()).toInt()
+                zip.write(chunk, 0, count)
+                remaining -= count
+            }
+            zip.closeEntry()
+        }
+        val fetcher = FakeFetcher(responsesWithBundle("0.2.0", out.toByteArray()))
+
+        // ensureInstalled wraps download failures in an
+        // IllegalStateException carrying the original cap message.
+        val error = assertFailsWith<IllegalStateException> {
+            runBlocking { delivery("0.2.0", fetcher).ensureInstalled(null) }
+        }
+        assertTrue(error.message.orEmpty().contains("too large"), "message: ${error.message}")
+        assertFalse(Files.exists(temp.resolve("cache/0.2.0/index.html")))
+    }
+
+    @Test
+    fun `a bundle with too many entries is rejected`() = runBlocking {
+        val entries = linkedMapOf("index.html" to "<html/>")
+        repeat(WebAppDelivery.MAX_ZIP_ENTRIES) { index -> entries["f$index.txt"] = "x" }
+        val fetcher = FakeFetcher(
+            releaseResponses("0.2.0", entries = entries),
+        )
+
+        val error = assertFailsWith<IllegalStateException> {
+            runBlocking { delivery("0.2.0", fetcher).ensureInstalled(null) }
+        }
+        assertTrue(error.message.orEmpty().contains("too many"), "message: ${error.message}")
+        assertFalse(Files.exists(temp.resolve("cache/0.2.0/index.html")))
     }
 
     @Test
