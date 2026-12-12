@@ -21,6 +21,8 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
+    outputs:
+      version: ${{ steps.version.outputs.version }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -92,17 +94,14 @@ jobs:
           distribution: temurin
           java-version: '21'
       - uses: gradle/actions/setup-gradle@v4
-      - name: Compute next version
-        id: version
-        run: |
-          $NEXT = bash scripts/next-version.sh
-          $VERSION = ($NEXT -split ' ')[0]
-          echo "version=$VERSION" >> $env:GITHUB_OUTPUT
-          echo "next version: $NEXT"
+      - name: Resolve version from the Linux job output
+        env:
+          VERSION: ${{ needs.release.outputs.version }}
+        run: echo "version from release job: $env:VERSION"
         shell: pwsh
       - name: Package fat jar and Windows app image
         env:
-          VERSION: ${{ steps.version.outputs.version }}
+          VERSION: ${{ needs.release.outputs.version }}
         run: |
           ./gradlew.bat :cli:fatJar :cli:jpackageImage "-PappVersion=$env:VERSION"
           $fat = Get-ChildItem cli/build/libs/*-all.jar | Select-Object -First 1
@@ -113,7 +112,7 @@ jobs:
         if: ${{ !inputs.dry_run }}
         env:
           GH_TOKEN: ${{ github.token }}
-          VERSION: ${{ steps.version.outputs.version }}
+          VERSION: ${{ needs.release.outputs.version }}
         run: |
           gh release download "v$env:VERSION" --pattern checksums.txt
           Get-FileHash "video-studio-$env:VERSION-all.jar" -Algorithm SHA256 | ForEach-Object { "$($_.Hash.ToLower())  video-studio-$env:VERSION-all.jar" } | Add-Content checksums.txt
