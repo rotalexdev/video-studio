@@ -1,0 +1,64 @@
+name: CI arm64
+
+# Linux arm64 matrix leg (PLAN §20.1): full build on native arm64 runners
+# so `doctor`/installers are proven on the third platform.
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  build-arm64:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install Android SDK 37
+        shell: bash
+        run: |
+          ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-$HOME/Android/Sdk}}"
+          if [ -f "$ROOT/platforms/android-37/android.jar" ]; then
+            echo "Android SDK 37 already present at $ROOT"
+            exit 0
+          fi
+          echo "Android SDK 37 missing at $ROOT; installing explicitly"
+          TOOLS="$RUNNER_TEMP/cmdline-tools-pkg"
+          mkdir -p "$TOOLS"
+          curl -fL -o "$RUNNER_TEMP/cmdtools.zip" "https://dl.google.com/android/repository/commandlinetools-linux_latest.zip"
+          (cd "$TOOLS" && jar xf "$RUNNER_TEMP/cmdtools.zip")
+          SM="$TOOLS/cmdline-tools/bin/sdkmanager"
+          yes | "$SM" --sdk_root="$ROOT" --licenses >/dev/null 2>&1 || true
+          "$SM" --sdk_root="$ROOT" "platforms;android-37" "build-tools;37.0.0" \
+            || "$SM" --sdk_root="$ROOT" --channel=3 "platforms;android-37" "build-tools;37.0.0" || true
+          if [ -f "$ROOT/platforms/android-37/android.jar" ]; then
+            echo "Android SDK 37 installed at $ROOT"
+          else
+            echo "::warning::platforms;android-37 not listed by sdkmanager; AGP will auto-download it during the build (proven in the foundation unit)"
+          fi
+      - name: Make wrapper executable
+        run: chmod +x gradlew
+      - name: Verify next-version script
+        shell: bash
+        run: bash scripts/next-version-test.sh
+      - name: Build
+        run: ./gradlew build
+      - name: Verify web distribution
+        shell: bash
+        run: |
+          DIST=studio/web/build/dist/js/productionExecutable
+          test -f "$DIST/studio.js"
+          test -f "$DIST/index.html"
+          test -f webApp/build/dist/js/productionExecutable/index.html
+          test -f webApp/build/dist/wasmJs/productionExecutable/index.html
+      - name: Dump test reports on failure
+        if: failure()
+        shell: bash
+        run: find . -path "*/test-results/test/*.xml" -exec cat {} +
