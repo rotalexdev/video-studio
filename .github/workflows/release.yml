@@ -47,8 +47,23 @@ jobs:
           test -f "$DIST/index.html"
           ASSET="video-studio-webapp-$VERSION.zip"
           (cd "$DIST" && zip -qr "$GITHUB_WORKSPACE/$ASSET" .)
-          sha256sum "$ASSET" > checksums.txt
-          ls -lh "$ASSET" checksums.txt
+          ls -lh "$ASSET"
+      - name: Package fat jar and Linux app image
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          ./gradlew :cli:fatJar :cli:jpackageImage -PappVersion="$VERSION"
+          FAT="$(ls cli/build/libs/*-all.jar | head -n 1)"
+          test -n "$FAT"
+          cp "$FAT" "video-studio-$VERSION-all.jar"
+          tar -czf "video-studio-$VERSION-linux-x64.tar.gz" -C cli/build/jpackage video-studio
+          ls -lh "video-studio-$VERSION-all.jar" "video-studio-$VERSION-linux-x64.tar.gz"
+      - name: Checksums
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          sha256sum "video-studio-webapp-$VERSION.zip" "video-studio-$VERSION-all.jar" "video-studio-$VERSION-linux-x64.tar.gz" > checksums.txt
+          cat checksums.txt
       - name: Tag and publish the release
         if: ${{ !inputs.dry_run }}
         env:
@@ -59,4 +74,49 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git tag -a "v$VERSION" -m "video-studio $VERSION"
           git push origin "v$VERSION"
-          gh release create "v$VERSION" --title "video-studio $VERSION" --generate-notes "video-studio-webapp-$VERSION.zip" checksums.txt
+          gh release create "v$VERSION" --title "video-studio $VERSION" --generate-notes "video-studio-webapp-$VERSION.zip" "video-studio-$VERSION-all.jar" "video-studio-$VERSION-linux-x64.tar.gz" checksums.txt
+  release-windows:
+    # Windows app image + fat jar. Always builds (validates jpackage on
+    # Windows even in dry-run); uploads assets only on a real release and
+    # merges its checksums into the published checksums.txt.
+    needs: release
+    runs-on: windows-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Compute next version
+        id: version
+        run: |
+          $NEXT = bash scripts/next-version.sh
+          $VERSION = ($NEXT -split ' ')[0]
+          echo "version=$VERSION" >> $env:GITHUB_OUTPUT
+          echo "next version: $NEXT"
+        shell: pwsh
+      - name: Package fat jar and Windows app image
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          ./gradlew.bat :cli:fatJar :cli:jpackageImage "-PappVersion=$env:VERSION"
+          $fat = Get-ChildItem cli/build/libs/*-all.jar | Select-Object -First 1
+          Copy-Item $fat.FullName "video-studio-$env:VERSION-all.jar"
+          Compress-Archive -Path cli/build/jpackage/video-studio -DestinationPath "video-studio-$env:VERSION-windows-x64.zip"
+          Get-ChildItem "video-studio-$env:VERSION-all.jar", "video-studio-$env:VERSION-windows-x64.zip" | Format-Table Name, Length
+      - name: Upload Windows assets
+        if: ${{ !inputs.dry_run }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          gh release download "v$env:VERSION" --pattern checksums.txt
+          Get-FileHash "video-studio-$env:VERSION-all.jar" -Algorithm SHA256 | ForEach-Object { "$($_.Hash.ToLower())  video-studio-$env:VERSION-all.jar" } | Add-Content checksums.txt
+          Get-FileHash "video-studio-$env:VERSION-windows-x64.zip" -Algorithm SHA256 | ForEach-Object { "$($_.Hash.ToLower())  video-studio-$env:VERSION-windows-x64.zip" } | Add-Content checksums.txt
+          gh release upload "v$env:VERSION" "video-studio-$env:VERSION-all.jar" "video-studio-$env:VERSION-windows-x64.zip" checksums.txt --clobber
+        shell: pwsh
