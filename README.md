@@ -463,9 +463,16 @@ and there are no iOS or other native targets. This is the current
 state of the build, not a roadmap commitment.
 
 Android app (Compose): build/install with `./gradlew :androidApp:installDebug`
-(needs Android SDK 37; CI installs it). It talks to the backend like
-the other clients (`--api_url`/`token` intent extras, defaulting to
-the emulator host `http://10.0.2.2:8080`).
+(needs Android SDK 37; CI installs it). Backend coordinates live in
+app-private storage (URL in preferences, token encrypted with an
+Android Keystore key and sent only as the `X-Studio-Token` header).
+Debug builds additionally accept `api_url`/`token` intent extras
+(the adb workflow) and fall back to the emulator host
+`http://10.0.2.2:8080`; release builds ignore extras and, without
+in-app configuration, show a configuration screen instead of
+connecting anywhere. Release APKs are minified/shrunk (R8) and are
+launch-smoke-tested on an emulator in CI
+(`android-smoke.yml`).
 
 Desktop app (Compose Desktop, native card preview):
 

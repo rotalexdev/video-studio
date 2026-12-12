@@ -43,11 +43,16 @@ private val FALLBACK_BUNDLED = listOf("estoico_diario")
  * project, scrub the playhead over the native preview, edit the
  * selected cue text, undo/redo, and save back to the backend.
  * Theme palettes come from the API token packs.
+ *
+ * [baseUrl] and [token] are resolved by MainActivity from stored
+ * configuration (see StudioEndpointResolver); there is deliberately
+ * no default endpoint here so release builds can never silently
+ * fall back to a development address.
  */
 @Composable
 fun AndroidStudioApp(
-    baseUrl: String = "http://10.0.2.2:8080",
-    token: String? = null,
+    baseUrl: String,
+    token: String?,
 ) {
     var state by remember { mutableStateOf(StudioState()) }
     val client = remember(baseUrl, token) {
