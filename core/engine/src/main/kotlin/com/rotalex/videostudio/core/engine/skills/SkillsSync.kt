@@ -72,7 +72,7 @@ class SkillsSync {
         if (Files.isDirectory(skillDir)) {
             val stale = mutableListOf<Path>()
             Files.walk(skillDir).use { stream ->
-                stream.filter { Files.isRegularFile(it) }.forEach { stale += it }
+                stream.filter { Files.isRegularFile(it) }.forEach { stale.add(it) }
             }
             for (file in stale) Files.delete(file)
         }
@@ -140,19 +140,19 @@ class SkillsSync {
         for (rootName in BUNDLE_ROOTS) {
             val root = payloadRoot.resolve(rootName)
             if (Files.isRegularFile(root)) {
-                collected += root
+                collected.add(root)
             } else if (Files.isDirectory(root)) {
                 val found = mutableListOf<Path>()
                 Files.walk(root).use { stream ->
                     stream
                         .filter { Files.isRegularFile(it) }
-                        .forEach { found += it }
+                        .forEach { found.add(it) }
                 }
                 found.sort()
                 for (file in found) {
                     val relative = payloadRoot.relativize(file)
                     if (file != destination && includeInBundle(relative)) {
-                        collected += file
+                        collected.add(file)
                     }
                 }
             }
@@ -267,7 +267,7 @@ class SkillsSync {
         if (!Files.isDirectory(dir)) return emptyList()
         val out = mutableListOf<Path>()
         Files.walk(dir).use { stream ->
-            stream.filter { Files.isRegularFile(it) }.forEach { out += it }
+            stream.filter { Files.isRegularFile(it) }.forEach { out.add(it) }
         }
         return out.sorted()
     }
