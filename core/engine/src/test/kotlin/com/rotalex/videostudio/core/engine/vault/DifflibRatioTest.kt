@@ -32,12 +32,11 @@ class DifflibRatioTest {
     }
 
     @Test
-    fun `ratio is symmetric on short pairs without autojunk`() {
-        // With autojunk active (200+ char b) CPython itself is asymmetric,
-        // because purging depends on the second argument; the forward
-        // values above pin that behavior.
-        for ((a, b, _) in cases) {
-            if (a.length >= 200 || b.length >= 200) continue
+    fun `ratio is symmetric on the short reference pairs`() {
+        // CPython verified symmetric on these; the long autojunk pair is
+        // asymmetric in CPython itself (gestalt matching is order
+        // dependent), pinned separately below.
+        for ((a, b, _) in cases.dropLast(1)) {
             assertEquals(
                 DifflibRatio.ratio(a, b),
                 DifflibRatio.ratio(b, a),
@@ -45,5 +44,13 @@ class DifflibRatioTest {
                 "symmetry($a, $b)",
             )
         }
+    }
+
+    @Test
+    fun `long pair matches CPython in both directions`() {
+        val (_, b, _) = cases.last()
+        val a = cases.last().first
+        assertEquals(0.675862, DifflibRatio.ratio(b, a), 0.000001)
+        assertEquals(0.662069, DifflibRatio.ratio(a, b), 0.000001)
     }
 }
