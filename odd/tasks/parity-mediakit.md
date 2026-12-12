@@ -17,7 +17,7 @@ S4. No regressions: full build matrix, parity and acceptance stay green.
 |---|---|---|---|---|
 | T1 | S1–S3 | inline | done | `MediaKitGenerator` + `SimplePdf` + domain models + unit tests (byte determinism, sections, graceful empties, wrap, tokens dark-preference, metrics aggregation, PDF escaping) |
 | T2 | S2 | inline | done | `mediakit` command wired in `Main.kt` + manual inventory entry |
-| T3 | S4 | inline | pending | CI green on PR; merge on green; main CI verified |
+| T3 | S4 | inline | done | PR #109 squash `09e19a2`; main CI 48924881087 success |
 
 ## Log
 

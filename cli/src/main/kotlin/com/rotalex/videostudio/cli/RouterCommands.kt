@@ -9,7 +9,11 @@ import com.github.ajalt.clikt.parameters.options.option
 import com.github.ajalt.clikt.parameters.types.double
 import com.github.ajalt.clikt.parameters.types.path
 import com.rotalex.videostudio.core.data.Workspace
+import com.rotalex.videostudio.core.engine.identity.IdentityChecker
 import com.rotalex.videostudio.core.engine.radar.MetricsRadar
+import com.rotalex.videostudio.core.engine.topics.TopicRadar
+import com.rotalex.videostudio.core.engine.verify.ProcessSearchProvider
+import java.time.LocalDate
 import com.rotalex.videostudio.core.engine.router.IdeaRouter
 import com.rotalex.videostudio.core.engine.router.ScriptDestination
 import com.rotalex.videostudio.core.engine.script.BibleLintService
@@ -25,7 +29,7 @@ class RadarCommand : CliktCommand(name = "radar") {
 }
 
 fun radarCommand(): RadarCommand =
-    RadarCommand().subcommands(RadarRouteCommand(), RadarMetricsCommand())
+    RadarCommand().subcommands(RadarRouteCommand(), RadarMetricsCommand(), RadarTopicsCommand())
 
 /**
  * `radar route` (T33) — routes the latest radar snapshot ideas to
@@ -239,5 +243,110 @@ class RadarMetricsCommand : CliktCommand(name = "metrics") {
         }
         echo()
         echo("== RADAR SELFTEST OK (synthetic data in temp dir, nothing in the payload touched) ==")
+    }
+}
+
+/**
+ * `radar topics` (T11) — runs the editable query catalogue through
+ * web search, ranks with hook heuristics, dedupes and writes the
+ * dated snapshot (`<date>_radar.md` + `<date>_resultados.json`)
+ * with raw briefs per account. `--regenerar` rebuilds today's
+ * report from the cached snapshot without searching.
+ */
+class RadarTopicsCommand : CliktCommand(name = "topics") {
+    private val legacy by option("--legacy").path()
+    private val sinBriefs by option("--sin-briefs").flag()
+    private val regenerar by option("--regenerar").flag()
+    private val gate by option("--gate").flag()
+    private val json by option("--json").flag()
+
+    override fun run() {
+        val payload = legacy ?: Workspace.detect().root
+        val radarDir = payload.resolve("fabrica-guiones").resolve("radar")
+        val today = LocalDate.now().toString()
+        val radar = TopicRadar(ProcessSearchProvider())
+
+        val (ideas, searches) = if (regenerar) {
+            val cache = radarDir.resolve("${today}_resultados.json")
+            if (!Files.isRegularFile(cache)) {
+                echo("[error] $cache does not exist — run without --regenerar first")
+                throw ProgramResult(5)
+            }
+            try {
+                radar.readCachedIdeas(cache)
+            } catch (error: Exception) {
+                echo("[error] could not read cache: ${error.message}")
+                throw ProgramResult(5)
+            }
+        } else {
+            val (queriesByAccount, generales) = try {
+                radar.readQueries(payload)
+            } catch (error: IllegalArgumentException) {
+                echo(error.message)
+                throw ProgramResult(5)
+            }
+            radar.runQueries(queriesByAccount, generales)
+        }
+
+        val (queriesByAccount, _) = try {
+            radar.readQueries(payload)
+        } catch (error: Exception) {
+            emptyMap<String, List<String>>() to emptyList()
+        }
+        val personalities = try {
+            IdentityChecker().readLegacyAccounts(payload)
+                ?.associate { it.id to it.personality }
+                ?: emptyMap()
+        } catch (error: Exception) {
+            emptyMap()
+        }
+
+        val markdown = radar.renderReport(
+            dateIso = today,
+            ideas = ideas,
+            searches = searches,
+            queriesByAccount = queriesByAccount,
+            personalities = personalities,
+            includeBriefs = !sinBriefs,
+        )
+        Files.createDirectories(radarDir)
+        val outMd = radarDir.resolve("${today}_radar.md")
+        val outJson = radarDir.resolve("${today}_resultados.json")
+        Files.writeString(outMd, markdown + "\n")
+
+        val report = com.rotalex.videostudio.core.domain.RadarTopicsReport(
+            date = today,
+            searches = searches,
+            ideas = ideas.take(60),
+        )
+        Files.writeString(
+            outJson,
+            Json { prettyPrint = true; encodeDefaults = true }.encodeToString(report) + "\n",
+        )
+
+        if (json) {
+            echo(Json { prettyPrint = true; encodeDefaults = true }.encodeToString(report))
+        } else {
+            echo("== RADAR $today: $searches searches -> ${ideas.size} unique ideas ==")
+            for (idea in ideas.take(10)) {
+                echo(
+                    "  ${idea.score.toString().padStart(3)} ${idea.account.padEnd(18)} " +
+                        idea.title.take(72),
+                )
+            }
+            echo("[ok] $outMd")
+        }
+
+        if (gate) {
+            if (searches == 0 && !regenerar) {
+                echo("GATE radar_temas: FAIL (0 searches — network down or broken queries)")
+                throw ProgramResult(1)
+            }
+            if (ideas.isEmpty()) {
+                echo("GATE radar_temas: OK (0 ideas — quiet niche; not breakage)")
+            } else {
+                echo("GATE radar_temas: OK (${ideas.size} ideas, $searches searches)")
+            }
+        }
     }
 }
