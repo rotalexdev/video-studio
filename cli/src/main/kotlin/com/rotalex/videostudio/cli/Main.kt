@@ -55,6 +55,7 @@ fun videoStudioRoot(): CliktCommand {
     val vault = VaultCommand()
     val bio = BioCommand()
     val broll = BrollCommand()
+    val dub = dubCommand()
     val audio = AudioCommand().subcommands(
         AudioModelsCommand(),
         AudioTtsCommand(),
@@ -126,6 +127,7 @@ fun videoStudioRoot(): CliktCommand {
         vault,
         bio,
         broll,
+        dub,
         pipeline,
         audio,
         qa,

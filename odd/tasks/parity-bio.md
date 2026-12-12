@@ -17,7 +17,7 @@ S4. No regressions: full build matrix, parity and acceptance stay green.
 |---|---|---|---|---|
 | T1 | S1–S2 | inline | done | `BioPageGenerator` + domain models + unit tests (findings, HTML rendering/escaping, episode freshness, legacy bio parsing) |
 | T2 | S3 | inline | done | `bio` command wired in `Main.kt` + manual inventory entry |
-| T3 | S4 | inline | pending | CI green on PR; merge on green; main CI verified |
+| T3 | S4 | inline | done | PR #103 squash `04dccf0`; main CI 48911534165 success |
 
 ## Log
 
