@@ -25,6 +25,8 @@ jobs:
         shell: bash
         run: |
           ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-$HOME/Android/Sdk}}"
+          echo "ANDROID_HOME=$ROOT" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$ROOT" >> "$GITHUB_ENV"
           if [ -f "$ROOT/platforms/android-37/android.jar" ]; then
             echo "Android SDK 37 already present at $ROOT"
             exit 0
