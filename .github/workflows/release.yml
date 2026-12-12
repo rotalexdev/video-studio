@@ -115,8 +115,9 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           VERSION: ${{ needs.release.outputs.version }}
         run: |
+          # The fat jar is published once by the Linux job; uploading it here
+          # as well would clobber that asset and duplicate its checksum line.
           gh release download "v$env:VERSION" --pattern checksums.txt
-          Get-FileHash "video-studio-$env:VERSION-all.jar" -Algorithm SHA256 | ForEach-Object { "$($_.Hash.ToLower())  video-studio-$env:VERSION-all.jar" } | Add-Content checksums.txt
           Get-FileHash "video-studio-$env:VERSION-windows-x64.zip" -Algorithm SHA256 | ForEach-Object { "$($_.Hash.ToLower())  video-studio-$env:VERSION-windows-x64.zip" } | Add-Content checksums.txt
-          gh release upload "v$env:VERSION" "video-studio-$env:VERSION-all.jar" "video-studio-$env:VERSION-windows-x64.zip" checksums.txt --clobber
+          gh release upload "v$env:VERSION" "video-studio-$env:VERSION-windows-x64.zip" checksums.txt --clobber
         shell: pwsh
