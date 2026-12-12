@@ -17,7 +17,7 @@ S4. No regressions: full build matrix, parity and acceptance stay green.
 |---|---|---|---|---|
 | T1 | S1–S2 | inline | done | `MetricsRadar` + domain models + unit tests (parsing tolerance, score formula, format/account derivation, aggregation, recommendations, demo anchors) |
 | T2 | S3 | inline | done | `radar metrics` command wired in `Main.kt` + manual inventory entry (M1-exempt metrics reporter) |
-| T3 | S4 | inline | pending | CI green on PR; merge on green; main CI verified |
+| T3 | S4 | inline | done | PR #108 squash `0994b87`; main CI 48921530645 success |
 
 ## Log
 
