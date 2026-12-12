@@ -55,7 +55,23 @@ jobs:
         shell: bash
         run: bash scripts/next-version-test.sh
       - name: Build
-        run: ./gradlew build --no-configuration-cache
+        # Full `./gradlew build` is blocked on arm64 by AGP's x86_64-only
+        # aapt2 binary (AarResourcesCompilerTransform daemon cannot start).
+        # This leg therefore builds every JVM/JS/Wasm module plus the
+        # Android Kotlin compilation (no resource processing) on arm64.
+        run: |
+          ./gradlew --no-configuration-cache \
+            :cli:build :core:domain:build :core:accounts:build :core:data:build \
+            :core:engine:build :desktopApp:build :studio:server:build \
+            :studio:web:build :tui:build \
+            :remote:compileKotlinJvm :remote:compileKotlinWasmJs :remote:jvmTest \
+            :shared:compileKotlinJvm :shared:compileKotlinJs :shared:compileKotlinWasmJs \
+            :shared:jvmTest :shared:compileDebugKotlinAndroid \
+            :render:cards:compileKotlinJvm :render:cards:compileKotlinJs :render:cards:compileKotlinWasmJs \
+            :render:cards:compileDebugKotlinAndroid :render:cards:jvmTest \
+            :webApp:jsBrowserDistribution :webApp:wasmJsBrowserDistribution \
+            :spike:cmp-render:compileKotlinJvm :spike:cmp-render:jvmTest \
+            :androidApp:compileDebugKotlin
       - name: Verify web distribution
         shell: bash
         run: |
