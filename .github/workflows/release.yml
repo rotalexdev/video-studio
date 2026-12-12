@@ -60,11 +60,24 @@ jobs:
           cp "$FAT" "video-studio-$VERSION-all.jar"
           tar -czf "video-studio-$VERSION-linux-x64.tar.gz" -C cli/build/jpackage video-studio
           ls -lh "video-studio-$VERSION-all.jar" "video-studio-$VERSION-linux-x64.tar.gz"
+          # Smoke-test the published artifact shape before anything ships.
+          java -jar "video-studio-$VERSION-all.jar" version > version.txt
+          grep -qx "video-studio $VERSION" version.txt
+      - name: Package Linux installers (deb/rpm)
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq fakeroot rpm
+          ./gradlew :cli:jpackageDeb :cli:jpackageRpm -PappVersion="$VERSION"
+          cp cli/build/jpackage-deb/*.deb "video-studio-$VERSION-linux-x64.deb"
+          cp cli/build/jpackage-rpm/*.rpm "video-studio-$VERSION-linux-x64.rpm"
+          ls -lh "video-studio-$VERSION-linux-x64.deb" "video-studio-$VERSION-linux-x64.rpm"
       - name: Checksums
         env:
           VERSION: ${{ steps.version.outputs.version }}
         run: |
-          sha256sum "video-studio-webapp-$VERSION.zip" "video-studio-$VERSION-all.jar" "video-studio-$VERSION-linux-x64.tar.gz" > checksums.txt
+          sha256sum "video-studio-webapp-$VERSION.zip" "video-studio-$VERSION-all.jar" "video-studio-$VERSION-linux-x64.tar.gz" "video-studio-$VERSION-linux-x64.deb" "video-studio-$VERSION-linux-x64.rpm" > checksums.txt
           cat checksums.txt
       - name: Tag and publish the release
         if: ${{ !inputs.dry_run }}
@@ -76,7 +89,7 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git tag -a "v$VERSION" -m "video-studio $VERSION"
           git push origin "v$VERSION"
-          gh release create "v$VERSION" --title "video-studio $VERSION" --generate-notes "video-studio-webapp-$VERSION.zip" "video-studio-$VERSION-all.jar" "video-studio-$VERSION-linux-x64.tar.gz" checksums.txt
+          gh release create "v$VERSION" --title "video-studio $VERSION" --generate-notes "video-studio-webapp-$VERSION.zip" "video-studio-$VERSION-all.jar" "video-studio-$VERSION-linux-x64.tar.gz" "video-studio-$VERSION-linux-x64.deb" "video-studio-$VERSION-linux-x64.rpm" checksums.txt
   release-windows:
     # Windows app image + fat jar. Always builds (validates jpackage on
     # Windows even in dry-run); uploads assets only on a real release and
@@ -109,6 +122,25 @@ jobs:
           Copy-Item $fat.FullName "video-studio-$env:VERSION-all.jar"
           Compress-Archive -Path cli/build/jpackage/video-studio -DestinationPath "video-studio-$env:VERSION-windows-x64.zip"
           Get-ChildItem "video-studio-$env:VERSION-all.jar", "video-studio-$env:VERSION-windows-x64.zip" | Format-Table Name, Length
+          # Smoke-test the packaged artifact before anything ships.
+          $v = java -jar "video-studio-$env:VERSION-all.jar" version
+          if ($v -ne "video-studio $env:VERSION") { throw "version smoke failed: '$v'" }
+      - name: Install WiX Toolset
+        run: choco install wixtoolset --version 3.14.2 -y
+        shell: pwsh
+      - name: Package Windows installers (msi/exe)
+        env:
+          VERSION: ${{ needs.release.outputs.version }}
+        run: |
+          $env:WIX = "C:\Program Files (x86)\WiX Toolset v3.14\"
+          $env:PATH = "$env:WIX\bin;$env:PATH"
+          ./gradlew.bat :cli:jpackageMsi :cli:jpackageExe "-PappVersion=$env:VERSION"
+          $msi = Get-ChildItem cli/build/jpackage-msi/*.msi | Select-Object -First 1
+          $exe = Get-ChildItem cli/build/jpackage-exe/*.exe | Select-Object -First 1
+          Copy-Item $msi.FullName "video-studio-$env:VERSION-windows-x64.msi"
+          Copy-Item $exe.FullName "video-studio-$env:VERSION-windows-x64.exe"
+          Get-ChildItem *.msi, *.exe | Format-Table Name, Length
+        shell: pwsh
       - name: Upload Windows assets
         if: ${{ !inputs.dry_run }}
         env:
@@ -118,6 +150,11 @@ jobs:
           # The fat jar is published once by the Linux job; uploading it here
           # as well would clobber that asset and duplicate its checksum line.
           gh release download "v$env:VERSION" --pattern checksums.txt
+          Get-ChildItem *.msi, *.exe | ForEach-Object {
+            $hash = (Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLower()
+            "$hash  $($_.Name)" | Add-Content checksums.txt
+          }
           Get-FileHash "video-studio-$env:VERSION-windows-x64.zip" -Algorithm SHA256 | ForEach-Object { "$($_.Hash.ToLower())  video-studio-$env:VERSION-windows-x64.zip" } | Add-Content checksums.txt
-          gh release upload "v$env:VERSION" "video-studio-$env:VERSION-windows-x64.zip" checksums.txt --clobber
+          $assets = @("video-studio-$env:VERSION-windows-x64.zip") + @(Get-ChildItem *.msi, *.exe | ForEach-Object { $_.Name })
+          gh release upload "v$env:VERSION" @assets checksums.txt --clobber
         shell: pwsh

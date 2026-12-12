@@ -558,7 +558,11 @@ embedded (`-PappVersion=<version>`), packs the webApp distribution
 into `video-studio-webapp-<version>.zip`, the portable fat jar
 (`video-studio-<version>-all.jar`, JDK 21+ on PATH to run), and
 jpackage app images (`video-studio-<version>-linux-x64.tar.gz`,
-`video-studio-<version>-windows-x64.zip`) with `checksums.txt`, and
+`video-studio-<version>-windows-x64.zip`) and installers
+(`video-studio-<version>-linux-x64.deb`,
+`video-studio-<version>-linux-x64.rpm`,
+`video-studio-<version>-windows-x64.msi`,
+`video-studio-<version>-windows-x64.exe`) with `checksums.txt`, and
 only when dry-run is off creates the annotated tag `v<version>` and
 the GitHub Release (with generated notes and all assets attached).
 The Windows job merges its sha256 lines into the published

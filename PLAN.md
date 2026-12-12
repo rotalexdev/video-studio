@@ -954,7 +954,7 @@ Recorded during Phase 4 for later implementation; they do not block the current 
 
 ### Phase 7 — Hardening and release
 
-**Status (2026-12-12): in progress.** Packaging landed (fat jar + Linux/Windows jpackage app images in every release, checksums merged across jobs, PR #118), Linux arm64 CI leg landed (PR #119; AGP aapt2 is x86_64-only, so the arm leg builds JVM/JS/Wasm + Android Kotlin compilation without resource processing), migration documentation landed (`MIGRATION.md`). Remaining: `.deb/.rpm/.msi` installer types (app-image archives are the documented fallback until installer tooling is proven), the v0.2.0 release cut, and the manual-only verifications listed in `odd/handover-2026-12-11.md` (real Colab session, production webApp download against a live release, served-webApp interaction parity).
+**Status (2026-12-12): in progress.** Packaging landed (fat jar + Linux/Windows jpackage app images in every release, checksums merged across jobs, PR #118), Linux arm64 CI leg landed (PR #119; AGP aapt2 is x86_64-only, so the arm leg builds JVM/JS/Wasm + Android Kotlin compilation without resource processing), migration documentation landed (`MIGRATION.md`), v0.2.0 cut and smoke-tested end to end (published fat jar runs and downloads its verified webApp bundle), and `.deb`/`.rpm`/`.msi`/`.exe` installer tasks added to the release workflow pending dry-run proof. Remaining: the next release cut carrying the installers, and the manual-only verifications listed in `odd/handover-2026-12-11.md` (real Colab session, served-webApp interaction parity).
 
 **Delivery:** packaging, CI matrix, docs, manual, performance, security, release.
 
