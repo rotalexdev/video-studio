@@ -125,15 +125,21 @@ jobs:
           # Smoke-test the packaged artifact before anything ships.
           $v = java -jar "video-studio-$env:VERSION-all.jar" version
           if ($v -ne "video-studio $env:VERSION") { throw "version smoke failed: '$v'" }
-      - name: Install WiX Toolset
-        run: choco install wixtoolset --version 3.14.2 -y
+      - name: Install WiX Toolset 3.14
+        run: |
+          # jpackage needs the WiX v3 candle/light tools; the official
+          # binaries zip avoids installer version drift on the runner.
+          Invoke-WebRequest "https://github.com/wixtoolset/wix3/releases/download/wix3141rtm/wix314-binaries.zip" -OutFile wix314-binaries.zip
+          New-Item -ItemType Directory -Force C:\tools\wix314 | Out-Null
+          Expand-Archive wix314-binaries.zip -DestinationPath C:\tools\wix314 -Force
+          if (-not (Test-Path C:\tools\wix314\candle.exe)) { throw "candle.exe missing after WiX install" }
         shell: pwsh
       - name: Package Windows installers (msi/exe)
         env:
           VERSION: ${{ needs.release.outputs.version }}
         run: |
-          $env:WIX = "C:\Program Files (x86)\WiX Toolset v3.14\"
-          $env:PATH = "$env:WIX\bin;$env:PATH"
+          $env:WIX = "C:\tools\wix314\"
+          $env:PATH = "$env:WIX;$env:PATH"
           ./gradlew.bat :cli:jpackageMsi :cli:jpackageExe "-PappVersion=$env:VERSION"
           $msi = Get-ChildItem cli/build/jpackage-msi/*.msi | Select-Object -First 1
           $exe = Get-ChildItem cli/build/jpackage-exe/*.exe | Select-Object -First 1
