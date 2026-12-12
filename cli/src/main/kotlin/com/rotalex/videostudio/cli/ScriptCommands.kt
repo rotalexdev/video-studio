@@ -4,9 +4,15 @@ import com.github.ajalt.clikt.core.CliktCommand
 import com.github.ajalt.clikt.core.ProgramResult
 import com.github.ajalt.clikt.parameters.arguments.argument
 import com.github.ajalt.clikt.parameters.options.flag
+import com.github.ajalt.clikt.parameters.options.help
 import com.github.ajalt.clikt.parameters.options.option
 import com.github.ajalt.clikt.parameters.types.path
+import com.rotalex.videostudio.core.accounts.FileAccountStore
+import com.rotalex.videostudio.core.data.Workspace
 import com.rotalex.videostudio.core.domain.WordLintReport
+import com.rotalex.videostudio.core.engine.ab.AbHookPlanner
+import com.rotalex.videostudio.core.engine.ab.HookBibleInput
+import com.rotalex.videostudio.core.engine.ab.HookScriptInput
 import com.rotalex.videostudio.core.engine.script.BibleLintService
 import com.rotalex.videostudio.core.engine.script.LegacyScriptReader
 import com.rotalex.videostudio.core.engine.script.ScriptValidator
@@ -124,6 +130,131 @@ class ScriptLintCommand : CliktCommand(name = "lint") {
 
         if (gate && blocking > 0) {
             throw ProgramResult(1)
+        }
+    }
+}
+
+/**
+ * `script ab` (T26) — A/B hook experiments: validated variant hooks
+ * from other scripts of the matrix. `--escribir <slug>:<n>` writes
+ * the variant script under `ab/` (never in `guiones/`). The gate
+ * always passes: blocked candidates are never proposed.
+ */
+class ScriptAbCommand : CliktCommand(name = "ab") {
+    private val legacy by option("--legacy").path()
+    private val escribir by option("--escribir")
+        .help("Write variant N of a slug (SLUG:N) under the destination dir")
+    private val destino by option("--destino").path()
+    private val words by option("--words").path()
+    private val gate by option("--gate").flag()
+    private val json by option("--json").flag()
+
+    override fun run() {
+        val payload = legacy ?: Workspace.detect().root
+        val guionesDir = payload.resolve("fabrica-guiones").resolve("guiones")
+        if (!Files.isDirectory(guionesDir)) {
+            echo("Scripts directory not found: $guionesDir")
+            throw ProgramResult(5)
+        }
+        val files = Files.list(guionesDir).use { stream ->
+            stream
+                .filter { Files.isRegularFile(it) }
+                .filter { it.fileName.toString().startsWith("guion") && it.fileName.toString().endsWith(".yaml") }
+                .sorted()
+                .toList()
+        }
+        val reader = LegacyScriptReader()
+        val inputs = try {
+            files.map { file ->
+                val script = reader.read(file)
+                HookScriptInput(
+                    slug = BibleLintService.slugOf(file.fileName.toString()),
+                    account = script.account,
+                    fileName = file.fileName.toString(),
+                    script = script,
+                )
+            }
+        } catch (error: IllegalArgumentException) {
+            echo(error.message)
+            throw ProgramResult(5)
+        }
+
+        val wordList = words?.let { WordListLoader().load(it) } ?: WordListLoader().loadBundled()
+        val planner = AbHookPlanner(wordList)
+        val store = FileAccountStore(Workspace.detect().root)
+        fun bibleOf(account: String): HookBibleInput =
+            planner.readLegacyBible(payload, account)
+                ?: store.get(account)?.bible?.let { bible ->
+                    HookBibleInput(
+                        forbiddenPhrases = bible.forbiddenPhrases,
+                        avoidedVocab = bible.avoidedVocab,
+                        maxWords = bible.maxWords,
+                    )
+                }
+                ?: HookBibleInput()
+
+        val report = planner.report(inputs, ::bibleOf)
+
+        val escribirSpec = escribir
+        if (escribirSpec != null) {
+            val parts = escribirSpec.split(":")
+            val variantNumber = parts.getOrNull(1)?.toIntOrNull()
+            if (parts.size != 2 || variantNumber == null) {
+                echo("[error] --escribir expects SLUG:N, got $escribirSpec")
+                throw ProgramResult(5)
+            }
+            val slug = parts[0]
+            val experiment = report.experiments.firstOrNull { it.slug == slug }
+            if (experiment == null || variantNumber !in 1..experiment.variants.size) {
+                echo("[error] $slug has no variant $variantNumber")
+                throw ProgramResult(5)
+            }
+            val source = inputs.first { it.slug == slug }
+            val variant = experiment.variants[variantNumber - 1]
+            val destinationDir = destino ?: payload.resolve("fabrica-guiones").resolve("ab")
+            val targetDir = destinationDir.resolve(slug)
+            Files.createDirectories(targetDir)
+            val target = targetDir.resolve(planner.variantFileName(source.fileName, variantNumber))
+            Files.writeString(
+                target,
+                planner.variantScriptYaml(source.script, slug, variantNumber, variant),
+            )
+            echo("[ok] variant written: $target")
+        }
+
+        if (json) {
+            echo(Json { prettyPrint = true; encodeDefaults = true }.encodeToString(report))
+        } else {
+            val summary = report.summary
+            echo("# ab_hooks (T26) — A/B hooks")
+            echo()
+            echo(
+                "${summary.withVariants}/${summary.scripts} scripts with proposed variants · " +
+                    "${summary.totalVariants} variants · publish the pair, measure (T9), bake the winner",
+            )
+            echo()
+            for (experiment in report.experiments) {
+                echo("**${experiment.slug}** (${experiment.account})")
+                echo("- original: \"${experiment.original}\"")
+                experiment.variants.forEachIndexed { index, variant ->
+                    val marker = if (variant.crossVoice) " (cross-voice)" else ""
+                    echo(
+                        "- variant ${index + 1}$marker <- ${variant.origin}: \"${variant.text}\" " +
+                            "(${variant.checks.words} words, checks OK)",
+                    )
+                }
+            }
+            if (report.findings.isNotEmpty()) {
+                echo()
+                for (finding in report.findings) {
+                    echo("- [${finding.severity}] ${finding.rule}: ${finding.detail}")
+                }
+            }
+        }
+
+        if (gate) {
+            echo()
+            echo("GATE ab_hooks: OK (${report.findings.size} warnings, 0 fails)")
         }
     }
 }
