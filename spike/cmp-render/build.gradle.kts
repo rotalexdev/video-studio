@@ -30,6 +30,7 @@ kotlin {
                 // Compose 1.11.1, which fast-compose 0.3.0 resolves to).
                 runtimeOnly("org.jetbrains.skiko:skiko-awt-runtime-linux-x64:0.148.2")
                 runtimeOnly("org.jetbrains.skiko:skiko-awt-runtime-windows-x64:0.148.2")
+                runtimeOnly("org.jetbrains.skiko:skiko-awt-runtime-linux-arm64:0.148.2")
                 runtimeOnly(libs.junit.platform.launcher)
             }
         }
