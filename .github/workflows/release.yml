@@ -97,7 +97,8 @@ jobs:
       - name: Resolve version from the Linux job output
         env:
           VERSION: ${{ needs.release.outputs.version }}
-        run: echo "version from release job: $env:VERSION"
+        run: |
+          echo "version from release job: $env:VERSION"
         shell: pwsh
       - name: Package fat jar and Windows app image
         env:
