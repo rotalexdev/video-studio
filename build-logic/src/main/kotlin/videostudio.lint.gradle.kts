@@ -11,7 +11,7 @@ plugins {
 // gate; see docs/lint-coverage.md for the selection evidence.
 detekt {
     config.setFrom(rootProject.layout.projectDirectory.file("config/detekt/detekt.yml"))
-    baseline = layout.projectDirectory.file("config/detekt/baseline.xml")
+    baseline = layout.projectDirectory.file("config/detekt/baseline.xml").asFile
     parallel = true
 }
 
