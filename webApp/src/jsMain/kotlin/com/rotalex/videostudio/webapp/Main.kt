@@ -10,11 +10,12 @@ import kotlinx.browser.window
 
 @OptIn(ExperimentalComposeUiApi::class)
 fun main() {
-    val client = StudioApiClient(
-        baseUrl = "",
-        tokenProvider = { window.localStorage.getItem("studio.token") },
-        client = HttpClient(Js),
-    )
+    val client =
+        StudioApiClient(
+            baseUrl = "",
+            tokenProvider = { window.localStorage.getItem("studio.token") },
+            client = HttpClient(Js),
+        )
     ComposeViewport(
         viewportContainerId = "composeApplication",
         configure = { isA11YEnabled = true },
