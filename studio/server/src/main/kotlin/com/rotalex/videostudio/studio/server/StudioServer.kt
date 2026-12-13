@@ -160,7 +160,7 @@ fun Application.registerStudioRoutes(
         header(
             "Content-Security-Policy",
             "default-src 'self'; " +
-                "script-src 'self' 'unsafe-inline' 'unsafe-eval' blob:; " +
+                "script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' blob:; " +
                 "style-src 'self' 'unsafe-inline'; " +
                 "img-src 'self' data: blob:; " +
                 "font-src 'self' data:; " +
@@ -204,6 +204,26 @@ fun Application.registerStudioRoutes(
                 val root = assetsDir.toAbsolutePath().normalize()
                 val target = root.resolve(relative).normalize()
                 if (!target.startsWith(root) || !Files.isRegularFile(target)) {
+                    call.respondText(json.encodeToString(ApiError("asset not found: $relative")), ContentType.Application.Json, HttpStatusCode.NotFound)
+                } else {
+                    call.respondFile(target.toFile())
+                }
+            }
+            // Bundle files are also served at the root: index.html
+            // references its script relatively (webApp.js), which
+            // must resolve both when the bundle is served standalone
+            // from its own directory and under /assets/ here. API
+            // routes are registered with literal prefixes and win
+            // over this wildcard; unknown api/ paths stay JSON 404.
+            get("/{path...}") {
+                val relative = call.parameters.getAll("path")?.joinToString("/").orEmpty()
+                val root = assetsDir.toAbsolutePath().normalize()
+                val target = root.resolve(relative).normalize()
+                if (
+                    relative.isEmpty() ||
+                    !target.startsWith(root) ||
+                    !Files.isRegularFile(target)
+                ) {
                     call.respondText(json.encodeToString(ApiError("asset not found: $relative")), ContentType.Application.Json, HttpStatusCode.NotFound)
                 } else {
                     call.respondFile(target.toFile())

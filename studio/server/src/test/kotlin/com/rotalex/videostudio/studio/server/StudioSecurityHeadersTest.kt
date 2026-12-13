@@ -40,6 +40,7 @@ class StudioSecurityHeadersTest {
             assertTrue(csp.contains("default-src 'self'"), "CSP missing on $path: $csp")
             assertTrue(csp.contains("object-src 'none'"), "CSP missing on $path: $csp")
             assertTrue(csp.contains("connect-src 'self'"), "CSP missing on $path: $csp")
+            assertTrue(csp.contains("'wasm-unsafe-eval'"), "CSP wasm allowance missing on $path: $csp")
         }
 
         val home = client.get("/")

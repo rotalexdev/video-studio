@@ -123,6 +123,16 @@ class StudioServerTest {
         assertEquals(HttpStatusCode.OK, js.status)
         assertTrue(js.bodyAsText().contains("console.log"))
 
+        // Bundle files also resolve at the root: index.html
+        // references its script relatively (webApp.js), so the
+        // same bytes must serve outside the /assets/ prefix.
+        val rootJs = client.get("/app.js")
+        assertEquals(HttpStatusCode.OK, rootJs.status)
+        assertTrue(rootJs.bodyAsText().contains("console.log"))
+
+        val missing = client.get("/missing.js")
+        assertEquals(HttpStatusCode.NotFound, missing.status)
+
         val traversal = client.get("/assets/../secret.txt")
         assertEquals(HttpStatusCode.NotFound, traversal.status)
         assertTrue(!traversal.bodyAsText().contains("secret-marker"))
