@@ -1,0 +1,238 @@
+name: Nightly
+
+# Rolling nightly builds from `main`, adapted from Lutter's nightly
+# (itself adapted from RotaBlock's release split): main is the
+# default/trunk branch here (no dev integration line), so the
+# nightly always builds the tip of main. Exactly one prerelease
+# ever exists — tag `nightly`, replaced in place on every run —
+# and asset file names carry no version, so they are the same
+# every day: video-studio-nightly-all.jar, video-studio-webapp-
+# nightly.zip, video-studio-nightly-linux-x64.{tar.gz,deb,rpm},
+# video-studio-nightly-windows-x64.{zip,msi,exe} and the universal
+# debug APK video-studio-debug.apk. The date and commit live only
+# in the release title/body. Publishing waits on all legs: a
+# nightly without the installer somebody came for is worse than
+# no nightly at all, which is why the publish job needs linux,
+# windows and android.
+
+on:
+  push:
+    branches: [ main ]
+  schedule:
+    - cron: '0 4 * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: nightly
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  version:
+    name: version
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      version: ${{ steps.derive.outputs.version }}
+      target: ${{ steps.derive.outputs.target }}
+      date: ${{ steps.derive.outputs.date }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          fetch-tags: true
+      - name: Derive the nightly version
+        id: derive
+        run: |
+          set -euo pipefail
+          last_tag=$(git tag --list 'v*' --sort=-v:refname | grep -Ex 'v[0-9]+\.[0-9]+\.[0-9]+' | head -n 1 || true)
+          NEXT=$(bash scripts/next-version.sh 2>/dev/null || true)
+          if [ -n "$NEXT" ]; then
+            VERSION="${NEXT%% *}"
+          elif [ -n "$last_tag" ]; then
+            VERSION="${last_tag#v}"
+          else
+            VERSION="0.0.0"
+          fi
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "target=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          echo "date=$(date -u +%Y-%m-%d)" >> "$GITHUB_OUTPUT"
+          echo "nightly version: $VERSION (tag: nightly)"
+
+  linux:
+    name: linux assets
+    needs: version
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.version.outputs.target }}
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Package fat jar, app image, installers and webApp
+        env:
+          VERSION: ${{ needs.version.outputs.version }}
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq fakeroot rpm zip
+          ./gradlew :cli:fatJar :cli:jpackageImage :cli:jpackageDeb :cli:jpackageRpm :webApp:wasmJsBrowserDistribution -PappVersion="$VERSION"
+          mkdir -p publish
+          FAT="$(ls cli/build/libs/*-all.jar | head -n 1)"
+          cp "$FAT" publish/video-studio-nightly-all.jar
+          java -jar publish/video-studio-nightly-all.jar version > version.txt
+          grep -qx "video-studio $VERSION" version.txt
+          tar -czf publish/video-studio-nightly-linux-x64.tar.gz -C cli/build/jpackage video-studio
+          cp cli/build/jpackage-deb/*.deb publish/video-studio-nightly-linux-x64.deb
+          cp cli/build/jpackage-rpm/*.rpm publish/video-studio-nightly-linux-x64.rpm
+          DIST="webApp/build/dist/wasmJs/productionExecutable"
+          test -f "$DIST/index.html"
+          (cd "$DIST" && zip -qr "$GITHUB_WORKSPACE/publish/video-studio-webapp-nightly.zip" .)
+          ls -lh publish/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nightly-linux
+          path: publish/
+          if-no-files-found: error
+          retention-days: 7
+
+  windows:
+    name: windows assets
+    needs: version
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.version.outputs.target }}
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Install WiX Toolset 3.14
+        run: |
+          Invoke-WebRequest "https://github.com/wixtoolset/wix3/releases/download/wix3141rtm/wix314-binaries.zip" -OutFile wix314-binaries.zip
+          New-Item -ItemType Directory -Force C:\tools\wix314 | Out-Null
+          Expand-Archive wix314-binaries.zip -DestinationPath C:\tools\wix314 -Force
+          if (-not (Test-Path C:\tools\wix314\candle.exe)) { throw "candle.exe missing after WiX install" }
+        shell: pwsh
+      - name: Package app image and installers
+        env:
+          VERSION: ${{ needs.version.outputs.version }}
+        run: |
+          $env:WIX = "C:\tools\wix314\"
+          $env:PATH = "$env:WIX;$env:PATH"
+          ./gradlew.bat :cli:fatJar :cli:jpackageImage :cli:jpackageMsi :cli:jpackageExe "-PappVersion=$env:VERSION"
+          $v = java -jar (Get-ChildItem cli/build/libs/*-all.jar | Select-Object -First 1).FullName version
+          if ($v -ne "video-studio $env:VERSION") { throw "version smoke failed: '$v'" }
+          New-Item -ItemType Directory -Force publish | Out-Null
+          Compress-Archive -Path cli/build/jpackage/video-studio -DestinationPath "publish/video-studio-nightly-windows-x64.zip"
+          $msi = Get-ChildItem cli/build/jpackage-msi/*.msi | Select-Object -First 1
+          $exe = Get-ChildItem cli/build/jpackage-exe/*.exe | Select-Object -First 1
+          Copy-Item $msi.FullName "publish/video-studio-nightly-windows-x64.msi"
+          Copy-Item $exe.FullName "publish/video-studio-nightly-windows-x64.exe"
+          Get-ChildItem publish | Format-Table Name, Length
+        shell: pwsh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nightly-windows
+          path: publish/
+          if-no-files-found: error
+          retention-days: 7
+
+  android:
+    name: android debug apk
+    needs: version
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.version.outputs.target }}
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Install Android SDK 37
+        shell: bash
+        run: |
+          ROOT="${ANDROID_HOME:-$HOME/Android/Sdk}"
+          if [ -f "$ROOT/platforms/android-37/android.jar" ]; then
+            echo "Android SDK 37 already present"; exit 0
+          fi
+          TOOLS="$RUNNER_TEMP/cmdline-tools-pkg"; mkdir -p "$TOOLS"
+          curl -fL -o "$RUNNER_TEMP/cmdtools.zip" "https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip"
+          (cd "$TOOLS" && jar xf "$RUNNER_TEMP/cmdtools.zip")
+          SM="$TOOLS/cmdline-tools/bin/sdkmanager"
+          yes | "$SM" --sdk_root="$ROOT" --licenses >/dev/null 2>&1 || true
+          yes | "$SM" --sdk_root="$ROOT" "platforms;android-37" "build-tools;37.0.0" \
+            || "$SM" --sdk_root="$ROOT" --channel=3 "platforms;android-37" "build-tools;37.0.0" || true
+      - name: Assemble the debug APK
+        env:
+          VERSION: ${{ needs.version.outputs.version }}
+        run: |
+          chmod +x gradlew
+          ./gradlew :androidApp:assembleDebug -PappVersion="$VERSION"
+          mkdir -p publish
+          APK=$(find androidApp/build/outputs/apk/debug -name "*.apk" | head -n 1)
+          test -n "$APK"
+          cp "$APK" publish/video-studio-debug.apk
+          ls -lh publish/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nightly-android
+          path: publish/
+          if-no-files-found: error
+          retention-days: 7
+
+  publish:
+    name: publish nightly
+    needs: [ version, linux, windows, android ]
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - name: Checksums and replace the rolling nightly
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TARGET: ${{ needs.version.outputs.target }}
+          DATE: ${{ needs.version.outputs.date }}
+          VERSION: ${{ needs.version.outputs.version }}
+        run: |
+          set -euo pipefail
+          ls -l dist
+          test -n "$(ls dist/video-studio-nightly-all.jar dist/video-studio-debug.apk dist/video-studio-nightly-linux-x64.deb dist/video-studio-nightly-windows-x64.msi 2>/dev/null)" \
+            || { echo "::error::expected nightly assets missing"; exit 1; }
+          (cd dist && sha256sum video-studio-nightly-all.jar video-studio-webapp-nightly.zip video-studio-nightly-linux-x64.tar.gz video-studio-nightly-linux-x64.deb video-studio-nightly-linux-x64.rpm video-studio-nightly-windows-x64.zip video-studio-nightly-windows-x64.msi video-studio-nightly-windows-x64.exe video-studio-debug.apk > checksums.txt)
+          # Exactly one nightly ever exists: retire previous rolling
+          # prereleases (and the legacy bare nightly tag) first.
+          gh release list --limit 100 --json tagName,isPrerelease --jq '.[] | select(.isPrerelease) | .tagName | select(endswith("-nightly"))' | while IFS= read -r old_tag; do
+            gh release delete "$old_tag" --yes --cleanup-tag
+          done
+          if gh release view nightly >/dev/null 2>&1; then
+            gh release delete nightly --yes --cleanup-tag
+          fi
+          gh release create nightly dist/* --target "$TARGET" --prerelease \
+            --title "nightly $DATE" \
+            --notes "Rolling nightly build of main at $TARGET (base version $VERSION, $DATE UTC). Replaced in place by the next nightly run. The Android APK is a debug build for sideloading; desktop assets are nightly builds, not stable releases — use the latest vX.Y.Z release for production."
+          ls -l dist
