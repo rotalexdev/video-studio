@@ -38,18 +38,67 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.rotalex.videostudio.core.domain.Account
 import com.rotalex.videostudio.core.domain.StudioProject
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
+
+private const val COMPACT_MAX_WIDTH_DP: Int = 600
+private const val EXPANDED_MIN_WIDTH_DP: Int = 1100
+private const val SIDE_NAV_WIDTH_DP: Int = 200
+private const val PROJECTS_PANE_WIDTH_DP: Int = 320
+private const val CONTENT_MAX_WIDTH_DP: Int = 720
+private const val PREVIEW_MAX_WIDTH_DP: Int = 400
 
 private enum class EditorSection(val label: String) {
     Editor("Editor"),
     Cues("Cues"),
     Projects("Projects"),
     Style("Style"),
+}
+
+/** Optional knobs for [StudioEditorShell] beyond the API client. */
+data class StudioEditorShellConfig(
+    val initialState: StudioState = StudioState(),
+    val loadOnStart: Boolean = true,
+    val bundledAccounts: List<String> = listOf("estoico_diario"),
+    val localThemeRoles: ((String) -> Map<String, String>)? = null,
+)
+
+private class EditorShellState(
+    val apiClient: StudioApiClient,
+    config: StudioEditorShellConfig,
+    val scope: CoroutineScope,
+) {
+    var state by mutableStateOf(config.initialState)
+    var projects by mutableStateOf<List<StudioProject>>(emptyList())
+    var accounts by mutableStateOf<List<Account>>(emptyList())
+    var bundled by mutableStateOf(config.bundledAccounts)
+    var themeRoles by mutableStateOf<Map<String, String>>(emptyMap())
+    var errorText by mutableStateOf<String?>(null)
+    var draft by mutableStateOf("")
+
+    val autosave = AutosaveController(
+        save = { proj -> apiClient.saveProject(proj) },
+        scope = scope,
+        onError = { errorText = it.message },
+    )
+
+    val selectedCue get() = state.project?.cues?.firstOrNull { it.beatId == state.selectedBeatId }
+    val themeAccount get() = themeAccountFor(state.themeAccount ?: state.project?.account, bundled)
+
+    fun loadProject(project: StudioProject, scope: CoroutineScope) {
+        scope.launch {
+            runCatching { apiClient.getProject(project.id) }
+                .onSuccess { loaded -> if (loaded != null) state = state.load(loaded) }
+                .onFailure { errorText = it.message }
+        }
+    }
 }
 
 /**
@@ -66,57 +115,39 @@ private enum class EditorSection(val label: String) {
  *   right.
  *
  * Theme roles come from the API by default; desktop passes
- * [localThemeRoles] to resolve them from bundled token packs
- * instead (shared cannot depend on the JVM-only engine loader).
+ * [StudioEditorShellConfig.localThemeRoles] to resolve them from
+ * bundled token packs instead (shared cannot depend on the
+ * JVM-only engine loader).
  */
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun StudioEditorShell(
     apiClient: StudioApiClient,
     modifier: Modifier = Modifier,
-    initialState: StudioState = StudioState(),
-    loadOnStart: Boolean = true,
-    bundledAccounts: List<String> = listOf("estoico_diario"),
-    localThemeRoles: ((String) -> Map<String, String>)? = null,
+    config: StudioEditorShellConfig = StudioEditorShellConfig(),
 ) {
-    var state by remember { mutableStateOf(initialState) }
-    var projects by remember { mutableStateOf<List<StudioProject>>(emptyList()) }
-    var accounts by remember { mutableStateOf<List<Account>>(emptyList()) }
-    var bundled by remember { mutableStateOf(bundledAccounts) }
-    var themeRoles by remember { mutableStateOf<Map<String, String>>(emptyMap()) }
-    var errorText by remember { mutableStateOf<String?>(null) }
-    var section by remember { mutableStateOf(EditorSection.Editor) }
     val scope = rememberCoroutineScope()
-    val autosave = remember(apiClient) {
-        AutosaveController(
-            save = { proj -> apiClient.saveProject(proj) },
-            scope = scope,
-            onError = { errorText = it.message },
-        )
-    }
-    LaunchedEffect(state) {
-        autosave.submit(state)
-    }
-    LaunchedEffect(apiClient) {
-        runCatching { apiClient.listAccounts() }
-            .onSuccess { accounts = it }
-    }
-    LaunchedEffect(apiClient, loadOnStart) {
-        if (loadOnStart) {
-            runCatching { apiClient.listProjects() }
-                .onSuccess { projects = it }
-                .onFailure { errorText = it.message }
-        }
-        if (localThemeRoles == null) {
-            runCatching { apiClient.listThemeAccounts() }
-                .onSuccess { if (it.isNotEmpty()) bundled = it }
-        }
-    }
+    val holder = remember(apiClient, config) { EditorShellState(apiClient, config, scope) }
 
-    val themeAccount = themeAccountFor(state.themeAccount ?: state.project?.account, bundled)
-    LaunchedEffect(apiClient, themeAccount, localThemeRoles) {
-        themeRoles = if (localThemeRoles != null) {
-            localThemeRoles(themeAccount)
+    LaunchedEffect(holder.state) {
+        holder.autosave.submit(holder.state)
+    }
+    LaunchedEffect(apiClient, config.loadOnStart) {
+        runCatching { apiClient.listAccounts() }
+            .onSuccess { holder.accounts = it }
+        if (config.loadOnStart) {
+            runCatching { apiClient.listProjects() }
+                .onSuccess { holder.projects = it }
+                .onFailure { holder.errorText = it.message }
+        }
+        if (config.localThemeRoles == null) {
+            runCatching { apiClient.listThemeAccounts() }
+                .onSuccess { if (it.isNotEmpty()) holder.bundled = it }
+        }
+    }
+    val themeAccount = holder.themeAccount
+    LaunchedEffect(apiClient, themeAccount) {
+        holder.themeRoles = if (config.localThemeRoles != null) {
+            config.localThemeRoles(themeAccount)
         } else {
             runCatching { apiClient.themeTokens(themeAccount) }
                 .getOrNull()
@@ -124,485 +155,537 @@ fun StudioEditorShell(
                 .orEmpty()
         }
     }
-
-    val selectedCue = state.project?.cues?.firstOrNull { it.beatId == state.selectedBeatId }
-    var draft by remember(state.selectedBeatId, state.project) {
-        mutableStateOf(selectedCue?.onText.orEmpty())
+    LaunchedEffect(holder.state.selectedBeatId, holder.state.project) {
+        holder.draft = holder.selectedCue?.onText.orEmpty()
     }
 
-    fun loadProject(project: StudioProject) {
-        scope.launch {
-            runCatching { apiClient.getProject(project.id) }
-                .onSuccess { loaded -> if (loaded != null) state = state.load(loaded) }
-                .onFailure { errorText = it.message }
+    var section by remember { mutableStateOf(EditorSection.Editor) }
+    BoxWithConstraints(modifier = modifier.fillMaxSize()) {
+        ShellLayout(holder, scope, section, maxWidth) { section = it }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun ShellLayout(
+    holder: EditorShellState,
+    scope: CoroutineScope,
+    section: EditorSection,
+    maxWidth: Dp,
+    onSelect: (EditorSection) -> Unit,
+) {
+    Column(modifier = Modifier.fillMaxSize()) {
+        ShellTopBar(holder, scope)
+        holder.errorText?.let { message ->
+            Text(
+                message,
+                color = MaterialTheme.colorScheme.error,
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+            )
+        }
+        when {
+            maxWidth >= EXPANDED_MIN_WIDTH_DP.dp ->
+                ExpandedLayout(holder, section, onSelect, Modifier.weight(1f))
+            maxWidth >= COMPACT_MAX_WIDTH_DP.dp ->
+                MediumLayout(holder, section, onSelect, Modifier.weight(1f))
+            else -> CompactLayout(holder, section, onSelect, Modifier.weight(1f))
+        }
+        if (maxWidth < COMPACT_MAX_WIDTH_DP.dp) {
+            BottomNav(section, onSelect)
         }
     }
+}
 
-    @Composable
-    fun TopBar() {
-        Surface(
-            color = MaterialTheme.colorScheme.surfaceContainer,
-            modifier = Modifier.fillMaxWidth(),
+@Composable
+private fun ShellTopBar(holder: EditorShellState, scope: CoroutineScope) {
+    Surface(
+        color = MaterialTheme.colorScheme.surfaceContainer,
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
         ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
-            ) {
-                Text(
-                    text = state.project?.name ?: "Video Studio",
-                    style = MaterialTheme.typography.titleLarge,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.weight(1f).testTag("app-title"),
-                )
-                if (state.dirty) {
-                    Text("unsaved", color = MaterialTheme.colorScheme.error)
-                    Spacer(modifier = Modifier.width(12.dp))
-                }
-                OutlinedButton(
-                    onClick = { state = state.undo() },
-                    enabled = state.undoStack.isNotEmpty(),
-                    modifier = Modifier.testTag("undo"),
-                ) { Text("Undo") }
-                Spacer(modifier = Modifier.width(8.dp))
-                OutlinedButton(
-                    onClick = { state = state.redo() },
-                    enabled = state.redoStack.isNotEmpty(),
-                    modifier = Modifier.testTag("redo"),
-                ) { Text("Redo") }
-                Spacer(modifier = Modifier.width(8.dp))
-                Button(
-                    onClick = {
-                        if (state.project != null) {
-                            scope.launch { state = autosave.flushNow(state) }
-                        }
-                    },
-                    enabled = state.project != null && state.dirty,
-                    modifier = Modifier.testTag("save"),
-                ) { Text("Save") }
+            Text(
+                text = holder.state.project?.name ?: "Video Studio",
+                style = MaterialTheme.typography.titleLarge,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f).testTag("app-title"),
+            )
+            if (holder.state.dirty) {
+                Text("unsaved", color = MaterialTheme.colorScheme.error)
+                Spacer(modifier = Modifier.width(12.dp))
             }
-        }
-    }
-
-    @Composable
-    fun NavButton(target: EditorSection, modifier: Modifier = Modifier) {
-        val selected = section == target
-        if (selected) {
-            FilledTonalButton(
-                onClick = { section = target },
-                modifier = modifier,
-            ) { Text(target.label) }
-        } else {
             OutlinedButton(
-                onClick = { section = target },
-                modifier = modifier,
-            ) { Text(target.label) }
+                onClick = { holder.state = holder.state.undo() },
+                enabled = holder.state.undoStack.isNotEmpty(),
+                modifier = Modifier.testTag("undo"),
+            ) { Text("Undo") }
+            Spacer(modifier = Modifier.width(8.dp))
+            OutlinedButton(
+                onClick = { holder.state = holder.state.redo() },
+                enabled = holder.state.redoStack.isNotEmpty(),
+                modifier = Modifier.testTag("redo"),
+            ) { Text("Redo") }
+            Spacer(modifier = Modifier.width(8.dp))
+            Button(
+                onClick = {
+                    if (holder.state.project != null) {
+                        scope.launch { holder.state = holder.autosave.flushNow(holder.state) }
+                    }
+                },
+                enabled = holder.state.project != null && holder.state.dirty,
+                modifier = Modifier.testTag("save"),
+            ) { Text("Save") }
         }
     }
+}
 
-    @Composable
-    fun BottomNav() {
-        Surface(
-            color = MaterialTheme.colorScheme.surfaceContainer,
-            modifier = Modifier.fillMaxWidth(),
+@Composable
+private fun NavButton(
+    target: EditorSection,
+    selected: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    if (selected) {
+        FilledTonalButton(onClick = onClick, modifier = modifier) { Text(target.label) }
+    } else {
+        OutlinedButton(onClick = onClick, modifier = modifier) { Text(target.label) }
+    }
+}
+
+@Composable
+private fun BottomNav(current: EditorSection, onSelect: (EditorSection) -> Unit) {
+    Surface(
+        color = MaterialTheme.colorScheme.surfaceContainer,
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
         ) {
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
-            ) {
-                EditorSection.entries.forEach { target ->
-                    NavButton(target, modifier = Modifier.weight(1f))
-                }
+            EditorSection.entries.forEach { target ->
+                NavButton(
+                    target = target,
+                    selected = current == target,
+                    onClick = { onSelect(target) },
+                    modifier = Modifier.weight(1f),
+                )
             }
         }
     }
+}
 
-    @Composable
-    fun SideNav() {
+@Composable
+private fun SideNav(current: EditorSection, onSelect: (EditorSection) -> Unit) {
+    Column(
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+        modifier = Modifier
+            .width(SIDE_NAV_WIDTH_DP.dp)
+            .fillMaxHeight()
+            .padding(12.dp),
+    ) {
+        Text(
+            "Studio",
+            style = MaterialTheme.typography.titleMedium,
+            modifier = Modifier.padding(bottom = 8.dp),
+        )
+        EditorSection.entries.forEach { target ->
+            NavButton(
+                target = target,
+                selected = current == target,
+                onClick = { onSelect(target) },
+                modifier = Modifier.fillMaxWidth(),
+            )
+        }
+    }
+}
+
+@Composable
+private fun CompactLayout(
+    holder: EditorShellState,
+    section: EditorSection,
+    onSelect: (EditorSection) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Box(modifier = modifier) {
+        SectionContent(holder, section, showProjectStrip = true)
+    }
+}
+
+@Composable
+private fun MediumLayout(
+    holder: EditorShellState,
+    section: EditorSection,
+    onSelect: (EditorSection) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Row(modifier = modifier) {
+        SideNav(section, onSelect)
+        VerticalDivider()
+        Box(modifier = Modifier.weight(1f)) {
+            SectionContent(holder, section, showProjectStrip = true)
+        }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun ExpandedLayout(
+    holder: EditorShellState,
+    section: EditorSection,
+    onSelect: (EditorSection) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Row(modifier = modifier) {
         Column(
             verticalArrangement = Arrangement.spacedBy(8.dp),
             modifier = Modifier
-                .width(200.dp)
+                .width(PROJECTS_PANE_WIDTH_DP.dp)
                 .fillMaxHeight()
-                .padding(12.dp),
-        ) {
-            Text(
-                "Studio",
-                style = MaterialTheme.typography.titleMedium,
-                modifier = Modifier.padding(bottom = 8.dp),
-            )
-            EditorSection.entries.forEach { target ->
-                NavButton(target, modifier = Modifier.fillMaxWidth())
-            }
-        }
-    }
-
-    @Composable
-    fun ProjectStrip() {
-        if (projects.isNotEmpty()) {
-            LazyRow(
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                modifier = Modifier.fillMaxWidth(),
-            ) {
-                items(projects) { project ->
-                    OutlinedButton(onClick = { loadProject(project) }) {
-                        Text(project.name)
-                    }
-                }
-            }
-        }
-    }
-
-    @Composable
-    fun EditorSectionContent(showProjectStrip: Boolean) {
-        Column(
-            verticalArrangement = Arrangement.spacedBy(16.dp),
-            modifier = Modifier
-                .fillMaxSize()
+                .background(MaterialTheme.colorScheme.surfaceContainerLow)
                 .verticalScroll(rememberScrollState())
                 .padding(16.dp),
         ) {
-            if (showProjectStrip) {
-                ProjectStrip()
-            }
-            Box(
-                contentAlignment = Alignment.Center,
-                modifier = Modifier.fillMaxWidth(),
-            ) {
-                StudioPreview(
-                    state = state,
-                    themeAccount = themeAccount,
-                    themeRoles = themeRoles,
-                    modifier = Modifier.widthIn(max = 400.dp),
-                )
-            }
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                Text(
-                    "Playhead frame ${state.playheadFrame}",
-                    style = MaterialTheme.typography.titleMedium,
-                    modifier = Modifier.testTag("playhead-label"),
-                )
-                OutlinedButton(onClick = { state = state.zoomOut() }) { Text("Zoom −") }
-                Text("${(state.zoom * 100).toInt()}%")
-                OutlinedButton(onClick = { state = state.zoomIn() }) { Text("Zoom +") }
-            }
-            StudioTimeline(
-                state = state,
-                onStateChange = { state = it },
-                modifier = Modifier.fillMaxWidth().testTag("timeline"),
-            )
-        }
-    }
-
-    @Composable
-    fun CuesSectionContent() {
-        Column(
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-            modifier = Modifier
-                .fillMaxSize()
-                .verticalScroll(rememberScrollState())
-                .padding(16.dp)
-                .widthIn(max = 720.dp),
-        ) {
-            Text("Cues", style = MaterialTheme.typography.titleMedium)
-            state.project?.cues.orEmpty().forEach { cue ->
-                val selected = cue.beatId == state.selectedBeatId
-                if (selected) {
-                    Button(
-                        onClick = {
-                            state = state.selectCue(cue.beatId).setPlayhead(cue.startFrame)
-                        },
-                        modifier = Modifier.fillMaxWidth().testTag("cue-${cue.beatId}"),
-                    ) { Text("${cue.beatId}: ${cue.onText}") }
-                } else {
-                    OutlinedButton(
-                        onClick = {
-                            state = state.selectCue(cue.beatId).setPlayhead(cue.startFrame)
-                        },
-                        modifier = Modifier.fillMaxWidth().testTag("cue-${cue.beatId}"),
-                    ) { Text("${cue.beatId}: ${cue.onText}") }
-                }
-            }
-            Spacer(modifier = Modifier.height(8.dp))
-            OutlinedTextField(
-                value = draft,
-                onValueChange = { draft = it },
-                label = { Text(state.selectedBeatId ?: "no cue selected") },
-                modifier = Modifier.fillMaxWidth().testTag("cue-text"),
-            )
-            Button(
-                onClick = {
-                    state.selectedBeatId?.let { beatId ->
-                        state = state.editCueText(beatId, draft)
-                    }
-                },
-                enabled = selectedCue != null && draft != selectedCue.onText,
-                modifier = Modifier.testTag("apply-text"),
-            ) { Text("Apply text") }
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedButton(
-                    onClick = {
-                        state.selectedBeatId?.let { beatId -> state = state.stackCard(beatId, "host/follow-cta") }
-                    },
-                    enabled = selectedCue != null,
-                    modifier = Modifier.testTag("stack-card"),
-                ) { Text("Stack card") }
-                OutlinedButton(
-                    onClick = {
-                        state.selectedBeatId?.let { beatId -> state = state.unstackCard(beatId, "host/follow-cta") }
-                    },
-                    enabled = selectedCue != null && selectedCue.stack.isNotEmpty(),
-                    modifier = Modifier.testTag("unstack-card"),
-                ) { Text("Clear stack") }
-            }
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedButton(
-                    onClick = {
-                        state.selectedBeatId?.let { beatId ->
-                            state = if (selectedCue?.onScreen == null) {
-                                state.showCue(beatId)
-                            } else {
-                                state.hideCue(beatId)
-                            }
-                        }
-                    },
-                    enabled = selectedCue != null,
-                    modifier = Modifier.testTag("toggle-cue"),
-                ) { Text(if (selectedCue?.onScreen == null) "Show cue" else "Hide cue") }
-                OutlinedButton(
-                    onClick = {
-                        state.selectedBeatId?.let { beatId -> state = state.duplicateCue(beatId) }
-                    },
-                    enabled = selectedCue != null,
-                    modifier = Modifier.testTag("duplicate-cue"),
-                ) { Text("Duplicate") }
-                OutlinedButton(
-                    onClick = {
-                        state.selectedBeatId?.let { beatId -> state = state.deleteCue(beatId) }
-                    },
-                    enabled = selectedCue != null,
-                    modifier = Modifier.testTag("delete-cue"),
-                ) { Text("Delete") }
-            }
-        }
-    }
-
-    @Composable
-    fun ProjectsSectionContent() {
-        Column(
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-            modifier = Modifier
-                .fillMaxSize()
-                .verticalScroll(rememberScrollState())
-                .padding(16.dp)
-                .widthIn(max = 720.dp),
-        ) {
             Text("Projects", style = MaterialTheme.typography.titleMedium)
-            if (projects.isEmpty()) {
-                Text(
-                    "No projects yet",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-            projects.forEach { project ->
+            holder.projects.forEach { project ->
                 OutlinedButton(
-                    onClick = { loadProject(project) },
+                    onClick = { holder.loadProject(project, holder.scope) },
                     modifier = Modifier.fillMaxWidth().testTag("project-${project.id}"),
                 ) { Text(project.name) }
             }
             Spacer(modifier = Modifier.height(16.dp))
             Text("Recipes", style = MaterialTheme.typography.titleMedium)
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                accounts.forEach { account ->
+                holder.accounts.forEach { account ->
                     val recipe = account.recipe
                     OutlinedButton(
-                        onClick = { state = state.applyRecipe(recipe) },
-                        enabled = state.project != null,
+                        onClick = { holder.state = holder.state.applyRecipe(recipe) },
+                        enabled = holder.state.project != null,
                     ) { Text(recipe.name) }
                 }
             }
             Text(
-                "Theme: " + (state.themeAccount ?: "default"),
+                "Theme: " + (holder.state.themeAccount ?: "default"),
                 style = MaterialTheme.typography.bodySmall,
             )
+            Spacer(modifier = Modifier.height(16.dp))
+            StyleSectionContent(holder, Modifier.fillMaxWidth())
         }
-    }
-
-    @Composable
-    fun StyleSectionContent() {
-        Column(
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-            modifier = Modifier
-                .fillMaxSize()
-                .verticalScroll(rememberScrollState())
-                .padding(16.dp)
-                .widthIn(max = 720.dp),
-        ) {
-            Text("Platform", style = MaterialTheme.typography.titleMedium)
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedButton(
-                    onClick = { state = state.setPlatform("off") },
-                    modifier = Modifier.testTag("platform-off"),
-                ) { Text("Off") }
-                OutlinedButton(
-                    onClick = { state = state.setPlatform("tiktok") },
-                    modifier = Modifier.testTag("platform-tiktok"),
-                ) { Text("TikTok") }
-                OutlinedButton(
-                    onClick = { state = state.setPlatform("reels") },
-                    modifier = Modifier.testTag("platform-reels"),
-                ) { Text("Reels") }
-                OutlinedButton(
-                    onClick = { state = state.setPlatform("shorts") },
-                    modifier = Modifier.testTag("platform-shorts"),
-                ) { Text("Shorts") }
-            }
-            Spacer(modifier = Modifier.height(8.dp))
-            Text("Soundtrack", style = MaterialTheme.typography.titleMedium)
+        VerticalDivider()
+        Column(modifier = Modifier.weight(1f)) {
             Row(
-                verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
+                modifier = Modifier.padding(12.dp),
             ) {
-                OutlinedButton(
-                    onClick = { state = state.toggleBand(!state.bandEnabled) },
-                    modifier = Modifier.testTag("band-toggle"),
-                ) { Text(if (state.bandEnabled) "Band on" else "Band off") }
-                Text("style=" + state.bandStyle)
-            }
-            Text(
-                "gain " + state.bandGainDb + " dB · duck " + state.bandDuckDb +
-                    " dB · sfx " + state.bandSfxDb + " dB",
-                style = MaterialTheme.typography.bodySmall,
-            )
-        }
-    }
-
-    @Composable
-    fun SectionContent(showProjectStrip: Boolean) {
-        when (section) {
-            EditorSection.Editor -> EditorSectionContent(showProjectStrip)
-            EditorSection.Cues -> CuesSectionContent()
-            EditorSection.Projects -> ProjectsSectionContent()
-            EditorSection.Style -> StyleSectionContent()
-        }
-    }
-
-    BoxWithConstraints(modifier = modifier.fillMaxSize()) {
-        val wide = maxWidth >= 600.dp
-        val expanded = maxWidth >= 1100.dp
-        Column(modifier = Modifier.fillMaxSize()) {
-            TopBar()
-            errorText?.let { message ->
-                Text(
-                    message,
-                    color = MaterialTheme.colorScheme.error,
-                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+                NavButton(
+                    target = EditorSection.Editor,
+                    selected = section != EditorSection.Cues,
+                    onClick = { onSelect(EditorSection.Editor) },
+                )
+                NavButton(
+                    target = EditorSection.Cues,
+                    selected = section == EditorSection.Cues,
+                    onClick = { onSelect(EditorSection.Cues) },
                 )
             }
-            when {
-                expanded -> {
-                    Row(modifier = Modifier.weight(1f)) {
-                        Column(
-                            verticalArrangement = Arrangement.spacedBy(8.dp),
-                            modifier = Modifier
-                                .width(320.dp)
-                                .fillMaxHeight()
-                                .background(MaterialTheme.colorScheme.surfaceContainerLow)
-                                .padding(16.dp),
-                        ) {
-                            Text("Projects", style = MaterialTheme.typography.titleMedium)
-                            projects.forEach { project ->
-                                OutlinedButton(
-                                    onClick = { loadProject(project) },
-                                    modifier = Modifier.fillMaxWidth().testTag("project-${project.id}"),
-                                ) { Text(project.name) }
-                            }
-                            Spacer(modifier = Modifier.height(16.dp))
-                            Text("Recipes", style = MaterialTheme.typography.titleMedium)
-                            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                accounts.forEach { account ->
-                                    val recipe = account.recipe
-                                    OutlinedButton(
-                                        onClick = { state = state.applyRecipe(recipe) },
-                                        enabled = state.project != null,
-                                    ) { Text(recipe.name) }
-                                }
-                            }
-                            Text(
-                                "Theme: " + (state.themeAccount ?: "default"),
-                                style = MaterialTheme.typography.bodySmall,
-                            )
-                            Spacer(modifier = Modifier.height(16.dp))
-                            Text("Platform", style = MaterialTheme.typography.titleMedium)
-                            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                OutlinedButton(
-                                    onClick = { state = state.setPlatform("off") },
-                                    modifier = Modifier.testTag("platform-off"),
-                                ) { Text("Off") }
-                                OutlinedButton(
-                                    onClick = { state = state.setPlatform("tiktok") },
-                                    modifier = Modifier.testTag("platform-tiktok"),
-                                ) { Text("TikTok") }
-                                OutlinedButton(
-                                    onClick = { state = state.setPlatform("reels") },
-                                    modifier = Modifier.testTag("platform-reels"),
-                                ) { Text("Reels") }
-                                OutlinedButton(
-                                    onClick = { state = state.setPlatform("shorts") },
-                                    modifier = Modifier.testTag("platform-shorts"),
-                                ) { Text("Shorts") }
-                            }
-                        }
-                        VerticalDivider()
-                        Column(modifier = Modifier.weight(1f)) {
-                            Row(
-                                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                                modifier = Modifier.padding(12.dp),
-                            ) {
-                                if (section == EditorSection.Editor) {
-                                    FilledTonalButton(onClick = { section = EditorSection.Editor }) { Text("Editor") }
-                                } else {
-                                    OutlinedButton(onClick = { section = EditorSection.Editor }) { Text("Editor") }
-                                }
-                                if (section == EditorSection.Cues) {
-                                    FilledTonalButton(onClick = { section = EditorSection.Cues }) { Text("Cues") }
-                                } else {
-                                    OutlinedButton(onClick = { section = EditorSection.Cues }) { Text("Cues") }
-                                }
-                            }
-                            HorizontalDivider()
-                            Box(modifier = Modifier.weight(1f)) {
-                                if (section == EditorSection.Cues) {
-                                    CuesSectionContent()
-                                } else {
-                                    EditorSectionContent(showProjectStrip = false)
-                                }
-                            }
-                        }
-                    }
+            HorizontalDivider()
+            Box(modifier = Modifier.weight(1f)) {
+                if (section == EditorSection.Cues) {
+                    CuesSectionContent(holder)
+                } else {
+                    EditorSectionContent(holder, showProjectStrip = false)
                 }
-                wide -> {
-                    Row(modifier = Modifier.weight(1f)) {
-                        SideNav()
-                        VerticalDivider()
-                        Box(modifier = Modifier.weight(1f)) {
-                            SectionContent(showProjectStrip = true)
-                        }
-                    }
-                }
-                else -> {
-                    Box(modifier = Modifier.weight(1f)) {
-                        SectionContent(showProjectStrip = true)
-                    }
-                }
-            }
-            if (!wide) {
-                BottomNav()
             }
         }
     }
+}
+
+@Composable
+private fun SectionContent(
+    holder: EditorShellState,
+    section: EditorSection,
+    showProjectStrip: Boolean,
+) {
+    when (section) {
+        EditorSection.Editor -> EditorSectionContent(holder, showProjectStrip)
+        EditorSection.Cues -> CuesSectionContent(holder)
+        EditorSection.Projects -> ProjectsSectionContent(holder)
+        EditorSection.Style -> StyleSectionContent(holder)
+    }
+}
+
+@Composable
+private fun EditorSectionContent(holder: EditorShellState, showProjectStrip: Boolean) {
+    Column(
+        verticalArrangement = Arrangement.spacedBy(16.dp),
+        modifier = Modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .padding(16.dp),
+    ) {
+        if (showProjectStrip && holder.projects.isNotEmpty()) {
+            LazyRow(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                items(holder.projects) { project ->
+                    OutlinedButton(onClick = { holder.loadProject(project, holder.scope) }) {
+                        Text(project.name)
+                    }
+                }
+            }
+        }
+        Box(
+            contentAlignment = Alignment.Center,
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            StudioPreview(
+                state = holder.state,
+                themeAccount = holder.themeAccount,
+                themeRoles = holder.themeRoles,
+                modifier = Modifier.widthIn(max = PREVIEW_MAX_WIDTH_DP.dp),
+            )
+        }
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Text(
+                "Playhead frame ${holder.state.playheadFrame}",
+                style = MaterialTheme.typography.titleMedium,
+                modifier = Modifier.testTag("playhead-label"),
+            )
+            OutlinedButton(onClick = { holder.state = holder.state.zoomOut() }) { Text("Zoom −") }
+            Text("${(holder.state.zoom * 100).toInt()}%")
+            OutlinedButton(onClick = { holder.state = holder.state.zoomIn() }) { Text("Zoom +") }
+        }
+        StudioTimeline(
+            state = holder.state,
+            onStateChange = { holder.state = it },
+            modifier = Modifier.fillMaxWidth().testTag("timeline"),
+        )
+    }
+}
+
+@Composable
+private fun CuesSectionContent(holder: EditorShellState) {
+    Column(
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+        modifier = Modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .padding(16.dp)
+            .widthIn(max = CONTENT_MAX_WIDTH_DP.dp),
+    ) {
+        Text("Cues", style = MaterialTheme.typography.titleMedium)
+        holder.state.project?.cues.orEmpty().forEach { cue ->
+            val selected = cue.beatId == holder.state.selectedBeatId
+            val onSelect = {
+                holder.state = holder.state.selectCue(cue.beatId).setPlayhead(cue.startFrame)
+            }
+            if (selected) {
+                Button(
+                    onClick = onSelect,
+                    modifier = Modifier.fillMaxWidth().testTag("cue-${cue.beatId}"),
+                ) { Text("${cue.beatId}: ${cue.onText}") }
+            } else {
+                OutlinedButton(
+                    onClick = onSelect,
+                    modifier = Modifier.fillMaxWidth().testTag("cue-${cue.beatId}"),
+                ) { Text("${cue.beatId}: ${cue.onText}") }
+            }
+        }
+        Spacer(modifier = Modifier.height(8.dp))
+        CueEditorContent(holder)
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun CueEditorContent(holder: EditorShellState) {
+    CueTextEditor(holder)
+    CueActionRows(holder)
+}
+
+@Composable
+private fun CueTextEditor(holder: EditorShellState) {
+    val selectedCue = holder.selectedCue
+    OutlinedTextField(
+        value = holder.draft,
+        onValueChange = { holder.draft = it },
+        label = { Text(holder.state.selectedBeatId ?: "no cue selected") },
+        modifier = Modifier.fillMaxWidth().testTag("cue-text"),
+    )
+    Button(
+        onClick = {
+            holder.state.selectedBeatId?.let { beatId ->
+                holder.state = holder.state.editCueText(beatId, holder.draft)
+            }
+        },
+        enabled = selectedCue != null && holder.draft != selectedCue.onText,
+        modifier = Modifier.testTag("apply-text"),
+    ) { Text("Apply text") }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun CueActionRows(holder: EditorShellState) {
+    val selectedCue = holder.selectedCue
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        OutlinedButton(
+            onClick = {
+                holder.state.selectedBeatId?.let { beatId ->
+                    holder.state = holder.state.stackCard(beatId, "host/follow-cta")
+                }
+            },
+            enabled = selectedCue != null,
+            modifier = Modifier.testTag("stack-card"),
+        ) { Text("Stack card") }
+        OutlinedButton(
+            onClick = {
+                holder.state.selectedBeatId?.let { beatId ->
+                    holder.state = holder.state.unstackCard(beatId, "host/follow-cta")
+                }
+            },
+            enabled = selectedCue != null && selectedCue.stack.isNotEmpty(),
+            modifier = Modifier.testTag("unstack-card"),
+        ) { Text("Clear stack") }
+    }
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        OutlinedButton(
+            onClick = {
+                holder.state.selectedBeatId?.let { beatId ->
+                    holder.state = if (selectedCue?.onScreen == null) {
+                        holder.state.showCue(beatId)
+                    } else {
+                        holder.state.hideCue(beatId)
+                    }
+                }
+            },
+            enabled = selectedCue != null,
+            modifier = Modifier.testTag("toggle-cue"),
+        ) { Text(if (selectedCue?.onScreen == null) "Show cue" else "Hide cue") }
+        OutlinedButton(
+            onClick = {
+                holder.state.selectedBeatId?.let { beatId -> holder.state = holder.state.duplicateCue(beatId) }
+            },
+            enabled = selectedCue != null,
+            modifier = Modifier.testTag("duplicate-cue"),
+        ) { Text("Duplicate") }
+        OutlinedButton(
+            onClick = {
+                holder.state.selectedBeatId?.let { beatId -> holder.state = holder.state.deleteCue(beatId) }
+            },
+            enabled = selectedCue != null,
+            modifier = Modifier.testTag("delete-cue"),
+        ) { Text("Delete") }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun ProjectsSectionContent(holder: EditorShellState) {
+    Column(
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+        modifier = Modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .padding(16.dp)
+            .widthIn(max = CONTENT_MAX_WIDTH_DP.dp),
+    ) {
+        Text("Projects", style = MaterialTheme.typography.titleMedium)
+        if (holder.projects.isEmpty()) {
+            Text(
+                "No projects yet",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        holder.projects.forEach { project ->
+            OutlinedButton(
+                onClick = { holder.loadProject(project, holder.scope) },
+                modifier = Modifier.fillMaxWidth().testTag("project-${project.id}"),
+            ) { Text(project.name) }
+        }
+        Spacer(modifier = Modifier.height(16.dp))
+        Text("Recipes", style = MaterialTheme.typography.titleMedium)
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            holder.accounts.forEach { account ->
+                val recipe = account.recipe
+                OutlinedButton(
+                    onClick = { holder.state = holder.state.applyRecipe(recipe) },
+                    enabled = holder.state.project != null,
+                ) { Text(recipe.name) }
+            }
+        }
+        Text(
+            "Theme: " + (holder.state.themeAccount ?: "default"),
+            style = MaterialTheme.typography.bodySmall,
+        )
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun StyleSectionContent(
+    holder: EditorShellState,
+    modifier: Modifier = Modifier,
+    scrollable: Boolean = true,
+) {
+    var columnModifier = modifier
+    if (scrollable) {
+        columnModifier = columnModifier.verticalScroll(rememberScrollState())
+    }
+    Column(
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+        modifier = columnModifier
+            .padding(16.dp)
+            .widthIn(max = CONTENT_MAX_WIDTH_DP.dp),
+    ) {
+        StyleFields(holder)
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun StyleFields(holder: EditorShellState) {
+    Text("Platform", style = MaterialTheme.typography.titleMedium)
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        OutlinedButton(
+            onClick = { holder.state = holder.state.setPlatform("off") },
+            modifier = Modifier.testTag("platform-off"),
+        ) { Text("Off") }
+        OutlinedButton(
+            onClick = { holder.state = holder.state.setPlatform("tiktok") },
+            modifier = Modifier.testTag("platform-tiktok"),
+        ) { Text("TikTok") }
+        OutlinedButton(
+            onClick = { holder.state = holder.state.setPlatform("reels") },
+            modifier = Modifier.testTag("platform-reels"),
+        ) { Text("Reels") }
+        OutlinedButton(
+            onClick = { holder.state = holder.state.setPlatform("shorts") },
+            modifier = Modifier.testTag("platform-shorts"),
+        ) { Text("Shorts") }
+    }
+    Spacer(modifier = Modifier.height(8.dp))
+    Text("Soundtrack", style = MaterialTheme.typography.titleMedium)
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        OutlinedButton(
+            onClick = { holder.state = holder.state.toggleBand(!holder.state.bandEnabled) },
+            modifier = Modifier.testTag("band-toggle"),
+        ) { Text(if (holder.state.bandEnabled) "Band on" else "Band off") }
+        Text("style=" + holder.state.bandStyle)
+    }
+    Text(
+        "gain " + holder.state.bandGainDb + " dB · duck " + holder.state.bandDuckDb +
+            " dB · sfx " + holder.state.bandSfxDb + " dB",
+        style = MaterialTheme.typography.bodySmall,
+    )
 }

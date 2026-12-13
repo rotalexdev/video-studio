@@ -6,6 +6,7 @@ import androidx.compose.runtime.remember
 import com.rotalex.videostudio.core.engine.render.ThemeTokensLoader
 import com.rotalex.videostudio.shared.StudioApiClient
 import com.rotalex.videostudio.shared.StudioEditorShell
+import com.rotalex.videostudio.shared.StudioEditorShellConfig
 import com.rotalex.videostudio.shared.StudioState
 import com.rotalex.videostudio.shared.createStudioApiClient
 
@@ -30,12 +31,14 @@ fun DesktopStudioApp(
     MaterialTheme {
         StudioEditorShell(
             apiClient = client,
-            initialState = initialState,
-            loadOnStart = loadOnStart,
-            bundledAccounts = ThemeTokensLoader.bundledAccounts(),
-            localThemeRoles = { account ->
-                ThemeTokensLoader.paletteRoles(ThemeTokensLoader().loadBundled(account))
-            },
+            config = StudioEditorShellConfig(
+                initialState = initialState,
+                loadOnStart = loadOnStart,
+                bundledAccounts = ThemeTokensLoader.bundledAccounts(),
+                localThemeRoles = { account ->
+                    ThemeTokensLoader.paletteRoles(ThemeTokensLoader().loadBundled(account))
+                },
+            ),
         )
     }
 }

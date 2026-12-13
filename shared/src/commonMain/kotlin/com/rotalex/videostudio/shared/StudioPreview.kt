@@ -26,6 +26,13 @@ import com.rotalex.videostudio.render.Scene
 import com.rotalex.videostudio.render.SceneCue as RenderSceneCue
 import com.rotalex.videostudio.render.SceneRenderer
 
+private const val STAGE_DESIGN_WIDTH_DP: Float = 270f
+private const val STAGE_DESIGN_HEIGHT_DP: Float = 480f
+private const val STAGE_ASPECT_RATIO: Float = 9f / 16f
+private const val PREVIEW_FALLBACK_WIDTH_DP: Int = 360
+private const val PREVIEW_MAX_WIDTH_DP: Int = 400
+private const val MIN_FIT_SCALE: Float = 0.1f
+
 /**
  * The dark-scheme roles embedded in generated render scenes, in
  * canonical order (mirrors `FramesGenerator.PALETTE_ROLES` in
@@ -100,19 +107,19 @@ fun StudioPreview(
     // the preview is usable from phones to desktop windows instead
     // of a fixed postage stamp. User zoom multiplies the fit scale.
     BoxWithConstraints(modifier = modifier) {
-        val availableWidth = if (maxWidth.value.isFinite()) maxWidth else 360.dp
-        val targetWidth = minOf(availableWidth, 400.dp)
-        val fitScale = (targetWidth.value / 270f).coerceAtLeast(0.1f)
+        val availableWidth = if (maxWidth.value.isFinite()) maxWidth else PREVIEW_FALLBACK_WIDTH_DP.dp
+        val targetWidth = minOf(availableWidth, PREVIEW_MAX_WIDTH_DP.dp)
+        val fitScale = (targetWidth.value / STAGE_DESIGN_WIDTH_DP).coerceAtLeast(MIN_FIT_SCALE)
         Box(
             modifier = Modifier
                 .width(targetWidth)
-                .aspectRatio(9f / 16f)
+                .aspectRatio(STAGE_ASPECT_RATIO)
                 .border(1.dp, MaterialTheme.colorScheme.outline)
                 .background(Color.White),
         ) {
             Box(
                 modifier = Modifier
-                    .size(270.dp, 480.dp)
+                    .size(STAGE_DESIGN_WIDTH_DP.dp, STAGE_DESIGN_HEIGHT_DP.dp)
                     .align(Alignment.Center)
                     .graphicsLayer(
                         scaleX = fitScale * state.zoom,
