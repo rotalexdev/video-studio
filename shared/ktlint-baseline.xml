@@ -58,23 +58,83 @@
         <error line="259" column="19" source="standard:multiline-expression-wrapping" />
         <error line="307" column="43" source="standard:chain-method-continuation" />
     </file>
+    <file name="src/commonMain/kotlin/com/rotalex/videostudio/shared/StudioEditorSections.kt">
+        <error line="35" column="14" source="standard:function-naming" />
+        <error line="38" column="20" source="standard:multiline-expression-wrapping" />
+        <error line="72" column="1" source="standard:no-consecutive-blank-lines" />
+        <error line="74" column="14" source="standard:function-naming" />
+        <error line="74" column="35" source="standard:function-signature" />
+        <error line="74" column="61" source="standard:function-signature" />
+        <error line="74" column="86" source="standard:function-signature" />
+        <error line="77" column="20" source="standard:multiline-expression-wrapping" />
+        <error line="99" column="28" source="standard:multiline-expression-wrapping" />
+        <error line="132" column="1" source="standard:no-consecutive-blank-lines" />
+        <error line="134" column="14" source="standard:function-naming" />
+        <error line="137" column="20" source="standard:multiline-expression-wrapping" />
+        <error line="166" column="1" source="standard:no-consecutive-blank-lines" />
+        <error line="169" column="14" source="standard:function-naming" />
+        <error line="174" column="1" source="standard:no-consecutive-blank-lines" />
+        <error line="176" column="14" source="standard:function-naming" />
+        <error line="195" column="1" source="standard:no-consecutive-blank-lines" />
+        <error line="198" column="14" source="standard:function-naming" />
+        <error line="224" column="36" source="standard:multiline-expression-wrapping" />
+        <error line="251" column="1" source="standard:no-consecutive-blank-lines" />
+        <error line="254" column="14" source="standard:function-naming" />
+        <error line="257" column="20" source="standard:multiline-expression-wrapping" />
+        <error line="295" column="1" source="standard:no-consecutive-blank-lines" />
+        <error line="298" column="14" source="standard:function-naming" />
+        <error line="309" column="20" source="standard:multiline-expression-wrapping" />
+        <error line="317" column="1" source="standard:no-consecutive-blank-lines" />
+        <error line="320" column="14" source="standard:function-naming" />
+        <error line="359" column="1" source="standard:no-consecutive-blank-lines" />
+    </file>
+    <file name="src/commonMain/kotlin/com/rotalex/videostudio/shared/StudioEditorShell.kt">
+        <error line="50" column="35" source="standard:class-signature" />
+        <error line="50" column="52" source="standard:class-signature" />
+        <error line="78" column="20" source="standard:multiline-expression-wrapping" />
+        <error line="87" column="21" source="standard:function-signature" />
+        <error line="87" column="45" source="standard:function-signature" />
+        <error line="87" column="66" source="standard:function-signature" />
+        <error line="115" column="5" source="standard:function-naming" />
+        <error line="141" column="29" source="standard:multiline-expression-wrapping" />
+        <error line="161" column="13" source="standard:function-naming" />
+        <error line="191" column="13" source="standard:function-naming" />
+        <error line="191" column="25" source="standard:function-signature" />
+        <error line="191" column="51" source="standard:function-signature" />
+        <error line="191" column="72" source="standard:function-signature" />
+        <error line="237" column="13" source="standard:function-naming" />
+        <error line="251" column="13" source="standard:function-naming" />
+        <error line="251" column="23" source="standard:function-signature" />
+        <error line="251" column="47" source="standard:function-signature" />
+        <error line="251" column="80" source="standard:function-signature" />
+        <error line="273" column="13" source="standard:function-naming" />
+        <error line="273" column="21" source="standard:function-signature" />
+        <error line="273" column="45" source="standard:function-signature" />
+        <error line="273" column="78" source="standard:function-signature" />
+        <error line="276" column="20" source="standard:multiline-expression-wrapping" />
+        <error line="298" column="13" source="standard:function-naming" />
+        <error line="309" column="13" source="standard:function-naming" />
+        <error line="325" column="13" source="standard:function-naming" />
+        <error line="363" column="13" source="standard:function-naming" />
+        <error line="376" column="1" source="standard:no-consecutive-blank-lines" />
+    </file>
     <file name="src/commonMain/kotlin/com/rotalex/videostudio/shared/StudioPreview.kt">
         <error line="3" column="1" source="standard:import-ordering" />
-        <error line="31" column="34" source="standard:multiline-expression-wrapping" />
-        <error line="42" column="17" source="standard:chain-method-continuation" />
-        <error line="47" column="21" source="standard:function-signature" />
-        <error line="47" column="39" source="standard:function-signature" />
-        <error line="47" column="60" source="standard:function-signature" />
-        <error line="47" column="71" source="standard:function-signature" />
-        <error line="66" column="16" source="standard:multiline-expression-wrapping" />
-        <error line="85" column="5" source="standard:function-naming" />
-        <error line="94" column="20" source="standard:multiline-expression-wrapping" />
-        <error line="100" column="24" source="standard:multiline-expression-wrapping" />
-        <error line="125" column="57" source="standard:function-naming" />
-        <error line="125" column="74" source="standard:function-signature" />
-        <error line="125" column="92" source="standard:function-signature" />
-        <error line="125" column="108" source="standard:function-signature" />
-        <error line="159" column="20" source="standard:multiline-expression-wrapping" />
+        <error line="41" column="34" source="standard:multiline-expression-wrapping" />
+        <error line="52" column="17" source="standard:chain-method-continuation" />
+        <error line="57" column="21" source="standard:function-signature" />
+        <error line="57" column="39" source="standard:function-signature" />
+        <error line="57" column="60" source="standard:function-signature" />
+        <error line="57" column="71" source="standard:function-signature" />
+        <error line="76" column="16" source="standard:multiline-expression-wrapping" />
+        <error line="97" column="5" source="standard:function-naming" />
+        <error line="114" column="24" source="standard:multiline-expression-wrapping" />
+        <error line="121" column="28" source="standard:multiline-expression-wrapping" />
+        <error line="148" column="57" source="standard:function-naming" />
+        <error line="148" column="74" source="standard:function-signature" />
+        <error line="148" column="92" source="standard:function-signature" />
+        <error line="148" column="108" source="standard:function-signature" />
+        <error line="182" column="20" source="standard:multiline-expression-wrapping" />
     </file>
     <file name="src/commonMain/kotlin/com/rotalex/videostudio/shared/StudioRecipes.kt">
         <error line="13" column="22" source="standard:function-signature" />
