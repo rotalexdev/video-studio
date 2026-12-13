@@ -31,14 +31,15 @@ fun DesktopStudioApp(
     MaterialTheme {
         StudioEditorShell(
             apiClient = client,
-            config = StudioEditorShellConfig(
-                initialState = initialState,
-                loadOnStart = loadOnStart,
-                bundledAccounts = ThemeTokensLoader.bundledAccounts(),
-                localThemeRoles = { account ->
-                    ThemeTokensLoader.paletteRoles(ThemeTokensLoader().loadBundled(account))
-                },
-            ),
+            config =
+                StudioEditorShellConfig(
+                    initialState = initialState,
+                    loadOnStart = loadOnStart,
+                    bundledAccounts = ThemeTokensLoader.bundledAccounts(),
+                    localThemeRoles = { account ->
+                        ThemeTokensLoader.paletteRoles(ThemeTokensLoader().loadBundled(account))
+                    },
+                ),
         )
     }
 }
