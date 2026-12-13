@@ -42,7 +42,9 @@ fun DesktopStudioApp(
 
 private const val DEFAULT_BASE_URL: String = "http://127.0.0.1:8080"
 
-internal fun defaultBaseUrl(): String =
-    System.getenv("VIDEO_STUDIO_API_URL")?.takeIf { it.isNotBlank() } ?: DEFAULT_BASE_URL
+internal fun defaultBaseUrl(): String {
+    val env = System.getenv("VIDEO_STUDIO_API_URL")?.takeIf { it.isNotBlank() }
+    return env ?: DEFAULT_BASE_URL
+}
 
 internal fun defaultToken(): String? = System.getenv("VIDEO_STUDIO_TOKEN")?.takeIf { it.isNotBlank() }
