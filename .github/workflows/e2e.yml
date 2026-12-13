@@ -178,6 +178,8 @@ jobs:
           APK=$(find androidApp/build/outputs/apk/debug -name "*.apk" | head -n 1)
           echo "installing $APK"
           adb install "$APK"
+          adb shell wm dismiss-keyguard || true
+          adb shell input keyevent 224 || true
           adb shell am start -W -n com.rotalex.videostudio.androidapp/.MainActivity --es api_url http://10.0.2.2:8080 --es token e2e-token
           sleep 10
           PID=$(adb shell pidof com.rotalex.videostudio.androidapp | tr -d '\r' || true)
@@ -198,6 +200,12 @@ jobs:
             sleep 3
             adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1 || true
             adb pull /sdcard/ui.xml ui.xml >/dev/null 2>&1 || true
+            if grep -q "isn't responding" ui.xml; then
+              echo "system ANR dialog visible, dismissing"
+              adb shell input keyevent 4 || true
+              sleep 2
+              continue
+            fi
             if grep -q "Demo E2E" ui.xml; then FOUND=1; break; fi
             echo "project not visible yet (attempt $attempt), retrying"
             sleep 5
