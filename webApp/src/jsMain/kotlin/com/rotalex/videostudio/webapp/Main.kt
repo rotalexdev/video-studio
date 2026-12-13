@@ -15,7 +15,10 @@ fun main() {
         tokenProvider = { window.localStorage.getItem("studio.token") },
         client = HttpClient(Js),
     )
-    ComposeViewport(viewportContainerId = "composeApplication", configure = { isA11YEnabled = true }) {
+    ComposeViewport(
+        viewportContainerId = "composeApplication",
+        configure = { isA11YEnabled = true },
+    ) {
         MaterialTheme {
             WebStudioApp(apiClient = client)
         }
