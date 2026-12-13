@@ -17,8 +17,9 @@ fun AndroidStudioApp(
     baseUrl: String,
     token: String?,
 ) {
-    val client = remember(baseUrl, token) {
-        createStudioApiClient(baseUrl = baseUrl, tokenProvider = { token })
-    }
+    val client =
+        remember(baseUrl, token) {
+            createStudioApiClient(baseUrl = baseUrl, tokenProvider = { token })
+        }
     StudioEditorShell(apiClient = client)
 }
