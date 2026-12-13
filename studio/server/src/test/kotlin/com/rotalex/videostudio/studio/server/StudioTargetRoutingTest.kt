@@ -1,5 +1,8 @@
 package com.rotalex.videostudio.studio.server
 
+import io.mockk.every
+import io.mockk.mockk
+import io.mockk.verify
 import io.ktor.client.request.get
 import io.ktor.client.request.post
 import io.ktor.client.request.setBody
@@ -10,7 +13,6 @@ import io.ktor.http.contentType
 import io.ktor.server.testing.testApplication
 import java.nio.file.Files
 import java.nio.file.Path
-import java.util.concurrent.CopyOnWriteArrayList
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 import kotlinx.coroutines.delay
@@ -32,19 +34,21 @@ class StudioTargetRoutingTest {
         services.clear()
     }
 
-    private class RecordingRunner(private val label: String) : RenderRunner {
-        val slugs = CopyOnWriteArrayList<String>()
-
-        override fun run(
-            spec: RenderSpec,
-            packageDir: Path,
-            onProgress: (Double, String) -> Unit,
-        ): List<String> {
-            slugs += label
+    private fun recordingRunner(): RenderRunner = mockk<RenderRunner>().also { runner ->
+        every { runner.run(any(), any(), any()) } answers {
+            val packageDir = secondArg<Path>()
             Files.createDirectories(packageDir)
             Files.writeString(packageDir.resolve("render.mp4"), "fake")
-            return listOf("render.mp4")
+            listOf("render.mp4")
         }
+    }
+
+    private fun assertRanOnce(runner: RenderRunner) {
+        verify(exactly = 1) { runner.run(any(), any(), any()) }
+    }
+
+    private fun assertNeverRan(runner: RenderRunner) {
+        verify(exactly = 0) { runner.run(any(), any(), any()) }
     }
 
     private fun writeInputs() {
@@ -74,8 +78,8 @@ class StudioTargetRoutingTest {
     @Test
     fun colabTargetRunsThroughRemoteRunner() = testApplication {
         writeInputs()
-        val local = RecordingRunner("local")
-        val remote = RecordingRunner("remote")
+        val local = recordingRunner()
+        val remote = recordingRunner()
         val jobs = app(local, remote)
         application {
             registerStudioRoutes(ProjectStore(temp.resolve("projects")), jobs = jobs, workspaceRoot = temp)
@@ -93,15 +97,15 @@ class StudioTargetRoutingTest {
         val done = awaitStatus(jobs, jobId!!, StudioJob.DONE)
         assertEquals(StudioJob.DONE, done?.status)
         assertEquals("colab", done?.target)
-        assertEquals(listOf("remote"), remote.slugs.toList())
-        assertEquals(emptyList(), local.slugs.toList())
+        assertRanOnce(remote)
+        assertNeverRan(local)
     }
 
     @Test
     fun localTargetStaysOnLocalRunner() = testApplication {
         writeInputs()
-        val local = RecordingRunner("local")
-        val remote = RecordingRunner("remote")
+        val local = recordingRunner()
+        val remote = recordingRunner()
         val jobs = app(local, remote)
         application {
             registerStudioRoutes(ProjectStore(temp.resolve("projects")), jobs = jobs, workspaceRoot = temp)
@@ -116,14 +120,14 @@ class StudioTargetRoutingTest {
 
         val done = awaitStatus(jobs, jobId!!, StudioJob.DONE)
         assertEquals("local", done?.target)
-        assertEquals(listOf("local"), local.slugs.toList())
-        assertEquals(emptyList(), remote.slugs.toList())
+        assertRanOnce(local)
+        assertNeverRan(remote)
     }
 
     @Test
     fun unconfiguredColabFailsTheJobExplicitly() = testApplication {
         writeInputs()
-        val local = RecordingRunner("local")
+        val local = recordingRunner()
         val jobs = app(local, remote = null)
         application {
             registerStudioRoutes(ProjectStore(temp.resolve("projects")), jobs = jobs, workspaceRoot = temp)
@@ -140,13 +144,13 @@ class StudioTargetRoutingTest {
 
         val failed = awaitStatus(jobs, jobId!!, StudioJob.FAILED)
         assertTrue(failed?.error.orEmpty().contains("colab"), "error: ${failed?.error}")
-        assertEquals(emptyList(), local.slugs.toList())
+        assertNeverRan(local)
     }
 
     @Test
     fun unknownTargetIsRejected() = testApplication {
         writeInputs()
-        val jobs = app(RecordingRunner("local"), RecordingRunner("remote"))
+        val jobs = app(recordingRunner(), recordingRunner())
         application {
             registerStudioRoutes(ProjectStore(temp.resolve("projects")), jobs = jobs, workspaceRoot = temp)
         }

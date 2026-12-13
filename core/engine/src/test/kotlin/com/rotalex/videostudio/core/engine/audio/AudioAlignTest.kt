@@ -2,6 +2,8 @@ package com.rotalex.videostudio.core.engine.audio
 
 import com.rotalex.videostudio.core.domain.AlignRequest
 import com.rotalex.videostudio.core.domain.TtsRequest
+import io.mockk.every
+import io.mockk.mockk
 import java.nio.file.Path
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -12,15 +14,17 @@ import org.junit.jupiter.api.Test
 class AudioAlignTest {
     private val voice = VoiceProfileLoader().loadBundled().first()
 
-    private class StubTransport(
+    private class StubTransportProbe(
         var status: Int = 200,
         var body: ByteArray = byteArrayOf(),
-    ) : HttpTransport {
+    ) {
         val requests = mutableListOf<HttpRequestData>()
 
-        override fun post(request: HttpRequestData): HttpResult {
-            requests += request
-            return HttpResult(status = status, body = body)
+        val transport: HttpTransport = mockk<HttpTransport> {
+            every { post(any()) } answers {
+                this@StubTransportProbe.requests += firstArg<HttpRequestData>()
+                HttpResult(status = this@StubTransportProbe.status, body = this@StubTransportProbe.body)
+            }
         }
     }
 
@@ -73,7 +77,7 @@ class AudioAlignTest {
 
     @Test
     fun `server alignment reads second timestamps and posts multipart`() {
-        val stub = StubTransport(
+        val stub = StubTransportProbe(
             body = """
                 {"text":"hola mundo","words":[
                   {"word":"hola","start":0.0,"end":0.5,"start_sample":0,"end_sample":12000,"confidence":0.9},
@@ -84,7 +88,7 @@ class AudioAlignTest {
         val provider = AudioCppAlignProvider(
             baseUrl = "http://127.0.0.1:8080",
             modelId = "qwen3-align",
-            transport = stub,
+            transport = stub.transport,
         )
 
         val result = runBlocking {
@@ -111,7 +115,7 @@ class AudioAlignTest {
 
     @Test
     fun `server alignment converts sample offsets when seconds are absent`() {
-        val stub = StubTransport(
+        val stub = StubTransportProbe(
             body = """
                 {"sample_rate":24000,"words":[
                   {"word":"hola","start_sample":12000,"end_sample":24000,"confidence":0.5}
@@ -121,7 +125,7 @@ class AudioAlignTest {
         val provider = AudioCppAlignProvider(
             baseUrl = "http://127.0.0.1:8080",
             modelId = "qwen3-align",
-            transport = stub,
+            transport = stub.transport,
         )
 
         val result = runBlocking {
@@ -134,14 +138,14 @@ class AudioAlignTest {
 
     @Test
     fun `server alignment http errors surface the server message`() {
-        val stub = StubTransport(
+        val stub = StubTransportProbe(
             status = 400,
             body = """{"error":{"message":"align model required"}}""".encodeToByteArray(),
         )
         val provider = AudioCppAlignProvider(
             baseUrl = "http://127.0.0.1:8080",
             modelId = "qwen3-align",
-            transport = stub,
+            transport = stub.transport,
         )
 
         val error = assertFailsWith<IllegalStateException> {

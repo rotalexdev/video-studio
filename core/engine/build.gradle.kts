@@ -15,6 +15,7 @@ dependencies {
     implementation(libs.kotlinx.coroutines.core)
 
     testImplementation(projects.render.cards)
+    testImplementation(libs.mockk)
 }
 
 

@@ -3,6 +3,8 @@ package com.rotalex.videostudio.core.engine.audio
 import com.rotalex.videostudio.core.domain.AsrRequest
 import com.rotalex.videostudio.core.domain.HardwareDevice
 import com.rotalex.videostudio.core.domain.TtsRequest
+import io.mockk.every
+import io.mockk.mockk
 import java.nio.file.Files
 import java.nio.file.Path
 import kotlin.test.assertEquals
@@ -19,26 +21,35 @@ class AudioCppCliProviderTest {
 
     private val voice = VoiceProfileLoader().loadBundled().first()
 
-    private class StubRunner(
+    private class StubRunnerProbe(
         var exitCode: Int = 0,
         var stdout: String = "",
         var stderr: String = "",
         val wavBytes: ByteArray? = null,
         var transcript: String? = null,
-    ) : CommandRunner {
+    ) {
         val commands = mutableListOf<List<String>>()
 
-        override fun run(command: List<String>): CommandOutcome {
-            commands += command
-            val outIndex = command.indexOf("-o").takeIf { it >= 0 } ?: command.indexOf("--out")
-            if (outIndex >= 0 && wavBytes != null) {
-                Files.write(Path.of(command[outIndex + 1]), wavBytes)
+        val runner: CommandRunner = mockk<CommandRunner>().also { mock ->
+            every { mock.run(any()) } answers {
+                val command = firstArg<List<String>>()
+                this@StubRunnerProbe.commands += command
+                val outIndex = command.indexOf("-o").takeIf { it >= 0 } ?: command.indexOf("--out")
+                val wav = this@StubRunnerProbe.wavBytes
+                if (outIndex >= 0 && wav != null) {
+                    Files.write(Path.of(command[outIndex + 1]), wav)
+                }
+                val textOutIndex = command.indexOf("--text-out")
+                val transcriptText = this@StubRunnerProbe.transcript
+                if (textOutIndex >= 0 && transcriptText != null) {
+                    Files.writeString(Path.of(command[textOutIndex + 1]), transcriptText)
+                }
+                CommandOutcome(
+                    exitCode = this@StubRunnerProbe.exitCode,
+                    stdout = this@StubRunnerProbe.stdout,
+                    stderr = this@StubRunnerProbe.stderr,
+                )
             }
-            val textOutIndex = command.indexOf("--text-out")
-            if (textOutIndex >= 0 && transcript != null) {
-                Files.writeString(Path.of(command[textOutIndex + 1]), transcript!!)
-            }
-            return CommandOutcome(exitCode = exitCode, stdout = stdout, stderr = stderr)
         }
     }
 
@@ -49,14 +60,14 @@ class AudioCppCliProviderTest {
     }
 
     private fun provider(
-        runner: StubRunner,
+        runner: StubRunnerProbe,
         deviceIndex: Int? = null,
         threads: Int? = null,
     ): AudioCppCliProvider = AudioCppCliProvider(
         family = "kokoro_tts",
         modelPath = Path.of("/models/kokoro"),
         binary = Path.of("/fake/audiocpp_cli"),
-        runner = runner,
+        runner = runner.runner,
         backend = "cpu",
         deviceIndex = deviceIndex,
         threads = threads,
@@ -71,7 +82,7 @@ class AudioCppCliProviderTest {
     @Test
     fun `tts builds the upstream argv and measures the wav`() {
         val wavBytes = sampleWav()
-        val stub = StubRunner(wavBytes = wavBytes)
+        val stub = StubRunnerProbe(wavBytes = wavBytes)
         val provider = provider(stub)
 
         val result = runBlocking {
@@ -99,7 +110,7 @@ class AudioCppCliProviderTest {
 
     @Test
     fun `device and threads are emitted when configured`() {
-        val stub = StubRunner(wavBytes = sampleWav())
+        val stub = StubRunnerProbe(wavBytes = sampleWav())
         val provider = provider(stub, deviceIndex = 1, threads = 8)
 
         runBlocking {
@@ -114,7 +125,7 @@ class AudioCppCliProviderTest {
 
     @Test
     fun `non-zero exit fails with stderr detail`() {
-        val stub = StubRunner(exitCode = 2, stderr = "model not found")
+        val stub = StubRunnerProbe(exitCode = 2, stderr = "model not found")
         val provider = provider(stub)
 
         val error = assertFailsWith<IllegalStateException> {
@@ -127,12 +138,12 @@ class AudioCppCliProviderTest {
 
     @Test
     fun `missing binary fails before running anything`() {
-        val stub = StubRunner()
+        val stub = StubRunnerProbe()
         val provider = AudioCppCliProvider(
             family = "kokoro_tts",
             modelPath = Path.of("/models/kokoro"),
             binary = null,
-            runner = stub,
+            runner = stub.runner,
         )
 
         val error = assertFailsWith<IllegalStateException> {
@@ -145,7 +156,7 @@ class AudioCppCliProviderTest {
 
     @Test
     fun `asr reads the transcript from the text-out file`() {
-        val stub = StubRunner(stdout = "log noise", transcript = "hola mundo\n")
+        val stub = StubRunnerProbe(stdout = "log noise", transcript = "hola mundo\n")
         val provider = provider(stub)
 
         val result = runBlocking {
@@ -162,7 +173,7 @@ class AudioCppCliProviderTest {
 
     @Test
     fun `asr falls back to trimmed stdout when no text file is written`() {
-        val stub = StubRunner(stdout = "  plain transcript  ")
+        val stub = StubRunnerProbe(stdout = "  plain transcript  ")
         val provider = provider(stub)
 
         val result = runBlocking {

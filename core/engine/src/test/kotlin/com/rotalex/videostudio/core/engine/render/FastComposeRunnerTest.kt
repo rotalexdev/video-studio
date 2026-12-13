@@ -4,6 +4,8 @@ import com.rotalex.videostudio.core.domain.FrameChunk
 import com.rotalex.videostudio.core.engine.audio.CommandOutcome
 import com.rotalex.videostudio.core.engine.audio.sha256Hex
 import com.rotalex.videostudio.core.engine.audio.CommandRunner
+import io.mockk.every
+import io.mockk.mockk
 import java.io.File
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
@@ -19,32 +21,36 @@ class FastComposeRunnerTest {
     @TempDir
     lateinit var temp: Path
 
-    private inner class StubRunner(
+    private inner class StubRunnerProbe(
         var failuresBeforeSuccess: Int = 0,
         var pngCount: Int = 3,
         var pngWidth: Int = 1080,
         var pngHeight: Int = 1920,
         var stdout: String = "{}",
         var stderr: String = "boom",
-    ) : CommandRunner {
+    ) {
         val commands = mutableListOf<List<String>>()
         var calls = 0
 
-        override fun run(command: List<String>): CommandOutcome {
-            calls++
-            commands += command
-            if (calls <= failuresBeforeSuccess) {
-                return CommandOutcome(exitCode = 1, stdout = "", stderr = stderr)
+        val runner: CommandRunner = mockk<CommandRunner>().also { mock ->
+            every { mock.run(any()) } answers {
+                val probe = this@StubRunnerProbe
+                val command = firstArg<List<String>>()
+                probe.calls++
+                probe.commands += command
+                if (probe.calls <= probe.failuresBeforeSuccess) {
+                    return@answers CommandOutcome(exitCode = 1, stdout = "", stderr = probe.stderr)
+                }
+                val outDir = Path.of(command[command.indexOf("-o") + 1])
+                Files.createDirectories(outDir)
+                repeat(probe.pngCount) { index ->
+                    Files.write(
+                        outDir.resolve("frame-%03d.png".format(index)),
+                        pngBytes(probe.pngWidth, probe.pngHeight),
+                    )
+                }
+                CommandOutcome(exitCode = 0, stdout = probe.stdout, stderr = "")
             }
-            val outDir = Path.of(command[command.indexOf("-o") + 1])
-            Files.createDirectories(outDir)
-            repeat(pngCount) { index ->
-                Files.write(
-                    outDir.resolve("frame-%03d.png".format(index)),
-                    pngBytes(pngWidth, pngHeight),
-                )
-            }
-            return CommandOutcome(exitCode = 0, stdout = stdout, stderr = "")
         }
     }
 
@@ -67,7 +73,7 @@ class FastComposeRunnerTest {
     }
 
     private fun runner(
-        stub: StubRunner,
+        stub: StubRunnerProbe,
         envBin: String? = "/fake/fast-compose",
         pathEntries: List<Path> = emptyList(),
         maxAttempts: Int = 2,
@@ -75,7 +81,7 @@ class FastComposeRunnerTest {
         workspaceRoot = temp,
         envFastComposeBin = envBin,
         pathEntries = pathEntries,
-        runner = stub,
+        runner = stub.runner,
         maxAttempts = maxAttempts,
     )
 
@@ -87,7 +93,7 @@ class FastComposeRunnerTest {
 
     @Test
     fun `render builds the legacy argv and validates png output`() {
-        val stub = StubRunner()
+        val stub = StubRunnerProbe()
         val outDir = temp.resolve("chunk-000")
 
         val result = runner(stub).render(
@@ -114,7 +120,7 @@ class FastComposeRunnerTest {
 
     @Test
     fun `transient failure is retried within the attempt bound`() {
-        val stub = StubRunner(failuresBeforeSuccess = 1)
+        val stub = StubRunnerProbe(failuresBeforeSuccess = 1)
 
         val result = runner(stub).render(
             framesFile = framesFile(),
@@ -128,7 +134,7 @@ class FastComposeRunnerTest {
 
     @Test
     fun `persistent failure exhausts attempts and surfaces stderr`() {
-        val stub = StubRunner(failuresBeforeSuccess = 5)
+        val stub = StubRunnerProbe(failuresBeforeSuccess = 5)
 
         val error = assertFailsWith<IllegalStateException> {
             runner(stub).render(
@@ -144,7 +150,7 @@ class FastComposeRunnerTest {
 
     @Test
     fun `wrong png count fails validation`() {
-        val stub = StubRunner(pngCount = 2)
+        val stub = StubRunnerProbe(pngCount = 2)
 
         val error = assertFailsWith<IllegalStateException> {
             runner(stub).render(
@@ -159,7 +165,7 @@ class FastComposeRunnerTest {
 
     @Test
     fun `wrong png dimensions fail validation`() {
-        val stub = StubRunner(pngWidth = 100, pngHeight = 100)
+        val stub = StubRunnerProbe(pngWidth = 100, pngHeight = 100)
 
         val error = assertFailsWith<IllegalStateException> {
             runner(stub).render(
@@ -174,7 +180,7 @@ class FastComposeRunnerTest {
 
     @Test
     fun `unreadable json output fails validation`() {
-        val stub = StubRunner(stdout = "not json")
+        val stub = StubRunnerProbe(stdout = "not json")
 
         val error = assertFailsWith<IllegalStateException> {
             runner(stub).render(
@@ -189,7 +195,7 @@ class FastComposeRunnerTest {
 
     @Test
     fun `missing frames file is rejected before running`() {
-        val stub = StubRunner()
+        val stub = StubRunnerProbe()
 
         assertFailsWith<IllegalArgumentException> {
             runner(stub).render(
@@ -219,7 +225,7 @@ class FastComposeRunnerTest {
             workspaceRoot = temp,
             envFastComposeBin = envBin.toString(),
             pathEntries = listOf(binDir),
-            runner = StubRunner(),
+            runner = StubRunnerProbe().runner,
         )
         assertEquals(envBin, withEnv.resolveBinary())
 
@@ -227,7 +233,7 @@ class FastComposeRunnerTest {
             workspaceRoot = temp,
             envFastComposeBin = null,
             pathEntries = listOf(binDir),
-            runner = StubRunner(),
+            runner = StubRunnerProbe().runner,
         )
         assertEquals(pathTool, withPath.resolveBinary())
 
@@ -235,19 +241,19 @@ class FastComposeRunnerTest {
             workspaceRoot = temp,
             envFastComposeBin = null,
             pathEntries = emptyList(),
-            runner = StubRunner(),
+            runner = StubRunnerProbe().runner,
         )
         assertEquals(toolsBin, withTools.resolveBinary())
     }
 
     @Test
     fun `missing binary fails before running anything`() {
-        val stub = StubRunner()
+        val stub = StubRunnerProbe()
         val missing = FastComposeRunner(
             workspaceRoot = temp.resolve("empty-ws"),
             envFastComposeBin = null,
             pathEntries = emptyList(),
-            runner = stub,
+            runner = stub.runner,
         )
 
         val error = assertFailsWith<IllegalStateException> {

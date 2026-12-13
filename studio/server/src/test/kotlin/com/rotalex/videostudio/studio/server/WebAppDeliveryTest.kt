@@ -1,5 +1,7 @@
 package com.rotalex.videostudio.studio.server
 
+import io.mockk.coEvery
+import io.mockk.mockk
 import java.io.ByteArrayOutputStream
 import java.nio.file.Files
 import java.nio.file.Path
@@ -19,14 +21,18 @@ class WebAppDeliveryTest {
     @TempDir
     lateinit var temp: Path
 
-    private class FakeFetcher(
-        private val responses: Map<String, ByteArray>,
-    ) : WebAppFetcher {
+    private class FetchLog {
         val requested = mutableListOf<String>()
+    }
 
-        override suspend fun fetch(url: String): ByteArray {
-            requested += url
-            return responses[url] ?: throw IllegalStateException("404: $url")
+    private fun fakeFetcher(
+        responses: Map<String, ByteArray>,
+        log: FetchLog = FetchLog(),
+    ): WebAppFetcher = mockk<WebAppFetcher> {
+        coEvery { fetch(any()) } answers {
+            val url = firstArg<String>()
+            log.requested += url
+            responses[url] ?: error("404: $url")
         }
     }
 
@@ -80,27 +86,28 @@ class WebAppDeliveryTest {
 
     @Test
     fun `downloads verifies and installs the matching release bundle`() = runBlocking {
-        val fetcher = FakeFetcher(releaseResponses("0.2.0"))
+        val fetchLog = FetchLog()
+        val fetcher = fakeFetcher(releaseResponses("0.2.0"), fetchLog)
         val installed = delivery("0.2.0", fetcher).ensureInstalled(null)
 
         assertEquals(temp.resolve("cache/0.2.0"), installed)
         assertEquals("<html>webapp</html>", Files.readString(installed.resolve("index.html")))
         assertTrue(
-            fetcher.requested.contains(
+            fetchLog.requested.contains(
                 "https://github.com/rotalexdev/video-studio/releases/download/v0.2.0/video-studio-webapp-0.2.0.zip",
             ),
-            "requested: ${fetcher.requested}",
+            "requested: ${fetchLog.requested}",
         )
 
-        fetcher.requested.clear()
+        fetchLog.requested.clear()
         val cached = delivery("0.2.0", fetcher).ensureInstalled(null)
         assertEquals(installed, cached)
-        assertTrue(fetcher.requested.isEmpty(), "cache hit fetched: ${fetcher.requested}")
+        assertTrue(fetchLog.requested.isEmpty(), "cache hit fetched: ${fetchLog.requested}")
     }
 
     @Test
     fun `checksum mismatch is rejected and never installed`() = runBlocking {
-        val fetcher = FakeFetcher(releaseResponses("0.2.0", corruptChecksum = true))
+        val fetcher = fakeFetcher(releaseResponses("0.2.0", corruptChecksum = true))
 
         assertFailsWith<IllegalStateException> {
             runBlocking { delivery("0.2.0", fetcher).ensureInstalled(null) }
@@ -110,7 +117,7 @@ class WebAppDeliveryTest {
 
     @Test
     fun `traversal entries are rejected`() = runBlocking {
-        val fetcher = FakeFetcher(
+        val fetcher = fakeFetcher(
             releaseResponses(
                 "0.2.0",
                 entries = mapOf("../evil.txt" to "evil", "index.html" to "<html/>"),
@@ -126,7 +133,7 @@ class WebAppDeliveryTest {
 
     @Test
     fun `a bundle without index html is rejected`() = runBlocking {
-        val fetcher = FakeFetcher(releaseResponses("0.2.0", entries = mapOf("studio.js" to "x")))
+        val fetcher = fakeFetcher(releaseResponses("0.2.0", entries = mapOf("studio.js" to "x")))
 
         assertFailsWith<IllegalStateException> {
             runBlocking { delivery("0.2.0", fetcher).ensureInstalled(null) }
@@ -139,12 +146,13 @@ class WebAppDeliveryTest {
             "https://api.github.com/repos/rotalexdev/video-studio/releases/latest" to
                 """{"tag_name":"v0.3.0"}""".toByteArray()
             )
-        val fetcher = FakeFetcher(responses)
+        val fetchLog = FetchLog()
+        val fetcher = fakeFetcher(responses, fetchLog)
 
         val installed = delivery("0.1.0-SNAPSHOT", fetcher).ensureInstalled(null)
 
         assertEquals(temp.resolve("cache/0.3.0"), installed)
-        assertTrue(fetcher.requested.first().contains("api.github.com"), "requested: ${fetcher.requested}")
+        assertTrue(fetchLog.requested.first().contains("api.github.com"), "requested: ${fetchLog.requested}")
     }
 
     @Test
@@ -152,7 +160,7 @@ class WebAppDeliveryTest {
         val cache = temp.resolve("cache/0.2.0")
         Files.createDirectories(cache)
         Files.writeString(cache.resolve("index.html"), "<html>cached</html>")
-        val fetcher = FakeFetcher(emptyMap())
+        val fetcher = fakeFetcher(emptyMap())
 
         val installed = delivery("0.1.0-SNAPSHOT", fetcher).ensureInstalled(null)
 
@@ -164,12 +172,13 @@ class WebAppDeliveryTest {
         val local = temp.resolve("local")
         Files.createDirectories(local)
         Files.writeString(local.resolve("index.html"), "<html>local</html>")
-        val fetcher = FakeFetcher(emptyMap())
+        val fetchLog = FetchLog()
+        val fetcher = fakeFetcher(emptyMap(), fetchLog)
 
         val installed = delivery("0.2.0", fetcher).ensureInstalled(local)
 
         assertEquals(local, installed)
-        assertTrue(fetcher.requested.isEmpty())
+        assertTrue(fetchLog.requested.isEmpty())
     }
 
     @Test
@@ -189,7 +198,7 @@ class WebAppDeliveryTest {
             }
             zip.closeEntry()
         }
-        val fetcher = FakeFetcher(responsesWithBundle("0.2.0", out.toByteArray()))
+        val fetcher = fakeFetcher(responsesWithBundle("0.2.0", out.toByteArray()))
 
         // ensureInstalled wraps download failures in an
         // IllegalStateException carrying the original cap message.
@@ -204,7 +213,7 @@ class WebAppDeliveryTest {
     fun `a bundle with too many entries is rejected`() = runBlocking {
         val entries = linkedMapOf("index.html" to "<html/>")
         repeat(WebAppDelivery.MAX_ZIP_ENTRIES) { index -> entries["f$index.txt"] = "x" }
-        val fetcher = FakeFetcher(
+        val fetcher = fakeFetcher(
             releaseResponses("0.2.0", entries = entries),
         )
 
@@ -218,7 +227,7 @@ class WebAppDeliveryTest {
     @Test
     fun `no bundle anywhere fails with guidance`() {
         val error = assertFailsWith<IllegalStateException> {
-            runBlocking { delivery("0.2.0", FakeFetcher(emptyMap())).ensureInstalled(null) }
+            runBlocking { delivery("0.2.0", fakeFetcher(emptyMap())).ensureInstalled(null) }
         }
         assertTrue(error.message.orEmpty().contains(":studio:web:build"), "message: ${error.message}")
     }
