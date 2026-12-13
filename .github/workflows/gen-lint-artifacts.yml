@@ -49,15 +49,24 @@ jobs:
         run: |
           ./gradlew detektGenerateConfig --continue || true
           ./gradlew detektBaseline ktlintGenerateBaseline --continue || true
+          # Per-compilation detekt baselines (KMP targets and the
+          # EXPERIMENTAL full-analysis JVM/Android tasks) all write
+          # to the same configured baseline path; snapshot the file
+          # after each task so the union can be merged locally.
+          for t in detektBaselineMain detektBaselineTest detektBaselineJvmMain detektBaselineJvmTest detektBaselineJsMain detektBaselineJsTest detektBaselineWasmJsMain detektBaselineWasmJsTest detektBaselineAndroidMain detektBaselineAndroidHostTest detektBaselineDev detektBaselineJvmDev; do
+            echo "=== $t ==="
+            ./gradlew $t --continue || true
+            find . -path "*/config/detekt/baseline.xml" -exec sh -c 'cp "$1" "${1%.xml}-'"$t"'.xml"' _ {} \; || true
+          done
           ./gradlew koverXmlReport --continue || true
           echo "--- generated files ---"
-          find . -path ./node_modules -prune -o \( -name "baseline.xml" -o -name "ktlint-baseline.xml" -o -name "detekt.yml" -o -path "*/reports/kover/*" \) -type f -print | head -n 100
+          find . -path ./node_modules -prune -o \( -name "baseline*.xml" -o -name "ktlint-baseline.xml" -o -name "detekt.yml" -o -path "*/reports/kover/*" \) -type f -print | head -n 120
       - uses: actions/upload-artifact@v4
         with:
           name: lint-artifacts
           path: |
             config/detekt/**
-            **/config/detekt/baseline.xml
+            **/config/detekt/baseline*.xml
             **/ktlint-baseline.xml
             **/build/reports/kover/**
             lint-tasks.txt
