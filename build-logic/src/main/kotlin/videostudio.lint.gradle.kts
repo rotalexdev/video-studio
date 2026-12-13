@@ -18,3 +18,21 @@ detekt {
 ktlint {
     baseline.set(layout.projectDirectory.file("ktlint-baseline.xml"))
 }
+
+// detekt 1.23's aggregate `detekt` task is NO-SOURCE for KMP
+// modules (verified in CI logs): their analysis lives in the
+// per-compilation tasks (detektJvmMain, detektJsMain,
+// detektAndroidMain, ...), which the plugin does not wire into
+// `check`. Wire every detekt analysis task explicitly so the gate
+// is real on every target; baseline generation covered these
+// tasks (see docs/lint-coverage.md). Baseline/generate tasks and
+// the aggregate lifecycle task itself are excluded.
+val detektAnalysisTasks = tasks.matching {
+    it.name.startsWith("detekt") &&
+        it.name != "detekt" &&
+        !it.name.contains("Baseline") &&
+        !it.name.contains("Generate")
+}
+tasks.named("check") {
+    dependsOn(detektAnalysisTasks)
+}
