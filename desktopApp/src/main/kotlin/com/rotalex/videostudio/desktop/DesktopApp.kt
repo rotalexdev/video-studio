@@ -23,9 +23,10 @@ fun DesktopStudioApp(
     baseUrl: String = defaultBaseUrl(),
     token: String? = defaultToken(),
 ) {
-    val client = remember(apiClient, baseUrl, token) {
-        apiClient ?: createStudioApiClient(baseUrl = baseUrl, tokenProvider = { token })
-    }
+    val client =
+        remember(apiClient, baseUrl, token) {
+            apiClient ?: createStudioApiClient(baseUrl = baseUrl, tokenProvider = { token })
+        }
     MaterialTheme {
         StudioEditorShell(
             apiClient = client,
@@ -39,8 +40,6 @@ fun DesktopStudioApp(
     }
 }
 
-internal fun defaultBaseUrl(): String =
-    System.getenv("VIDEO_STUDIO_API_URL")?.takeIf { it.isNotBlank() } ?: "http://127.0.0.1:8080"
+internal fun defaultBaseUrl(): String = System.getenv("VIDEO_STUDIO_API_URL")?.takeIf { it.isNotBlank() } ?: "http://127.0.0.1:8080"
 
-internal fun defaultToken(): String? =
-    System.getenv("VIDEO_STUDIO_TOKEN")?.takeIf { it.isNotBlank() }
+internal fun defaultToken(): String? = System.getenv("VIDEO_STUDIO_TOKEN")?.takeIf { it.isNotBlank() }
