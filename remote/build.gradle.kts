@@ -27,6 +27,8 @@ kotlin {
         jvmTest {
             dependencies {
                 implementation(libs.junit.jupiter)
+                implementation(libs.mockk)
+                implementation(libs.turbine)
                 runtimeOnly(libs.junit.platform.launcher)
             }
         }
