@@ -372,7 +372,7 @@ private fun ExpandedLayout(
                 style = MaterialTheme.typography.bodySmall,
             )
             Spacer(modifier = Modifier.height(16.dp))
-            StyleSectionContent(holder, Modifier.fillMaxWidth())
+            StyleSectionContent(holder, Modifier.fillMaxWidth(), scrollable = false)
         }
         VerticalDivider()
         Column(modifier = Modifier.weight(1f)) {
