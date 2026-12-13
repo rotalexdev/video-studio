@@ -45,9 +45,15 @@ jobs:
           chmod +x gradlew
           ./gradlew tasks --all 2>tasks-err.log | grep -oiE "detektBaseline[A-Za-z]+" | sort -u > baseline-tasks.txt || true
           cat baseline-tasks.txt
+          # Most baseline tasks write the shared extension path
+          # (config/detekt/baseline.xml), overwriting each other;
+          # snapshot after every task so nothing is lost. Tasks
+          # with per-compilation file naming (Main/Test) write
+          # their own files, uploaded as-is via the config dirs.
           for t in $(cat baseline-tasks.txt); do
             echo "=== $t ==="
             ./gradlew $t --continue || true
+            find . -path "*/config/detekt/baseline.xml" -exec sh -c 'cp "$1" "${1%.xml}-'"$t"'.xml"' _ {} \; || true
           done
           echo "--- generated detekt files ---"
           find . -path "*/config/detekt/*" -type f | sort
