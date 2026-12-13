@@ -241,13 +241,9 @@ private fun NavButton(
     modifier: Modifier = Modifier,
 ) {
     if (selected) {
-        FilledTonalButton(onClick = onClick, modifier = modifier) {
-            Text(target.label, maxLines = 1)
-        }
+        FilledTonalButton(onClick = onClick, modifier = modifier) { Text(target.label, maxLines = 1) }
     } else {
-        OutlinedButton(onClick = onClick, modifier = modifier) {
-            Text(target.label, maxLines = 1)
-        }
+        OutlinedButton(onClick = onClick, modifier = modifier) { Text(target.label, maxLines = 1) }
     }
 }
 
