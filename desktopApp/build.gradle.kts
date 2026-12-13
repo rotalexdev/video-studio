@@ -2,6 +2,8 @@ plugins {
     id("videostudio.kotlin-jvm")
     alias(rootLibs.plugins.compose)
     alias(rootLibs.plugins.compose.compiler)
+    id("videostudio.lint")
+    id("videostudio.coverage")
 }
 
 dependencies {

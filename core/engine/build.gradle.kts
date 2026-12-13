@@ -1,6 +1,8 @@
 plugins {
     id("videostudio.kotlin-jvm")
     id("videostudio.kotlin-serialization")
+    id("videostudio.lint")
+    id("videostudio.coverage")
 }
 
 dependencies {

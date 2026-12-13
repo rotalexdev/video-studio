@@ -1,6 +1,8 @@
 plugins {
     id("videostudio.kmp")
     id("videostudio.kotlin-serialization")
+    id("videostudio.lint")
+    id("videostudio.coverage")
 }
 
 kotlin {

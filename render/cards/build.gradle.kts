@@ -3,6 +3,8 @@ plugins {
     alias(rootLibs.plugins.compose)
     alias(rootLibs.plugins.compose.compiler)
     alias(rootLibs.plugins.android.kotlin.multiplatform.library)
+    id("videostudio.lint")
+    id("videostudio.coverage")
 }
 
 kotlin {

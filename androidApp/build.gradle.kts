@@ -1,6 +1,8 @@
 plugins {
     alias(rootLibs.plugins.android.application)
     alias(rootLibs.plugins.compose.compiler)
+    id("videostudio.lint")
+    id("videostudio.coverage")
 }
 
 android {

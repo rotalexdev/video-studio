@@ -1,0 +1,8 @@
+# Versions for plugins carried by the build-logic build (see
+# docs/lint-coverage.md for the selection evidence). The owner's
+# external rootLibs catalog has no detekt/ktlint/Kover entries and
+# is not modified.
+[versions]
+detekt = "1.23.8"
+ktlint-gradle = "15.0.1"
+kover = "0.9.11"
