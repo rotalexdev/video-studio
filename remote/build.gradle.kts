@@ -29,6 +29,7 @@ kotlin {
                 implementation(libs.junit.jupiter)
                 implementation(libs.mockk)
                 implementation(libs.turbine)
+                implementation(libs.kotlinx.coroutines.test)
                 runtimeOnly(libs.junit.platform.launcher)
             }
         }

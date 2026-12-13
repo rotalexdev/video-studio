@@ -58,7 +58,7 @@ class JobRunnerContractTest {
         heartbeat: String? = """{"ts":1,"state":"running"}""",
         execFails: Boolean = false,
         downloadBytes: ByteArray? = null,
-    ): ColabCli = mockk {
+    ): ColabCli = mockk<ColabCli> {
         every { run(any()) } answers {
             val command = firstArg<List<String>>()
             if (execFails && command.firstOrNull() == "exec") 1 else 0
