@@ -12,16 +12,13 @@ dependencyResolutionManagement {
         mavenCentral()
         gradlePluginPortal()
     }
-    // Same catalogs as the main build: the owner's external rootLibs
-    // (read-only here, exactly as in settings.gradle.kts) and the
-    // project-local libs catalog, shared from ../gradle so versions
-    // stay single-sourced.
+    // The owner's external rootLibs, exactly as in the main
+    // settings (read-only). The local libs catalog is build-logic's
+    // own gradle/libs.versions.toml (precompiled scripts only see
+    // accessors from the default catalog location).
     versionCatalogs {
         create("rootLibs") {
             from("io.github.alexanderrotela20.catalog:version-catalog:1.2.7")
-        }
-        create("libs") {
-            from(files("../gradle/libs.versions.toml"))
         }
     }
 }
