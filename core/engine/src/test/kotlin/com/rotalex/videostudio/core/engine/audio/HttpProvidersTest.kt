@@ -2,6 +2,9 @@ package com.rotalex.videostudio.core.engine.audio
 
 import com.rotalex.videostudio.core.domain.AsrRequest
 import com.rotalex.videostudio.core.domain.TtsRequest
+import io.mockk.any
+import io.mockk.every
+import io.mockk.mockk
 import java.io.IOException
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -18,17 +21,20 @@ import org.junit.jupiter.api.Test
 class HttpProvidersTest {
     private val voice = VoiceProfileLoader().loadBundled().first()
 
-    private class StubTransport(
+    private class StubTransportProbe(
         var status: Int = 200,
         var body: ByteArray = byteArrayOf(),
         var failWith: Exception? = null,
-    ) : HttpTransport {
+    ) {
         val requests = mutableListOf<HttpRequestData>()
 
-        override fun post(request: HttpRequestData): HttpResult {
-            requests += request
-            failWith?.let { throw it }
-            return HttpResult(status = status, body = body)
+        val transport: HttpTransport = mockk<HttpTransport> {
+            every { post(any()) } answers {
+                val request = firstArg<HttpRequestData>()
+                this@StubTransportProbe.requests += request
+                this@StubTransportProbe.failWith?.let { throw it }
+                HttpResult(status = this@StubTransportProbe.status, body = this@StubTransportProbe.body)
+            }
         }
     }
 
@@ -44,11 +50,11 @@ class HttpProvidersTest {
     @Test
     fun `audiocpp speech posts json and measures the wav`() {
         val wav = sampleWav()
-        val stub = StubTransport(body = wav)
+        val stub = StubTransportProbe(body = wav)
         val provider = AudioCppServerProvider(
             baseUrl = "http://127.0.0.1:8080",
             modelId = "kokoro",
-            transport = stub,
+            transport = stub.transport,
         )
 
         val result = runBlocking {
@@ -74,12 +80,12 @@ class HttpProvidersTest {
 
     @Test
     fun `openai speech sends bearer auth, speed, and no seed`() {
-        val stub = StubTransport(body = sampleWav())
+        val stub = StubTransportProbe(body = sampleWav())
         val provider = OpenAiCompatibleProvider(
             baseUrl = "https://api.openai.com/v1",
             apiKey = "secret-test",
             defaultModel = "gpt-4o-mini-tts",
-            transport = stub,
+            transport = stub.transport,
         )
 
         val result = runBlocking {
@@ -100,10 +106,10 @@ class HttpProvidersTest {
 
     @Test
     fun `openai speech without any model fails before sending`() {
-        val stub = StubTransport(body = sampleWav())
+        val stub = StubTransportProbe(body = sampleWav())
         val provider = OpenAiCompatibleProvider(
             baseUrl = "https://api.openai.com/v1",
-            transport = stub,
+            transport = stub.transport,
         )
 
         val error = assertFailsWith<IllegalStateException> {
@@ -116,7 +122,7 @@ class HttpProvidersTest {
 
     @Test
     fun `http errors surface status and server message`() {
-        val stub = StubTransport(
+        val stub = StubTransportProbe(
             status = 500,
             body = """{"error":{"message":"model overloaded","type":"server_error"}}"""
                 .encodeToByteArray(),
@@ -124,7 +130,7 @@ class HttpProvidersTest {
         val provider = AudioCppServerProvider(
             baseUrl = "http://127.0.0.1:8080",
             modelId = "kokoro",
-            transport = stub,
+            transport = stub.transport,
         )
 
         val error = assertFailsWith<IllegalStateException> {
@@ -137,11 +143,11 @@ class HttpProvidersTest {
 
     @Test
     fun `transport failures are wrapped as request failures`() {
-        val stub = StubTransport(failWith = IOException("connect refused"))
+        val stub = StubTransportProbe(failWith = IOException("connect refused"))
         val provider = OpenAiCompatibleProvider(
             baseUrl = "https://api.openai.com/v1",
             defaultModel = "gpt-4o-mini-tts",
-            transport = stub,
+            transport = stub.transport,
         )
 
         val error = assertFailsWith<IllegalStateException> {
@@ -153,11 +159,11 @@ class HttpProvidersTest {
 
     @Test
     fun `transcription uploads multipart and parses text`() {
-        val stub = StubTransport(body = """{"text":"hola mundo"}""".encodeToByteArray())
+        val stub = StubTransportProbe(body = """{"text":"hola mundo"}""".encodeToByteArray())
         val provider = AudioCppServerProvider(
             baseUrl = "http://127.0.0.1:8080",
             modelId = "kokoro",
-            transport = stub,
+            transport = stub.transport,
         )
 
         val result = runBlocking {
@@ -179,14 +185,14 @@ class HttpProvidersTest {
 
     @Test
     fun `transcription http errors surface the server message`() {
-        val stub = StubTransport(
+        val stub = StubTransportProbe(
             status = 400,
             body = """{"error":{"message":"bad audio"}}""".encodeToByteArray(),
         )
         val provider = OpenAiCompatibleProvider(
             baseUrl = "https://api.openai.com/v1",
             defaultModel = "whisper-1",
-            transport = stub,
+            transport = stub.transport,
         )
 
         val error = assertFailsWith<IllegalStateException> {

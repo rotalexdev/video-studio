@@ -5,6 +5,9 @@ import com.rotalex.videostudio.core.domain.PosterKind
 import com.rotalex.videostudio.core.domain.Script
 import com.rotalex.videostudio.core.engine.audio.CommandOutcome
 import com.rotalex.videostudio.core.engine.audio.CommandRunner
+import io.mockk.any
+import io.mockk.every
+import io.mockk.mockk
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import java.nio.file.Files
@@ -46,19 +49,22 @@ class ComposePostersServiceTest {
         ),
     )
 
-    private inner class StubRunner : CommandRunner {
+    private inner class StubRunnerProbe {
         val commands = mutableListOf<List<String>>()
 
-        override fun run(command: List<String>): CommandOutcome {
-            commands += command
-            val outDir = Path.of(command[command.indexOf("-o") + 1])
-            val density = command[command.indexOf("--density") + 1].toInt()
-            val size = command[command.indexOf("--size") + 1].split("x")
-            val width = size[0].toInt() * density
-            val height = size[1].toInt() * density
-            Files.createDirectories(outDir)
-            Files.write(outDir.resolve("poster.png"), pngBytes(width, height))
-            return CommandOutcome(exitCode = 0, stdout = "{}", stderr = "")
+        val runner: CommandRunner = mockk<CommandRunner> {
+            every { run(any()) } answers {
+                val command = firstArg<List<String>>()
+                this@StubRunnerProbe.commands += command
+                val outDir = Path.of(command[command.indexOf("-o") + 1])
+                val density = command[command.indexOf("--density") + 1].toInt()
+                val size = command[command.indexOf("--size") + 1].split("x")
+                val width = size[0].toInt() * density
+                val height = size[1].toInt() * density
+                Files.createDirectories(outDir)
+                Files.write(outDir.resolve("poster.png"), pngBytes(width, height))
+                CommandOutcome(exitCode = 0, stdout = "{}", stderr = "")
+            }
         }
     }
 
@@ -76,13 +82,13 @@ class ComposePostersServiceTest {
 
     @Test
     fun `renderKind writes the canonical png through the runner`() {
-        val stub = StubRunner()
+        val stub = StubRunnerProbe()
         val service = ComposePostersService(
             FastComposeRunner(
                 workspaceRoot = temp,
                 envFastComposeBin = "/fake/fast-compose",
                 pathEntries = emptyList(),
-                runner = stub,
+                runner = stub.runner,
             ),
         )
         val outDir = temp.resolve("out")
@@ -104,13 +110,13 @@ class ComposePostersServiceTest {
 
     @Test
     fun `quote poster renders square through the runner`() {
-        val stub = StubRunner()
+        val stub = StubRunnerProbe()
         val service = ComposePostersService(
             FastComposeRunner(
                 workspaceRoot = temp,
                 envFastComposeBin = "/fake/fast-compose",
                 pathEntries = emptyList(),
-                runner = stub,
+                runner = stub.runner,
             ),
         )
 
@@ -132,7 +138,7 @@ class ComposePostersServiceTest {
                 workspaceRoot = temp,
                 envFastComposeBin = "/fake/fast-compose",
                 pathEntries = emptyList(),
-                runner = StubRunner(),
+                runner = StubRunnerProbe().runner,
             ),
         )
 
@@ -151,7 +157,7 @@ class ComposePostersServiceTest {
                 workspaceRoot = temp,
                 envFastComposeBin = null,
                 pathEntries = emptyList(),
-                runner = StubRunner(),
+                runner = StubRunnerProbe().runner,
             ),
         )
 

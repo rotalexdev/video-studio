@@ -6,6 +6,9 @@ import com.rotalex.videostudio.core.engine.audio.CommandRunner
 import com.rotalex.videostudio.core.engine.audio.MockProvider
 import com.rotalex.videostudio.core.engine.audio.VoiceProfileLoader
 import com.rotalex.videostudio.core.engine.audio.sha256Hex
+import io.mockk.any
+import io.mockk.every
+import io.mockk.mockk
 import java.nio.file.Files
 import java.nio.file.Path
 import java.util.Locale
@@ -21,19 +24,26 @@ class FfmpegEncoderTest {
     @TempDir
     lateinit var temp: Path
 
-    private class StubRunner(
+    private class StubRunnerProbe(
         var exitCode: Int = 0,
         var stderr: String = "",
         var writeOutput: Boolean = true,
-    ) : CommandRunner {
+    ) {
         val commands = mutableListOf<List<String>>()
 
-        override fun run(command: List<String>): CommandOutcome {
-            commands += command
-            if (exitCode == 0 && writeOutput) {
-                Files.write(Path.of(command.last()), "fake-mp4".encodeToByteArray())
+        val runner: CommandRunner = mockk<CommandRunner> {
+            every { run(any()) } answers {
+                val command = firstArg<List<String>>()
+                this@StubRunnerProbe.commands += command
+                if (this@StubRunnerProbe.exitCode == 0 && this@StubRunnerProbe.writeOutput) {
+                    Files.write(Path.of(command.last()), "fake-mp4".encodeToByteArray())
+                }
+                CommandOutcome(
+                    exitCode = this@StubRunnerProbe.exitCode,
+                    stdout = "",
+                    stderr = this@StubRunnerProbe.stderr,
+                )
             }
-            return CommandOutcome(exitCode = exitCode, stdout = "", stderr = stderr)
         }
     }
 
@@ -47,8 +57,8 @@ class FfmpegEncoderTest {
 
     @Test
     fun `encode builds the plan argv and verifies the output`() {
-        val stub = StubRunner()
-        val encoder = FfmpegEncoder(binary = Path.of("/fake/ffmpeg"), runner = stub)
+        val stub = StubRunnerProbe()
+        val encoder = FfmpegEncoder(binary = Path.of("/fake/ffmpeg"), runner = stub.runner)
         val frames = framesDir()
         val narrationWav = narration()
         val output = temp.resolve("render.mp4")
@@ -83,8 +93,8 @@ class FfmpegEncoderTest {
 
     @Test
     fun `dry run returns the command without executing`() {
-        val stub = StubRunner()
-        val encoder = FfmpegEncoder(binary = null, runner = stub)
+        val stub = StubRunnerProbe()
+        val encoder = FfmpegEncoder(binary = null, runner = stub.runner)
 
         val result = encoder.encode(
             framesDir(),
@@ -100,8 +110,8 @@ class FfmpegEncoderTest {
 
     @Test
     fun `non-zero exit surfaces stderr`() {
-        val stub = StubRunner(exitCode = 2, stderr = "boom encode")
-        val encoder = FfmpegEncoder(binary = Path.of("/fake/ffmpeg"), runner = stub)
+        val stub = StubRunnerProbe(exitCode = 2, stderr = "boom encode")
+        val encoder = FfmpegEncoder(binary = Path.of("/fake/ffmpeg"), runner = stub.runner)
 
         val error = assertFailsWith<IllegalStateException> {
             encoder.encode(framesDir(), narration(), temp.resolve("render.mp4"))
@@ -112,8 +122,8 @@ class FfmpegEncoderTest {
 
     @Test
     fun `success without output file fails`() {
-        val stub = StubRunner(writeOutput = false)
-        val encoder = FfmpegEncoder(binary = Path.of("/fake/ffmpeg"), runner = stub)
+        val stub = StubRunnerProbe(writeOutput = false)
+        val encoder = FfmpegEncoder(binary = Path.of("/fake/ffmpeg"), runner = stub.runner)
 
         val error = assertFailsWith<IllegalStateException> {
             encoder.encode(framesDir(), narration(), temp.resolve("render.mp4"))
@@ -124,8 +134,8 @@ class FfmpegEncoderTest {
 
     @Test
     fun `missing narration is rejected before running`() {
-        val stub = StubRunner()
-        val encoder = FfmpegEncoder(binary = Path.of("/fake/ffmpeg"), runner = stub)
+        val stub = StubRunnerProbe()
+        val encoder = FfmpegEncoder(binary = Path.of("/fake/ffmpeg"), runner = stub.runner)
 
         assertFailsWith<IllegalArgumentException> {
             encoder.encode(framesDir(), temp.resolve("nope.wav"), temp.resolve("render.mp4"))
@@ -138,23 +148,27 @@ class RenderQaTest {
     @TempDir
     lateinit var temp: Path
 
-    private class StubRunner(
+    private class StubRunnerProbe(
         var probeStdout: String = "{}",
         var probeExit: Int = 0,
         var decodeExit: Int = 0,
         var decodeStderr: String = "",
         var volumeStderr: String = "mean_volume: -24.1 dB",
-    ) : CommandRunner {
+    ) {
         val commands = mutableListOf<List<String>>()
 
-        override fun run(command: List<String>): CommandOutcome {
-            commands += command
-            return when {
-                command.any { it.contains("ffprobe") } ->
-                    CommandOutcome(exitCode = probeExit, stdout = probeStdout, stderr = "")
-                command.any { it.contains("volumedetect") } ->
-                    CommandOutcome(exitCode = 0, stdout = "", stderr = volumeStderr)
-                else -> CommandOutcome(exitCode = decodeExit, stdout = "", stderr = decodeStderr)
+        val runner: CommandRunner = mockk<CommandRunner> {
+            every { run(any()) } answers {
+                val probe = this@StubRunnerProbe
+                val command = firstArg<List<String>>()
+                probe.commands += command
+                when {
+                    command.any { it.contains("ffprobe") } ->
+                        CommandOutcome(exitCode = probe.probeExit, stdout = probe.probeStdout, stderr = "")
+                    command.any { it.contains("volumedetect") } ->
+                        CommandOutcome(exitCode = 0, stdout = "", stderr = probe.volumeStderr)
+                    else -> CommandOutcome(exitCode = probe.decodeExit, stdout = "", stderr = probe.decodeStderr)
+                }
             }
         }
     }
@@ -197,11 +211,11 @@ class RenderQaTest {
     @Test
     fun `happy path passes all ten checks`() {
         val (narration, duration) = narrationWav()
-        val stub = StubRunner(probeStdout = probeJson(duration))
+        val stub = StubRunnerProbe(probeStdout = probeJson(duration))
         val qa = RenderQa(
             ffprobeBinary = Path.of("/fake/ffprobe"),
             ffmpegBinary = Path.of("/fake/ffmpeg"),
-            runner = stub,
+            runner = stub.runner,
         )
 
         val report = qa.verify(
@@ -242,11 +256,11 @@ class RenderQaTest {
     @Test
     fun `frame count mismatch fails the gate without throwing`() {
         val (narration, duration) = narrationWav()
-        val stub = StubRunner(probeStdout = probeJson(duration, nbFrames = "999"))
+        val stub = StubRunnerProbe(probeStdout = probeJson(duration, nbFrames = "999"))
         val qa = RenderQa(
             ffprobeBinary = Path.of("/fake/ffprobe"),
             ffmpegBinary = Path.of("/fake/ffmpeg"),
-            runner = stub,
+            runner = stub.runner,
         )
 
         val report = qa.verify(
@@ -265,14 +279,14 @@ class RenderQaTest {
     @Test
     fun `low audio energy fails its check`() {
         val (narration, duration) = narrationWav()
-        val stub = StubRunner(
+        val stub = StubRunnerProbe(
             probeStdout = probeJson(duration),
             volumeStderr = "mean_volume: -70.0 dB",
         )
         val qa = RenderQa(
             ffprobeBinary = Path.of("/fake/ffprobe"),
             ffmpegBinary = Path.of("/fake/ffmpeg"),
-            runner = stub,
+            runner = stub.runner,
         )
 
         val report = qa.verify(
@@ -289,11 +303,11 @@ class RenderQaTest {
     @Test
     fun `unreadable probe output fails`() {
         val (narration, _) = narrationWav()
-        val stub = StubRunner(probeStdout = "not json")
+        val stub = StubRunnerProbe(probeStdout = "not json")
         val qa = RenderQa(
             ffprobeBinary = Path.of("/fake/ffprobe"),
             ffmpegBinary = Path.of("/fake/ffmpeg"),
-            runner = stub,
+            runner = stub.runner,
         )
 
         val error = assertFailsWith<IllegalStateException> {
@@ -306,11 +320,11 @@ class RenderQaTest {
     @Test
     fun `missing ffprobe fails before running anything`() {
         val (narration, _) = narrationWav()
-        val stub = StubRunner()
+        val stub = StubRunnerProbe()
         val qa = RenderQa(
             ffprobeBinary = null,
             ffmpegBinary = Path.of("/fake/ffmpeg"),
-            runner = stub,
+            runner = stub.runner,
         )
 
         val error = assertFailsWith<IllegalStateException> {

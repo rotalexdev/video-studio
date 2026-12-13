@@ -2,6 +2,9 @@ package com.rotalex.videostudio.core.engine.audio
 
 import com.rotalex.videostudio.core.domain.AsrRequest
 import com.rotalex.videostudio.core.domain.TtsRequest
+import io.mockk.any
+import io.mockk.every
+import io.mockk.mockk
 import java.nio.file.Files
 import java.nio.file.Path
 import kotlin.test.assertEquals
@@ -17,21 +20,29 @@ class ZaiCliProviderTest {
 
     private val voice = VoiceProfileLoader().loadBundled().first()
 
-    private class StubRunner(
+    private class StubRunnerProbe(
         var exitCode: Int = 0,
         var stdout: String = "",
         var stderr: String = "",
         val wavBytes: ByteArray? = null,
-    ) : CommandRunner {
+    ) {
         val commands = mutableListOf<List<String>>()
 
-        override fun run(command: List<String>): CommandOutcome {
-            commands += command
-            val outIndex = command.indexOf("-o")
-            if (outIndex >= 0 && wavBytes != null) {
-                Files.write(Path.of(command[outIndex + 1]), wavBytes)
+        val runner: CommandRunner = mockk<CommandRunner> {
+            every { run(any()) } answers {
+                val command = firstArg<List<String>>()
+                this@StubRunnerProbe.commands += command
+                val outIndex = command.indexOf("-o")
+                val wav = this@StubRunnerProbe.wavBytes
+                if (outIndex >= 0 && wav != null) {
+                    Files.write(Path.of(command[outIndex + 1]), wav)
+                }
+                CommandOutcome(
+                    exitCode = this@StubRunnerProbe.exitCode,
+                    stdout = this@StubRunnerProbe.stdout,
+                    stderr = this@StubRunnerProbe.stderr,
+                )
             }
-            return CommandOutcome(exitCode = exitCode, stdout = stdout, stderr = stderr)
         }
     }
 
@@ -44,8 +55,8 @@ class ZaiCliProviderTest {
     @Test
     fun `tts invokes the legacy argv and measures the produced wav`() {
         val wavBytes = sampleWav()
-        val stub = StubRunner(wavBytes = wavBytes)
-        val provider = ZaiCliProvider(binary = Path.of("/fake/z-ai"), runner = stub)
+        val stub = StubRunnerProbe(wavBytes = wavBytes)
+        val provider = ZaiCliProvider(binary = Path.of("/fake/z-ai"), runner = stub.runner)
         val expectedFile = temp.resolve("expected.wav")
         Files.write(expectedFile, wavBytes)
         val expectedDuration = WavAnalyzer().analyze(expectedFile).durationS
@@ -77,8 +88,8 @@ class ZaiCliProviderTest {
 
     @Test
     fun `tts speed override reaches the argv`() {
-        val stub = StubRunner(wavBytes = sampleWav())
-        val provider = ZaiCliProvider(binary = Path.of("/fake/z-ai"), runner = stub)
+        val stub = StubRunnerProbe(wavBytes = sampleWav())
+        val provider = ZaiCliProvider(binary = Path.of("/fake/z-ai"), runner = stub.runner)
 
         runBlocking {
             provider.synthesize(TtsRequest(text = "Hola", voice = voice, speed = 1.2))
@@ -89,8 +100,8 @@ class ZaiCliProviderTest {
 
     @Test
     fun `non-zero exit fails with the stderr detail`() {
-        val stub = StubRunner(exitCode = 3, stderr = "boom failure")
-        val provider = ZaiCliProvider(binary = Path.of("/fake/z-ai"), runner = stub)
+        val stub = StubRunnerProbe(exitCode = 3, stderr = "boom failure")
+        val provider = ZaiCliProvider(binary = Path.of("/fake/z-ai"), runner = stub.runner)
 
         val error = assertFailsWith<IllegalStateException> {
             runBlocking { provider.synthesize(TtsRequest(text = "Hola", voice = voice)) }
@@ -102,8 +113,8 @@ class ZaiCliProviderTest {
 
     @Test
     fun `rate limit output is surfaced in the failure`() {
-        val stub = StubRunner(exitCode = 1, stderr = "429 Too Many Requests")
-        val provider = ZaiCliProvider(binary = Path.of("/fake/z-ai"), runner = stub)
+        val stub = StubRunnerProbe(exitCode = 1, stderr = "429 Too Many Requests")
+        val provider = ZaiCliProvider(binary = Path.of("/fake/z-ai"), runner = stub.runner)
 
         val error = assertFailsWith<IllegalStateException> {
             runBlocking { provider.synthesize(TtsRequest(text = "Hola", voice = voice)) }
@@ -114,8 +125,8 @@ class ZaiCliProviderTest {
 
     @Test
     fun `missing binary fails before running anything`() {
-        val stub = StubRunner()
-        val provider = ZaiCliProvider(binary = null, runner = stub)
+        val stub = StubRunnerProbe()
+        val provider = ZaiCliProvider(binary = null, runner = stub.runner)
 
         val error = assertFailsWith<IllegalStateException> {
             runBlocking { provider.synthesize(TtsRequest(text = "Hola", voice = voice)) }
@@ -127,8 +138,8 @@ class ZaiCliProviderTest {
 
     @Test
     fun `asr parses the json object from stdout`() {
-        val stub = StubRunner(stdout = "noise {\"text\":\"hola mundo\"} tail")
-        val provider = ZaiCliProvider(binary = Path.of("/fake/z-ai"), runner = stub)
+        val stub = StubRunnerProbe(stdout = "noise {\"text\":\"hola mundo\"} tail")
+        val provider = ZaiCliProvider(binary = Path.of("/fake/z-ai"), runner = stub.runner)
 
         val result = runBlocking {
             provider.transcribe(AsrRequest(audio = byteArrayOf(1, 2, 3)))
@@ -143,8 +154,8 @@ class ZaiCliProviderTest {
 
     @Test
     fun `asr falls back to result field and empty text on garbage`() {
-        val stub = StubRunner(stdout = "{\"result\":\"fallback text\"}")
-        val provider = ZaiCliProvider(binary = Path.of("/fake/z-ai"), runner = stub)
+        val stub = StubRunnerProbe(stdout = "{\"result\":\"fallback text\"}")
+        val provider = ZaiCliProvider(binary = Path.of("/fake/z-ai"), runner = stub.runner)
 
         val fallback = runBlocking {
             provider.transcribe(AsrRequest(audio = byteArrayOf(1)))
