@@ -1,5 +1,8 @@
 package com.rotalex.videostudio.studio.server
 
+import io.mockk.every
+import io.mockk.mockk
+import io.mockk.verify
 import java.nio.file.Files
 import java.nio.file.Path
 import kotlin.test.assertEquals
@@ -13,34 +16,29 @@ class StudioTunnelTest {
     @TempDir
     lateinit var temp: Path
 
-    private class FakeHandle : TunnelHandle {
-        var closed = false
-        override fun close() {
-            closed = true
-        }
+    private class LaunchProbe {
+        var command: List<String>? = null
+        val handle: TunnelHandle = mockk<TunnelHandle>(relaxed = true)
     }
 
-    private class FakeLauncher(
-        private val lines: List<String>,
-    ) : TunnelLauncher {
-        var command: List<String>? = null
-        val handle = FakeHandle()
-
-        override fun launch(command: List<String>, onLine: (String) -> Unit): TunnelHandle {
-            this.command = command
-            lines.forEach(onLine)
-            return handle
+    private fun fakeLauncher(lines: List<String>, probe: LaunchProbe): TunnelLauncher = mockk<TunnelLauncher> {
+        every { launch(any(), any()) } answers {
+            probe.command = firstArg()
+            lines.forEach(secondArg<(String) -> Unit>())
+            probe.handle
         }
     }
 
     @Test
     fun `quick tunnel parses the trycloudflare url and records it`() {
-        val launcher = FakeLauncher(
+        val probe = LaunchProbe()
+        val launcher = fakeLauncher(
             listOf(
                 "INF Starting tunnel",
                 "INF Requesting new quick Tunnel on trycloudflare.com...",
                 "|  https://abc-def-123.trycloudflare.com  |",
             ),
+            probe,
         )
         val tunnel = CloudflareTunnel(launcher, temp, urlTimeoutMs = 1_000)
         val seen = mutableListOf<String>()
@@ -49,7 +47,7 @@ class StudioTunnelTest {
 
         assertEquals(
             listOf("cloudflared", "tunnel", "--url", "http://127.0.0.1:8080", "--no-autoupdate"),
-            launcher.command,
+            probe.command,
         )
         assertEquals("https://abc-def-123.trycloudflare.com", info.url)
         assertEquals(listOf(info.url), seen)
@@ -60,24 +58,26 @@ class StudioTunnelTest {
         assertTrue(record.contains("\"mode\": \"quick\""), "record: $record")
 
         tunnel.close()
-        assertTrue(launcher.handle.closed)
+        verify(exactly = 1) { probe.handle.close() }
     }
 
     @Test
     fun `named tunnel runs by name and parses its url`() {
-        val launcher = FakeLauncher(listOf("INF https://studio.example.com is ready"))
+        val probe = LaunchProbe()
+        val launcher = fakeLauncher(listOf("INF https://studio.example.com is ready"), probe)
         val tunnel = CloudflareTunnel(launcher, temp, urlTimeoutMs = 1_000)
 
         val info = tunnel.start(mode = "named", port = 9000, name = "my-studio")
 
-        assertEquals(listOf("cloudflared", "tunnel", "run", "my-studio"), launcher.command)
+        assertEquals(listOf("cloudflared", "tunnel", "run", "my-studio"), probe.command)
         assertEquals("https://studio.example.com", info.url)
         assertEquals("my-studio", info.name)
     }
 
     @Test
     fun `missing url times out with a null record`() {
-        val launcher = FakeLauncher(listOf("INF no url here"))
+        val probe = LaunchProbe()
+        val launcher = fakeLauncher(listOf("INF no url here"), probe)
         val tunnel = CloudflareTunnel(launcher, temp, urlTimeoutMs = 50)
 
         val info = tunnel.start(mode = "quick", port = 8080, name = null)
@@ -86,7 +86,7 @@ class StudioTunnelTest {
         assertTrue(Files.readString(temp.resolve("jobs/tunnel.json")).contains("\"url\": null"))
         assertTrue(!launcher.handle.closed)
         tunnel.close()
-        assertTrue(launcher.handle.closed)
+        verify(exactly = 1) { probe.handle.close() }
     }
 
     @Test

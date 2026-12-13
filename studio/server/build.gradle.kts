@@ -21,6 +21,7 @@ dependencies {
     implementation(libs.kotlinx.coroutines.core)
 
     testImplementation(libs.ktor.server.test.host)
+    testImplementation(libs.mockk)
 }
 
 tasks.test {
