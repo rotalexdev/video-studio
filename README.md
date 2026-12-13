@@ -32,7 +32,7 @@ distribution.
 
 The application version reported by `version` and `doctor` comes from
 the single `appVersion` property in the root `gradle.properties`
-(currently `0.4.0-SNAPSHOT`, the in-progress marker after `v0.3.0`).
+(currently `0.5.0-SNAPSHOT`, the in-progress marker after `v0.4.0`).
 A plain build always embeds that snapshot value; only a release build
 overrides it (`-PappVersion=<version>`).
 Release numbers are computed automatically from Conventional Commits
