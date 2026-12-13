@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<SmellBaseline>
+  <ManuallySuppressedIssues />
+  <CurrentIssues>
+    <ID>ComplexCondition:MainActivity.kt$MainActivity$isDebuggable &amp;&amp; initial is EndpointResolution.Configured &amp;&amp; prefs.getString(KEY_BASE_URL, null) == null &amp;&amp; (!intentUrl.isNullOrBlank() || !intentToken.isNullOrBlank())</ID>
+    <ID>CyclomaticComplexMethod:AndroidStudioApp.kt$@Composable fun AndroidStudioApp( baseUrl: String, token: String?, )</ID>
+    <ID>FunctionNaming:AndroidStudioApp.kt$@Composable fun AndroidStudioApp( baseUrl: String, token: String?, )</ID>
+    <ID>FunctionNaming:MainActivity.kt$@Composable private fun EndpointConfigScreen(onSave: (baseUrl: String, token: String?) -&gt; Unit)</ID>
+    <ID>LongMethod:AndroidStudioApp.kt$@Composable fun AndroidStudioApp( baseUrl: String, token: String?, )</ID>
+    <ID>MagicNumber:AndroidStudioApp.kt$100</ID>
+    <ID>UnusedPrivateProperty:AndroidStudioApp.kt$val maxFrame = state.project?.cues?.maxOfOrNull { it.endFrame } ?: 0</ID>
+  </CurrentIssues>
+</SmellBaseline>

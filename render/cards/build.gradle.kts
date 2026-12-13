@@ -72,3 +72,17 @@ tasks.named<org.gradle.api.tasks.testing.Test>("jvmTest") {
         exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL
     }
 }
+
+// Soft coverage floor from measured CI coverage (6.3% LINE
+// in docs/lint-coverage.md), minus a 2-point margin.
+kover {
+    reports {
+        verify {
+            rule {
+                bound {
+                    minValue = 4
+                }
+            }
+        }
+    }
+}

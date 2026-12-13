@@ -1,0 +1,16 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>LongMethod:StudioAccountsTest.kt$StudioAccountsTest$@Test fun `accounts CRUD roundtrip from an empty store`()</ID>
+    <ID>RedundantSuspendModifier:StudioJobsTest.kt$StudioJobsTest$suspend</ID>
+    <ID>RedundantSuspendModifier:StudioQueueTest.kt$StudioQueueTest$suspend</ID>
+    <ID>RedundantSuspendModifier:StudioTargetRoutingTest.kt$StudioTargetRoutingTest$suspend</ID>
+    <ID>UnnecessaryNotNullOperator:StudioQueueTest.kt$StudioQueueTest$current!!</ID>
+    <ID>UnnecessaryNotNullOperator:StudioTargetRoutingTest.kt$StudioTargetRoutingTest$current!!</ID>
+    <ID>UnreachableCode:StudioExportTest.kt$StudioExportTest$if (!entry.isDirectory) { entries[entry.name] = zip.readBytes().toString(Charsets.UTF_8) }</ID>
+    <ID>UnreachableCode:StudioExportTest.kt$StudioExportTest$val entry = zip.nextEntry ?: break</ID>
+    <ID>UnusedPrivateProperty:StudioQueueTest.kt$StudioQueueTest$val second = jobs.submit(spec("two"))</ID>
+    <ID>UseCheckOrError:WebAppDeliveryTest.kt$WebAppDeliveryTest.FakeFetcher$throw IllegalStateException("404: $url")</ID>
+  </CurrentIssues>
+</SmellBaseline>

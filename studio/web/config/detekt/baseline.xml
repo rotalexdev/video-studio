@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<SmellBaseline>
+  <ManuallySuppressedIssues />
+  <CurrentIssues>
+    <ID>LongMethod:Main.kt$private fun renderShell(strings: Map&lt;String, String&gt;, scope: CoroutineScope)</ID>
+    <ID>MagicNumber:Main.kt$200</ID>
+    <ID>MagicNumber:Main.kt$401</ID>
+    <ID>ReturnCount:Main.kt$private suspend fun refreshProjects(strings: Map&lt;String, String&gt;)</ID>
+    <ID>TooGenericExceptionCaught:Main.kt$error: Throwable</ID>
+  </CurrentIssues>
+</SmellBaseline>

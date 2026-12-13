@@ -1,0 +1,15 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>CyclomaticComplexMethod:DesktopApp.kt$@Composable fun DesktopStudioApp( initialState: StudioState = StudioState(), loadOnStart: Boolean = true, apiClient: StudioApiClient? = null, baseUrl: String = defaultBaseUrl(), token: String? = defaultToken(), )</ID>
+    <ID>FunctionNaming:DesktopApp.kt$@Composable fun DesktopStudioApp( initialState: StudioState = StudioState(), loadOnStart: Boolean = true, apiClient: StudioApiClient? = null, baseUrl: String = defaultBaseUrl(), token: String? = defaultToken(), )</ID>
+    <ID>LongMethod:DesktopApp.kt$@Composable fun DesktopStudioApp( initialState: StudioState = StudioState(), loadOnStart: Boolean = true, apiClient: StudioApiClient? = null, baseUrl: String = defaultBaseUrl(), token: String? = defaultToken(), )</ID>
+    <ID>MaxLineLength:DesktopApp.kt$"gain " + state.bandGainDb + " dB · duck " + state.bandDuckDb + " dB · sfx " + state.bandSfxDb + " dB"</ID>
+    <ID>MaxLineLength:DesktopApp.kt$state = if (selectedCue?.onScreen == null) state.showCue(beatId) else state.hideCue(beatId)</ID>
+    <ID>MaxLineLength:DesktopApp.kt$state.selectedBeatId?.let { beatId -&gt; state = state.stackCard(beatId, "host/follow-cta") }</ID>
+    <ID>MaxLineLength:DesktopApp.kt$state.selectedBeatId?.let { beatId -&gt; state = state.unstackCard(beatId, "host/follow-cta") }</ID>
+    <ID>MaxLineLength:DesktopApp.kt$val themeAccount = themeAccountFor(state.themeAccount ?: state.project?.account, ThemeTokensLoader.bundledAccounts())</ID>
+    <ID>UnusedPrivateProperty:DesktopApp.kt$val maxFrame = state.project?.cues?.maxOfOrNull { it.endFrame } ?: 0</ID>
+  </CurrentIssues>
+</SmellBaseline>

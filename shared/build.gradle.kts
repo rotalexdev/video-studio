@@ -79,3 +79,17 @@ tasks.matching { it.name.contains("BrowserTest") }.configureEach {
 // executed (common tests run on JVM + Android host tests).
 tasks.matching { it.name.contains("TestDevelopmentExecutableKotlin") && (it.name.endsWith("Js") || it.name.endsWith("WasmJs")) }
     .configureEach { enabled = false }
+
+// Soft coverage floor from measured CI coverage (77.2% LINE
+// in docs/lint-coverage.md), minus a 2-point margin.
+kover {
+    reports {
+        verify {
+            rule {
+                bound {
+                    minValue = 75
+                }
+            }
+        }
+    }
+}

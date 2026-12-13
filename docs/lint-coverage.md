@@ -121,3 +121,45 @@ se suma como paso explícito en el job de Ubuntu. Configuration
 cache sigue en `problems=fail`: cualquier incompatibilidad de los
 plugins con CC rompe el build y se trata como bloqueante del ítem,
 no como warning aceptado.
+
+## Medición y aplicación (2026-12-13)
+
+Generación en CI (workflow temporal, ya retirado; artefactos
+descargados y commiteados): config default de detekt, baselines
+ktlint por módulo (14/14), baselines detekt por módulo — fusión por
+unión de IDs de las tareas light, full (Main/Test) y por
+compilación KMP —, y reportes Kover XML de los 12 módulos con
+targets JVM/Android.
+
+Limitación encontrada (evidencia CI): en detekt 1.23.8 las tareas
+EXPERIMENTAL por compilación KMP corren vacías o NO-SOURCE en
+varios módulos (`render:cards` no analiza nada vía detekt; en
+`core:domain`/`shared`/`webApp` las tareas por compilación
+terminan sin findings). ktlint sí cubre todas las fuentes en todos
+los módulos. Se acepta para nacer verde ahora y se revisa al
+pasar a detekt 2.x, donde las tareas por source set/compilación
+son de primera clase.
+
+Cobertura LINE medida (Kover, CI) y bound soft aplicado
+(medido menos 2 puntos, piso 0):
+
+| Módulo | Medido | Bound |
+|---|---|---|
+| core/accounts | 95.2% | 93 |
+| core/engine | 93.2% | 91 |
+| tui | 90.2% | 88 |
+| studio/server | 81.4% | 79 |
+| shared | 77.2% | 75 |
+| desktopApp | 75.9% | 73 |
+| remote | 67.8% | 65 |
+| cli | 20.4% | 18 |
+| render/cards | 6.3% | 4 |
+| androidApp | 4.9% | 2 |
+| core/data | 0.0% | 0 |
+| core/domain | 0.0% | 0 |
+
+`core:domain` y `core:data` miden 0 porque sus tests no ejercitan
+targets JVM que Kover mida (comunes JS/Wasm o sin tests JVM): el
+bound 0 es honesto, no aspiracional, y marcará cualquier regresión
+que introduzca tests JVM sin cobertura. `studio:web` y `webApp`
+(JS/Wasm) no llevan Kover por diseño de plataforma.

@@ -41,3 +41,17 @@ tasks.named<org.gradle.api.tasks.testing.Test>("jvmTest") {
 tasks.matching { it.name.contains("BrowserTest") }.configureEach {
     enabled = false
 }
+
+// Soft coverage floor from measured CI coverage (67.8% LINE
+// in docs/lint-coverage.md), minus a 2-point margin.
+kover {
+    reports {
+        verify {
+            rule {
+                bound {
+                    minValue = 65
+                }
+            }
+        }
+    }
+}

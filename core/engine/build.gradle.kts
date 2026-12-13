@@ -17,3 +17,17 @@ dependencies {
     testImplementation(projects.render.cards)
 }
 
+
+// Soft coverage floor from measured CI coverage (93.2% LINE
+// in docs/lint-coverage.md), minus a 2-point margin.
+kover {
+    reports {
+        verify {
+            rule {
+                bound {
+                    minValue = 91
+                }
+            }
+        }
+    }
+}

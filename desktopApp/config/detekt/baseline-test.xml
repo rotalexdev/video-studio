@@ -1,0 +1,7 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>NestedBlockDepth:DesktopAppRenderTest.kt$DesktopAppRenderTest$@Test fun `desktop app renders headlessly with a loaded project`()</ID>
+  </CurrentIssues>
+</SmellBaseline>

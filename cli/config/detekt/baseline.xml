@@ -1,0 +1,301 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<SmellBaseline>
+  <ManuallySuppressedIssues />
+  <CurrentIssues>
+    <ID>ComplexCondition:RouterCommands.kt$RadarMetricsCommand$topSlug != "myth-tear-feroz" || topCombo != "myth-tear × mentalidad_feroz" || report.rows != MetricsRadar.DEMO_ROWS.size || !Files.isRegularFile(outFile)</ID>
+    <ID>CyclomaticComplexMethod:AudioCommands.kt$AudioDoctorCommand$override fun run()</ID>
+    <ID>CyclomaticComplexMethod:BioCommands.kt$BioCommand$override fun run()</ID>
+    <ID>CyclomaticComplexMethod:BoardCommands.kt$BoardCommand$override fun run()</ID>
+    <ID>CyclomaticComplexMethod:BrollCommands.kt$BrollCommand$override fun run()</ID>
+    <ID>CyclomaticComplexMethod:CalendarCommands.kt$CalendarCommand$override fun run()</ID>
+    <ID>CyclomaticComplexMethod:CampaignCommands.kt$CampaignCommand$override fun run()</ID>
+    <ID>CyclomaticComplexMethod:DoctorCommand.kt$DoctorCommand$override fun run()</ID>
+    <ID>CyclomaticComplexMethod:IdentityCommands.kt$IdentityCommand$override fun run()</ID>
+    <ID>CyclomaticComplexMethod:MediaKitCommands.kt$MediaKitCommand$override fun run()</ID>
+    <ID>CyclomaticComplexMethod:PipelineCommands.kt$PipelineStepWiring$fun build(payload: Path, legacy: Path?): Map&lt;String, PipelineStepExecutor&gt;</ID>
+    <ID>CyclomaticComplexMethod:PlaybookCommands.kt$PlaybookCommand$override fun run()</ID>
+    <ID>CyclomaticComplexMethod:RetentionCommands.kt$RetentionCommand$override fun run()</ID>
+    <ID>CyclomaticComplexMethod:RouterCommands.kt$RadarRouteCommand$override fun run()</ID>
+    <ID>CyclomaticComplexMethod:RouterCommands.kt$RadarTopicsCommand$override fun run()</ID>
+    <ID>CyclomaticComplexMethod:ScriptCommands.kt$ScriptAbCommand$override fun run()</ID>
+    <ID>CyclomaticComplexMethod:ScriptCommands.kt$ScriptAdaptCommand$override fun run()</ID>
+    <ID>CyclomaticComplexMethod:ScriptCommands.kt$ScriptCollisionCommand$override fun run()</ID>
+    <ID>CyclomaticComplexMethod:ScriptCommands.kt$ScriptLintCommand$override fun run()</ID>
+    <ID>CyclomaticComplexMethod:SeriesCommands.kt$SeriesCommand$override fun run()</ID>
+    <ID>CyclomaticComplexMethod:ServeCommand.kt$ServeCommand$override fun run()</ID>
+    <ID>CyclomaticComplexMethod:SnapshotCommands.kt$SnapshotCommand$override fun run()</ID>
+    <ID>CyclomaticComplexMethod:VaultCommands.kt$VaultCommand$override fun run()</ID>
+    <ID>CyclomaticComplexMethod:VerifyCommands.kt$VerifyClaimsCommand$override fun run()</ID>
+    <ID>LongMethod:BioCommands.kt$BioCommand$override fun run()</ID>
+    <ID>LongMethod:BrollCommands.kt$BrollCommand$override fun run()</ID>
+    <ID>LongMethod:CalendarCommands.kt$CalendarCommand$override fun run()</ID>
+    <ID>LongMethod:CampaignCommands.kt$CampaignCommand$override fun run()</ID>
+    <ID>LongMethod:IdentityCommands.kt$IdentityCommand$override fun run()</ID>
+    <ID>LongMethod:Main.kt$fun videoStudioRoot(): CliktCommand</ID>
+    <ID>LongMethod:MediaKitCommands.kt$MediaKitCommand$override fun run()</ID>
+    <ID>LongMethod:PacingCommands.kt$PacingCommand$override fun run()</ID>
+    <ID>LongMethod:PipelineCommands.kt$PipelineStepWiring$fun build(payload: Path, legacy: Path?): Map&lt;String, PipelineStepExecutor&gt;</ID>
+    <ID>LongMethod:PlaybookCommands.kt$PlaybookCommand$override fun run()</ID>
+    <ID>LongMethod:RetentionCommands.kt$RetentionCommand$override fun run()</ID>
+    <ID>LongMethod:RouterCommands.kt$RadarRouteCommand$override fun run()</ID>
+    <ID>LongMethod:RouterCommands.kt$RadarTopicsCommand$override fun run()</ID>
+    <ID>LongMethod:ScriptCommands.kt$ScriptAbCommand$override fun run()</ID>
+    <ID>LongMethod:ScriptCommands.kt$ScriptAdaptCommand$override fun run()</ID>
+    <ID>LongMethod:ScriptCommands.kt$ScriptCollisionCommand$override fun run()</ID>
+    <ID>LongMethod:ScriptCommands.kt$ScriptLintCommand$override fun run()</ID>
+    <ID>LongMethod:SeriesCommands.kt$SeriesCommand$override fun run()</ID>
+    <ID>LongMethod:ServeCommand.kt$ServeCommand$override fun run()</ID>
+    <ID>LongMethod:SnapshotCommands.kt$SnapshotCommand$override fun run()</ID>
+    <ID>LongMethod:VaultCommands.kt$VaultCommand$override fun run()</ID>
+    <ID>LongMethod:VerifyCommands.kt$VerifyClaimsCommand$override fun run()</ID>
+    <ID>LoopWithTooManyJumpStatements:MediaKitCommands.kt$MediaKitCommand$for</ID>
+    <ID>MagicNumber:AccountCommands.kt$AccountAddCommand$5</ID>
+    <ID>MagicNumber:AccountCommands.kt$AccountCloneCommand$5</ID>
+    <ID>MagicNumber:AccountCommands.kt$AccountEditCommand$5</ID>
+    <ID>MagicNumber:AccountCommands.kt$AccountExportCommand$5</ID>
+    <ID>MagicNumber:AccountCommands.kt$AccountImportCommand$5</ID>
+    <ID>MagicNumber:AccountCommands.kt$AccountRemoveCommand$5</ID>
+    <ID>MagicNumber:AccountCommands.kt$AccountShowCommand$5</ID>
+    <ID>MagicNumber:AccountCommands.kt$AccountValidateCommand$5</ID>
+    <ID>MagicNumber:AudioCommands.kt$AudioAlignCommand$5</ID>
+    <ID>MagicNumber:AudioCommands.kt$AudioAsrCommand$5</ID>
+    <ID>MagicNumber:AudioCommands.kt$AudioBenchCommand$5</ID>
+    <ID>MagicNumber:AudioCommands.kt$AudioDoctorCommand$5</ID>
+    <ID>MagicNumber:AudioCommands.kt$AudioInstallCommand$5</ID>
+    <ID>MagicNumber:AudioCommands.kt$AudioModelsCommand$5</ID>
+    <ID>MagicNumber:AudioCommands.kt$AudioTtsCommand$5</ID>
+    <ID>MagicNumber:BibleCommands.kt$BibleLintCommand$5</ID>
+    <ID>MagicNumber:BioCommands.kt$BioCommand$5</ID>
+    <ID>MagicNumber:BrollCommands.kt$BrollCommand$14</ID>
+    <ID>MagicNumber:BrollCommands.kt$BrollCommand$5</ID>
+    <ID>MagicNumber:BrollCommands.kt$BrollCommand$60.0</ID>
+    <ID>MagicNumber:CalendarCommands.kt$CalendarCommand$3</ID>
+    <ID>MagicNumber:CalendarCommands.kt$CalendarCommand$5</ID>
+    <ID>MagicNumber:CampaignCommands.kt$CampaignCommand$5</ID>
+    <ID>MagicNumber:ConfigCommands.kt$ConfigGetCommand$5</ID>
+    <ID>MagicNumber:ConfigCommands.kt$ConfigRemoveCommand$5</ID>
+    <ID>MagicNumber:DoctorCommand.kt$DoctorCommand$17</ID>
+    <ID>MagicNumber:DoctorCommand.kt$DoctorCommand$5</ID>
+    <ID>MagicNumber:DubCommands.kt$DubBuildCommand$12</ID>
+    <ID>MagicNumber:DubCommands.kt$DubBuildCommand$5</ID>
+    <ID>MagicNumber:IdentityCommands.kt$IdentityCommand$5</ID>
+    <ID>MagicNumber:InitCommand.kt$InitCommand$5</ID>
+    <ID>MagicNumber:InspectCommand.kt$InspectCommand$5</ID>
+    <ID>MagicNumber:MediaKitCommands.kt$MediaKitCommand$1024</ID>
+    <ID>MagicNumber:MediaKitCommands.kt$MediaKitCommand$5</ID>
+    <ID>MagicNumber:PacingCommands.kt$PacingCommand$5</ID>
+    <ID>MagicNumber:PipelineCommands.kt$BasePipelineCommand$10</ID>
+    <ID>MagicNumber:PipelineCommands.kt$BasePipelineCommand$1000.0</ID>
+    <ID>MagicNumber:PipelineCommands.kt$BasePipelineCommand$5</ID>
+    <ID>MagicNumber:PipelineCommands.kt$BasePipelineCommand$80</ID>
+    <ID>MagicNumber:PipelineCommands.kt$PipelineStepWiring$3</ID>
+    <ID>MagicNumber:PlaybookCommands.kt$PlaybookCommand$5</ID>
+    <ID>MagicNumber:PostersCommands.kt$CoversBuildCommand$4</ID>
+    <ID>MagicNumber:PostersCommands.kt$CoversBuildCommand$5</ID>
+    <ID>MagicNumber:PostersCommands.kt$PostersBuildCommand$4</ID>
+    <ID>MagicNumber:PostersCommands.kt$PostersBuildCommand$5</ID>
+    <ID>MagicNumber:QaCommands.kt$QaAudioCommand$200</ID>
+    <ID>MagicNumber:RemoteCommands.kt$6</ID>
+    <ID>MagicNumber:RemoteCommands.kt$JobCancelCommand$5</ID>
+    <ID>MagicNumber:RemoteCommands.kt$JobShowCommand$5</ID>
+    <ID>MagicNumber:RemoteCommands.kt$RemoteColabExecCommand$5</ID>
+    <ID>MagicNumber:RemoteCommands.kt$RemoteColabRunCommand$3600</ID>
+    <ID>MagicNumber:RemoteCommands.kt$RemoteColabRunCommand$5</ID>
+    <ID>MagicNumber:RemoteCommands.kt$RemoteColabRunCommand$6</ID>
+    <ID>MagicNumber:RemoteCommands.kt$RemoteColabUploadCommand$5</ID>
+    <ID>MagicNumber:RenderCommands.kt$CaptionsBuildCommand$5</ID>
+    <ID>MagicNumber:RenderCommands.kt$PublishKitCommand$5</ID>
+    <ID>MagicNumber:RenderCommands.kt$RenderFramesCommand$5</ID>
+    <ID>MagicNumber:RenderCommands.kt$RenderGestorCommand$100</ID>
+    <ID>MagicNumber:RenderCommands.kt$RenderPlanCommand$5</ID>
+    <ID>MagicNumber:RenderCommands.kt$RenderStatusCommand$5</ID>
+    <ID>MagicNumber:RenderCommands.kt$RenderThemeCommand$5</ID>
+    <ID>MagicNumber:RenderCommands.kt$RenderVideoCommand$3</ID>
+    <ID>MagicNumber:RenderCommands.kt$RenderVideoCommand$4</ID>
+    <ID>MagicNumber:RenderCommands.kt$RenderVideoCommand$5</ID>
+    <ID>MagicNumber:RetentionCommands.kt$RetentionCommand$5</ID>
+    <ID>MagicNumber:RouterCommands.kt$RadarMetricsCommand$10</ID>
+    <ID>MagicNumber:RouterCommands.kt$RadarMetricsCommand$24</ID>
+    <ID>MagicNumber:RouterCommands.kt$RadarMetricsCommand$7</ID>
+    <ID>MagicNumber:RouterCommands.kt$RadarTopicsCommand$10</ID>
+    <ID>MagicNumber:RouterCommands.kt$RadarTopicsCommand$18</ID>
+    <ID>MagicNumber:RouterCommands.kt$RadarTopicsCommand$3</ID>
+    <ID>MagicNumber:RouterCommands.kt$RadarTopicsCommand$5</ID>
+    <ID>MagicNumber:RouterCommands.kt$RadarTopicsCommand$60</ID>
+    <ID>MagicNumber:RouterCommands.kt$RadarTopicsCommand$72</ID>
+    <ID>MagicNumber:ScriptCommands.kt$ScriptAbCommand$5</ID>
+    <ID>MagicNumber:ScriptCommands.kt$ScriptAdaptCommand$5</ID>
+    <ID>MagicNumber:ScriptCommands.kt$ScriptCollisionCommand$100</ID>
+    <ID>MagicNumber:ScriptCommands.kt$ScriptCollisionCommand$12</ID>
+    <ID>MagicNumber:ScriptCommands.kt$ScriptCollisionCommand$5</ID>
+    <ID>MagicNumber:ScriptCommands.kt$ScriptLintCommand$5</ID>
+    <ID>MagicNumber:ScriptCommands.kt$ScriptValidateCommand$5</ID>
+    <ID>MagicNumber:SeriesCommands.kt$SeriesCommand$110</ID>
+    <ID>MagicNumber:SeriesCommands.kt$SeriesCommand$20</ID>
+    <ID>MagicNumber:SeriesCommands.kt$SeriesCommand$5</ID>
+    <ID>MagicNumber:ServeCommand.kt$ServeCommand$5</ID>
+    <ID>MagicNumber:SkillsCommands.kt$PackageBundleCommand$10</ID>
+    <ID>MagicNumber:SkillsCommands.kt$PackageBundleCommand$1_000_000.0</ID>
+    <ID>MagicNumber:SkillsCommands.kt$PackageBundleCommand$22</ID>
+    <ID>MagicNumber:SkillsCommands.kt$SkillsRestoreCommand$1024</ID>
+    <ID>MagicNumber:SkillsCommands.kt$SkillsRestoreCommand$14</ID>
+    <ID>MagicNumber:SkillsCommands.kt$SkillsRestoreCommand$28</ID>
+    <ID>MagicNumber:SkillsCommands.kt$SkillsRestoreCommand$5</ID>
+    <ID>MagicNumber:SnapshotCommands.kt$SnapshotCommand$1024</ID>
+    <ID>MagicNumber:SnapshotCommands.kt$SnapshotCommand$5</ID>
+    <ID>MagicNumber:TuiCommands.kt$TuiCommand$5</ID>
+    <ID>MagicNumber:VaultCommands.kt$VaultCommand$5</ID>
+    <ID>MagicNumber:VerifyCommands.kt$VerifyClaimsCommand$10</ID>
+    <ID>MagicNumber:VerifyCommands.kt$VerifyClaimsCommand$12</ID>
+    <ID>MagicNumber:VerifyCommands.kt$VerifyClaimsCommand$5</ID>
+    <ID>MagicNumber:VerifyCommands.kt$VerifyHandlesCommand$10</ID>
+    <ID>MagicNumber:VerifyCommands.kt$VerifyHandlesCommand$16</ID>
+    <ID>MagicNumber:VerifyCommands.kt$VerifyHandlesCommand$18</ID>
+    <ID>MagicNumber:VerifyCommands.kt$VerifyHandlesCommand$5</ID>
+    <ID>MagicNumber:VerifyCommands.kt$VerifyHandlesCommand$60</ID>
+    <ID>MagicNumber:VerifyCommands.kt$VerifySourcesCommand$95</ID>
+    <ID>MagicNumber:VoiceCommands.kt$VoiceCheckCommand$5</ID>
+    <ID>MagicNumber:VoiceCommands.kt$VoiceProbeCommand$10</ID>
+    <ID>MagicNumber:VoiceCommands.kt$VoiceProbeCommand$16</ID>
+    <ID>MagicNumber:VoiceCommands.kt$VoiceProbeCommand$3</ID>
+    <ID>MagicNumber:VoiceCommands.kt$VoiceProbeCommand$5</ID>
+    <ID>MagicNumber:VoiceCommands.kt$VoiceProbeCommand$8000</ID>
+    <ID>MagicNumber:VoiceCommands.kt$VoiceShowCommand$5</ID>
+    <ID>MagicNumber:VoiceCommands.kt$VoiceTestCommand$5</ID>
+    <ID>MatchingDeclarationName:BioCommands.kt$BioCommand : CliktCommand</ID>
+    <ID>MatchingDeclarationName:BoardCommands.kt$BoardCommand : CliktCommand</ID>
+    <ID>MatchingDeclarationName:BrollCommands.kt$BrollCommand : CliktCommand</ID>
+    <ID>MatchingDeclarationName:CalendarCommands.kt$CalendarCommand : CliktCommand</ID>
+    <ID>MatchingDeclarationName:CampaignCommands.kt$CampaignCommand : CliktCommand</ID>
+    <ID>MatchingDeclarationName:IdentityCommands.kt$IdentityCommand : CliktCommand</ID>
+    <ID>MatchingDeclarationName:ManualCommands.kt$ManualCommand : CliktCommand</ID>
+    <ID>MatchingDeclarationName:MediaKitCommands.kt$MediaKitCommand : CliktCommand</ID>
+    <ID>MatchingDeclarationName:OptimizeCommands.kt$OptimizeCommand : CliktCommand</ID>
+    <ID>MatchingDeclarationName:PacingCommands.kt$PacingCommand : CliktCommand</ID>
+    <ID>MatchingDeclarationName:PlaybookCommands.kt$PlaybookCommand : CliktCommand</ID>
+    <ID>MatchingDeclarationName:RetentionCommands.kt$RetentionCommand : CliktCommand</ID>
+    <ID>MatchingDeclarationName:SeriesCommands.kt$SeriesCommand : CliktCommand</ID>
+    <ID>MatchingDeclarationName:SnapshotCommands.kt$SnapshotCommand : CliktCommand</ID>
+    <ID>MatchingDeclarationName:StatusCommands.kt$StatusCommand : CliktCommand</ID>
+    <ID>MatchingDeclarationName:StudioCommands.kt$StudioCommand : CliktCommand</ID>
+    <ID>MatchingDeclarationName:TuiCommands.kt$TuiCommand : CliktCommand</ID>
+    <ID>MatchingDeclarationName:UsageCommands.kt$UsageCommand : CliktCommand</ID>
+    <ID>MatchingDeclarationName:VaultCommands.kt$VaultCommand : CliktCommand</ID>
+    <ID>MaxLineLength:AccountCommands.kt$AccountListCommand$echo("No accounts configured. Use `account add &lt;id&gt;`, `account import &lt;file.zip&gt;`, or `account import --legacy &lt;path&gt;`.")</ID>
+    <ID>MaxLineLength:AudioCommands.kt$AudioModelsCommand$echo("${role.role}: default=${role.defaultCandidate} candidates=${role.candidates.joinToString(", ")}$suffix")</ID>
+    <ID>MaxLineLength:DoctorCommand.kt$DoctorCommand$echo("No accounts configured. Use `init`, `account add &lt;id&gt;`, `account import &lt;file.zip&gt;`, or `account import --legacy &lt;path&gt;`.")</ID>
+    <ID>MaxLineLength:DubCommands.kt$DubBuildCommand$echo("[ok] $outPath · ${base.beats.size} beats · language ${texts.language} · base sha ${baseSha.take(12)}")</ID>
+    <ID>MaxLineLength:PipelineCommands.kt$PipelineStepWiring$CalendarRead.Missing -&gt; StepVerdict(false, analyzer.missingCalendarReport().findings.single().detail)</ID>
+    <ID>MaxLineLength:PipelineCommands.kt$PipelineStepWiring$StepVerdict(report.summary.fails == 0, "${report.summary.accounts} accounts, ${report.summary.slots} slots")</ID>
+    <ID>MaxLineLength:PipelineCommands.kt$PipelineStepWiring$StepVerdict(report.summary.fails == 0, "${report.summary.analyzed} analyzed, ${report.summary.fails} fails")</ID>
+    <ID>MaxLineLength:PipelineCommands.kt$PipelineStepWiring$StepVerdict(report.summary.fails == 0, "${report.summary.rows} rows, ${report.summary.suggestions} suggestions")</ID>
+    <ID>MaxLineLength:ScriptCommands.kt$ScriptLintCommand$echo(Json { prettyPrint = true; encodeDefaults = true }.encodeToString(WordLintReport(findings, wordList.entries.size)))</ID>
+    <ID>MaxLineLength:ServeCommand.kt$ServeCommand$*</ID>
+    <ID>MaxLineLength:TuiCommands.kt$TuiCommand$.</ID>
+    <ID>NestedBlockDepth:BibleCommands.kt$BibleLintCommand$override fun run()</ID>
+    <ID>NestedBlockDepth:CalendarCommands.kt$CalendarCommand$override fun run()</ID>
+    <ID>NestedBlockDepth:DoctorCommand.kt$DoctorCommand$override fun run()</ID>
+    <ID>NestedBlockDepth:IdentityCommands.kt$IdentityCommand$override fun run()</ID>
+    <ID>NestedBlockDepth:PipelineCommands.kt$BasePipelineCommand$private fun printExecution(report: PipelineRunReport)</ID>
+    <ID>NestedBlockDepth:RetentionCommands.kt$RetentionCommand$override fun run()</ID>
+    <ID>NestedBlockDepth:VerifyCommands.kt$VerifyClaimsCommand$override fun run()</ID>
+    <ID>ReturnCount:PipelineCommands.kt$PipelineStepWiring$fun readResumeTools(payload: Path): Set&lt;String&gt;</ID>
+    <ID>ReturnCount:RouterCommands.kt$RadarMetricsCommand$override fun run()</ID>
+    <ID>SwallowedException:PipelineCommands.kt$PipelineStepWiring$error: Exception</ID>
+    <ID>SwallowedException:RouterCommands.kt$RadarTopicsCommand$error: Exception</ID>
+    <ID>TooGenericExceptionCaught:AudioCommands.kt$AudioInstallCommand$error: Exception</ID>
+    <ID>TooGenericExceptionCaught:BioCommands.kt$BioCommand$error: Exception</ID>
+    <ID>TooGenericExceptionCaught:CalendarCommands.kt$CalendarCommand$error: Exception</ID>
+    <ID>TooGenericExceptionCaught:CampaignCommands.kt$CampaignCommand$error: Exception</ID>
+    <ID>TooGenericExceptionCaught:IdentityCommands.kt$IdentityCommand$error: Exception</ID>
+    <ID>TooGenericExceptionCaught:MediaKitCommands.kt$MediaKitCommand$error: Exception</ID>
+    <ID>TooGenericExceptionCaught:PipelineCommands.kt$PipelineStepWiring$error: Exception</ID>
+    <ID>TooGenericExceptionCaught:PlaybookCommands.kt$PlaybookCommand$error: Exception</ID>
+    <ID>TooGenericExceptionCaught:RemoteCommands.kt$RemoteColabDownloadCommand$error: Exception</ID>
+    <ID>TooGenericExceptionCaught:RenderCommands.kt$PublishKitCommand$error: Exception</ID>
+    <ID>TooGenericExceptionCaught:RouterCommands.kt$RadarTopicsCommand$error: Exception</ID>
+    <ID>TooGenericExceptionCaught:ScriptCommands.kt$ScriptAdaptCommand$error: Exception</ID>
+    <ID>TooGenericExceptionCaught:ServeCommand.kt$ServeCommand$error: Exception</ID>
+    <ID>TooGenericExceptionCaught:VaultCommands.kt$VaultCommand$error: Exception</ID>
+    <ID>TooGenericExceptionCaught:VerifyCommands.kt$VerifyHandlesCommand$error: Exception</ID>
+    <ID>TooGenericExceptionCaught:VoiceCommands.kt$error: Exception</ID>
+    <ID>UnreachableCode:BibleCommands.kt$BibleLintCommand$if (gate &amp;&amp; reports.any { it.failures.isNotEmpty() }) { throw ProgramResult(1) }</ID>
+    <ID>UnreachableCode:BibleCommands.kt$BibleLintCommand$if (json) { echo(Json { prettyPrint = true; encodeDefaults = true }.encodeToString(BibleLintReport(reports))) } else { for (report in reports) { echo("## ${report.slug} (account: ${report.account})") for (check in report.checks) { val mark = if (check.ok) "PASS" else "FAIL" if (check.detail.isEmpty()) { echo("- $mark ${check.check}") } else { echo("- $mark ${check.check} — ${check.detail}") } } echo() } val total = reports.sumOf { it.checks.size } val failures = reports.sumOf { it.failures.size } echo("Result: ${total - failures}/$total checks passed (${reports.size} scripts, $failures failures)") }</ID>
+    <ID>UnreachableCode:BibleCommands.kt$BibleLintCommand$val reports = BibleLintService(store).lint(scripts, accountId = account)</ID>
+    <ID>UnreachableCode:BrollCommands.kt$BrollCommand$BrollScriptInput( slug = BibleLintService.slugOf(file.fileName.toString()), fileName = file.fileName.toString(), script = script, )</ID>
+    <ID>UnreachableCode:BrollCommands.kt$BrollCommand$val script = runCatching { reader.read(file) }.getOrNull() ?: return@mapNotNull null</ID>
+    <ID>UnreachableCode:CalendarCommands.kt$CalendarCommand$if (gate) { val fails = report.findings.count { it.severity == "FAIL" } if (fails &gt; 0) { echo() echo("GATE calendar: $fails FAIL") for (finding in report.findings.filter { it.severity == "FAIL" }) { echo(" ${finding.rule}: ${finding.detail}") } throw ProgramResult(1) } echo() echo("GATE calendar: OK (${report.entries.size} entries from ${report.from})") }</ID>
+    <ID>UnreachableCode:CalendarCommands.kt$CalendarCommand$if (json) { echo(Json { prettyPrint = true; encodeDefaults = true }.encodeToString(report)) } else { echo("# Publication calendar (from ${report.from})") echo() if (report.entries.isEmpty()) { echo("(no ready packages to schedule: everything published or no current package)") echo() } else { echo("| date | time (TT / IG / YT) | account | slug | dur | series | kit |") echo("|---|---|---|---|---|---|---|") for (entry in report.entries) { val schedules = entry.schedules val duration = entry.durationS?.let { "${it.toInt()}s" } ?: "-" val kit = if (entry.kitReady) "ready" else "generate" echo( "| ${entry.date} | ${schedules["tiktok"]} / ${schedules["reels"]} / ${schedules["shorts"]} " + "| ${entry.account} | ${entry.slug} | $duration " + "| ${entry.series ?: "-"} | $kit |", ) } echo() echo( "Publishing: TikTok first, +30 min Instagram Reels, +60 min YouTube Shorts " + "(same stagger as publish kit).", ) echo() } for (finding in report.findings) { echo("- [${finding.severity}] ${finding.rule}: ${finding.detail}") } if (report.findings.isNotEmpty()) echo() }</ID>
+    <ID>UnreachableCode:CalendarCommands.kt$CalendarCommand$val report = CalendarPlanner().build( payloadRoot = payload, from = from, accounts = accounts, scripts = scripts, includePublished = todos, )</ID>
+    <ID>UnreachableCode:IdentityCommands.kt$IdentityCommand$BibleLintService.slugOf(file.fileName.toString()) to script.account</ID>
+    <ID>UnreachableCode:IdentityCommands.kt$IdentityCommand$val script = runCatching { reader.read(file) }.getOrNull() ?: return@mapNotNull null</ID>
+    <ID>UnreachableCode:MediaKitCommands.kt$MediaKitCommand$identity.readLegacyBible(payload, account.id) ?: store.get(account.id)?.bible?.let { canonical -&gt; IdentityBibleInput( tone = canonical.tone, treatment = canonical.treatment, maxWords = canonical.maxWords, averageMax = canonical.averageMax, avoidedVocab = canonical.avoidedVocab, preferredVocab = canonical.preferredVocab, ) } ?: IdentityBibleInput()</ID>
+    <ID>UnreachableCode:PacingCommands.kt$PacingCommand$if (gate) { if (report.summary.fails &gt; 0) { echo() echo("GATE pacing: ${report.summary.fails} FAIL") throw ProgramResult(1) } echo() echo("GATE pacing: OK (${report.summary.warnings} warnings)") }</ID>
+    <ID>UnreachableCode:PacingCommands.kt$PacingCommand$if (json) { echo(Json { prettyPrint = true; encodeDefaults = true }.encodeToString(report)) } else { val summary = report.summary echo("# pacing (T39) — pacing pre-render") echo() echo( "Scripts: ${summary.scripts} · average score ${summary.averageScore} · " + "high risk: ${summary.highRisk} · medium risk: ${summary.mediumRisk} · " + "FAIL: ${summary.fails} · AVISO: ${summary.warnings}", ) echo() for ((_, analysis) in report.analyses.entries.sortedBy { it.value.score }) { echo( "- ${analysis.slug} (${analysis.style}): score ${analysis.score} (${analysis.risk}) · " + "hook ${analysis.hookWords} words ≈ ${analysis.hookEstimatedS}s · " + "plan ${analysis.plannedDurationS}s", ) } if (report.findings.isNotEmpty()) { echo() for (finding in report.findings) { echo("- [${finding.severity}] ${finding.rule}: ${finding.detail}") } } }</ID>
+    <ID>UnreachableCode:PacingCommands.kt$PacingCommand$val report = PacingAnalyzer(store).analyzeAll( selected, PacingAnalyzer.wpmByAccount(payload), )</ID>
+    <ID>UnreachableCode:PacingCommands.kt$PacingCommand$val selected = if (slug == null) { scripts } else { scripts.filter { it.first == slug } }</ID>
+    <ID>UnreachableCode:PacingCommands.kt$PacingCommand$val store = FileAccountStore(Workspace.detect().root)</ID>
+    <ID>UnreachableCode:PipelineCommands.kt$PipelineStepWiring$LoadedScript( slug = BibleLintService.slugOf(file.fileName.toString()), fileName = file.fileName.toString(), account = script.account, sha256 = ManifestIndex.sha256Hex(file), script = script, )</ID>
+    <ID>UnreachableCode:PipelineCommands.kt$PipelineStepWiring$planner.readLegacyBible(payload, account) ?: store.get(account)?.bible?.let { bible -&gt; HookBibleInput( forbiddenPhrases = bible.forbiddenPhrases, avoidedVocab = bible.avoidedVocab, maxWords = bible.maxWords, ) } ?: HookBibleInput()</ID>
+    <ID>UnreachableCode:PipelineCommands.kt$PipelineStepWiring$return report.steps.filter { it.status == "PASSED" }.map { it.tool }.toSet()</ID>
+    <ID>UnreachableCode:PipelineCommands.kt$PipelineStepWiring$val report = runCatching { Json { ignoreUnknownKeys = true } .decodeFromString&lt;PipelineRunReport&gt;(Files.readString(file)) }.getOrNull() ?: return emptySet()</ID>
+    <ID>UnreachableCode:PipelineCommands.kt$PipelineStepWiring$val script = runCatching { reader.read(file) }.getOrNull() ?: return@mapNotNull null</ID>
+    <ID>UnreachableCode:PlaybookCommands.kt$PlaybookCommand$try { identity.readLegacyAccounts(payload)?.map { account -&gt; PlaybookAccountInput(id = account.id, personality = account.personality) } } catch (error: Exception) { echo("Could not read legacy cuentas.yml: ${error.message}") throw ProgramResult(5) } ?: FileAccountStore(Workspace.detect().root).list().map { account -&gt; PlaybookAccountInput(id = account.id, personality = account.personality ?: "") }</ID>
+    <ID>UnreachableCode:RenderCommands.kt$PublishKitCommand$try { val manifest = Json.parseToJsonElement( Files.readString(packageDir.resolve("manifest.json")), ) as? JsonObject ((manifest?.get("timeline") as? JsonObject)?.get("duracion_s") as? JsonPrimitive) ?.doubleOrNull } catch (error: Exception) { echo("Unreadable manifest in $packageDir: ${error.message}") throw ProgramResult(1) } ?: run { echo("Manifest has no timeline.duracion_s: $packageDir") throw ProgramResult(1) }</ID>
+    <ID>UnreachableCode:RouterCommands.kt$RadarRouteCommand$ScriptDestination( slug = BibleLintService.slugOf(file.fileName.toString()), account = script.account, topic = script.topic, tokens = SeriesPlanner.contentTokens("${script.topic} $hook").toSet(), )</ID>
+    <ID>UnreachableCode:RouterCommands.kt$RadarRouteCommand$val hook = script.beats.firstOrNull()?.voice ?: ""</ID>
+    <ID>UnreachableCode:RouterCommands.kt$RadarRouteCommand$val script = runCatching { reader.read(file) }.getOrNull() ?: return@mapNotNull null</ID>
+    <ID>UnreachableCode:ScriptCommands.kt$ScriptAbCommand$if (escribirSpec != null) { val parts = escribirSpec.split(":") val variantNumber = parts.getOrNull(1)?.toIntOrNull() if (parts.size != 2 || variantNumber == null) { echo("[error] --escribir expects SLUG:N, got $escribirSpec") throw ProgramResult(5) } val slug = parts[0] val experiment = report.experiments.firstOrNull { it.slug == slug } if (experiment == null || variantNumber !in 1..experiment.variants.size) { echo("[error] $slug has no variant $variantNumber") throw ProgramResult(5) } val source = inputs.first { it.slug == slug } val variant = experiment.variants[variantNumber - 1] val destinationDir = destino ?: payload.resolve("fabrica-guiones").resolve("ab") val targetDir = destinationDir.resolve(slug) Files.createDirectories(targetDir) val target = targetDir.resolve(planner.variantFileName(source.fileName, variantNumber)) Files.writeString( target, planner.variantScriptYaml(source.script, slug, variantNumber, variant), ) echo("[ok] variant written: $target") }</ID>
+    <ID>UnreachableCode:ScriptCommands.kt$ScriptAbCommand$if (gate) { echo() echo("GATE ab_hooks: OK (${report.findings.size} warnings, 0 fails)") }</ID>
+    <ID>UnreachableCode:ScriptCommands.kt$ScriptAbCommand$if (json) { echo(Json { prettyPrint = true; encodeDefaults = true }.encodeToString(report)) } else { val summary = report.summary echo("# ab_hooks (T26) — A/B hooks") echo() echo( "${summary.withVariants}/${summary.scripts} scripts with proposed variants · " + "${summary.totalVariants} variants · publish the pair, measure (T9), bake the winner", ) echo() for (experiment in report.experiments) { echo("**${experiment.slug}** (${experiment.account})") echo("- original: \"${experiment.original}\"") experiment.variants.forEachIndexed { index, variant -&gt; val marker = if (variant.crossVoice) " (cross-voice)" else "" echo( "- variant ${index + 1}$marker &lt;- ${variant.origin}: \"${variant.text}\" " + "(${variant.checks.words} words, checks OK)", ) } } if (report.findings.isNotEmpty()) { echo() for (finding in report.findings) { echo("- [${finding.severity}] ${finding.rule}: ${finding.detail}") } } }</ID>
+    <ID>UnreachableCode:ScriptCommands.kt$ScriptAbCommand$planner.readLegacyBible(payload, account) ?: store.get(account)?.bible?.let { bible -&gt; HookBibleInput( forbiddenPhrases = bible.forbiddenPhrases, avoidedVocab = bible.avoidedVocab, maxWords = bible.maxWords, ) } ?: HookBibleInput()</ID>
+    <ID>UnreachableCode:ScriptCommands.kt$ScriptAbCommand$val escribirSpec = escribir</ID>
+    <ID>UnreachableCode:ScriptCommands.kt$ScriptAbCommand$val report = planner.report(inputs, ::bibleOf)</ID>
+    <ID>UnreachableCode:ScriptCommands.kt$ScriptAdaptCommand$abPlanner.readLegacyBible(payload, account) ?: store.get(account)?.bible?.let { bible -&gt; HookBibleInput( forbiddenPhrases = bible.forbiddenPhrases, avoidedVocab = bible.avoidedVocab, maxWords = bible.maxWords, ) } ?: HookBibleInput()</ID>
+    <ID>UnreachableCode:ScriptCommands.kt$ScriptAdaptCommand$build( inputs.map { VaultScriptInput(it.slug, it.account, it.script) }, manualText, )</ID>
+    <ID>UnreachableCode:ScriptCommands.kt$ScriptAdaptCommand$if (escribirSpec != null) { val separator = escribirSpec.indexOf(':') if (separator &lt;= 0) { echo("[error] --escribir expects SLUG:ACCOUNT, got $escribirSpec") throw ProgramResult(5) } val slug = escribirSpec.substring(0, separator) val destination = escribirSpec.substring(separator + 1) val source = inputs.firstOrNull { it.slug == slug } if (source == null || destination !in accounts) { echo("[error] slug '$slug' or account '$destination' does not exist") throw ProgramResult(5) } findings += vaultFindings.map { finding -&gt; AdaptationFinding(finding.severity, finding.rule, finding.detail) } val bible = bibleOf(destination) val reviews = adapter.reviewBeats(source.script, destination, bible) val cta = adapter.ctaOfDestination(vaultItems, destination) if (cta == null) { findings += AdaptationFinding( "AVISO", "A2-sin-cta", "$destination: no CTA in the vault — the CTA stayed the origin one, rewrite it by hand", ) } val ctaIndex = source.script.beats.indexOfLast { beat -&gt; beat.role.lowercase() == "cta" || beat.id == "cta" } val adaptedBeats = source.script.beats.mapIndexed { index, beat -&gt; if (cta != null &amp;&amp; index == ctaIndex) beat.copy(voice = cta.text) else beat } val adapted = source.script.copy(account = destination, beats = adaptedBeats) val draftYaml = adapter.draftYaml( source = source.script, originSlug = slug, destination = destination, dateIso = LocalDate.now().toString(), reviewsByBeat = reviews, destinationCta = cta, ) val adaptDir = fabrica.resolve("adaptaciones") Files.createDirectories(adaptDir) val target = adaptDir.resolve(adapter.draftFileName(source.fileName, destination)) Files.writeString(target, draftYaml) writtenFiles += target.toString() echo("[ok] draft written: $target") val blocking = adapter.blockingTermsOfDraft(adapted, destination) if (blocking.isNotEmpty()) { findings += AdaptationFinding( "FAIL", "A1-bloqueante", "draft ${target.fileName}: blocking terms $blocking — DO NOT publish until rewritten", ) } val flagged = reviews.values.count { it.flags.isNotEmpty() } if (flagged &gt; 0) { findings += AdaptationFinding( "AVISO", "A3-revision-pendiente", "draft ${target.fileName}: $flagged beats flagged for voice review " + "(see adaptacion.beats_a_revisar)", ) } }</ID>
+    <ID>UnreachableCode:ScriptCommands.kt$ScriptAdaptCommand$if (gate) { if (summary.fails &gt; 0) { echo() echo("GATE adaptador: ${summary.fails} FAIL") throw ProgramResult(1) } echo() echo("GATE adaptador: OK (${summary.warnings} warnings)") }</ID>
+    <ID>UnreachableCode:ScriptCommands.kt$ScriptAdaptCommand$if (json) { echo(Json { prettyPrint = true; encodeDefaults = true }.encodeToString(report)) } else { echo("# adaptador (T32) — cross-account adapter") echo() echo( "Origin→destination pairs: ${summary.pairs} · clean: ${summary.clean} · " + "needs review: ${summary.needsReview} · drafts written: ${summary.written}", ) echo() for (row in feasibility) { val ctaText = if (row.destinationCtaAvailable) "yes" else "NO" echo( "- **${row.origin}** -&gt; ${row.destination}: ${row.verdict} " + "(${row.beatsToReview}/${row.beats} beats to review · destination CTA: $ctaText)", ) } if (findings.isNotEmpty()) { echo() for (finding in findings) { echo("- [${finding.severity}] ${finding.rule}: ${finding.detail}") } } }</ID>
+    <ID>UnreachableCode:ScriptCommands.kt$ScriptAdaptCommand$try { IdentityChecker().readLegacyAccounts(payload)?.map { it.id } } catch (error: Exception) { echo("Could not read legacy cuentas.yml: ${error.message}") throw ProgramResult(5) } ?: store.list().map { it.id }</ID>
+    <ID>UnreachableCode:ScriptCommands.kt$ScriptAdaptCommand$val escribirSpec = escribir</ID>
+    <ID>UnreachableCode:ScriptCommands.kt$ScriptAdaptCommand$val feasibility = adapter.feasibility(inputs, accounts, vaultItems, ::bibleOf)</ID>
+    <ID>UnreachableCode:ScriptCommands.kt$ScriptAdaptCommand$val findings = mutableListOf&lt;AdaptationFinding&gt;()</ID>
+    <ID>UnreachableCode:ScriptCommands.kt$ScriptAdaptCommand$val report = adapter.report(feasibility, writtenFiles, findings)</ID>
+    <ID>UnreachableCode:ScriptCommands.kt$ScriptAdaptCommand$val summary = report.summary</ID>
+    <ID>UnreachableCode:ScriptCommands.kt$ScriptAdaptCommand$val writtenFiles = mutableListOf&lt;String&gt;()</ID>
+    <ID>UnreachableCode:ScriptCommands.kt$ScriptAdaptCommand$vaultFindings</ID>
+    <ID>UnreachableCode:ScriptCommands.kt$ScriptAdaptCommand$vaultItems</ID>
+    <ID>UnreachableCode:ScriptCommands.kt$ScriptCollisionCommand$CollisionScriptInput( slug = BibleLintService.slugOf(file.fileName.toString()), account = script.account, script = script, )</ID>
+    <ID>UnreachableCode:ScriptCommands.kt$ScriptCollisionCommand$val script = runCatching { reader.read(file) }.getOrNull() ?: return@mapNotNull null</ID>
+    <ID>UnreachableCode:ScriptCommands.kt$ScriptLintCommand$if (gate &amp;&amp; blocking &gt; 0) { throw ProgramResult(1) }</ID>
+    <ID>UnreachableCode:ScriptCommands.kt$ScriptLintCommand$if (json) { echo(Json { prettyPrint = true; encodeDefaults = true }.encodeToString(WordLintReport(findings, wordList.entries.size))) } else if (findings.isEmpty()) { echo("Clean: no risky terms found (${wordList.entries.size} terms).") } else { val sorted = findings.sortedWith(compareBy({ it.severity != "blocking" }, { it.slug })) for (finding in sorted) { echo( "${finding.severity.uppercase()} ${finding.slug} ${finding.beat}/${finding.field} " + "${finding.category} ${finding.term} -&gt; ${finding.replacement}", ) } echo("Result: $blocking blocking, $soft soft findings (${wordList.entries.size} terms)") }</ID>
+    <ID>UnreachableCode:ScriptCommands.kt$ScriptLintCommand$val blocking = findings.count { it.severity == "blocking" }</ID>
+    <ID>UnreachableCode:ScriptCommands.kt$ScriptLintCommand$val findings = scripts.flatMap { (slug, script) -&gt; val fromScript = filter.scanScript(slug, script) val fromCaptions = captionsDir?.let { filter.scanCaptions(slug, script.account, it) } ?: emptyList() fromScript + fromCaptions }</ID>
+    <ID>UnreachableCode:ScriptCommands.kt$ScriptLintCommand$val soft = findings.size - blocking</ID>
+    <ID>UnreachableCode:SeriesCommands.kt$SeriesCommand$if (gate &amp;&amp; fails &gt; 0) { throw ProgramResult(1) }</ID>
+    <ID>UnreachableCode:SeriesCommands.kt$SeriesCommand$if (json) { echo(Json { prettyPrint = true; encodeDefaults = true }.encodeToString(report)) } else { for (entry in report.series) { echo("== ${entry.account} · \"${entry.name}\" (series/${entry.file})") echo(" premise: ${entry.premise.trim().take(110)}...") for (episode in entry.episodes) { val state = episode.state.padEnd(20) echo(" EP${episode.n} [$state] ${episode.topic} (${episode.slug ?: "-"})") } entry.nextEpisode?.let { next -&gt; val topic = entry.episodes.firstOrNull { it.n == next }?.topic.orEmpty() echo(" -&gt; next to produce: EP$next \"$topic\"") } echo() } for (finding in report.findings) { echo(" [${finding.severity}] ${finding.rule}: ${finding.detail}") } echo("SERIES: $fails FAIL · $warnings warnings") }</ID>
+    <ID>UnreachableCode:SeriesCommands.kt$SeriesCommand$if (nuevoFile != null) { if (!Files.isRegularFile(nuevoFile)) { echo("Script not found: $nuevoFile") throw ProgramResult(5) } val newScript = try { reader.read(nuevoFile) } catch (error: IllegalArgumentException) { echo(error.message) throw ProgramResult(5) } val matches = planner.matchNewTopic(newScript.topic, series) echo("new script: ${nuevoFile.fileName} · topic \"${newScript.topic}\"") if (matches.isEmpty()) { echo(" matches no series episode (out of arc or new series)") } else { for (match in matches) { echo( " matches EP${match.episodeN} of \"${match.seriesName}\" (${match.account}) " + "— overlap ${match.overlap}. If it is that EP, set its guion_slug.", ) } } }</ID>
+    <ID>UnreachableCode:SeriesCommands.kt$SeriesCommand$val fails = report.findings.count { it.severity == "FAIL" }</ID>
+    <ID>UnreachableCode:SeriesCommands.kt$SeriesCommand$val nuevoFile = nuevo</ID>
+    <ID>UnreachableCode:SeriesCommands.kt$SeriesCommand$val report = planner.build(payload, series, scripts)</ID>
+    <ID>UnreachableCode:SeriesCommands.kt$SeriesCommand$val warnings = report.findings.size - fails</ID>
+    <ID>UnreachableCode:VaultCommands.kt$VaultCommand$VaultScriptInput( slug = BibleLintService.slugOf(file.fileName.toString()), account = script.account, script = script, )</ID>
+    <ID>UnreachableCode:VaultCommands.kt$VaultCommand$try { IdentityChecker().readLegacyAccounts(payload)?.map { it.id } } catch (error: Exception) { echo("Could not read legacy cuentas.yml: ${error.message}") throw ProgramResult(5) } ?: FileAccountStore(Workspace.detect().root).list().map { it.id }</ID>
+    <ID>UnreachableCode:VaultCommands.kt$VaultCommand$val script = runCatching { reader.read(file) }.getOrNull() ?: return@mapNotNull null</ID>
+    <ID>UnreachableCode:VerifyCommands.kt$VerifyClaimsCommand$BibleLintService.slugOf(file.fileName.toString()) to script</ID>
+    <ID>UnreachableCode:VerifyCommands.kt$VerifyClaimsCommand$val script = runCatching { reader.read(file) }.getOrNull() ?: return@mapNotNull null</ID>
+    <ID>UnreachableCode:VoiceCommands.kt$VoiceCheckCommand$VoiceScriptInput( slug = BibleLintService.slugOf(file.fileName.toString()), account = script.account, voiceWpm = script.voiceWpm, )</ID>
+    <ID>UnreachableCode:VoiceCommands.kt$VoiceCheckCommand$val script = runCatching { reader.read(file) }.getOrNull() ?: return@mapNotNull null</ID>
+    <ID>UnusedPrivateProperty:VaultCommands.kt$VaultCommand$private val planFlag by option("--plan").flag()</ID>
+    <ID>UseOrEmpty:AudioCommands.kt$AudioModelsCommand$provider.binary ?: provider.baseUrl ?: provider.model ?: ""</ID>
+    <ID>UseOrEmpty:CalendarCommands.kt$CalendarCommand$account.publication?.schedule ?: ""</ID>
+    <ID>UseOrEmpty:CampaignCommands.kt$CampaignCommand$account.publication?.schedule ?: ""</ID>
+    <ID>UseOrEmpty:IdentityCommands.kt$IdentityCommand$account.publication?.captionTone ?: ""</ID>
+    <ID>UseOrEmpty:IdentityCommands.kt$IdentityCommand$account.publication?.schedule ?: ""</ID>
+    <ID>UseOrEmpty:MediaKitCommands.kt$MediaKitCommand$account.publication?.captionTone ?: ""</ID>
+    <ID>UseOrEmpty:MediaKitCommands.kt$MediaKitCommand$account.publication?.schedule ?: ""</ID>
+    <ID>UseOrEmpty:PipelineCommands.kt$PipelineStepWiring$account.publication?.schedule ?: ""</ID>
+    <ID>UseOrEmpty:PipelineCommands.kt$PipelineStepWiring$input.script.beats.firstOrNull()?.voice ?: ""</ID>
+    <ID>UseOrEmpty:RouterCommands.kt$RadarRouteCommand$script.beats.firstOrNull()?.voice ?: ""</ID>
+  </CurrentIssues>
+</SmellBaseline>
