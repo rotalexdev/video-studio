@@ -8,12 +8,17 @@ const base = process.env.BASE_URL || 'http://127.0.0.1:18080';
 const token = process.env.STUDIO_TOKEN || 'e2e-token';
 
 let failures = 0;
-for (const [name, launcher] of [['chromium', chromium], ['firefox', firefox]]) {
+const runs = [
+  ['chromium', chromium, { width: 1280, height: 800 }],
+  ['chromium', chromium, { width: 800, height: 1000 }],
+  ['chromium', chromium, { width: 390, height: 844 }],
+  ['firefox', firefox, { width: 1280, height: 800 }],
+];
+for (const [engineName, launcher, viewport] of runs) {
+  const name = `${engineName}-${viewport.width}`;
   const browser = await launcher.launch();
   try {
-    const context = await browser.newContext({
-      viewport: { width: 1280, height: 800 },
-    });
+    const context = await browser.newContext({ viewport });
     await context.addInitScript((t) => {
       localStorage.setItem('studio.token', t);
     }, token);
