@@ -5,7 +5,6 @@ import com.rotalex.videostudio.core.domain.PosterKind
 import com.rotalex.videostudio.core.domain.Script
 import com.rotalex.videostudio.core.engine.audio.CommandOutcome
 import com.rotalex.videostudio.core.engine.audio.CommandRunner
-import io.mockk.any
 import io.mockk.every
 import io.mockk.mockk
 import java.nio.ByteBuffer
@@ -52,8 +51,8 @@ class ComposePostersServiceTest {
     private inner class StubRunnerProbe {
         val commands = mutableListOf<List<String>>()
 
-        val runner: CommandRunner = mockk<CommandRunner> {
-            every { run(any()) } answers {
+        val runner: CommandRunner = mockk<CommandRunner>().also { mock ->
+            every { mock.run(any()) } answers {
                 val command = firstArg<List<String>>()
                 this@StubRunnerProbe.commands += command
                 val outDir = Path.of(command[command.indexOf("-o") + 1])

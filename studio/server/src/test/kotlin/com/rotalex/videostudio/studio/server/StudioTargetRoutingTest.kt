@@ -1,6 +1,5 @@
 package com.rotalex.videostudio.studio.server
 
-import io.mockk.any
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
@@ -35,8 +34,8 @@ class StudioTargetRoutingTest {
         services.clear()
     }
 
-    private fun recordingRunner(): RenderRunner = mockk<RenderRunner> {
-        every { run(any(), any(), any()) } answers {
+    private fun recordingRunner(): RenderRunner = mockk<RenderRunner>().also { runner ->
+        every { runner.run(any(), any(), any()) } answers {
             val packageDir = secondArg<Path>()
             Files.createDirectories(packageDir)
             Files.writeString(packageDir.resolve("render.mp4"), "fake")

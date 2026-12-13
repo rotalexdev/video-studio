@@ -1,7 +1,6 @@
 package com.rotalex.videostudio.remote
 
 import app.cash.turbine.test
-import io.mockk.any
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
@@ -59,18 +58,18 @@ class JobRunnerContractTest {
         heartbeat: String? = """{"ts":1,"state":"running"}""",
         execFails: Boolean = false,
         downloadBytes: ByteArray? = null,
-    ): ColabCli = mockk<ColabCli> {
-        every { run(any()) } answers {
+    ): ColabCli = mockk<ColabCli>().also { cli ->
+        every { cli.run(any()) } answers {
             val command = firstArg<List<String>>()
             if (execFails && command.firstOrNull() == "exec") 1 else 0
         }
-        every { upload(any(), any(), any()) } returns 0
-        every { download(any(), any()) } returns (downloadBytes ?: defaultZip())
-        every { readRemoteFile(any(), any()) } answers {
+        every { cli.upload(any(), any(), any()) } returns 0
+        every { cli.download(any(), any()) } returns (downloadBytes ?: defaultZip())
+        every { cli.readRemoteFile(any(), any()) } answers {
             val remotePath = secondArg<String>()
             if (remotePath.endsWith("heartbeat.json")) heartbeat else "fake log line"
         }
-        every { stop(any()) } returns 0
+        every { cli.stop(any()) } returns 0
     }
 
     @Test

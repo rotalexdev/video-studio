@@ -3,7 +3,6 @@ package com.rotalex.videostudio.core.engine.audio
 import com.rotalex.videostudio.core.domain.AsrRequest
 import com.rotalex.videostudio.core.domain.HardwareDevice
 import com.rotalex.videostudio.core.domain.TtsRequest
-import io.mockk.any
 import io.mockk.every
 import io.mockk.mockk
 import java.nio.file.Files
@@ -31,8 +30,8 @@ class AudioCppCliProviderTest {
     ) {
         val commands = mutableListOf<List<String>>()
 
-        val runner: CommandRunner = mockk<CommandRunner> {
-            every { run(any()) } answers {
+        val runner: CommandRunner = mockk<CommandRunner>().also { mock ->
+            every { mock.run(any()) } answers {
                 val command = firstArg<List<String>>()
                 this@StubRunnerProbe.commands += command
                 val outIndex = command.indexOf("-o").takeIf { it >= 0 } ?: command.indexOf("--out")

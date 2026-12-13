@@ -4,7 +4,6 @@ import com.rotalex.videostudio.core.domain.FrameChunk
 import com.rotalex.videostudio.core.engine.audio.CommandOutcome
 import com.rotalex.videostudio.core.engine.audio.sha256Hex
 import com.rotalex.videostudio.core.engine.audio.CommandRunner
-import io.mockk.any
 import io.mockk.every
 import io.mockk.mockk
 import java.io.File
@@ -33,8 +32,8 @@ class FastComposeRunnerTest {
         val commands = mutableListOf<List<String>>()
         var calls = 0
 
-        val runner: CommandRunner = mockk<CommandRunner> {
-            every { run(any()) } answers {
+        val runner: CommandRunner = mockk<CommandRunner>().also { mock ->
+            every { mock.run(any()) } answers {
                 val probe = this@StubRunnerProbe
                 val command = firstArg<List<String>>()
                 probe.calls++

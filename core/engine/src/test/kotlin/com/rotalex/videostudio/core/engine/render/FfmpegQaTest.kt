@@ -6,7 +6,6 @@ import com.rotalex.videostudio.core.engine.audio.CommandRunner
 import com.rotalex.videostudio.core.engine.audio.MockProvider
 import com.rotalex.videostudio.core.engine.audio.VoiceProfileLoader
 import com.rotalex.videostudio.core.engine.audio.sha256Hex
-import io.mockk.any
 import io.mockk.every
 import io.mockk.mockk
 import java.nio.file.Files
@@ -31,8 +30,8 @@ class FfmpegEncoderTest {
     ) {
         val commands = mutableListOf<List<String>>()
 
-        val runner: CommandRunner = mockk<CommandRunner> {
-            every { run(any()) } answers {
+        val runner: CommandRunner = mockk<CommandRunner>().also { mock ->
+            every { mock.run(any()) } answers {
                 val command = firstArg<List<String>>()
                 this@StubRunnerProbe.commands += command
                 if (this@StubRunnerProbe.exitCode == 0 && this@StubRunnerProbe.writeOutput) {
@@ -157,8 +156,8 @@ class RenderQaTest {
     ) {
         val commands = mutableListOf<List<String>>()
 
-        val runner: CommandRunner = mockk<CommandRunner> {
-            every { run(any()) } answers {
+        val runner: CommandRunner = mockk<CommandRunner>().also { mock ->
+            every { mock.run(any()) } answers {
                 val probe = this@StubRunnerProbe
                 val command = firstArg<List<String>>()
                 probe.commands += command
