@@ -4,9 +4,12 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -79,7 +82,9 @@ fun sceneFromState(
 /**
  * The live frame preview shared by every CMP client: a
  * 270x480dp stage (the render preview size) drawing the current
- * playhead frame through the native Compose cards.
+ * playhead frame through the native Compose cards, scaled to
+ * fit the width it is given (capped) so it stays legible at
+ * every window size.
  */
 @Composable
 fun StudioPreview(
@@ -90,28 +95,39 @@ fun StudioPreview(
 ) {
     val scene = sceneFromState(state, themeAccount, themeRoles)
     val zones = PLATFORM_ZONES[state.platform]
-    Box(
-        modifier = modifier
-            .size(270.dp, 480.dp)
-            .border(1.dp, MaterialTheme.colorScheme.outline)
-            .background(Color.White),
-    ) {
+    // The stage renders at its native 270x480dp design size and is
+    // scaled to fit the available width (capped at 400dp wide) so
+    // the preview is usable from phones to desktop windows instead
+    // of a fixed postage stamp. User zoom multiplies the fit scale.
+    BoxWithConstraints(modifier = modifier) {
+        val availableWidth = if (maxWidth.isFinite) maxWidth else 360.dp
+        val targetWidth = minOf(availableWidth, 400.dp)
+        val fitScale = (targetWidth.value / 270f).coerceAtLeast(0.1f)
         Box(
             modifier = Modifier
-                .fillMaxSize()
-                .graphicsLayer(
-                    scaleX = state.zoom,
-                    scaleY = state.zoom,
-                ),
+                .width(targetWidth)
+                .aspectRatio(9f / 16f)
+                .border(1.dp, MaterialTheme.colorScheme.outline)
+                .background(Color.White),
         ) {
-            SceneRenderer.render(
-                scene = scene,
-                frameIndex = state.playheadFrame,
-                registry = CardRegistry,
-            )
-        }
-        if (zones != null) {
-            SafeZonesOverlay(platform = state.platform, zones = zones)
+            Box(
+                modifier = Modifier
+                    .size(270.dp, 480.dp)
+                    .align(Alignment.Center)
+                    .graphicsLayer(
+                        scaleX = fitScale * state.zoom,
+                        scaleY = fitScale * state.zoom,
+                    ),
+            ) {
+                SceneRenderer.render(
+                    scene = scene,
+                    frameIndex = state.playheadFrame,
+                    registry = CardRegistry,
+                )
+            }
+            if (zones != null) {
+                SafeZonesOverlay(platform = state.platform, zones = zones)
+            }
         }
     }
 }
