@@ -100,7 +100,7 @@ fun StudioPreview(
     // the preview is usable from phones to desktop windows instead
     // of a fixed postage stamp. User zoom multiplies the fit scale.
     BoxWithConstraints(modifier = modifier) {
-        val availableWidth = if (maxWidth.isFinite) maxWidth else 360.dp
+        val availableWidth = if (maxWidth.value.isFinite()) maxWidth else 360.dp
         val targetWidth = minOf(availableWidth, 400.dp)
         val fitScale = (targetWidth.value / 270f).coerceAtLeast(0.1f)
         Box(
