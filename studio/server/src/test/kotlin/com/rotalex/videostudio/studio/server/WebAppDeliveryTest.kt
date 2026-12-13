@@ -32,7 +32,7 @@ class WebAppDeliveryTest {
         coEvery { fetch(any()) } answers {
             val url = firstArg<String>()
             log.requested += url
-            responses[url] ?: throw IllegalStateException("404: $url")
+            responses[url] ?: error("404: $url")
         }
     }
 
