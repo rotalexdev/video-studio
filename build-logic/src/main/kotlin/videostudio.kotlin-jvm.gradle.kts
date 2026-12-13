@@ -1,5 +1,5 @@
 plugins {
-    alias(rootLibs.plugins.kotlin.jvm)
+    id("org.jetbrains.kotlin.jvm")
 }
 
 kotlin {

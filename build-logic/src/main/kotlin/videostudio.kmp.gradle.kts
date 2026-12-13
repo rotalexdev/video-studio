@@ -1,5 +1,5 @@
 plugins {
-    alias(rootLibs.plugins.kotlin.multiplatform)
+    id("org.jetbrains.kotlin.multiplatform")
 }
 
 // Target definitions stay in each module: they genuinely differ

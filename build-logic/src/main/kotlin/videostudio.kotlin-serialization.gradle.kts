@@ -1,3 +1,3 @@
 plugins {
-    alias(rootLibs.plugins.kotlin.serialization)
+    id("org.jetbrains.kotlin.plugin.serialization")
 }
