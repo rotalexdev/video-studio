@@ -21,12 +21,18 @@ tasks.matching { it.name == "kotlinWasmStoreYarnLock" || it.name == "kotlinStore
 // Paragraph__1nGetUnresolvedCodepointsCount for JS/Wasm, which
 // the Compose 1.11.1 Kotlin API already calls; 0.144.6 (bundled
 // by Compose 1.11.1) crashes composed text at runtime on web.
+// Plain constraints lose against Compose's strictly pinned
+// 0.150.0 (whose JS/Wasm glue dropped that export again, proven
+// by the web e2e LinkError), so force the aligned version set.
 allprojects {
-    dependencies {
-        constraints {
-            create("org.jetbrains.skiko:skiko:0.148.2")
-            create("org.jetbrains.skiko:skiko-js:0.148.2")
-            create("org.jetbrains.skiko:skiko-wasm-js:0.148.2")
+    configurations.configureEach {
+        resolutionStrategy {
+            force(
+                "org.jetbrains.skiko:skiko:0.148.2",
+                "org.jetbrains.skiko:skiko-js:0.148.2",
+                "org.jetbrains.skiko:skiko-wasm-js:0.148.2",
+                "org.jetbrains.skiko:skiko-js-wasm-runtime:0.148.2",
+            )
         }
     }
 }
