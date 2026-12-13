@@ -4,5 +4,5 @@
 # is not modified.
 [versions]
 detekt = "1.23.8"
-ktlint-gradle = "15.0.1"
+ktlintgradle = "15.0.1"
 kover = "0.9.11"
