@@ -1,12 +1,8 @@
 plugins {
-    alias(rootLibs.plugins.kotlin.jvm)
-    alias(rootLibs.plugins.kotlin.serialization)
+    id("videostudio.kotlin-jvm")
+    id("videostudio.kotlin-serialization")
     alias(rootLibs.plugins.compose)
     alias(rootLibs.plugins.compose.compiler)
-}
-
-kotlin {
-    jvmToolchain(21)
 }
 
 dependencies {
@@ -20,11 +16,5 @@ dependencies {
     implementation(rootLibs.kotlinx.serialization.core)
     implementation(rootLibs.kotlinx.serialization.json)
 
-    testImplementation(kotlin("test"))
-    testImplementation(libs.junit.jupiter)
-    testRuntimeOnly(libs.junit.platform.launcher)
 }
 
-tasks.test {
-    useJUnitPlatform()
-}
