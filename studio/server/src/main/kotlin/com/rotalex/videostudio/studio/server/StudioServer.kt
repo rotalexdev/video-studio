@@ -216,7 +216,9 @@ fun Application.registerStudioRoutes(
             // routes are registered with literal prefixes and win
             // over this wildcard; unknown api/ paths stay JSON 404.
             get("/{path...}") {
-                val relative = call.parameters.getAll("path")?.joinToString("/").orEmpty()
+                val relative = call.parameters.getAll("path")
+                    ?.joinToString("/")
+                    .orEmpty()
                 val root = assetsDir.toAbsolutePath().normalize()
                 val target = root.resolve(relative).normalize()
                 if (
@@ -224,7 +226,11 @@ fun Application.registerStudioRoutes(
                     !target.startsWith(root) ||
                     !Files.isRegularFile(target)
                 ) {
-                    call.respondText(json.encodeToString(ApiError("asset not found: $relative")), ContentType.Application.Json, HttpStatusCode.NotFound)
+                    call.respondText(
+                        json.encodeToString(ApiError("asset not found: $relative")),
+                        ContentType.Application.Json,
+                        HttpStatusCode.NotFound,
+                    )
                 } else {
                     call.respondFile(target.toFile())
                 }
