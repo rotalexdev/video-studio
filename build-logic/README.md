@@ -13,10 +13,12 @@ shares, so each convention lives in exactly one place:
   target definitions stay per module because they genuinely differ
   (browser/executable/Android-library subsets).
 
-Versions come from the same catalogs as the main build (the
-owner's external `rootLibs`, read-only here, and the project-local
-`libs` shared via `../gradle/libs.versions.toml`), wired in
-`build-logic/settings.gradle.kts`. The main `settings.gradle.kts`
+Plugin versions come from the owner's external `rootLibs` catalog
+(read-only, wired in `build-logic/settings.gradle.kts`). Library
+coordinates needed inside convention scripts are spelled out with
+a mirror note: precompiled script plugins get no generated
+catalog accessors on this Gradle version (verified in CI), so the
+JUnit stack literals mirror `../gradle/libs.versions.toml`. The main `settings.gradle.kts`
 includes this build from `pluginManagement`, so consumers apply
 plugins by id with no version.
 
