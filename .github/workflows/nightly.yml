@@ -88,7 +88,7 @@ jobs:
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y -qq fakeroot rpm zip
-          ./gradlew :cli:fatJar :cli:jpackageImage :cli:jpackageDeb :cli:jpackageRpm :webApp:jsBrowserDistribution -PappVersion="$VERSION"
+          ./gradlew :cli:fatJar :cli:jpackageImage :cli:jpackageDeb :cli:jpackageRpm :webApp:wasmJsBrowserDistribution -PappVersion="$VERSION"
           mkdir -p publish
           FAT="$(ls cli/build/libs/*-all.jar | head -n 1)"
           cp "$FAT" publish/video-studio-nightly-all.jar
@@ -97,7 +97,7 @@ jobs:
           tar -czf publish/video-studio-nightly-linux-x64.tar.gz -C cli/build/jpackage video-studio
           cp cli/build/jpackage-deb/*.deb publish/video-studio-nightly-linux-x64.deb
           cp cli/build/jpackage-rpm/*.rpm publish/video-studio-nightly-linux-x64.rpm
-          DIST="webApp/build/dist/js/productionExecutable"
+          DIST="webApp/build/dist/wasmJs/productionExecutable"
           test -f "$DIST/index.html"
           (cd "$DIST" && zip -qr "$GITHUB_WORKSPACE/publish/video-studio-webapp-nightly.zip" .)
           ls -lh publish/

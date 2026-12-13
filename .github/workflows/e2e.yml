@@ -51,10 +51,15 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Build backend fat jar and webApp JS bundle
+      - name: Build backend fat jar and webApp Wasm bundle
         run: |
           chmod +x gradlew
-          ./gradlew :cli:fatJar :webApp:jsBrowserDistribution
+          ./gradlew :cli:fatJar :webApp:wasmJsBrowserDistribution
+      - name: Report resolved Skiko versions
+        continue-on-error: true
+        run: |
+          ./gradlew :webApp:dependencies > "$RUNNER_TEMP/deps.txt" 2>&1 || true
+          grep -i "skiko" "$RUNNER_TEMP/deps.txt" | sort -u | head -n 20 || true
       - name: Start the studio server with the built webApp
         shell: bash
         run: |
@@ -129,25 +134,7 @@ jobs:
       - name: Build backend jar and debug APK
         run: |
           chmod +x gradlew
-          ./gradlew :cli:fatJar :webApp:jsBrowserDistribution :androidApp:assembleDebug
-      - name: Start the studio backend and seed a project
-        shell: bash
-        run: |
-          WS="$RUNNER_TEMP/ws"
-          mkdir -p "$WS/scripts" "$WS/audio"
-          printf 'style: test\n' > "$WS/scripts/demo.yaml"
-          printf 'RIFF' > "$WS/audio/demo.wav"
-          JAR=$(ls cli/build/libs/*-all.jar | head -n 1)
-          (cd "$WS" && nohup java -jar "$GITHUB_WORKSPACE/$JAR" serve --port 8080 --token e2e-token --web-assets "$GITHUB_WORKSPACE/webApp/build/dist/js/productionExecutable" > "$RUNNER_TEMP/server.log" 2>&1 &)
-          for i in $(seq 1 30); do
-            curl -fs http://127.0.0.1:8080/api/health >/dev/null 2>&1 && break
-            sleep 2
-          done
-          curl -fs http://127.0.0.1:8080/api/health || { cat "$RUNNER_TEMP/server.log"; exit 1; }
-          curl -fs -X POST http://127.0.0.1:8080/api/projects \
-            -H "X-Studio-Token: e2e-token" -H "Content-Type: application/json" \
-            -d '{"name":"Demo E2E","account":"mentalidad_feroz","cues":[]}' || { cat "$RUNNER_TEMP/server.log"; exit 1; }
-          echo "backend up"
+          ./gradlew :cli:fatJar :webApp:wasmJsBrowserDistribution :androidApp:assembleDebug
       - name: Write android e2e script
         shell: bash
         run: |
@@ -155,11 +142,29 @@ jobs:
           set -e
           adb wait-for-device
           adb shell input keyevent 82 || true
+          # Backend on the host, started in this same shell session:
+          # background processes from earlier steps do not survive
+          # GitHub Actions step boundaries reliably. The emulator
+          # reaches it via 10.0.2.2 (host loopback alias).
+          WS="$RUNNER_TEMP/ws"
+          mkdir -p "$WS/scripts" "$WS/audio"
+          printf 'style: test\n' > "$WS/scripts/demo.yaml"
+          printf 'RIFF' > "$WS/audio/demo.wav"
+          JAR=$(ls cli/build/libs/*-all.jar | head -n 1)
+          (cd "$WS" && nohup java -jar "$GITHUB_WORKSPACE/$JAR" serve --port 8080 --token e2e-token --web-assets "$GITHUB_WORKSPACE/webApp/build/dist/wasmJs/productionExecutable" > "$RUNNER_TEMP/server.log" 2>&1 &)
+          for i in $(seq 1 30); do
+            curl -fs http://127.0.0.1:8080/api/health >/dev/null 2>&1 && break
+            sleep 2
+          done
+          curl -fs http://127.0.0.1:8080/api/health || { cat "$RUNNER_TEMP/server.log"; exit 1; }
+          curl -fs -X POST http://127.0.0.1:8080/api/projects \
+            -H "X-Studio-Token: e2e-token" -H "Content-Type: application/json" \
+            -d '{"name":"Demo E2E","account":"mentalidad_feroz","cues":[]}'
           APK=$(find androidApp/build/outputs/apk/debug -name "*.apk" | head -n 1)
           echo "installing $APK"
           adb install "$APK"
           adb shell am start -W -n com.rotalex.videostudio.androidapp/.MainActivity --es api_url http://10.0.2.2:8080 --es token e2e-token
-          sleep 12
+          sleep 10
           PID=$(adb shell pidof com.rotalex.videostudio.androidapp | tr -d '\r' || true)
           if [ -z "$PID" ]; then
             echo "app process died after launch"
@@ -171,10 +176,16 @@ jobs:
             adb logcat -d | tail -n 200
             exit 1
           fi
-          adb shell uiautomator dump /sdcard/ui.xml
-          adb pull /sdcard/ui.xml ui.xml
           adb exec-out screencap -p > android-e2e.png || true
-          if ! grep -q "Demo E2E" ui.xml; then
+          FOUND=0
+          for attempt in 1 2 3 4 5 6; do
+            adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1 || true
+            adb pull /sdcard/ui.xml ui.xml >/dev/null 2>&1 || true
+            if grep -q "Demo E2E" ui.xml; then FOUND=1; break; fi
+            echo "project not visible yet (attempt $attempt), retrying"
+            sleep 5
+          done
+          if [ "$FOUND" != "1" ]; then
             echo "seeded project not visible in UI hierarchy"
             cat ui.xml
             exit 1
