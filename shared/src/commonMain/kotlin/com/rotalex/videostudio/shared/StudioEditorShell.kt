@@ -1,3 +1,5 @@
+@file:Suppress("TooManyFunctions")
+
 package com.rotalex.videostudio.shared
 
 import androidx.compose.foundation.background
@@ -54,6 +56,7 @@ private const val SIDE_NAV_WIDTH_DP: Int = 200
 private const val PROJECTS_PANE_WIDTH_DP: Int = 320
 private const val CONTENT_MAX_WIDTH_DP: Int = 720
 private const val PREVIEW_MAX_WIDTH_DP: Int = 400
+private const val PERCENT_FACTOR: Int = 100
 
 private enum class EditorSection(val label: String) {
     Editor("Editor"),
@@ -188,7 +191,7 @@ private fun ShellLayout(
                 ExpandedLayout(holder, section, onSelect, Modifier.weight(1f))
             maxWidth >= COMPACT_MAX_WIDTH_DP.dp ->
                 MediumLayout(holder, section, onSelect, Modifier.weight(1f))
-            else -> CompactLayout(holder, section, onSelect, Modifier.weight(1f))
+            else -> CompactLayout(holder, section, Modifier.weight(1f))
         }
         if (maxWidth < COMPACT_MAX_WIDTH_DP.dp) {
             BottomNav(section, onSelect)
@@ -307,7 +310,6 @@ private fun SideNav(current: EditorSection, onSelect: (EditorSection) -> Unit) {
 private fun CompactLayout(
     holder: EditorShellState,
     section: EditorSection,
-    onSelect: (EditorSection) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Box(modifier = modifier) {
@@ -333,6 +335,45 @@ private fun MediumLayout(
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
+private fun ProjectsPane(holder: EditorShellState) {
+    Column(
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+        modifier = Modifier
+            .width(PROJECTS_PANE_WIDTH_DP.dp)
+            .fillMaxHeight()
+            .background(MaterialTheme.colorScheme.surfaceContainerLow)
+            .verticalScroll(rememberScrollState())
+            .padding(16.dp),
+    ) {
+        Text("Projects", style = MaterialTheme.typography.titleMedium)
+        holder.projects.forEach { project ->
+            OutlinedButton(
+                onClick = { holder.loadProject(project, holder.scope) },
+                modifier = Modifier.fillMaxWidth().testTag("project-${project.id}"),
+            ) { Text(project.name) }
+        }
+        Spacer(modifier = Modifier.height(16.dp))
+        Text("Recipes", style = MaterialTheme.typography.titleMedium)
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            holder.accounts.forEach { account ->
+                val recipe = account.recipe
+                OutlinedButton(
+                    onClick = { holder.state = holder.state.applyRecipe(recipe) },
+                    enabled = holder.state.project != null,
+                ) { Text(recipe.name) }
+            }
+        }
+        Text(
+            "Theme: " + (holder.state.themeAccount ?: "default"),
+            style = MaterialTheme.typography.bodySmall,
+        )
+        Spacer(modifier = Modifier.height(16.dp))
+        StyleSectionContent(holder, Modifier.fillMaxWidth(), scrollable = false)
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
 private fun ExpandedLayout(
     holder: EditorShellState,
     section: EditorSection,
@@ -340,40 +381,7 @@ private fun ExpandedLayout(
     modifier: Modifier = Modifier,
 ) {
     Row(modifier = modifier) {
-        Column(
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-            modifier = Modifier
-                .width(PROJECTS_PANE_WIDTH_DP.dp)
-                .fillMaxHeight()
-                .background(MaterialTheme.colorScheme.surfaceContainerLow)
-                .verticalScroll(rememberScrollState())
-                .padding(16.dp),
-        ) {
-            Text("Projects", style = MaterialTheme.typography.titleMedium)
-            holder.projects.forEach { project ->
-                OutlinedButton(
-                    onClick = { holder.loadProject(project, holder.scope) },
-                    modifier = Modifier.fillMaxWidth().testTag("project-${project.id}"),
-                ) { Text(project.name) }
-            }
-            Spacer(modifier = Modifier.height(16.dp))
-            Text("Recipes", style = MaterialTheme.typography.titleMedium)
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                holder.accounts.forEach { account ->
-                    val recipe = account.recipe
-                    OutlinedButton(
-                        onClick = { holder.state = holder.state.applyRecipe(recipe) },
-                        enabled = holder.state.project != null,
-                    ) { Text(recipe.name) }
-                }
-            }
-            Text(
-                "Theme: " + (holder.state.themeAccount ?: "default"),
-                style = MaterialTheme.typography.bodySmall,
-            )
-            Spacer(modifier = Modifier.height(16.dp))
-            StyleSectionContent(holder, Modifier.fillMaxWidth(), scrollable = false)
-        }
+        ProjectsPane(holder)
         VerticalDivider()
         Column(modifier = Modifier.weight(1f)) {
             Row(
@@ -445,7 +453,7 @@ private fun EditorSectionContent(holder: EditorShellState, showProjectStrip: Boo
             Box(
                 modifier = Modifier
                     .widthIn(max = PREVIEW_MAX_WIDTH_DP.dp)
-                    .aspectRatio(9f / 16f),
+                    .aspectRatio(STAGE_ASPECT_RATIO),
             ) {
                 StudioPreview(
                     state = holder.state,
@@ -465,7 +473,7 @@ private fun EditorSectionContent(holder: EditorShellState, showProjectStrip: Boo
                 modifier = Modifier.testTag("playhead-label"),
             )
             OutlinedButton(onClick = { holder.state = holder.state.zoomOut() }) { Text("Zoom −") }
-            Text("${(holder.state.zoom * 100).toInt()}%")
+            Text("${(holder.state.zoom * PERCENT_FACTOR).toInt()}%")
             OutlinedButton(onClick = { holder.state = holder.state.zoomIn() }) { Text("Zoom +") }
         }
         StudioTimeline(

@@ -28,7 +28,7 @@ import com.rotalex.videostudio.render.SceneRenderer
 
 private const val STAGE_DESIGN_WIDTH_DP: Float = 270f
 private const val STAGE_DESIGN_HEIGHT_DP: Float = 480f
-private const val STAGE_ASPECT_RATIO: Float = 9f / 16f
+internal const val STAGE_ASPECT_RATIO: Float = 9f / 16f
 private const val PREVIEW_FALLBACK_WIDTH_DP: Int = 360
 private const val PREVIEW_MAX_WIDTH_DP: Int = 400
 private const val MIN_FIT_SCALE: Float = 0.1f
