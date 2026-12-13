@@ -133,18 +133,20 @@ targets JVM/Android.
 
 Limitación encontrada (evidencia CI): en detekt 1.23.8 la tarea
 agregada `detekt` es NO-SOURCE en los 6 módulos KMP (el análisis
-vive en las tareas EXPERIMENTAL por compilación, que el plugin no
-cablea a `check`), y en `render:cards` ni esas tareas tienen
-fuentes (limitación del plugin con el target
+vive en las tareas por compilación — EXPERIMENTAL en JVM/Android
+y las de metadata (`detektMetadataCommonMain` es la que analiza
+el código común KMP) — que el plugin no cablea a `check`; y
+`render:cards` solo analiza vía metadataCommonMain (sus tareas
+Jvm/Android/Js son NO-SOURCE, limitación del plugin con el target
 android-kotlin-multiplatform-library + Compose). ktlint sí cubre
 todas las fuentes en todos los módulos. Mitigación aplicada: la
 convención `videostudio.lint` cablea explícitamente todas las
-tareas de análisis detekt por compilación a `check`, con los
-baselines generados por esas mismas tareas. `render:cards` queda
-sin análisis detekt efectivo en 1.23.8 (sus tareas son NO-SOURCE
-también invocadas directo); se revisa al pasar a detekt 2.x,
-donde las tareas por source set/compilación son de primera
-clase.
+tareas de análisis detekt (incluidas las metadata) a `check`, con
+baselines generados por esas mismas tareas y fusionados por unión
+de IDs por módulo (más los archivos por compilación
+`baseline-main/test.xml` donde el plugin los usa). Se revisa al
+pasar a detekt 2.x, donde las tareas por source
+set/compilación son de primera clase.
 
 Cobertura LINE medida (Kover, CI) y bound soft aplicado
 (medido menos 2 puntos, piso 0):
