@@ -45,7 +45,7 @@ private const val SIDE_NAV_WIDTH_DP: Int = 200
 internal const val PROJECTS_PANE_WIDTH_DP: Int = 320
 internal const val CONTENT_MAX_WIDTH_DP: Int = 720
 internal const val PREVIEW_MAX_WIDTH_DP: Int = 400
-private const val PERCENT_FACTOR: Int = 100
+internal const val PERCENT_FACTOR: Int = 100
 
 internal enum class EditorSection(val label: String) {
     Editor("Editor"),
