@@ -152,7 +152,12 @@ jobs:
           printf 'style: test\n' > "$WS/scripts/demo.yaml"
           printf 'RIFF' > "$WS/audio/demo.wav"
           JAR=$(ls cli/build/libs/*-all.jar | head -n 1)
-          (cd "$WS" && nohup java -jar "$GITHUB_WORKSPACE/$JAR" serve --port 8080 --token e2e-token --web-assets "$GITHUB_WORKSPACE/webApp/build/dist/wasmJs/productionExecutable" > "$RUNNER_TEMP/server.log" 2>&1 & echo $! > "$RUNNER_TEMP/backend.pid")
+          cleanup() {
+            kill $(cat "$RUNNER_TEMP/backend.pid" 2>/dev/null) 2>/dev/null || true
+            adb emu kill || true
+          }
+          trap cleanup EXIT
+          (cd "$WS"; nohup java -jar "$GITHUB_WORKSPACE/$JAR" serve --port 8080 --token e2e-token --web-assets "$GITHUB_WORKSPACE/webApp/build/dist/wasmJs/productionExecutable" > "$RUNNER_TEMP/server.log" 2>&1 & echo $! > "$RUNNER_TEMP/backend.pid")
           for i in $(seq 1 30); do
             curl -fs http://127.0.0.1:8080/api/health >/dev/null 2>&1 && break
             sleep 2
@@ -161,6 +166,15 @@ jobs:
           curl -fs -X POST http://127.0.0.1:8080/api/projects \
             -H "X-Studio-Token: e2e-token" -H "Content-Type: application/json" \
             -d '{"name":"Demo E2E","account":"mentalidad_feroz","cues":[]}'
+          # The guest network can lag boot_completed: the app loads
+          # projects once at start, so wait until the host alias
+          # answers from inside the emulator before launching it.
+          for i in $(seq 1 30); do
+            adb shell ping -c 1 -W 2 10.0.2.2 >/dev/null 2>&1 && break
+            echo "guest network not ready (attempt $i)"
+            sleep 2
+          done
+          adb shell ping -c 1 10.0.2.2 || echo "warning: ping to host alias still failing, launching anyway"
           APK=$(find androidApp/build/outputs/apk/debug -name "*.apk" | head -n 1)
           echo "installing $APK"
           adb install "$APK"
