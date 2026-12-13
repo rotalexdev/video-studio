@@ -23,7 +23,6 @@ import kotlin.test.assertTrue
  * with Turbine instead of collecting the whole flow to a list.
  */
 class JobRunnerContractTest {
-
     @TempDir
     lateinit var temp: Path
 
@@ -58,7 +57,8 @@ class JobRunnerContractTest {
         heartbeat: String? = """{"ts":1,"state":"running"}""",
         execFails: Boolean = false,
         downloadBytes: ByteArray? = null,
-    ): ColabCli = mockk<ColabCli>().also { cli ->
+    ): ColabCli {
+        val cli = mockk<ColabCli>()
         every { cli.run(any()) } answers {
             val command = firstArg<List<String>>()
             if (execFails && command.firstOrNull() == "exec") 1 else 0
@@ -70,143 +70,156 @@ class JobRunnerContractTest {
             if (remotePath.endsWith("heartbeat.json")) heartbeat else "fake log line"
         }
         every { cli.stop(any()) } returns 0
+        return cli
     }
 
     @Test
-    fun colabStateMachineHappyPath() = runTest {
-        val cli = colabCli()
-        seedInputs()
-        val runner = ColabJobRunner(cli, workspaceRoot = temp, heartbeatIntervalMs = 20)
+    fun colabStateMachineHappyPath() {
+        runTest {
+            val cli = colabCli()
+            seedInputs()
+            val runner = ColabJobRunner(cli, workspaceRoot = temp, heartbeatIntervalMs = 20)
 
-        val id = runner.submit(spec)
-        assertEquals("job-1", id.value)
-        runner.monitor(id).test {
-            assertEquals("uploading", awaitItem().stateName)
-            assertEquals("running", awaitItem().stateName)
-            var event = awaitItem()
-            assertEquals("heartbeat", event.stateName)
-            while (event.stateName == "heartbeat") {
-                event = awaitItem()
+            val id = runner.submit(spec)
+            assertEquals("job-1", id.value)
+            runner.monitor(id).test {
+                assertEquals("uploading", awaitItem().stateName)
+                assertEquals("running", awaitItem().stateName)
+                var event = awaitItem()
+                assertEquals("heartbeat", event.stateName)
+                while (event.stateName == "heartbeat") {
+                    event = awaitItem()
+                }
+                assertEquals("downloading", event.stateName)
+                assertEquals("done", awaitItem().stateName)
+                awaitComplete()
             }
-            assertEquals("downloading", event.stateName)
-            assertEquals("done", awaitItem().stateName)
-            awaitComplete()
-        }
 
-        verify(exactly = 1) { cli.run(listOf("new", "-s", "demo")) }
-        verify(exactly = 1) { cli.run(listOf("exec", "-s", "demo", "-f", "bootstrap.sh")) }
-        verify(exactly = 1) { cli.upload("demo", any(), "/content/bundle.zip") }
-        verify(exactly = 1) { cli.stop("demo") }
-        runner.close()
+            verify(exactly = 1) { cli.run(listOf("new", "-s", "demo")) }
+            verify(exactly = 1) { cli.run(listOf("exec", "-s", "demo", "-f", "bootstrap.sh")) }
+            verify(exactly = 1) { cli.upload("demo", any(), "/content/bundle.zip") }
+            verify(exactly = 1) { cli.stop("demo") }
+            runner.close()
+        }
     }
 
     @Test
-    fun missingHeartbeatsGoStaleThenFail() = runTest {
-        val cli = colabCli(heartbeat = null)
-        seedInputs()
-        val runner = ColabJobRunner(
-            cli,
-            workspaceRoot = temp,
-            heartbeatIntervalMs = 20,
-            staleAfterMisses = 2,
-            maxPolls = 8,
-        )
+    fun missingHeartbeatsGoStaleThenFail() {
+        runTest {
+            val cli = colabCli(heartbeat = null)
+            seedInputs()
+            val runner = ColabJobRunner(
+                cli,
+                workspaceRoot = temp,
+                heartbeatIntervalMs = 20,
+                staleAfterMisses = 2,
+                maxPolls = 8,
+            )
 
-        val id = runner.submit(spec.copy(id = "job-2"))
-        runner.monitor(id).test {
-            val seen = mutableListOf<String>()
-            while (true) {
-                val event = awaitItem()
-                seen += event.stateName
-                if (event is JobEvent.Failed) break
+            val id = runner.submit(spec.copy(id = "job-2"))
+            runner.monitor(id).test {
+                val seen = mutableListOf<String>()
+                while (true) {
+                    val event = awaitItem()
+                    seen += event.stateName
+                    if (event is JobEvent.Failed) break
+                }
+                awaitComplete()
+                assertTrue("stale" in seen, "events: $seen")
             }
-            awaitComplete()
-            assertTrue("stale" in seen, "events: $seen")
-        }
-        runner.close()
-    }
-
-    @Test
-    fun localRunnerExecutesAndCompletes() = runTest {
-        val runner = LocalJobRunner(commandRunner = { _, _ -> 0 })
-        val local = spec.copy(id = "job-local", target = ExecutionTarget.Local)
-        val id = runner.submit(local)
-        runner.monitor(id).test {
-            assertEquals("running", awaitItem().stateName)
-            assertEquals("done", awaitItem().stateName)
-            awaitComplete()
+            runner.close()
         }
     }
 
     @Test
-    fun failedExecDownloadsDiagnostics() = runTest {
-        val cli = colabCli(execFails = true)
-        seedInputs()
-        val runner = ColabJobRunner(cli, workspaceRoot = temp, heartbeatIntervalMs = 20)
-
-        val id = runner.submit(spec.copy(id = "job-3"))
-        runner.monitor(id).test {
-            var event = awaitItem()
-            while (event !is JobEvent.Failed) {
-                event = awaitItem()
+    fun localRunnerExecutesAndCompletes() {
+        runTest {
+            val runner = LocalJobRunner(commandRunner = { _, _ -> 0 })
+            val local = spec.copy(id = "job-local", target = ExecutionTarget.Local)
+            val id = runner.submit(local)
+            runner.monitor(id).test {
+                assertEquals("running", awaitItem().stateName)
+                assertEquals("done", awaitItem().stateName)
+                awaitComplete()
             }
-            awaitComplete()
         }
-        verify(exactly = 1) { cli.download("demo", "diagnostics.zip") }
-        runner.close()
     }
 
     @Test
-    fun downloadRejectsAnEntryOverTheSizeCap() = runBlocking {
-        seedInputs()
-        val out = ByteArrayOutputStream()
-        ZipOutputStream(out).use { zip ->
-            zip.putNextEntry(ZipEntry("huge.bin"))
-            val chunk = ByteArray(1024 * 1024)
-            var remaining = ColabJobRunner.MAX_ZIP_ENTRY_BYTES + 1
-            while (remaining > 0) {
-                val count = minOf(remaining, chunk.size.toLong()).toInt()
-                zip.write(chunk, 0, count)
-                remaining -= count
+    fun failedExecDownloadsDiagnostics() {
+        runTest {
+            val cli = colabCli(execFails = true)
+            seedInputs()
+            val runner = ColabJobRunner(cli, workspaceRoot = temp, heartbeatIntervalMs = 20)
+
+            val id = runner.submit(spec.copy(id = "job-3"))
+            runner.monitor(id).test {
+                var event = awaitItem()
+                while (event !is JobEvent.Failed) {
+                    event = awaitItem()
+                }
+                awaitComplete()
             }
-            zip.closeEntry()
+            verify(exactly = 1) { cli.download("demo", "diagnostics.zip") }
+            runner.close()
         }
-        val runner = ColabJobRunner(
-            colabCli(downloadBytes = out.toByteArray()),
-            workspaceRoot = temp,
-            heartbeatIntervalMs = 20,
-        )
-        val id = runner.submit(spec.copy(id = "job-zip-size"))
-
-        val error = assertFailsWith<IllegalArgumentException> {
-            runner.download(id, temp.resolve("out-size"))
-        }
-        assertTrue(error.message.orEmpty().contains("too large"), "message: ${error.message}")
-        runner.close()
     }
 
     @Test
-    fun downloadRejectsAZipWithTooManyEntries() = runBlocking {
-        seedInputs()
-        val out = ByteArrayOutputStream()
-        ZipOutputStream(out).use { zip ->
-            repeat(ColabJobRunner.MAX_ZIP_ENTRIES + 1) { index ->
-                zip.putNextEntry(ZipEntry("f$index.txt"))
-                zip.write("x".toByteArray())
+    fun downloadRejectsAnEntryOverTheSizeCap() {
+        runBlocking {
+            seedInputs()
+            val out = ByteArrayOutputStream()
+            ZipOutputStream(out).use { zip ->
+                zip.putNextEntry(ZipEntry("huge.bin"))
+                val chunk = ByteArray(1024 * 1024)
+                var remaining = ColabJobRunner.MAX_ZIP_ENTRY_BYTES + 1
+                while (remaining > 0) {
+                    val count = minOf(remaining, chunk.size.toLong()).toInt()
+                    zip.write(chunk, 0, count)
+                    remaining -= count
+                }
                 zip.closeEntry()
             }
-        }
-        val runner = ColabJobRunner(
-            colabCli(downloadBytes = out.toByteArray()),
-            workspaceRoot = temp,
-            heartbeatIntervalMs = 20,
-        )
-        val id = runner.submit(spec.copy(id = "job-zip-entries"))
+            val runner = ColabJobRunner(
+                colabCli(downloadBytes = out.toByteArray()),
+                workspaceRoot = temp,
+                heartbeatIntervalMs = 20,
+            )
+            val id = runner.submit(spec.copy(id = "job-zip-size"))
 
-        val error = assertFailsWith<IllegalArgumentException> {
-            runner.download(id, temp.resolve("out-entries"))
+            val error = assertFailsWith<IllegalArgumentException> {
+                runner.download(id, temp.resolve("out-size"))
+            }
+            assertTrue(error.message.orEmpty().contains("too large"), "message: ${error.message}")
+            runner.close()
         }
-        assertTrue(error.message.orEmpty().contains("too many"), "message: ${error.message}")
-        runner.close()
+    }
+
+    @Test
+    fun downloadRejectsAZipWithTooManyEntries() {
+        runBlocking {
+            seedInputs()
+            val out = ByteArrayOutputStream()
+            ZipOutputStream(out).use { zip ->
+                repeat(ColabJobRunner.MAX_ZIP_ENTRIES + 1) { index ->
+                    zip.putNextEntry(ZipEntry("f$index.txt"))
+                    zip.write("x".toByteArray())
+                    zip.closeEntry()
+                }
+            }
+            val runner = ColabJobRunner(
+                colabCli(downloadBytes = out.toByteArray()),
+                workspaceRoot = temp,
+                heartbeatIntervalMs = 20,
+            )
+            val id = runner.submit(spec.copy(id = "job-zip-entries"))
+
+            val error = assertFailsWith<IllegalArgumentException> {
+                runner.download(id, temp.resolve("out-entries"))
+            }
+            assertTrue(error.message.orEmpty().contains("too many"), "message: ${error.message}")
+            runner.close()
+        }
     }
 }
