@@ -1,6 +1,8 @@
 plugins {
     id("videostudio.kmp")
     id("videostudio.kotlin-serialization")
+    id("videostudio.lint")
+    id("videostudio.coverage")
 }
 
 kotlin {
@@ -38,4 +40,18 @@ tasks.named<org.gradle.api.tasks.testing.Test>("jvmTest") {
 // Browser test compilations are never executed in this module.
 tasks.matching { it.name.contains("BrowserTest") }.configureEach {
     enabled = false
+}
+
+// Soft coverage floor from measured CI coverage (67.8% LINE
+// in docs/lint-coverage.md), minus a 2-point margin.
+kover {
+    reports {
+        verify {
+            rule {
+                bound {
+                    minValue = 65
+                }
+            }
+        }
+    }
 }

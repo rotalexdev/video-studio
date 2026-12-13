@@ -1,0 +1,17 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>CyclomaticComplexMethod:TuiRender.kt$fun tuiLines(snapshot: TuiSnapshot): List&lt;String&gt;</ID>
+    <ID>FunctionNaming:TuiMosaic.kt$@Composable fun TuiScreen(snapshot: TuiSnapshot)</ID>
+    <ID>LongMethod:TuiRender.kt$fun tuiLines(snapshot: TuiSnapshot): List&lt;String&gt;</ID>
+    <ID>LongMethod:TuiSnapshot.kt$TuiSnapshotService$fun snapshot(): TuiSnapshot</ID>
+    <ID>LongParameterList:TuiSnapshot.kt$TuiSnapshotService$( private val workspaceRoot: Path, private val accountStore: AccountStore, private val boardProvider: () -&gt; BoardReport, private val tandaProvider: () -&gt; TandaStatusReport, private val hardwareProvider: () -&gt; HardwareProfile, private val jobsProvider: () -&gt; List&lt;TuiJob&gt;, private val clock: () -&gt; Long = { System.currentTimeMillis() }, )</ID>
+    <ID>MagicNumber:TuiActions.kt$TuiActionExecutor$5</ID>
+    <ID>ReturnCount:TuiActions.kt$TuiActionExecutor$private fun cancelJob(jobId: String?): TuiActionResult</ID>
+    <ID>ReturnCount:TuiActions.kt$TuiActionExecutor$private fun openJob(jobId: String?): TuiActionResult</ID>
+    <ID>ReturnCount:TuiSnapshot.kt$TuiJobReader$private fun parse(dir: Path): TuiJob?</ID>
+    <ID>UnreachableCode:TuiSnapshot.kt$TuiJobReader$return TuiJob( id = root.stringField("id") ?: dir.fileName.toString(), // Remote CLI records carry `state`; studio server jobs carry `status`. state = root.stringField("state") ?: root.stringField("status") ?: "unknown", target = root.stringField("target") ?: "local", session = root.stringField("session"), )</ID>
+    <ID>UnreachableCode:TuiSnapshot.kt$TuiJobReader$val root = runCatching { Json.parseToJsonElement(Files.readString(file)) as? JsonObject }.getOrNull() ?: return null</ID>
+  </CurrentIssues>
+</SmellBaseline>

@@ -1,0 +1,36 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>LongMethod:IdentityCheckerTest.kt$IdentityCheckerTest$@Test fun `sheet renders every section with graceful empties`()</ID>
+    <ID>LongMethod:UsageTrackerTest.kt$UsageTrackerTest$@Test fun `package stock and platform totals derive from disk`()</ID>
+    <ID>LongParameterList:CollisionCheckerTest.kt$CollisionCheckerTest$( slug: String, account: String, topic: String, hookVoice: String, hookOnText: String = "", body: String = "", )</ID>
+    <ID>LongParameterList:FramePlannerTest.kt$FramePlannerTest$( id: String, tIn: Double, tOut: Double, onScreen: String? = "text/keyword-pop", onText: String = id.uppercase(), stack: List&lt;String&gt; = emptyList(), )</ID>
+    <ID>LongParameterList:RenderGestorCheckerTest.kt$RenderGestorCheckerTest$( slug: String, scriptFile: String, scriptSha: String, timelineFrames: Int? = null, perBeatFrames: Map&lt;String, Int&gt; = emptyMap(), mp4: Boolean = true, report: String? = null, )</ID>
+    <ID>LongParameterList:ScriptValidationTest.kt$ScriptValidationTest$( id: String, tIn: Double, tOut: Double, voice: String, onScreen: String?, brollCue: String? = null, )</ID>
+    <ID>LongParameterList:UsageTrackerTest.kt$UsageTrackerTest$( name: String, manifest: String, cacheEntries: Int? = null, audioFiles: List&lt;Int&gt; = emptyList(), renderBytes: Int? = null, covers: List&lt;Int&gt; = emptyList(), posters: List&lt;Int&gt; = emptyList(), publish: List&lt;Int&gt; = emptyList(), )</ID>
+    <ID>MapGetWithNotNullAssertionOperator:ComposePostersServiceTest.kt$ComposePostersServiceTest$fields["label"]!!</ID>
+    <ID>MaxLineLength:BibleLintTest.kt$BibleLintTest$store.create(AccountBundle(account = Account(id = "demo", label = "Demo", seed = "1", variant = "v", voiceId = "em_alex"), bible = validBible()))</ID>
+    <ID>MaxLineLength:BrollAdvisorTest.kt$BrollAdvisorTest$"""{"guion": {"file": "guion-uno_acc-a.yaml"}, "audio": {"per_beat": {"b1": {"duracion_s": 2.26}, "b2": {"duracion_s": 1.0}}}}"""</ID>
+    <ID>MaxLineLength:DubBuilderTest.kt$DubBuilderTest$Beat(id = "b2", role = "dato", tIn = 2.0, tOut = 5.0, onText = "dato", voice = "voz base dos", brollCue = "grafico")</ID>
+    <ID>MaxLineLength:FramesGeneratorTest.kt$FramesGeneratorTest$"""onText = "NO ES CAPACIDAD", stack = listOf("emphasis/hand-circle"), startFrame = 75, endFrame = 119)"""</ID>
+    <ID>MaxLineLength:FramesGeneratorTest.kt$FramesGeneratorTest$assertTrue(content.contains("SceneRenderer.render(scene = chunkScene, frameIndex = frameIndex, registry = CardRegistry)"))</ID>
+    <ID>MaxLineLength:HandleCheckerTest.kt$HandleCheckerTest$FetchOutcome.Responded(200, "https://www.instagram.com/x/", body = "Sorry, this page isn't available right now")</ID>
+    <ID>MaxLineLength:MediaKitGeneratorTest.kt$MediaKitGeneratorTest$val first = generator.render(account(), bible(), tokens, series(), MediaKitMetrics(3, 12500, 55.5), "2026-12-12")</ID>
+    <ID>MaxLineLength:MediaKitGeneratorTest.kt$MediaKitGeneratorTest$val second = generator.render(account(), bible(), tokens, series(), MediaKitMetrics(3, 12500, 55.5), "2026-12-12")</ID>
+    <ID>MaxLineLength:MetricsRadarTest.kt$MetricsRadarTest$RadarMetricRow(slug = "myth-tear-feroz", views = 12400, likes = 980, comments = 64, shares = 122, retentionPct = 61.0)</ID>
+    <ID>MaxLineLength:MetricsRadarTest.kt$MetricsRadarTest$RadarMetricRow(slug = "myth-tear-feroz", views = 5100, likes = 310, comments = 18, shares = 41, retentionPct = 47.0)</ID>
+    <ID>MaxLineLength:MetricsRadarTest.kt$MetricsRadarTest$RadarMetricRow(slug = "stat-rush-feroz", views = 2100, likes = 130, comments = 6, shares = 9, retentionPct = 33.0)</ID>
+    <ID>MaxLineLength:MetricsRadarTest.kt$MetricsRadarTest$RadarMetricRow(slug = "story-turn-diario", views = 8200, likes = 890, comments = 71, shares = 96, retentionPct = 72.0)</ID>
+    <ID>MaxLineLength:MetricsRadarTest.kt$MetricsRadarTest$assertEquals("myth-tear × mentalidad_feroz", "${report.combos.first().format} × ${report.combos.first().account}")</ID>
+    <ID>MaxLineLength:RenderGestorCheckerTest.kt$RenderGestorCheckerTest$report = """{"qa": [{"name": "audio", "ok": false}, {"name": "frames", "ok": true}], "frames_rendered": 10, "fps": 30}"""</ID>
+    <ID>MaxLineLength:TopicRadarTest.kt$TopicRadarTest$SearchResult(title = "¿Por qué el 92% abandona en 2026?", url = "https://a.example/2", snippet = "estudio con datos")</ID>
+    <ID>MaxLineLength:TopicRadarTest.kt$TopicRadarTest$val withBriefs = radar.renderReport("2026-12-12", ideas, 3, queries, mapOf("estoico_diario" to "calmo"), includeBriefs = true)</ID>
+    <ID>MaxLineLength:VaultBuilderTest.kt$VaultBuilderTest$script("dos-acc-a", "acc-a", hook = "hook compartido aqui", cta = "guarda este video", extraVoice = "el 90% de las personas falla? Otro dato sin numero.")</ID>
+    <ID>MaxLineLength:WordFilterTest.kt$WordFilterTest$WordEntry(category = "apuestas", severity = "blocking", term = "apuestas deportivas", replacement = "(fuera de la matriz)")</ID>
+    <ID>ReturnCount:HttpProvidersTest.kt$HttpProvidersTest$private fun ByteArray.containsSubsequence(needle: ByteArray): Boolean</ID>
+    <ID>UnusedParameter:DubPlannerTest.kt$DubPlannerTest$slug: String</ID>
+    <ID>UnusedPrivateProperty:AudioQaTest.kt$AudioQaTest$val reportes = Files.createDirectories(dir.resolve("reportes"))</ID>
+    <ID>UseCheckOrError:AudioBenchTest.kt$AudioBenchTest.FixedProvider$throw IllegalStateException("provider down")</ID>
+  </CurrentIssues>
+</SmellBaseline>

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<SmellBaseline>
+  <ManuallySuppressedIssues />
+  <CurrentIssues>
+    <ID>CyclomaticComplexMethod:WebStudioApp.kt$@Composable fun WebStudioApp(apiClient: StudioApiClient)</ID>
+    <ID>FunctionNaming:WebStudioApp.kt$@Composable fun WebStudioApp(apiClient: StudioApiClient)</ID>
+    <ID>LongMethod:WebStudioApp.kt$@Composable fun WebStudioApp(apiClient: StudioApiClient)</ID>
+    <ID>MagicNumber:WebStudioApp.kt$100</ID>
+    <ID>MaxLineLength:WebStudioApp.kt$state = if (selectedCue?.onScreen == null) state.showCue(beatId) else state.hideCue(beatId)</ID>
+    <ID>UnusedPrivateProperty:WebStudioApp.kt$val maxFrame = state.project?.cues?.maxOfOrNull { it.endFrame } ?: 0</ID>
+  </CurrentIssues>
+</SmellBaseline>

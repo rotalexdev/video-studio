@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<SmellBaseline>
+  <ManuallySuppressedIssues />
+  <CurrentIssues>
+    <ID>CyclomaticComplexMethod:JobRunners.kt$ColabJobRunner$private suspend fun execute(spec: JobSpec, config: ColabConfig, tracked: TrackedJob)</ID>
+    <ID>InjectDispatcher:JobRunners.kt$ColabJobRunner$Default</ID>
+    <ID>InjectDispatcher:JobRunners.kt$LocalJobRunner$Default</ID>
+    <ID>LongMethod:JobRunners.kt$ColabJobRunner$private suspend fun execute(spec: JobSpec, config: ColabConfig, tracked: TrackedJob)</ID>
+    <ID>MagicNumber:JobRunners.kt$ColabJobRunner$10</ID>
+    <ID>MagicNumber:JobRunners.kt$ColabJobRunner$1024</ID>
+    <ID>MagicNumber:JobRunners.kt$ColabJobRunner$3</ID>
+    <ID>MagicNumber:JobRunners.kt$ColabJobRunner$8192</ID>
+    <ID>MagicNumber:JobRunners.kt$LocalJobRunner$25</ID>
+    <ID>MagicNumber:ProcessColabCli.kt$ProcessColabCli$127</ID>
+    <ID>MatchingDeclarationName:JobBundle.kt$BundleBuilder</ID>
+    <ID>MaxLineLength:RemoteJobRecords.kt$RemoteJobRecords$Files.writeString(dir.resolve("job.log"), line + "\n", java.nio.file.StandardOpenOption.CREATE, java.nio.file.StandardOpenOption.APPEND)</ID>
+    <ID>NestedBlockDepth:JobRunners.kt$ColabJobRunner$private fun extract(bytes: ByteArray, dest: Path)</ID>
+    <ID>ReturnCount:JobRunners.kt$ColabJobRunner$private suspend fun awaitHeartbeat(spec: JobSpec, config: ColabConfig, tracked: TrackedJob): Boolean</ID>
+    <ID>ReturnCount:JobRunners.kt$ColabJobRunner$private suspend fun execute(spec: JobSpec, config: ColabConfig, tracked: TrackedJob)</ID>
+    <ID>TooGenericExceptionCaught:JobRunners.kt$ColabJobRunner$error: Exception</ID>
+    <ID>TooGenericExceptionCaught:JobRunners.kt$ColabJobRunner$error: Throwable</ID>
+    <ID>TooManyFunctions:JobRunners.kt$ColabJobRunner : JobRunnerAutoCloseable</ID>
+    <ID>UnreachableCode:JobBundleTest.kt$JobBundleTest$entries[entry.name] = zip.readBytes()</ID>
+    <ID>UnreachableCode:JobBundleTest.kt$JobBundleTest$val entry = zip.nextEntry ?: break</ID>
+    <ID>UnreachableCode:JobRunners.kt$ColabJobRunner$"unsafe zip entry: ${entry.name}"</ID>
+    <ID>UnreachableCode:JobRunners.kt$ColabJobRunner$"zip entry too large: ${entry.name} exceeds ${MAX_ZIP_ENTRY_BYTES / 1024 / 1024} MiB"</ID>
+    <ID>UnreachableCode:JobRunners.kt$ColabJobRunner$entries++</ID>
+    <ID>UnreachableCode:JobRunners.kt$ColabJobRunner$if (entry.isDirectory) { Files.createDirectories(target) } else { target.parent?.let { Files.createDirectories(it) } var entryBytes = 0L Files.newOutputStream(target).use { out -&gt; val buffer = ByteArray(8192) while (true) { val read = zip.read(buffer) if (read &lt; 0) break entryBytes += read totalBytes += read require(entryBytes &lt;= MAX_ZIP_ENTRY_BYTES) { "zip entry too large: ${entry.name} exceeds ${MAX_ZIP_ENTRY_BYTES / 1024 / 1024} MiB" } require(totalBytes &lt;= MAX_ZIP_TOTAL_BYTES) { "zip too large: exceeds ${MAX_ZIP_TOTAL_BYTES / 1024 / 1024} MiB uncompressed" } out.write(buffer, 0, read) } } }</ID>
+    <ID>UnreachableCode:JobRunners.kt$ColabJobRunner$require(entries &lt;= MAX_ZIP_ENTRIES) { "zip has too many entries (max $MAX_ZIP_ENTRIES)" }</ID>
+    <ID>UnreachableCode:JobRunners.kt$ColabJobRunner$require(target.startsWith(root)) { "unsafe zip entry: ${entry.name}" }</ID>
+    <ID>UnreachableCode:JobRunners.kt$ColabJobRunner$val entry = zip.nextEntry ?: break</ID>
+    <ID>UnreachableCode:JobRunners.kt$ColabJobRunner$val target = root.resolve(entry.name).normalize()</ID>
+    <ID>UseCheckOrError:JobRunners.kt$ColabJobRunner$throw lastError ?: IllegalStateException("transport failed")</ID>
+  </CurrentIssues>
+</SmellBaseline>

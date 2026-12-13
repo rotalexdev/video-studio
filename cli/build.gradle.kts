@@ -4,6 +4,8 @@ plugins {
     id("videostudio.kotlin-jvm")
     id("videostudio.kotlin-serialization")
     application
+    id("videostudio.lint")
+    id("videostudio.coverage")
 }
 
 application {
@@ -127,3 +129,17 @@ registerJpackageTask(
 )
 registerJpackageTask("jpackageMsi", "msi", "jpackage-msi")
 registerJpackageTask("jpackageExe", "exe", "jpackage-exe")
+
+// Soft coverage floor from measured CI coverage (20.4% LINE
+// in docs/lint-coverage.md), minus a 2-point margin.
+kover {
+    reports {
+        verify {
+            rule {
+                bound {
+                    minValue = 18
+                }
+            }
+        }
+    }
+}

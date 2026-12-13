@@ -1,0 +1,8 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>UnreachableCode:JobBundleTest.kt$JobBundleTest$entries[entry.name] = zip.readBytes()</ID>
+    <ID>UnreachableCode:JobBundleTest.kt$JobBundleTest$val entry = zip.nextEntry ?: break</ID>
+  </CurrentIssues>
+</SmellBaseline>

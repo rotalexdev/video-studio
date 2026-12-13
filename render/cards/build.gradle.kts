@@ -3,6 +3,8 @@ plugins {
     alias(rootLibs.plugins.compose)
     alias(rootLibs.plugins.compose.compiler)
     alias(rootLibs.plugins.android.kotlin.multiplatform.library)
+    id("videostudio.lint")
+    id("videostudio.coverage")
 }
 
 kotlin {
@@ -68,5 +70,19 @@ tasks.named<org.gradle.api.tasks.testing.Test>("jvmTest") {
     testLogging {
         events("passed", "skipped", "failed")
         exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL
+    }
+}
+
+// Soft coverage floor from measured CI coverage (6.3% LINE
+// in docs/lint-coverage.md), minus a 2-point margin.
+kover {
+    reports {
+        verify {
+            rule {
+                bound {
+                    minValue = 4
+                }
+            }
+        }
     }
 }

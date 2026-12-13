@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<baseline version="1.0">
+    <file name="src/jsMain/kotlin/com/rotalex/videostudio/studio/web/Main.kt">
+        <error line="3" column="1" source="standard:import-ordering" />
+        <error line="43" column="27" source="standard:multiline-expression-wrapping" />
+        <error line="79" column="70" source="standard:multiline-expression-wrapping" />
+        <error line="79" column="70" source="standard:function-signature" />
+        <error line="80" column="22" source="standard:chain-method-continuation" />
+        <error line="80" column="55" source="standard:chain-method-continuation" />
+        <error line="80" column="63" source="standard:chain-method-continuation" />
+        <error line="80" column="70" source="standard:chain-method-continuation" />
+        <error line="105" column="34" source="standard:chain-method-continuation" />
+        <error line="105" column="73" source="standard:chain-method-continuation" />
+        <error line="105" column="81" source="standard:chain-method-continuation" />
+        <error line="105" column="88" source="standard:chain-method-continuation" />
+        <error line="123" column="1" source="standard:indent" />
+        <error line="165" column="25" source="standard:function-signature" />
+        <error line="165" column="55" source="standard:function-signature" />
+        <error line="165" column="76" source="standard:function-signature" />
+        <error line="235" column="35" source="standard:function-signature" />
+        <error line="235" column="49" source="standard:function-signature" />
+        <error line="235" column="70" source="standard:function-signature" />
+    </file>
+</baseline>

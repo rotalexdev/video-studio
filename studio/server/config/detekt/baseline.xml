@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<SmellBaseline>
+  <ManuallySuppressedIssues />
+  <CurrentIssues>
+    <ID>CyclomaticComplexMethod:StudioAccounts.kt$fun Route.studioAccountRoutes( accounts: AccountStore, authToken: String?, json: Json, )</ID>
+    <ID>CyclomaticComplexMethod:StudioAudio.kt$fun Route.studioAudioRoutes( audio: StudioAudioServices, authToken: String?, json: Json, )</ID>
+    <ID>CyclomaticComplexMethod:StudioExport.kt$PublishKitExporter$fun export(request: ExportRequest): Pair&lt;String, ByteArray&gt;</ID>
+    <ID>CyclomaticComplexMethod:StudioServer.kt$fun Application.registerStudioRoutes( store: ProjectStore, authToken: String? = null, assetsDir: Path? = null, jobs: JobService? = null, workspaceRoot: Path? = null, accountStore: AccountStore? = null, audio: StudioAudioServices? = null, )</ID>
+    <ID>InjectDispatcher:StudioJobs.kt$JobService$Default</ID>
+    <ID>LongMethod:StudioAccounts.kt$fun Route.studioAccountRoutes( accounts: AccountStore, authToken: String?, json: Json, )</ID>
+    <ID>LongMethod:StudioAccountsTest.kt$StudioAccountsTest$@Test fun `accounts CRUD roundtrip from an empty store`()</ID>
+    <ID>LongMethod:StudioAudio.kt$fun Route.studioAudioRoutes( audio: StudioAudioServices, authToken: String?, json: Json, )</ID>
+    <ID>LongMethod:StudioServer.kt$fun Application.registerStudioRoutes( store: ProjectStore, authToken: String? = null, assetsDir: Path? = null, jobs: JobService? = null, workspaceRoot: Path? = null, accountStore: AccountStore? = null, audio: StudioAudioServices? = null, )</ID>
+    <ID>LongParameterList:StudioServer.kt$( store: ProjectStore, authToken: String? = null, assetsDir: Path? = null, jobs: JobService? = null, workspaceRoot: Path? = null, accountStore: AccountStore? = null, audio: StudioAudioServices? = null, )</ID>
+    <ID>LongParameterList:StudioServer.kt$StudioServer$( private val workspaceRoot: Path, private val port: Int = DEFAULT_PORT, private val host: String = DEFAULT_HOST, private val authToken: String? = null, private val assetsDir: Path? = null, private val jobConcurrency: Int = 1, private val colabEnabled: Boolean = false, )</ID>
+    <ID>MagicNumber:LocalRenderRunner.kt$LocalRenderRunner$0.1</ID>
+    <ID>MagicNumber:LocalRenderRunner.kt$LocalRenderRunner$0.2</ID>
+    <ID>MagicNumber:LocalRenderRunner.kt$LocalRenderRunner$0.95</ID>
+    <ID>MagicNumber:StudioJobs.kt$JobService$10</ID>
+    <ID>MagicNumber:StudioJobs.kt$JobService$12</ID>
+    <ID>MagicNumber:StudioJobs.kt$JobService$40</ID>
+    <ID>MagicNumber:StudioJobs.kt$JobService$8</ID>
+    <ID>MagicNumber:StudioServer.kt$32</ID>
+    <ID>MagicNumber:StudioServer.kt$8192</ID>
+    <ID>MagicNumber:WebAppDelivery.kt$WebAppDelivery$1024</ID>
+    <ID>MagicNumber:WebAppDelivery.kt$WebAppDelivery$8192</ID>
+    <ID>MaxLineLength:StudioServer.kt$call.respondText(json.encodeToString(ApiError("artifact not found: $relative")), ContentType.Application.Json, HttpStatusCode.NotFound)</ID>
+    <ID>MaxLineLength:StudioServer.kt$call.respondText(json.encodeToString(ApiError("asset not found: $relative")), ContentType.Application.Json, HttpStatusCode.NotFound)</ID>
+    <ID>MaxLineLength:StudioServer.kt$call.respondText(json.encodeToString(ApiError("invalid render request: ${error.message}")), ContentType.Application.Json, HttpStatusCode.BadRequest)</ID>
+    <ID>MaxLineLength:StudioServer.kt$call.respondText(json.encodeToString(ApiError("job not found: $id")), ContentType.Application.Json, HttpStatusCode.NotFound)</ID>
+    <ID>MaxLineLength:StudioServer.kt$call.respondText(json.encodeToString(ApiError("project not found: $id")), ContentType.Application.Json, HttpStatusCode.NotFound)</ID>
+    <ID>MaxLineLength:StudioServer.kt$call.respondText(json.encodeToString(ApiError("studio web shell not built yet")), ContentType.Application.Json, HttpStatusCode.NotFound)</ID>
+    <ID>MaxLineLength:StudioServer.kt$call.respondText(json.encodeToString(ApiError("unauthorized")), ContentType.Application.Json, HttpStatusCode.Unauthorized)</ID>
+    <ID>MaxLineLength:StudioServer.kt$call.respondText(json.encodeToString(ApiError("unknown language: $lang")), ContentType.Application.Json, HttpStatusCode.NotFound)</ID>
+    <ID>MaxLineLength:StudioServer.kt$call.respondText(json.encodeToString(ApiError(error.message ?: "bad request")), ContentType.Application.Json, HttpStatusCode.BadRequest)</ID>
+    <ID>MaxLineLength:StudioServer.kt$call.respondText(json.encodeToString(store.create(draft)), ContentType.Application.Json, HttpStatusCode.Created)</ID>
+    <ID>MaxLineLength:StudioServer.kt$val body = json.decodeFromString&lt;StudioProject&gt;(call.receiveTextLimited(MAX_JSON_BODY_BYTES) ?: return@put)</ID>
+    <ID>MaxLineLength:StudioServer.kt$val draft = json.decodeFromString&lt;StudioProjectDraft&gt;(call.receiveTextLimited(MAX_JSON_BODY_BYTES) ?: return@post)</ID>
+    <ID>NestedBlockDepth:StudioExport.kt$PublishKitExporter$fun export(request: ExportRequest): Pair&lt;String, ByteArray&gt;</ID>
+    <ID>NestedBlockDepth:WebAppDelivery.kt$WebAppDelivery$private fun extract(zipBytes: ByteArray, destDir: Path)</ID>
+    <ID>RedundantSuspendModifier:StudioJobsTest.kt$StudioJobsTest$suspend</ID>
+    <ID>RedundantSuspendModifier:StudioQueueTest.kt$StudioQueueTest$suspend</ID>
+    <ID>RedundantSuspendModifier:StudioServer.kt$suspend</ID>
+    <ID>RedundantSuspendModifier:StudioTargetRoutingTest.kt$StudioTargetRoutingTest$suspend</ID>
+    <ID>ReturnCount:StudioJobs.kt$JobService$private fun StudioJob.toSpec(): RenderSpec?</ID>
+    <ID>ReturnCount:WebAppDelivery.kt$WebAppDelivery$suspend fun ensureInstalled(localAssets: Path?): Path</ID>
+    <ID>TooGenericExceptionCaught:ProjectStore.kt$ProjectStore$error: Exception</ID>
+    <ID>TooGenericExceptionCaught:StudioAccounts.kt$error: Exception</ID>
+    <ID>TooGenericExceptionCaught:StudioAudio.kt$decodeError: Exception</ID>
+    <ID>TooGenericExceptionCaught:StudioAudio.kt$providerError: Exception</ID>
+    <ID>TooGenericExceptionCaught:StudioExport.kt$error: Exception</ID>
+    <ID>TooGenericExceptionCaught:StudioJobs.kt$JobService$error: Exception</ID>
+    <ID>TooGenericExceptionCaught:StudioJobs.kt$JobService$error: Throwable</ID>
+    <ID>TooGenericExceptionCaught:StudioServer.kt$error: Exception</ID>
+    <ID>TooGenericExceptionCaught:WebAppDelivery.kt$WebAppDelivery$error: Exception</ID>
+    <ID>TooGenericExceptionCaught:WebAppDelivery.kt$WebAppDelivery$error: Throwable</ID>
+    <ID>TooManyFunctions:StudioJobs.kt$JobService : AutoCloseable</ID>
+    <ID>UnnecessaryNotNullOperator:StudioQueueTest.kt$StudioQueueTest$current!!</ID>
+    <ID>UnnecessaryNotNullOperator:StudioTargetRoutingTest.kt$StudioTargetRoutingTest$current!!</ID>
+    <ID>UnreachableCode:StudioAccounts.kt$call.respondText(json.encodeToString(bundle), ContentType.Application.Json)</ID>
+    <ID>UnreachableCode:StudioAccounts.kt$call.respondText(json.encodeToString(bundle), ContentType.Application.Json, HttpStatusCode.Created)</ID>
+    <ID>UnreachableCode:StudioAccounts.kt$if (bundle.account.id != id) { call.respondError(HttpStatusCode.BadRequest, "account id mismatch: expected $id") return@put }</ID>
+    <ID>UnreachableCode:StudioAccounts.kt$if (existing != null) { call.respondError(HttpStatusCode.Conflict, "account already exists: ${bundle.account.id}") return@post }</ID>
+    <ID>UnreachableCode:StudioAccounts.kt$if (existing == null) { call.respondError(HttpStatusCode.NotFound, "account not found: $id") return@put }</ID>
+    <ID>UnreachableCode:StudioAccounts.kt$try { accounts.create(bundle) } catch (error: IllegalArgumentException) { call.respondError(HttpStatusCode.BadRequest, error.message ?: "invalid account") return@post }</ID>
+    <ID>UnreachableCode:StudioAccounts.kt$try { accounts.update(id, bundle) } catch (error: IllegalArgumentException) { call.respondError(HttpStatusCode.BadRequest, error.message ?: "invalid account") return@put }</ID>
+    <ID>UnreachableCode:StudioAccounts.kt$val bundle = try { accounts.importBundle(bytes, force) } catch (error: IllegalArgumentException) { call.respondError(HttpStatusCode.BadRequest, error.message ?: "invalid account bundle") return@post }</ID>
+    <ID>UnreachableCode:StudioAccounts.kt$val bundle = try { json.decodeFromString&lt;AccountBundle&gt;( call.receiveTextLimited(MAX_JSON_BODY_BYTES) ?: return@post, ) } catch (error: Exception) { call.respondError(HttpStatusCode.BadRequest, "invalid account bundle: ${error.message}") return@post }</ID>
+    <ID>UnreachableCode:StudioAccounts.kt$val bundle = try { json.decodeFromString&lt;AccountBundle&gt;( call.receiveTextLimited(MAX_JSON_BODY_BYTES) ?: return@put, ) } catch (error: Exception) { call.respondError(HttpStatusCode.BadRequest, "invalid account bundle: ${error.message}") return@put }</ID>
+    <ID>UnreachableCode:StudioAccounts.kt$val bytes = try { call.receiveBytesLimited(MAX_IMPORT_BODY_BYTES) ?: return@post } catch (error: Exception) { call.respondError(HttpStatusCode.BadRequest, "invalid bundle body: ${error.message}") return@post }</ID>
+    <ID>UnreachableCode:StudioAccounts.kt$val existing = try { accounts.get(bundle.account.id) } catch (error: IllegalArgumentException) { call.respondError(HttpStatusCode.BadRequest, error.message ?: "invalid account id") return@post }</ID>
+    <ID>UnreachableCode:StudioAccounts.kt$val existing = try { accounts.get(id) } catch (error: IllegalArgumentException) { call.respondError(HttpStatusCode.BadRequest, error.message ?: "invalid account id") return@put }</ID>
+    <ID>UnreachableCode:StudioAudio.kt$call.respondText( json.encodeToString( TtsApiResponse( provider = result.provider, model = result.model, seed = result.seed, sha256 = result.sha256, durationS = result.durationS, format = request.format, sampleRate = request.sampleRate, audioBase64 = Base64.getEncoder().encodeToString(result.audio), ), ), ContentType.Application.Json, )</ID>
+    <ID>UnreachableCode:StudioAudio.kt$call.respondText(json.encodeToString(result), ContentType.Application.Json)</ID>
+    <ID>UnreachableCode:StudioAudio.kt$if (audioBytes.isEmpty()) { call.respondError(HttpStatusCode.BadRequest, "audio is required") return@post }</ID>
+    <ID>UnreachableCode:StudioAudio.kt$if (request.text.isBlank()) { call.respondError(HttpStatusCode.BadRequest, "text is required") return@post }</ID>
+    <ID>UnreachableCode:StudioAudio.kt$val audioBytes = try { Base64.getDecoder().decode(request.audioBase64) } catch (decodeError: IllegalArgumentException) { call.respondError(HttpStatusCode.BadRequest, "invalid audioBase64: ${decodeError.message}") return@post }</ID>
+    <ID>UnreachableCode:StudioAudio.kt$val request = try { json.decodeFromString&lt;AsrApiRequest&gt;(call.receiveTextLimited(MAX_AUDIO_BODY_BYTES) ?: return@post) } catch (decodeError: Exception) { call.respondError(HttpStatusCode.BadRequest, "invalid asr request: ${decodeError.message}") return@post }</ID>
+    <ID>UnreachableCode:StudioAudio.kt$val request = try { json.decodeFromString&lt;TtsApiRequest&gt;(call.receiveTextLimited(MAX_AUDIO_BODY_BYTES) ?: return@post) } catch (decodeError: Exception) { call.respondError(HttpStatusCode.BadRequest, "invalid tts request: ${decodeError.message}") return@post }</ID>
+    <ID>UnreachableCode:StudioAudio.kt$val result = try { audio.synthesize(request, voice) } catch (providerError: IllegalArgumentException) { call.respondError(HttpStatusCode.BadRequest, providerError.message ?: "invalid tts provider") return@post } catch (providerError: Exception) { call.respondError(HttpStatusCode.BadGateway, providerError.message ?: "tts provider failed") return@post }</ID>
+    <ID>UnreachableCode:StudioAudio.kt$val result = try { audio.transcribe(request, audioBytes) } catch (providerError: IllegalArgumentException) { call.respondError(HttpStatusCode.BadRequest, providerError.message ?: "invalid asr provider") return@post } catch (providerError: Exception) { call.respondError(HttpStatusCode.BadGateway, providerError.message ?: "asr provider failed") return@post }</ID>
+    <ID>UnreachableCode:StudioAudio.kt$val voice = request.voice ?: run { val voiceId = request.voiceId if (voiceId == null) { call.respondError(HttpStatusCode.BadRequest, "voiceId or voice is required") return@post } val resolved = audio.voices().firstOrNull { it.id == voiceId } if (resolved == null) { call.respondError(HttpStatusCode.BadRequest, "unknown voice: $voiceId") return@post } resolved }</ID>
+    <ID>UnreachableCode:StudioExport.kt$call.respondBytes(zipBytes, ContentType.Application.Zip)</ID>
+    <ID>UnreachableCode:StudioExport.kt$call.response.header( HttpHeaders.ContentDisposition, "attachment; filename=\"$slug-publish-kit.zip\"", )</ID>
+    <ID>UnreachableCode:StudioExport.kt$slug</ID>
+    <ID>UnreachableCode:StudioExport.kt$try { exporter.export(request) } catch (error: Exception) { call.respondError(HttpStatusCode.BadRequest, error.message ?: "export failed") return@post }</ID>
+    <ID>UnreachableCode:StudioExport.kt$val request = try { json.decodeFromString&lt;ExportRequest&gt;(call.receiveTextLimited(MAX_JSON_BODY_BYTES) ?: return@post) } catch (error: Exception) { call.respondError(HttpStatusCode.BadRequest, "invalid export request: ${error.message}") return@post }</ID>
+    <ID>UnreachableCode:StudioExport.kt$zipBytes</ID>
+    <ID>UnreachableCode:StudioExportTest.kt$StudioExportTest$if (!entry.isDirectory) { entries[entry.name] = zip.readBytes().toString(Charsets.UTF_8) }</ID>
+    <ID>UnreachableCode:StudioExportTest.kt$StudioExportTest$val entry = zip.nextEntry ?: break</ID>
+    <ID>UnreachableCode:StudioJobs.kt$JobService$val job = runCatching { get(id) }.getOrNull() ?: continue</ID>
+    <ID>UnreachableCode:StudioJobs.kt$JobService$when (job.status) { StudioJob.QUEUED -&gt; queue.trySend(job) StudioJob.RUNNING -&gt; update(job.id) { it.copy( status = StudioJob.FAILED, message = "failed", error = "interrupted by server restart", ) } }</ID>
+    <ID>UnreachableCode:StudioServer.kt$call.respondText(json.encodeToString(job), ContentType.Application.Json, HttpStatusCode.Accepted)</ID>
+    <ID>UnreachableCode:StudioServer.kt$call.respondText(json.encodeToString(store.create(draft)), ContentType.Application.Json, HttpStatusCode.Created)</ID>
+    <ID>UnreachableCode:StudioServer.kt$call.respondText(json.encodeToString(store.save(body.copy(id = id))), ContentType.Application.Json)</ID>
+    <ID>UnreachableCode:StudioServer.kt$val body = json.decodeFromString&lt;StudioProject&gt;(call.receiveTextLimited(MAX_JSON_BODY_BYTES) ?: return@put)</ID>
+    <ID>UnreachableCode:StudioServer.kt$val draft = json.decodeFromString&lt;StudioProjectDraft&gt;(call.receiveTextLimited(MAX_JSON_BODY_BYTES) ?: return@post)</ID>
+    <ID>UnreachableCode:StudioServer.kt$val job = jobService.submit(spec)</ID>
+    <ID>UnreachableCode:StudioServer.kt$val request = try { json.decodeFromString&lt;RenderRequest&gt;(call.receiveTextLimited(MAX_JSON_BODY_BYTES) ?: return@post) } catch (error: Exception) { call.respondText(json.encodeToString(ApiError("invalid render request: ${error.message}")), ContentType.Application.Json, HttpStatusCode.BadRequest) return@post }</ID>
+    <ID>UnreachableCode:StudioServer.kt$val spec = try { RenderRequests.resolve(workspaceRoot, request) } catch (error: IllegalArgumentException) { call.respondText(json.encodeToString(ApiError(error.message ?: "bad request")), ContentType.Application.Json, HttpStatusCode.BadRequest) return@post }</ID>
+    <ID>UnreachableCode:WebAppDelivery.kt$WebAppDelivery$"unsafe zip entry: ${entry.name}"</ID>
+    <ID>UnreachableCode:WebAppDelivery.kt$WebAppDelivery$"zip entry too large: ${entry.name} exceeds ${MAX_ZIP_ENTRY_BYTES / 1024 / 1024} MiB"</ID>
+    <ID>UnreachableCode:WebAppDelivery.kt$WebAppDelivery$check(target.startsWith(destRoot)) { "unsafe zip entry: ${entry.name}" }</ID>
+    <ID>UnreachableCode:WebAppDelivery.kt$WebAppDelivery$entries++</ID>
+    <ID>UnreachableCode:WebAppDelivery.kt$WebAppDelivery$if (entry.isDirectory) { Files.createDirectories(target) } else { target.parent?.let { Files.createDirectories(it) } var entryBytes = 0L Files.newOutputStream(target).use { out -&gt; val buffer = ByteArray(8192) while (true) { val read = zip.read(buffer) if (read &lt; 0) break entryBytes += read totalBytes += read require(entryBytes &lt;= MAX_ZIP_ENTRY_BYTES) { "zip entry too large: ${entry.name} exceeds ${MAX_ZIP_ENTRY_BYTES / 1024 / 1024} MiB" } require(totalBytes &lt;= MAX_ZIP_TOTAL_BYTES) { "zip too large: exceeds ${MAX_ZIP_TOTAL_BYTES / 1024 / 1024} MiB uncompressed" } out.write(buffer, 0, read) } } }</ID>
+    <ID>UnreachableCode:WebAppDelivery.kt$WebAppDelivery$require(entries &lt;= MAX_ZIP_ENTRIES) { "zip has too many entries (max $MAX_ZIP_ENTRIES)" }</ID>
+    <ID>UnreachableCode:WebAppDelivery.kt$WebAppDelivery$resolveLatestVersion() ?: newestCached()?.let { return it } ?: throw unavailable("could not resolve the latest release and no cached bundle exists")</ID>
+    <ID>UnreachableCode:WebAppDelivery.kt$WebAppDelivery$val entry = zip.nextEntry ?: break</ID>
+    <ID>UnreachableCode:WebAppDelivery.kt$WebAppDelivery$val target = destRoot.resolve(entry.name).normalize()</ID>
+    <ID>UnusedPrivateProperty:StudioQueueTest.kt$StudioQueueTest$val second = jobs.submit(spec("two"))</ID>
+    <ID>UseCheckOrError:ColabRenderRunner.kt$ColabRenderRunner$throw IllegalStateException("colab render cancelled")</ID>
+    <ID>UseCheckOrError:LocalRenderRunner.kt$LocalRenderRunner$throw IllegalStateException("render QA failed: ${outcome.qa.slug}")</ID>
+    <ID>UseCheckOrError:StudioJobs.kt$JobService$throw IllegalStateException("target colab is not configured on this server")</ID>
+    <ID>UseCheckOrError:WebAppDeliveryTest.kt$WebAppDeliveryTest.FakeFetcher$throw IllegalStateException("404: $url")</ID>
+    <ID>UseOrEmpty:StudioExport.kt$PublishKitExporter$account ?: ""</ID>
+  </CurrentIssues>
+</SmellBaseline>

@@ -1,6 +1,8 @@
 plugins {
     id("videostudio.kotlin-jvm")
     id("videostudio.kotlin-serialization")
+    id("videostudio.lint")
+    id("videostudio.coverage")
 }
 
 dependencies {
@@ -10,3 +12,17 @@ dependencies {
 
 }
 
+
+// Soft coverage floor from measured CI coverage (0.0% LINE
+// in docs/lint-coverage.md), minus a 2-point margin.
+kover {
+    reports {
+        verify {
+            rule {
+                bound {
+                    minValue = 0
+                }
+            }
+        }
+    }
+}

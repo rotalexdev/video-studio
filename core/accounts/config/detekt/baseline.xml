@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<SmellBaseline>
+  <ManuallySuppressedIssues />
+  <CurrentIssues>
+    <ID>CyclomaticComplexMethod:FileAccountStore.kt$FileAccountStore$override fun validate(bundle: AccountBundle): AccountValidation</ID>
+    <ID>LongMethod:LegacyAccountImportTest.kt$LegacyAccountImportTest$@Test fun `imports the legacy three accounts with english keys`()</ID>
+    <ID>LoopWithTooManyJumpStatements:FileAccountStore.kt$FileAccountStore$while</ID>
+    <ID>MagicNumber:FileAccountStore.kt$FileAccountStore$1024</ID>
+    <ID>MagicNumber:FileAccountStore.kt$FileAccountStore$8192</ID>
+    <ID>MagicNumber:LegacyAccountReader.kt$LegacyBand$12.0</ID>
+    <ID>MagicNumber:LegacyAccountReader.kt$LegacyBand$18.0</ID>
+    <ID>MagicNumber:LegacyAccountReader.kt$LegacyBand$4.0</ID>
+    <ID>NestedBlockDepth:FileAccountStore.kt$FileAccountStore$private fun readZip(bytes: ByteArray): Map&lt;String, String&gt;</ID>
+    <ID>TooManyFunctions:FileAccountStore.kt$FileAccountStore : AccountStore</ID>
+    <ID>UnreachableCode:FileAccountStore.kt$FileAccountStore$"zip entry too large: ${entry.name} exceeds ${MAX_ZIP_ENTRY_BYTES / 1024 / 1024} MiB"</ID>
+    <ID>UnreachableCode:FileAccountStore.kt$FileAccountStore$entries[entry.name] = out.toString(Charsets.UTF_8)</ID>
+    <ID>UnreachableCode:FileAccountStore.kt$FileAccountStore$if (entry.isDirectory) continue</ID>
+    <ID>UnreachableCode:FileAccountStore.kt$FileAccountStore$require(entries.size &lt; MAX_ZIP_ENTRIES) { "zip bundle has too many entries (max $MAX_ZIP_ENTRIES)" }</ID>
+    <ID>UnreachableCode:FileAccountStore.kt$FileAccountStore$val buffer = ByteArray(8192)</ID>
+    <ID>UnreachableCode:FileAccountStore.kt$FileAccountStore$val entry = zip.nextEntry ?: break</ID>
+    <ID>UnreachableCode:FileAccountStore.kt$FileAccountStore$val out = ByteArrayOutputStream()</ID>
+    <ID>UnreachableCode:FileAccountStore.kt$FileAccountStore$var entryBytes = 0L</ID>
+    <ID>UnreachableCode:FileAccountStore.kt$FileAccountStore$while (true) { val read = zip.read(buffer) if (read &lt; 0) break entryBytes += read totalBytes += read require(entryBytes &lt;= MAX_ZIP_ENTRY_BYTES) { "zip entry too large: ${entry.name} exceeds ${MAX_ZIP_ENTRY_BYTES / 1024 / 1024} MiB" } require(totalBytes &lt;= MAX_ZIP_TOTAL_BYTES) { "zip bundle too large: exceeds ${MAX_ZIP_TOTAL_BYTES / 1024 / 1024} MiB uncompressed" } out.write(buffer, 0, read) }</ID>
+  </CurrentIssues>
+</SmellBaseline>

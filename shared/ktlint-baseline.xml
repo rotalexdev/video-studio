@@ -1,0 +1,370 @@
+<?xml version="1.0" encoding="utf-8"?>
+<baseline version="1.0">
+    <file name="build.gradle.kts">
+        <error line="80" column="6" source="standard:chain-method-continuation" />
+    </file>
+    <file name="src/androidMain/kotlin/com/rotalex/videostudio/shared/StudioApiClientFactory.kt">
+        <error line="13" column="22" source="standard:multiline-expression-wrapping" />
+        <error line="13" column="22" source="standard:function-signature" />
+    </file>
+    <file name="src/commonMain/kotlin/com/rotalex/videostudio/shared/AutosaveController.kt">
+        <error line="53" column="20" source="standard:multiline-expression-wrapping" />
+        <error line="112" column="1" source="standard:no-blank-line-before-rbrace" />
+    </file>
+    <file name="src/commonMain/kotlin/com/rotalex/videostudio/shared/StudioApiClient.kt">
+        <error line="47" column="30" source="standard:multiline-expression-wrapping" />
+        <error line="52" column="37" source="standard:multiline-expression-wrapping" />
+        <error line="52" column="37" source="standard:function-signature" />
+        <error line="70" column="24" source="standard:multiline-expression-wrapping" />
+        <error line="79" column="24" source="standard:multiline-expression-wrapping" />
+    </file>
+    <file name="src/commonMain/kotlin/com/rotalex/videostudio/shared/StudioBand.kt">
+        <error line="16" column="17" source="standard:function-signature" />
+        <error line="16" column="34" source="standard:function-signature" />
+        <error line="16" column="47" source="standard:function-signature" />
+        <error line="34" column="23" source="standard:class-signature" />
+        <error line="34" column="32" source="standard:class-signature" />
+        <error line="47" column="27" source="standard:function-signature" />
+        <error line="47" column="49" source="standard:function-signature" />
+        <error line="47" column="67" source="standard:function-signature" />
+        <error line="55" column="47" source="standard:chain-method-continuation" />
+        <error line="85" column="28" source="standard:function-signature" />
+        <error line="85" column="50" source="standard:function-signature" />
+        <error line="85" column="64" source="standard:function-signature" />
+        <error line="85" column="75" source="standard:function-signature" />
+        <error line="85" column="92" source="standard:function-signature" />
+        <error line="129" column="22" source="standard:function-signature" />
+        <error line="129" column="44" source="standard:function-signature" />
+        <error line="129" column="58" source="standard:function-signature" />
+        <error line="129" column="69" source="standard:function-signature" />
+        <error line="129" column="86" source="standard:function-signature" />
+        <error line="136" column="18" source="standard:multiline-expression-wrapping" />
+        <error line="141" column="18" source="standard:multiline-expression-wrapping" />
+        <error line="170" column="24" source="standard:function-signature" />
+        <error line="170" column="46" source="standard:function-signature" />
+        <error line="170" column="60" source="standard:function-signature" />
+        <error line="170" column="71" source="standard:function-signature" />
+        <error line="170" column="88" source="standard:function-signature" />
+        <error line="171" column="18" source="standard:multiline-expression-wrapping" />
+        <error line="189" column="34" source="standard:wrapping" />
+        <error line="191" column="57" source="standard:wrapping" />
+        <error line="204" column="46" source="standard:multiline-expression-wrapping" />
+        <error line="204" column="46" source="standard:function-signature" />
+        <error line="216" column="17" source="standard:function-signature" />
+        <error line="216" column="31" source="standard:function-signature" />
+        <error line="216" column="55" source="standard:function-signature" />
+        <error line="217" column="21" source="standard:multiline-expression-wrapping" />
+        <error line="227" column="22" source="standard:multiline-expression-wrapping" />
+        <error line="259" column="19" source="standard:multiline-expression-wrapping" />
+        <error line="307" column="43" source="standard:chain-method-continuation" />
+    </file>
+    <file name="src/commonMain/kotlin/com/rotalex/videostudio/shared/StudioPreview.kt">
+        <error line="3" column="1" source="standard:import-ordering" />
+        <error line="31" column="34" source="standard:multiline-expression-wrapping" />
+        <error line="42" column="17" source="standard:chain-method-continuation" />
+        <error line="47" column="21" source="standard:function-signature" />
+        <error line="47" column="39" source="standard:function-signature" />
+        <error line="47" column="60" source="standard:function-signature" />
+        <error line="47" column="71" source="standard:function-signature" />
+        <error line="66" column="16" source="standard:multiline-expression-wrapping" />
+        <error line="85" column="5" source="standard:function-naming" />
+        <error line="94" column="20" source="standard:multiline-expression-wrapping" />
+        <error line="100" column="24" source="standard:multiline-expression-wrapping" />
+        <error line="125" column="57" source="standard:function-naming" />
+        <error line="125" column="74" source="standard:function-signature" />
+        <error line="125" column="92" source="standard:function-signature" />
+        <error line="125" column="108" source="standard:function-signature" />
+        <error line="159" column="20" source="standard:multiline-expression-wrapping" />
+    </file>
+    <file name="src/commonMain/kotlin/com/rotalex/videostudio/shared/StudioRecipes.kt">
+        <error line="13" column="22" source="standard:function-signature" />
+        <error line="13" column="40" source="standard:function-signature" />
+        <error line="13" column="61" source="standard:function-signature" />
+        <error line="39" column="21" source="standard:multiline-expression-wrapping" />
+        <error line="52" column="25" source="standard:multiline-expression-wrapping" />
+    </file>
+    <file name="src/commonMain/kotlin/com/rotalex/videostudio/shared/StudioSafeZones.kt">
+        <error line="3" column="1" source="standard:no-consecutive-blank-lines" />
+        <error line="25" column="46" source="standard:multiline-expression-wrapping" />
+        <error line="31" column="47" source="standard:multiline-expression-wrapping" />
+        <error line="31" column="47" source="standard:function-signature" />
+        <error line="44" column="20" source="standard:function-signature" />
+        <error line="44" column="38" source="standard:function-signature" />
+        <error line="44" column="52" source="standard:function-signature" />
+        <error line="44" column="65" source="standard:function-signature" />
+        <error line="49" column="16" source="standard:multiline-expression-wrapping" />
+    </file>
+    <file name="src/commonMain/kotlin/com/rotalex/videostudio/shared/StudioState.kt">
+        <error line="52" column="53" source="standard:multiline-expression-wrapping" />
+        <error line="52" column="53" source="standard:function-signature" />
+        <error line="85" column="46" source="standard:multiline-expression-wrapping" />
+        <error line="85" column="46" source="standard:function-signature" />
+        <error line="89" column="70" source="standard:multiline-expression-wrapping" />
+        <error line="89" column="70" source="standard:function-signature" />
+        <error line="119" column="21" source="standard:function-signature" />
+        <error line="119" column="37" source="standard:function-signature" />
+        <error line="119" column="49" source="standard:function-signature" />
+        <error line="119" column="66" source="standard:multiline-expression-wrapping" />
+        <error line="119" column="66" source="standard:function-signature" />
+        <error line="121" column="20" source="standard:multiline-expression-wrapping" />
+        <error line="128" column="17" source="standard:function-signature" />
+        <error line="128" column="33" source="standard:function-signature" />
+        <error line="128" column="46" source="standard:function-signature" />
+        <error line="128" column="63" source="standard:multiline-expression-wrapping" />
+        <error line="128" column="63" source="standard:function-signature" />
+        <error line="133" column="19" source="standard:function-signature" />
+        <error line="133" column="35" source="standard:function-signature" />
+        <error line="133" column="58" source="standard:function-signature" />
+        <error line="133" column="77" source="standard:function-signature" />
+        <error line="139" column="19" source="standard:function-signature" />
+        <error line="139" column="35" source="standard:function-signature" />
+        <error line="139" column="47" source="standard:function-signature" />
+        <error line="139" column="64" source="standard:multiline-expression-wrapping" />
+        <error line="139" column="64" source="standard:function-signature" />
+        <error line="144" column="21" source="standard:function-signature" />
+        <error line="144" column="37" source="standard:function-signature" />
+        <error line="144" column="49" source="standard:function-signature" />
+        <error line="144" column="66" source="standard:multiline-expression-wrapping" />
+        <error line="144" column="66" source="standard:function-signature" />
+        <error line="149" column="48" source="standard:multiline-expression-wrapping" />
+        <error line="149" column="48" source="standard:function-signature" />
+        <error line="154" column="17" source="standard:function-signature" />
+        <error line="154" column="33" source="standard:function-signature" />
+        <error line="154" column="68" source="standard:function-signature" />
+        <error line="163" column="22" source="standard:multiline-expression-wrapping" />
+        <error line="166" column="22" source="standard:multiline-expression-wrapping" />
+        <error line="166" column="36" source="standard:chain-method-continuation" />
+        <error line="175" column="22" source="standard:multiline-expression-wrapping" />
+        <error line="211" column="70" source="standard:multiline-expression-wrapping" />
+        <error line="211" column="70" source="standard:function-signature" />
+        <error line="232" column="40" source="standard:condition-wrapping" />
+        <error line="233" column="42" source="standard:condition-wrapping" />
+        <error line="233" column="69" source="standard:condition-wrapping" />
+        <error line="267" column="22" source="standard:multiline-expression-wrapping" />
+    </file>
+    <file name="src/commonMain/kotlin/com/rotalex/videostudio/shared/StudioTimeline.kt">
+        <error line="35" column="16" source="standard:function-signature" />
+        <error line="35" column="38" source="standard:function-signature" />
+        <error line="35" column="48" source="standard:function-signature" />
+        <error line="35" column="62" source="standard:function-signature" />
+        <error line="39" column="14" source="standard:function-signature" />
+        <error line="39" column="26" source="standard:function-signature" />
+        <error line="39" column="43" source="standard:function-signature" />
+        <error line="59" column="15" source="standard:multiline-expression-wrapping" />
+        <error line="72" column="19" source="standard:function-signature" />
+        <error line="72" column="41" source="standard:function-signature" />
+        <error line="72" column="57" source="standard:function-signature" />
+        <error line="72" column="70" source="standard:function-signature" />
+        <error line="118" column="33" source="standard:multiline-expression-wrapping" />
+        <error line="131" column="21" source="standard:function-signature" />
+        <error line="131" column="43" source="standard:function-signature" />
+        <error line="131" column="59" source="standard:function-signature" />
+        <error line="131" column="71" source="standard:function-signature" />
+        <error line="140" column="23" source="standard:function-signature" />
+        <error line="140" column="45" source="standard:function-signature" />
+        <error line="140" column="61" source="standard:function-signature" />
+        <error line="140" column="73" source="standard:function-signature" />
+        <error line="161" column="21" source="standard:multiline-expression-wrapping" />
+        <error line="161" column="21" source="standard:function-signature" />
+        <error line="176" column="24" source="standard:function-signature" />
+        <error line="176" column="46" source="standard:function-signature" />
+        <error line="176" column="60" source="standard:function-signature" />
+        <error line="189" column="16" source="standard:multiline-expression-wrapping" />
+        <error line="198" column="33" source="standard:multiline-expression-wrapping" />
+        <error line="210" column="21" source="standard:function-signature" />
+        <error line="210" column="43" source="standard:function-signature" />
+        <error line="210" column="57" source="standard:function-signature" />
+        <error line="235" column="5" source="standard:function-naming" />
+        <error line="240" column="29" source="standard:chain-method-continuation" />
+        <error line="240" column="35" source="standard:chain-method-continuation" />
+        <error line="240" column="45" source="standard:chain-method-continuation" />
+        <error line="256" column="20" source="standard:multiline-expression-wrapping" />
+        <error line="263" column="24" source="standard:multiline-expression-wrapping" />
+        <error line="286" column="47" source="standard:multiline-expression-wrapping" />
+        <error line="306" column="43" source="standard:multiline-expression-wrapping" />
+        <error line="335" column="67" source="standard:chain-method-continuation" />
+    </file>
+    <file name="src/commonTest/kotlin/com/rotalex/videostudio/shared/AutosaveControllerTest.kt">
+        <error line="3" column="1" source="standard:import-ordering" />
+        <error line="5" column="1" source="standard:no-unused-imports" />
+        <error line="7" column="1" source="standard:no-unused-imports" />
+        <error line="17" column="1" source="standard:no-empty-first-line-in-class-body" />
+        <error line="18" column="41" source="standard:multiline-expression-wrapping" />
+        <error line="18" column="41" source="standard:function-signature" />
+        <error line="22" column="16" source="standard:multiline-expression-wrapping" />
+        <error line="59" column="46" source="standard:multiline-expression-wrapping" />
+        <error line="59" column="46" source="standard:function-signature" />
+        <error line="61" column="26" source="standard:multiline-expression-wrapping" />
+        <error line="62" column="30" source="standard:statement-wrapping" />
+        <error line="62" column="64" source="standard:statement-wrapping" />
+        <error line="62" column="70" source="standard:statement-wrapping" />
+        <error line="82" column="48" source="standard:multiline-expression-wrapping" />
+        <error line="82" column="48" source="standard:function-signature" />
+        <error line="85" column="26" source="standard:multiline-expression-wrapping" />
+        <error line="111" column="52" source="standard:multiline-expression-wrapping" />
+        <error line="111" column="52" source="standard:function-signature" />
+        <error line="113" column="26" source="standard:multiline-expression-wrapping" />
+        <error line="114" column="30" source="standard:statement-wrapping" />
+        <error line="114" column="64" source="standard:statement-wrapping" />
+        <error line="114" column="70" source="standard:statement-wrapping" />
+        <error line="124" column="23" source="standard:multiline-expression-wrapping" />
+        <error line="127" column="44" source="standard:chain-method-continuation" />
+        <error line="127" column="50" source="standard:chain-method-continuation" />
+        <error line="127" column="59" source="standard:chain-method-continuation" />
+        <error line="132" column="43" source="standard:multiline-expression-wrapping" />
+        <error line="132" column="43" source="standard:function-signature" />
+        <error line="134" column="26" source="standard:multiline-expression-wrapping" />
+        <error line="149" column="1" source="standard:no-blank-line-before-rbrace" />
+    </file>
+    <file name="src/commonTest/kotlin/com/rotalex/videostudio/shared/BandMixdownTest.kt">
+        <error line="3" column="1" source="standard:import-ordering" />
+        <error line="6" column="1" source="standard:no-unused-imports" />
+        <error line="7" column="1" source="standard:no-unused-imports" />
+        <error line="8" column="1" source="standard:no-unused-imports" />
+        <error line="9" column="1" source="standard:no-unused-imports" />
+        <error line="17" column="1" source="standard:no-empty-first-line-in-class-body" />
+        <error line="87" column="20" source="standard:multiline-expression-wrapping" />
+    </file>
+    <file name="src/commonTest/kotlin/com/rotalex/videostudio/shared/RecipeLogicTest.kt">
+        <error line="3" column="1" source="standard:import-ordering" />
+        <error line="14" column="1" source="standard:no-empty-first-line-in-class-body" />
+        <error line="15" column="21" source="standard:function-signature" />
+        <error line="15" column="37" source="standard:function-signature" />
+        <error line="15" column="49" source="standard:function-signature" />
+        <error line="15" column="57" source="standard:function-signature" />
+        <error line="15" column="61" source="standard:multiline-expression-wrapping" />
+        <error line="15" column="61" source="standard:function-signature" />
+        <error line="23" column="24" source="standard:multiline-expression-wrapping" />
+        <error line="29" column="26" source="standard:multiline-expression-wrapping" />
+        <error line="49" column="20" source="standard:multiline-expression-wrapping" />
+        <error line="50" column="24" source="standard:multiline-expression-wrapping" />
+        <error line="75" column="23" source="standard:multiline-expression-wrapping" />
+        <error line="86" column="42" source="standard:chain-method-continuation" />
+        <error line="86" column="48" source="standard:chain-method-continuation" />
+        <error line="86" column="56" source="standard:chain-method-continuation" />
+        <error line="90" column="40" source="standard:chain-method-continuation" />
+        <error line="90" column="46" source="standard:chain-method-continuation" />
+        <error line="90" column="54" source="standard:chain-method-continuation" />
+        <error line="95" column="23" source="standard:multiline-expression-wrapping" />
+    </file>
+    <file name="src/commonTest/kotlin/com/rotalex/videostudio/shared/SafeZonesTest.kt">
+        <error line="3" column="1" source="standard:import-ordering" />
+        <error line="10" column="1" source="standard:no-empty-first-line-in-class-body" />
+    </file>
+    <file name="src/commonTest/kotlin/com/rotalex/videostudio/shared/SoundtrackBandTest.kt">
+        <error line="3" column="1" source="standard:import-ordering" />
+        <error line="7" column="1" source="standard:no-unused-imports" />
+        <error line="14" column="1" source="standard:no-empty-first-line-in-class-body" />
+        <error line="65" column="23" source="standard:multiline-expression-wrapping" />
+        <error line="69" column="20" source="standard:multiline-expression-wrapping" />
+    </file>
+    <file name="src/commonTest/kotlin/com/rotalex/videostudio/shared/StudioPreviewSceneTest.kt">
+        <error line="3" column="1" source="standard:import-ordering" />
+        <error line="12" column="1" source="standard:no-empty-first-line-in-class-body" />
+        <error line="13" column="26" source="standard:multiline-expression-wrapping" />
+        <error line="16" column="16" source="standard:multiline-expression-wrapping" />
+        <error line="23" column="44" source="standard:multiline-expression-wrapping" />
+        <error line="23" column="44" source="standard:function-signature" />
+        <error line="27" column="16" source="standard:multiline-expression-wrapping" />
+        <error line="61" column="21" source="standard:multiline-expression-wrapping" />
+    </file>
+    <file name="src/commonTest/kotlin/com/rotalex/videostudio/shared/StudioStateTest.kt">
+        <error line="3" column="1" source="standard:import-ordering" />
+        <error line="11" column="1" source="standard:no-empty-first-line-in-class-body" />
+        <error line="12" column="50" source="standard:multiline-expression-wrapping" />
+        <error line="12" column="50" source="standard:function-signature" />
+        <error line="16" column="16" source="standard:multiline-expression-wrapping" />
+        <error line="71" column="50" source="standard:chain-method-continuation" />
+        <error line="71" column="56" source="standard:chain-method-continuation" />
+        <error line="71" column="64" source="standard:chain-method-continuation" />
+        <error line="74" column="46" source="standard:chain-method-continuation" />
+        <error line="74" column="55" source="standard:chain-method-continuation" />
+        <error line="74" column="68" source="standard:chain-method-continuation" />
+        <error line="74" column="76" source="standard:chain-method-continuation" />
+        <error line="91" column="45" source="standard:chain-method-continuation" />
+        <error line="91" column="51" source="standard:chain-method-continuation" />
+        <error line="91" column="60" source="standard:chain-method-continuation" />
+        <error line="95" column="45" source="standard:chain-method-continuation" />
+        <error line="95" column="51" source="standard:chain-method-continuation" />
+        <error line="95" column="60" source="standard:chain-method-continuation" />
+        <error line="98" column="47" source="standard:chain-method-continuation" />
+        <error line="98" column="53" source="standard:chain-method-continuation" />
+        <error line="98" column="62" source="standard:chain-method-continuation" />
+    </file>
+    <file name="src/commonTest/kotlin/com/rotalex/videostudio/shared/TimelineLogicTest.kt">
+        <error line="3" column="1" source="standard:import-ordering" />
+        <error line="11" column="1" source="standard:no-empty-first-line-in-class-body" />
+        <error line="12" column="21" source="standard:function-signature" />
+        <error line="12" column="37" source="standard:function-signature" />
+        <error line="12" column="49" source="standard:function-signature" />
+        <error line="12" column="59" source="standard:function-signature" />
+        <error line="12" column="80" source="standard:function-signature" />
+        <error line="12" column="84" source="standard:multiline-expression-wrapping" />
+        <error line="12" column="84" source="standard:function-signature" />
+        <error line="20" column="24" source="standard:multiline-expression-wrapping" />
+        <error line="89" column="23" source="standard:multiline-expression-wrapping" />
+        <error line="98" column="39" source="standard:chain-method-continuation" />
+        <error line="98" column="45" source="standard:chain-method-continuation" />
+        <error line="98" column="53" source="standard:chain-method-continuation" />
+        <error line="102" column="41" source="standard:chain-method-continuation" />
+        <error line="102" column="47" source="standard:chain-method-continuation" />
+        <error line="102" column="56" source="standard:chain-method-continuation" />
+        <error line="105" column="40" source="standard:chain-method-continuation" />
+        <error line="105" column="46" source="standard:chain-method-continuation" />
+        <error line="105" column="55" source="standard:chain-method-continuation" />
+    </file>
+    <file name="src/commonTest/kotlin/com/rotalex/videostudio/shared/TimelineOpsTest.kt">
+        <error line="3" column="1" source="standard:import-ordering" />
+        <error line="11" column="1" source="standard:no-empty-first-line-in-class-body" />
+        <error line="12" column="21" source="standard:function-signature" />
+        <error line="12" column="37" source="standard:function-signature" />
+        <error line="12" column="49" source="standard:function-signature" />
+        <error line="12" column="59" source="standard:function-signature" />
+        <error line="12" column="80" source="standard:function-signature" />
+        <error line="12" column="84" source="standard:multiline-expression-wrapping" />
+        <error line="12" column="84" source="standard:function-signature" />
+        <error line="20" column="24" source="standard:multiline-expression-wrapping" />
+        <error line="79" column="23" source="standard:multiline-expression-wrapping" />
+        <error line="88" column="64" source="standard:chain-method-continuation" />
+        <error line="88" column="70" source="standard:chain-method-continuation" />
+        <error line="88" column="78" source="standard:chain-method-continuation" />
+        <error line="92" column="34" source="standard:chain-method-continuation" />
+        <error line="92" column="40" source="standard:chain-method-continuation" />
+        <error line="92" column="48" source="standard:chain-method-continuation" />
+    </file>
+    <file name="src/jvmMain/kotlin/com/rotalex/videostudio/shared/StudioApiClientFactory.kt">
+        <error line="13" column="22" source="standard:multiline-expression-wrapping" />
+        <error line="13" column="22" source="standard:function-signature" />
+    </file>
+    <file name="src/jvmTest/kotlin/com/rotalex/videostudio/shared/StudioApiClientTest.kt">
+        <error line="3" column="1" source="standard:import-ordering" />
+        <error line="27" column="1" source="standard:no-empty-first-line-in-class-body" />
+        <error line="36" column="22" source="standard:multiline-expression-wrapping" />
+        <error line="50" column="34" source="standard:multiline-expression-wrapping" />
+        <error line="50" column="34" source="standard:function-signature" />
+        <error line="59" column="45" source="standard:multiline-expression-wrapping" />
+        <error line="59" column="45" source="standard:function-signature" />
+        <error line="61" column="22" source="standard:multiline-expression-wrapping" />
+        <error line="74" column="40" source="standard:multiline-expression-wrapping" />
+        <error line="74" column="40" source="standard:function-signature" />
+        <error line="76" column="22" source="standard:multiline-expression-wrapping" />
+        <error line="92" column="51" source="standard:multiline-expression-wrapping" />
+        <error line="92" column="51" source="standard:function-signature" />
+        <error line="97" column="22" source="standard:multiline-expression-wrapping" />
+        <error line="108" column="46" source="standard:multiline-expression-wrapping" />
+        <error line="108" column="46" source="standard:function-signature" />
+        <error line="117" column="55" source="standard:multiline-expression-wrapping" />
+        <error line="117" column="55" source="standard:function-signature" />
+        <error line="126" column="38" source="standard:multiline-expression-wrapping" />
+        <error line="126" column="38" source="standard:function-signature" />
+        <error line="127" column="22" source="standard:multiline-expression-wrapping" />
+        <error line="128" column="20" source="standard:multiline-expression-wrapping" />
+        <error line="145" column="51" source="standard:multiline-expression-wrapping" />
+        <error line="145" column="51" source="standard:function-signature" />
+        <error line="146" column="22" source="standard:multiline-expression-wrapping" />
+        <error line="155" column="47" source="standard:multiline-expression-wrapping" />
+        <error line="155" column="47" source="standard:function-signature" />
+        <error line="156" column="23" source="standard:multiline-expression-wrapping" />
+        <error line="163" column="20" source="standard:multiline-expression-wrapping" />
+    </file>
+</baseline>

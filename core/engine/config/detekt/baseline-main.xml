@@ -1,0 +1,682 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>ComplexCondition:RenderVideoService.kt$RenderVideoService$generated != null &amp;&amp; Files.isRegularFile(existing) &amp;&amp; Files.readString(existing) == generated &amp;&amp; pngCount(chunkDir) == chunk.frameCount</ID>
+    <ID>CyclomaticComplexMethod:AudioCppAlignProvider.kt$AudioCppAlignProvider$override suspend fun align(req: AlignRequest): AlignmentResult</ID>
+    <ID>CyclomaticComplexMethod:AudioQaAnalyzer.kt$AudioQaAnalyzer$fun analyze(payload: Path, includeStale: Boolean = false): AudioQaReport</ID>
+    <ID>CyclomaticComplexMethod:AudioQaAnalyzer.kt$AudioQaAnalyzer$private fun analyzePackage(packageDir: Path, manifest: JsonObject): PackageResult</ID>
+    <ID>CyclomaticComplexMethod:BibleLinter.kt$BibleLinter$fun lint(script: Script, bible: StyleBible): List&lt;BibleCheck&gt;</ID>
+    <ID>CyclomaticComplexMethod:BoardBuilder.kt$BoardBuilder$fun build(payload: Path): BoardReport</ID>
+    <ID>CyclomaticComplexMethod:CalendarPlanner.kt$CalendarPlanner$fun build( payloadRoot: Path, from: LocalDate, accounts: List&lt;CalendarAccountInput&gt;, scripts: List&lt;CalendarScriptInput&gt;, includePublished: Boolean = false, ): CalendarReport</ID>
+    <ID>CyclomaticComplexMethod:ClaimVerifier.kt$ClaimVerifier$fun verify(claim: Claim): ClaimVerification</ID>
+    <ID>CyclomaticComplexMethod:FormatFatigueAnalyzer.kt$FormatFatigueAnalyzer$fun analyze( slots: List&lt;FatigueSlot&gt;, styleBySlug: Map&lt;String, String&gt;, streak: Int = DEFAULT_STREAK, ): FormatFatigueReport</ID>
+    <ID>CyclomaticComplexMethod:FormatFatigueAnalyzer.kt$FormatFatigueAnalyzer.Companion$fun readCalendar(file: Path): CalendarRead</ID>
+    <ID>CyclomaticComplexMethod:IdeaRouter.kt$IdeaRouter$fun route( ideas: List&lt;RadarIdeaInput&gt;, episodes: List&lt;EpisodeDestination&gt;, scripts: List&lt;ScriptDestination&gt;, epThreshold: Double = DEFAULT_EP_THRESHOLD, refThreshold: Double = DEFAULT_REF_THRESHOLD, ): List&lt;RoutedIdea&gt;</ID>
+    <ID>CyclomaticComplexMethod:IdentityChecker.kt$IdentityChecker$fun sheet( account: IdentityAccountInput, voice: VoiceProfile?, bible: IdentityBibleInput?, palette: List&lt;Pair&lt;String, String&gt;&gt;, scriptSlugs: List&lt;String&gt;, packageSlugs: List&lt;String&gt;, ): String</ID>
+    <ID>CyclomaticComplexMethod:LiveSourceChecker.kt$LiveSourceChecker$fun collectUrls(reportFiles: List&lt;Path&gt;): Map&lt;String, List&lt;SourceClaimRef&gt;&gt;</ID>
+    <ID>CyclomaticComplexMethod:MediaKitGenerator.kt$MediaKitGenerator$fun metricsOf(payloadRoot: Path, accountId: String, kitAccounts: Map&lt;String, String&gt;): MediaKitMetrics?</ID>
+    <ID>CyclomaticComplexMethod:MediaKitGenerator.kt$MediaKitGenerator$fun render( account: MediaKitAccountInput, bible: IdentityBibleInput, tokens: Map&lt;String, String&gt;, series: SeriesInput?, metrics: MediaKitMetrics?, generatedOn: String, ): ByteArray</ID>
+    <ID>CyclomaticComplexMethod:MetricsRadar.kt$MetricsRadar$fun parseRows(csvText: String): List&lt;RadarMetricRow&gt;</ID>
+    <ID>CyclomaticComplexMethod:PacingAnalyzer.kt$PacingAnalyzer$fun analyze(slug: String, script: Script, wpmRef: Double): Pair&lt;List&lt;PacingFinding&gt;, PacingAnalysis&gt;</ID>
+    <ID>CyclomaticComplexMethod:ReferenceDoctor.kt$ReferenceDoctor$fun check(payload: Path): ReferenceDoctorReport</ID>
+    <ID>CyclomaticComplexMethod:RenderGestorChecker.kt$RenderGestorChecker$private fun stateOf(pkgDir: Path, scriptCurrent: Boolean, timelineFrames: Int): Pair&lt;String, String&gt;</ID>
+    <ID>CyclomaticComplexMethod:RenderQa.kt$RenderQa$fun verify( mp4: Path, narrationWav: Path, expectedFrames: Int, slug: String, expectedWidth: Int = 1080, expectedHeight: Int = 1920, expectedFps: Int = 30, ): RenderQaReport</ID>
+    <ID>CyclomaticComplexMethod:RetentionAnalyzer.kt$RetentionAnalyzer$fun analyze( slug: String, csvText: String, beats: List&lt;Beat&gt;?, ): Pair&lt;List&lt;RetentionFinding&gt;, RetentionAnalysis?&gt;</ID>
+    <ID>CyclomaticComplexMethod:ScriptValidator.kt$ScriptValidator$fun validate(script: Script): ScriptValidation</ID>
+    <ID>CyclomaticComplexMethod:ScriptValidator.kt$ScriptValidator$private fun sentences(text: String): List&lt;String&gt;</ID>
+    <ID>CyclomaticComplexMethod:SeriesPlanner.kt$SeriesPlanner$fun build( payloadRoot: Path, series: List&lt;SeriesInput&gt;, scripts: List&lt;SeriesScriptInput&gt;, ): SeriesPlanReport</ID>
+    <ID>CyclomaticComplexMethod:SkillsSync.kt$SkillsSync$fun buildBundle(payloadRoot: Path, date: LocalDate = LocalDate.now()): BundleReport</ID>
+    <ID>CyclomaticComplexMethod:SnapshotManager.kt$SnapshotManager$fun restore(payloadRoot: Path, zipPath: Path, destinationSlug: String? = null): Pair&lt;Path, Int&gt;</ID>
+    <ID>CyclomaticComplexMethod:TandaStatusChecker.kt$TandaStatusChecker$fun check(payload: Path): TandaStatusReport</ID>
+    <ID>CyclomaticComplexMethod:TopicRadar.kt$TopicRadar$fun domainOf(title: String): String?</ID>
+    <ID>CyclomaticComplexMethod:VoiceprintChecker.kt$VoiceprintChecker$fun check( accounts: List&lt;VoiceprintAccount&gt;, voices: Map&lt;String, VoiceprintEntry&gt;, packages: List&lt;VoicePackageInput&gt;, scripts: List&lt;VoiceScriptInput&gt;, ): List&lt;VoiceFinding&gt;</ID>
+    <ID>CyclomaticComplexMethod:VoiceprintChecker.kt$VoiceprintChecker$fun probe( accounts: List&lt;VoiceprintAccount&gt;, voices: Map&lt;String, VoiceprintEntry&gt;, referencePhrase: String, tmpDir: Path, delayMs: Long = DEFAULT_DELAY_MS, withAsr: Boolean = false, ): Pair&lt;List&lt;VoiceProbeRow&gt;, Boolean&gt;</ID>
+    <ID>CyclomaticComplexMethod:WavAnalyzer.kt$WavAnalyzer$fun analyzeBytes(bytes: ByteArray): WavStats</ID>
+    <ID>DestructuringDeclarationWithTooManyEntries:DifflibRatio.kt$DifflibRatio$val (alo, ahi, blo, bhi) = ranges.removeFirst()</ID>
+    <ID>LongMethod:AudioQaAnalyzer.kt$AudioQaAnalyzer$fun analyze(payload: Path, includeStale: Boolean = false): AudioQaReport</ID>
+    <ID>LongMethod:AudioQaAnalyzer.kt$AudioQaAnalyzer$private fun analyzePackage(packageDir: Path, manifest: JsonObject): PackageResult</ID>
+    <ID>LongMethod:BibleLinter.kt$BibleLinter$fun lint(script: Script, bible: StyleBible): List&lt;BibleCheck&gt;</ID>
+    <ID>LongMethod:BoardBuilder.kt$BoardBuilder$fun build(payload: Path): BoardReport</ID>
+    <ID>LongMethod:CalendarPlanner.kt$CalendarPlanner$fun build( payloadRoot: Path, from: LocalDate, accounts: List&lt;CalendarAccountInput&gt;, scripts: List&lt;CalendarScriptInput&gt;, includePublished: Boolean = false, ): CalendarReport</ID>
+    <ID>LongMethod:CampaignPlanner.kt$CampaignPlanner$fun build( week: LocalDate, planEntries: List&lt;CalendarEntry&gt;, bios: Map&lt;String, String&gt;, series: List&lt;SeriesInput&gt;, scriptSlugs: Set&lt;String&gt;, ): CampaignReport</ID>
+    <ID>LongMethod:ClaimVerifier.kt$ClaimVerifier$fun verify(claim: Claim): ClaimVerification</ID>
+    <ID>LongMethod:ComposePostersService.kt$ComposePostersService$fun fieldsFor(kind: PosterKind, script: Script, theme: ThemeTokens): Map&lt;String, String&gt;</ID>
+    <ID>LongMethod:FastComposeRunner.kt$FastComposeRunner$fun render( framesFile: Path, outputDir: Path, chunk: FrameChunk, density: Int = 4, size: String = "270x480", sourceRoots: List&lt;Path&gt; = emptyList(), ): FastComposeResult</ID>
+    <ID>LongMethod:FormatFatigueAnalyzer.kt$FormatFatigueAnalyzer$fun analyze( slots: List&lt;FatigueSlot&gt;, styleBySlug: Map&lt;String, String&gt;, streak: Int = DEFAULT_STREAK, ): FormatFatigueReport</ID>
+    <ID>LongMethod:IdeaRouter.kt$IdeaRouter$fun route( ideas: List&lt;RadarIdeaInput&gt;, episodes: List&lt;EpisodeDestination&gt;, scripts: List&lt;ScriptDestination&gt;, epThreshold: Double = DEFAULT_EP_THRESHOLD, refThreshold: Double = DEFAULT_REF_THRESHOLD, ): List&lt;RoutedIdea&gt;</ID>
+    <ID>LongMethod:IdentityChecker.kt$IdentityChecker$fun check( accounts: List&lt;IdentityAccountInput&gt;, scriptAccounts: List&lt;Pair&lt;String, String&gt;&gt;, packages: List&lt;IdentityPackageInput&gt;, colorPackExistsByAccount: Map&lt;String, Boolean&gt;, ): List&lt;IdentityFinding&gt;</ID>
+    <ID>LongMethod:IdentityChecker.kt$IdentityChecker$fun sheet( account: IdentityAccountInput, voice: VoiceProfile?, bible: IdentityBibleInput?, palette: List&lt;Pair&lt;String, String&gt;&gt;, scriptSlugs: List&lt;String&gt;, packageSlugs: List&lt;String&gt;, ): String</ID>
+    <ID>LongMethod:MediaKitGenerator.kt$MediaKitGenerator$fun render( account: MediaKitAccountInput, bible: IdentityBibleInput, tokens: Map&lt;String, String&gt;, series: SeriesInput?, metrics: MediaKitMetrics?, generatedOn: String, ): ByteArray</ID>
+    <ID>LongMethod:PacingAnalyzer.kt$PacingAnalyzer$fun analyze(slug: String, script: Script, wpmRef: Double): Pair&lt;List&lt;PacingFinding&gt;, PacingAnalysis&gt;</ID>
+    <ID>LongMethod:PublicationOptimizer.kt$PublicationOptimizer$fun analyze( rows: List&lt;MetricRow&gt;, accountBySlug: Map&lt;String, String&gt;, parseFindings: List&lt;OptimizationFinding&gt; = emptyList(), hashtagsOf: (slug: String) -&gt; List&lt;String&gt;? = { null }, ): OptimizationReport</ID>
+    <ID>LongMethod:PublishKitBuilder.kt$PublishKitBuilder$fun build( script: Script, slug: String, scriptSha256: String, packageDir: Path, durationS: Double, publication: Publication?, ): PublishKitResult</ID>
+    <ID>LongMethod:ReferenceDoctor.kt$ReferenceDoctor$fun check(payload: Path): ReferenceDoctorReport</ID>
+    <ID>LongMethod:RenderQa.kt$RenderQa$fun verify( mp4: Path, narrationWav: Path, expectedFrames: Int, slug: String, expectedWidth: Int = 1080, expectedHeight: Int = 1920, expectedFps: Int = 30, ): RenderQaReport</ID>
+    <ID>LongMethod:RenderVideoService.kt$RenderVideoService$fun renderVideo(req: RenderVideoRequest): RenderVideoOutcome</ID>
+    <ID>LongMethod:RetentionAnalyzer.kt$RetentionAnalyzer$fun analyze( slug: String, csvText: String, beats: List&lt;Beat&gt;?, ): Pair&lt;List&lt;RetentionFinding&gt;, RetentionAnalysis?&gt;</ID>
+    <ID>LongMethod:ScriptValidator.kt$ScriptValidator$fun validate(script: Script): ScriptValidation</ID>
+    <ID>LongMethod:SeriesPlanner.kt$SeriesPlanner$fun build( payloadRoot: Path, series: List&lt;SeriesInput&gt;, scripts: List&lt;SeriesScriptInput&gt;, ): SeriesPlanReport</ID>
+    <ID>LongMethod:SkillsSync.kt$SkillsSync$fun buildBundle(payloadRoot: Path, date: LocalDate = LocalDate.now()): BundleReport</ID>
+    <ID>LongMethod:TandaStatusChecker.kt$TandaStatusChecker$fun check(payload: Path): TandaStatusReport</ID>
+    <ID>LongMethod:VoiceprintChecker.kt$VoiceprintChecker$fun check( accounts: List&lt;VoiceprintAccount&gt;, voices: Map&lt;String, VoiceprintEntry&gt;, packages: List&lt;VoicePackageInput&gt;, scripts: List&lt;VoiceScriptInput&gt;, ): List&lt;VoiceFinding&gt;</ID>
+    <ID>LongMethod:VoiceprintChecker.kt$VoiceprintChecker$fun probe( accounts: List&lt;VoiceprintAccount&gt;, voices: Map&lt;String, VoiceprintEntry&gt;, referencePhrase: String, tmpDir: Path, delayMs: Long = DEFAULT_DELAY_MS, withAsr: Boolean = false, ): Pair&lt;List&lt;VoiceProbeRow&gt;, Boolean&gt;</ID>
+    <ID>LongMethod:WavAnalyzer.kt$WavAnalyzer$fun analyzeBytes(bytes: ByteArray): WavStats</ID>
+    <ID>LongParameterList:AccountAdapter.kt$AccountAdapter$( source: Script, originSlug: String, destination: String, dateIso: String, reviewsByBeat: Map&lt;String, BeatReview&gt;, destinationCta: VaultItem?, )</ID>
+    <ID>LongParameterList:AudioCppCliProvider.kt$AudioCppCliProvider$( private val family: String, private val modelPath: Path, binary: Path? = locateDefaultBinary(), runner: CommandRunner? = null, timeoutSeconds: Long = 600, private val backend: String = "cpu", private val deviceIndex: Int? = null, private val threads: Int? = null, )</ID>
+    <ID>LongParameterList:DifflibRatio.kt$DifflibRatio$( a: String, b: String, b2j: Map&lt;Char, List&lt;Int&gt;&gt;, alo: Int, ahi: Int, blo: Int, bhi: Int, )</ID>
+    <ID>LongParameterList:FastComposeRunner.kt$FastComposeRunner$( framesFile: Path, outputDir: Path, chunk: FrameChunk, density: Int = 4, size: String = "270x480", sourceRoots: List&lt;Path&gt; = emptyList(), )</ID>
+    <ID>LongParameterList:HttpTransport.kt$MultipartBodies$( fields: List&lt;Pair&lt;String, String&gt;&gt;, fileField: String, filename: String, fileContentType: String, fileBytes: ByteArray, boundary: String = BOUNDARY, )</ID>
+    <ID>LongParameterList:IdentityChecker.kt$IdentityChecker$( account: IdentityAccountInput, voice: VoiceProfile?, bible: IdentityBibleInput?, palette: List&lt;Pair&lt;String, String&gt;&gt;, scriptSlugs: List&lt;String&gt;, packageSlugs: List&lt;String&gt;, )</ID>
+    <ID>LongParameterList:MediaKitGenerator.kt$MediaKitGenerator$( account: MediaKitAccountInput, bible: IdentityBibleInput, tokens: Map&lt;String, String&gt;, series: SeriesInput?, metrics: MediaKitMetrics?, generatedOn: String, )</ID>
+    <ID>LongParameterList:OpenAiCompatibleProvider.kt$OpenAiCompatibleProvider$( private val baseUrl: String, private val apiKey: String? = null, private val defaultModel: String? = null, transport: HttpTransport? = null, timeoutSeconds: Long = 120, protected val providerId: String = "openai", private val includeSeed: Boolean = false, )</ID>
+    <ID>LongParameterList:PlaybookGenerator.kt$PlaybookGenerator$( account: PlaybookAccountInput, tone: String, treatment: String, seriesName: String, nextEpisodeText: String, templatesText: Map&lt;String, String&gt;?, )</ID>
+    <ID>LongParameterList:PublishKitBuilder.kt$PublishKitBuilder$( script: Script, slug: String, scriptSha256: String, packageDir: Path, durationS: Double, publication: Publication?, )</ID>
+    <ID>LongParameterList:RenderQa.kt$RenderQa$( mp4: Path, narrationWav: Path, expectedFrames: Int, slug: String, expectedWidth: Int = 1080, expectedHeight: Int = 1920, expectedFps: Int = 30, )</ID>
+    <ID>LongParameterList:RenderVideoService.kt$RenderVideoService$( private val fastCompose: FastComposeRunner, private val encoder: FfmpegEncoder, private val qa: RenderQa, private val framePlanner: FramePlanner = FramePlanner(), private val chunkPlanner: ChunkPlanner = ChunkPlanner(), private val framesGenerator: FramesGenerator = FramesGenerator(), private val assembler: FrameAssembler = FrameAssembler(), )</ID>
+    <ID>LongParameterList:TopicRadar.kt$TopicRadar$( dateIso: String, ideas: List&lt;RadarTopicIdea&gt;, searches: Int, queriesByAccount: Map&lt;String, List&lt;String&gt;&gt;, personalities: Map&lt;String, String&gt;, includeBriefs: Boolean, )</ID>
+    <ID>LongParameterList:VoiceprintChecker.kt$VoiceprintChecker$( accounts: List&lt;VoiceprintAccount&gt;, voices: Map&lt;String, VoiceprintEntry&gt;, referencePhrase: String, tmpDir: Path, delayMs: Long = DEFAULT_DELAY_MS, withAsr: Boolean = false, )</ID>
+    <ID>LoopWithTooManyJumpStatements:AbHookPlanner.kt$AbHookPlanner$for</ID>
+    <ID>LoopWithTooManyJumpStatements:AudioQaAnalyzer.kt$AudioQaAnalyzer$for</ID>
+    <ID>LoopWithTooManyJumpStatements:BoardBuilder.kt$BoardBuilder$for</ID>
+    <ID>LoopWithTooManyJumpStatements:BrollAdvisor.kt$BrollAdvisor$for</ID>
+    <ID>LoopWithTooManyJumpStatements:CalendarPlanner.kt$CalendarPlanner$for</ID>
+    <ID>LoopWithTooManyJumpStatements:ClaimVerifier.kt$ClaimVerifier$for</ID>
+    <ID>LoopWithTooManyJumpStatements:DifflibRatio.kt$DifflibRatio$for</ID>
+    <ID>LoopWithTooManyJumpStatements:DubPlanner.kt$DubPlanner.Companion$for</ID>
+    <ID>LoopWithTooManyJumpStatements:FormatFatigueAnalyzer.kt$FormatFatigueAnalyzer.Companion$for</ID>
+    <ID>LoopWithTooManyJumpStatements:LiveSourceChecker.kt$LiveSourceChecker$for</ID>
+    <ID>LoopWithTooManyJumpStatements:MediaKitGenerator.kt$MediaKitGenerator$for</ID>
+    <ID>LoopWithTooManyJumpStatements:MetricsRadar.kt$MetricsRadar$for</ID>
+    <ID>LoopWithTooManyJumpStatements:PacingAnalyzer.kt$PacingAnalyzer.Companion$for</ID>
+    <ID>LoopWithTooManyJumpStatements:PublicationOptimizer.kt$PublicationOptimizer.Companion$for</ID>
+    <ID>LoopWithTooManyJumpStatements:PublishKitBuilder.kt$PublishKitBuilder.Companion$for</ID>
+    <ID>LoopWithTooManyJumpStatements:ReferenceDoctor.kt$ReferenceDoctor$for</ID>
+    <ID>LoopWithTooManyJumpStatements:RetentionAnalyzer.kt$RetentionAnalyzer$for</ID>
+    <ID>LoopWithTooManyJumpStatements:ScriptValidator.kt$ScriptValidator$for</ID>
+    <ID>LoopWithTooManyJumpStatements:TopicRadar.kt$TopicRadar$for</ID>
+    <ID>LoopWithTooManyJumpStatements:VaultBuilder.kt$VaultBuilder$for</ID>
+    <ID>LoopWithTooManyJumpStatements:VoiceprintChecker.kt$VoiceprintChecker$for</ID>
+    <ID>LoopWithTooManyJumpStatements:VoiceprintChecker.kt$VoiceprintChecker$while</ID>
+    <ID>LoopWithTooManyJumpStatements:WordFilter.kt$WordFilter$for</ID>
+    <ID>MagicNumber:AudioBench.kt$AudioBench$1000.0</ID>
+    <ID>MagicNumber:AudioBench.kt$AudioBench$1_000_000</ID>
+    <ID>MagicNumber:AudioCppAlignProvider.kt$AudioCppAlignProvider$200</ID>
+    <ID>MagicNumber:AudioCppAlignProvider.kt$AudioCppAlignProvider$299</ID>
+    <ID>MagicNumber:AudioCppCliProvider.kt$AudioCppCliProvider$200</ID>
+    <ID>MagicNumber:AudioQaAnalyzer.kt$AudioQaAnalyzer$10.0</ID>
+    <ID>MagicNumber:AudioQaAnalyzer.kt$AudioQaAnalyzer$100</ID>
+    <ID>MagicNumber:AudioQaAnalyzer.kt$AudioQaAnalyzer$150.0</ID>
+    <ID>MagicNumber:AudioQaAnalyzer.kt$AudioQaAnalyzer$60.0</ID>
+    <ID>MagicNumber:BibleLinter.kt$BibleLinter$3</ID>
+    <ID>MagicNumber:BibleLinter.kt$BibleLinter$4</ID>
+    <ID>MagicNumber:BibleLinter.kt$BibleLinter$5</ID>
+    <ID>MagicNumber:BoardBuilder.kt$BoardBuilder$160</ID>
+    <ID>MagicNumber:BrollAdvisor.kt$BrollAdvisor$100.0</ID>
+    <ID>MagicNumber:BrollAdvisor.kt$BrollAdvisor.Companion$10</ID>
+    <ID>MagicNumber:CalendarPlanner.kt$CalendarPlanner.Companion$23</ID>
+    <ID>MagicNumber:CalendarPlanner.kt$CalendarPlanner.Companion$24</ID>
+    <ID>MagicNumber:CalendarPlanner.kt$CalendarPlanner.Companion$59</ID>
+    <ID>MagicNumber:CalendarPlanner.kt$CalendarPlanner.Companion$60</ID>
+    <ID>MagicNumber:CalendarPlanner.kt$CalendarPlanner.Companion$7</ID>
+    <ID>MagicNumber:CalendarPlanner.kt$CalendarPlanner.Companion$8</ID>
+    <ID>MagicNumber:CampaignPlanner.kt$CampaignPlanner$3</ID>
+    <ID>MagicNumber:CampaignPlanner.kt$CampaignPlanner$6</ID>
+    <ID>MagicNumber:CaptionsBuilder.kt$CaptionsBuilder$100</ID>
+    <ID>MagicNumber:CaptionsBuilder.kt$CaptionsBuilder$1000</ID>
+    <ID>MagicNumber:CaptionsBuilder.kt$CaptionsBuilder$360_000</ID>
+    <ID>MagicNumber:CaptionsBuilder.kt$CaptionsBuilder$3_600_000</ID>
+    <ID>MagicNumber:CaptionsBuilder.kt$CaptionsBuilder$60</ID>
+    <ID>MagicNumber:CaptionsBuilder.kt$CaptionsBuilder$6000</ID>
+    <ID>MagicNumber:CaptionsBuilder.kt$CaptionsBuilder$60_000</ID>
+    <ID>MagicNumber:ClaimVerifier.kt$ClaimVerifier$130</ID>
+    <ID>MagicNumber:ClaimVerifier.kt$ClaimVerifier$180</ID>
+    <ID>MagicNumber:ClaimVerifier.kt$ClaimVerifier$3</ID>
+    <ID>MagicNumber:ClaimVerifier.kt$ClaimVerifier$8</ID>
+    <ID>MagicNumber:ClaimVerifier.kt$ProcessSearchProvider$60</ID>
+    <ID>MagicNumber:CollisionChecker.kt$CollisionChecker.Companion$1000</ID>
+    <ID>MagicNumber:ComposePostersService.kt$ComposePostersService$100</ID>
+    <ID>MagicNumber:ComposePostersService.kt$ComposePostersService$3</ID>
+    <ID>MagicNumber:DifflibRatio.kt$DifflibRatio$100</ID>
+    <ID>MagicNumber:DifflibRatio.kt$DifflibRatio$200</ID>
+    <ID>MagicNumber:DubBuilder.kt$DubBuilder$1.2</ID>
+    <ID>MagicNumber:DubBuilder.kt$DubBuilder$1.35</ID>
+    <ID>MagicNumber:DubBuilder.kt$DubBuilder$100</ID>
+    <ID>MagicNumber:DubPlanner.kt$DubPlanner.Companion$10</ID>
+    <ID>MagicNumber:DubPlanner.kt$DubPlanner.Companion$100.0</ID>
+    <ID>MagicNumber:DubPlanner.kt$DubPlanner.Companion$3</ID>
+    <ID>MagicNumber:DubPlanner.kt$DubPlanner.Companion$50</ID>
+    <ID>MagicNumber:DubPlanner.kt$DubPlanner.Companion$7</ID>
+    <ID>MagicNumber:DubPlanner.kt$DubPlanner.Companion$75</ID>
+    <ID>MagicNumber:DubPlanner.kt$DubPlanner.Companion$8</ID>
+    <ID>MagicNumber:FastComposeRunner.kt$FastComposeRunner$0xFF</ID>
+    <ID>MagicNumber:FastComposeRunner.kt$FastComposeRunner$10</ID>
+    <ID>MagicNumber:FastComposeRunner.kt$FastComposeRunner$12</ID>
+    <ID>MagicNumber:FastComposeRunner.kt$FastComposeRunner$13</ID>
+    <ID>MagicNumber:FastComposeRunner.kt$FastComposeRunner$16</ID>
+    <ID>MagicNumber:FastComposeRunner.kt$FastComposeRunner$20</ID>
+    <ID>MagicNumber:FastComposeRunner.kt$FastComposeRunner$200</ID>
+    <ID>MagicNumber:FastComposeRunner.kt$FastComposeRunner$24</ID>
+    <ID>MagicNumber:FastComposeRunner.kt$FastComposeRunner$26</ID>
+    <ID>MagicNumber:FastComposeRunner.kt$FastComposeRunner$3</ID>
+    <ID>MagicNumber:FastComposeRunner.kt$FastComposeRunner$4</ID>
+    <ID>MagicNumber:FastComposeRunner.kt$FastComposeRunner$71</ID>
+    <ID>MagicNumber:FastComposeRunner.kt$FastComposeRunner$78</ID>
+    <ID>MagicNumber:FastComposeRunner.kt$FastComposeRunner$8</ID>
+    <ID>MagicNumber:FastComposeRunner.kt$FastComposeRunner$80</ID>
+    <ID>MagicNumber:FfmpegEncoder.kt$FfmpegEncoder$200</ID>
+    <ID>MagicNumber:FormatFatigueAnalyzer.kt$FormatFatigueAnalyzer$3</ID>
+    <ID>MagicNumber:FramesGenerator.kt$FramesGenerator$0x20</ID>
+    <ID>MagicNumber:HandleChecker.kt$HandleChecker$120</ID>
+    <ID>MagicNumber:HandleChecker.kt$HandleChecker$200</ID>
+    <ID>MagicNumber:HandleChecker.kt$HandleChecker$2000</ID>
+    <ID>MagicNumber:HandleChecker.kt$HandleChecker$403</ID>
+    <ID>MagicNumber:HandleChecker.kt$HandleChecker$404</ID>
+    <ID>MagicNumber:HandleChecker.kt$HandleChecker$429</ID>
+    <ID>MagicNumber:HandleChecker.kt$HandleChecker$999</ID>
+    <ID>MagicNumber:HardwareProbe.kt$AudiocppDevices$10</ID>
+    <ID>MagicNumber:HardwareProbe.kt$HardwareProbe$1_000_000_000.0</ID>
+    <ID>MagicNumber:HttpFetch.kt$JdkHttpFetcher$10</ID>
+    <ID>MagicNumber:HttpFetch.kt$JdkHttpFetcher$120</ID>
+    <ID>MagicNumber:HttpFetch.kt$JdkHttpFetcher$400</ID>
+    <ID>MagicNumber:HttpTransport.kt$200</ID>
+    <ID>MagicNumber:IdeaRouter.kt$IdeaRouter$0.85</ID>
+    <ID>MagicNumber:IdeaRouter.kt$IdeaRouter$110</ID>
+    <ID>MagicNumber:IdeaRouter.kt$IdeaRouter.Companion$1000</ID>
+    <ID>MagicNumber:IdeaRouter.kt$RadarIdeaInput$400</ID>
+    <ID>MagicNumber:LiveSourceChecker.kt$LiveSourceChecker$200</ID>
+    <ID>MagicNumber:LiveSourceChecker.kt$LiveSourceChecker$299</ID>
+    <ID>MagicNumber:LiveSourceChecker.kt$LiveSourceChecker$300</ID>
+    <ID>MagicNumber:LiveSourceChecker.kt$LiveSourceChecker$399</ID>
+    <ID>MagicNumber:LiveSourceChecker.kt$LiveSourceChecker$80</ID>
+    <ID>MagicNumber:LiveSourceChecker.kt$LiveSourceChecker$90</ID>
+    <ID>MagicNumber:MediaKitGenerator.kt$MediaKitGenerator$0.1</ID>
+    <ID>MagicNumber:MediaKitGenerator.kt$MediaKitGenerator$0.25</ID>
+    <ID>MagicNumber:MediaKitGenerator.kt$MediaKitGenerator$0.45</ID>
+    <ID>MagicNumber:MediaKitGenerator.kt$MediaKitGenerator$10.0</ID>
+    <ID>MagicNumber:MediaKitGenerator.kt$MediaKitGenerator$100</ID>
+    <ID>MagicNumber:MediaKitGenerator.kt$MediaKitGenerator$110</ID>
+    <ID>MagicNumber:MediaKitGenerator.kt$MediaKitGenerator$110.0</ID>
+    <ID>MagicNumber:MediaKitGenerator.kt$MediaKitGenerator$118</ID>
+    <ID>MagicNumber:MediaKitGenerator.kt$MediaKitGenerator$12.0</ID>
+    <ID>MagicNumber:MediaKitGenerator.kt$MediaKitGenerator$13.0</ID>
+    <ID>MagicNumber:MediaKitGenerator.kt$MediaKitGenerator$14</ID>
+    <ID>MagicNumber:MediaKitGenerator.kt$MediaKitGenerator$14.0</ID>
+    <ID>MagicNumber:MediaKitGenerator.kt$MediaKitGenerator$16.0</ID>
+    <ID>MagicNumber:MediaKitGenerator.kt$MediaKitGenerator$22</ID>
+    <ID>MagicNumber:MediaKitGenerator.kt$MediaKitGenerator$22.0</ID>
+    <ID>MagicNumber:MediaKitGenerator.kt$MediaKitGenerator$24.0</ID>
+    <ID>MagicNumber:MediaKitGenerator.kt$MediaKitGenerator$26.0</ID>
+    <ID>MagicNumber:MediaKitGenerator.kt$MediaKitGenerator$3</ID>
+    <ID>MagicNumber:MediaKitGenerator.kt$MediaKitGenerator$31</ID>
+    <ID>MagicNumber:MediaKitGenerator.kt$MediaKitGenerator$4.0</ID>
+    <ID>MagicNumber:MediaKitGenerator.kt$MediaKitGenerator$40</ID>
+    <ID>MagicNumber:MediaKitGenerator.kt$MediaKitGenerator$46</ID>
+    <ID>MagicNumber:MediaKitGenerator.kt$MediaKitGenerator$52.0</ID>
+    <ID>MagicNumber:MediaKitGenerator.kt$MediaKitGenerator$6</ID>
+    <ID>MagicNumber:MediaKitGenerator.kt$MediaKitGenerator$6.5</ID>
+    <ID>MagicNumber:MediaKitGenerator.kt$MediaKitGenerator$64</ID>
+    <ID>MagicNumber:MediaKitGenerator.kt$MediaKitGenerator$7</ID>
+    <ID>MagicNumber:MediaKitGenerator.kt$MediaKitGenerator$8</ID>
+    <ID>MagicNumber:MediaKitGenerator.kt$MediaKitGenerator$80</ID>
+    <ID>MagicNumber:MediaKitGenerator.kt$MediaKitGenerator$9.0</ID>
+    <ID>MagicNumber:MediaKitGenerator.kt$MediaKitGenerator$9.5</ID>
+    <ID>MagicNumber:MediaKitGenerator.kt$MediaKitGenerator$92</ID>
+    <ID>MagicNumber:MediaKitGenerator.kt$MediaKitGenerator.Companion$0.53</ID>
+    <ID>MagicNumber:MediaKitGenerator.kt$MediaKitGenerator.Companion$10</ID>
+    <ID>MagicNumber:MediaKitGenerator.kt$MediaKitGenerator.Companion$100</ID>
+    <ID>MagicNumber:MediaKitGenerator.kt$MediaKitGenerator.Companion$16</ID>
+    <ID>MagicNumber:MediaKitGenerator.kt$MediaKitGenerator.Companion$255.0</ID>
+    <ID>MagicNumber:MediaKitGenerator.kt$MediaKitGenerator.Companion$3</ID>
+    <ID>MagicNumber:MediaKitGenerator.kt$MediaKitGenerator.Companion$4</ID>
+    <ID>MagicNumber:MediaKitGenerator.kt$MediaKitGenerator.Companion$6</ID>
+    <ID>MagicNumber:MetricsRadar.kt$MetricsRadar$100.0</ID>
+    <ID>MagicNumber:MetricsRadar.kt$MetricsRadar$1000</ID>
+    <ID>MagicNumber:MetricsRadar.kt$MetricsRadar$4.0</ID>
+    <ID>MagicNumber:MetricsRadar.kt$MetricsRadar$40</ID>
+    <ID>MagicNumber:MetricsRadar.kt$MetricsRadar.Companion$10</ID>
+    <ID>MagicNumber:MockProvider.kt$MockProvider$16</ID>
+    <ID>MagicNumber:MockProvider.kt$MockProvider$36</ID>
+    <ID>MagicNumber:MockProvider.kt$MockProvider$60.0</ID>
+    <ID>MagicNumber:MockProvider.kt$MockProvider$8</ID>
+    <ID>MagicNumber:ModelInstaller.kt$ModelInstaller$200</ID>
+    <ID>MagicNumber:OpenAiCompatibleProvider.kt$OpenAiCompatibleProvider$200</ID>
+    <ID>MagicNumber:OpenAiCompatibleProvider.kt$OpenAiCompatibleProvider$299</ID>
+    <ID>MagicNumber:PacingAnalyzer.kt$PacingAnalyzer$0.01</ID>
+    <ID>MagicNumber:PacingAnalyzer.kt$PacingAnalyzer$10</ID>
+    <ID>MagicNumber:PacingAnalyzer.kt$PacingAnalyzer$100</ID>
+    <ID>MagicNumber:PacingAnalyzer.kt$PacingAnalyzer$5</ID>
+    <ID>MagicNumber:PacingAnalyzer.kt$PacingAnalyzer$60</ID>
+    <ID>MagicNumber:PacingAnalyzer.kt$PacingAnalyzer$75</ID>
+    <ID>MagicNumber:PacingAnalyzer.kt$PacingAnalyzer$90</ID>
+    <ID>MagicNumber:PacingAnalyzer.kt$PacingAnalyzer.Companion$10</ID>
+    <ID>MagicNumber:PacingAnalyzer.kt$PacingAnalyzer.Companion$100</ID>
+    <ID>MagicNumber:PosterSourceGenerator.kt$PosterSourceGenerator$0x20</ID>
+    <ID>MagicNumber:PosterSourceGenerator.kt$PosterSourceGenerator$270</ID>
+    <ID>MagicNumber:PosterSourceGenerator.kt$PosterSourceGenerator$480</ID>
+    <ID>MagicNumber:PublicationOptimizer.kt$PublicationOptimizer.Companion$10</ID>
+    <ID>MagicNumber:PublishKitBuilder.kt$PublishKitBuilder.Companion$1440</ID>
+    <ID>MagicNumber:PublishKitBuilder.kt$PublishKitBuilder.Companion$60</ID>
+    <ID>MagicNumber:RenderGestorChecker.kt$RenderGestorChecker$3</ID>
+    <ID>MagicNumber:RenderQa.kt$RenderQa$0.05</ID>
+    <ID>MagicNumber:RenderQa.kt$RenderQa$0.2</ID>
+    <ID>MagicNumber:RenderQa.kt$RenderQa$120</ID>
+    <ID>MagicNumber:RenderQa.kt$RenderQa$1_000_000.0</ID>
+    <ID>MagicNumber:RenderQa.kt$RenderQa$200</ID>
+    <ID>MagicNumber:RenderQa.kt$RenderQa$300_000L</ID>
+    <ID>MagicNumber:RenderQa.kt$RenderQa$40_000_000L</ID>
+    <ID>MagicNumber:RenderQa.kt$RenderQa$60.0</ID>
+    <ID>MagicNumber:RetentionAnalyzer.kt$RetentionAnalyzer.Companion$10</ID>
+    <ID>MagicNumber:ScriptValidator.kt$ScriptValidator$0.001</ID>
+    <ID>MagicNumber:ScriptValidator.kt$ScriptValidator$0x1F000</ID>
+    <ID>MagicNumber:ScriptValidator.kt$ScriptValidator$0x1FAFF</ID>
+    <ID>MagicNumber:ScriptValidator.kt$ScriptValidator$0x2600</ID>
+    <ID>MagicNumber:ScriptValidator.kt$ScriptValidator$0x27BF</ID>
+    <ID>MagicNumber:ScriptValidator.kt$ScriptValidator$0xFE0F</ID>
+    <ID>MagicNumber:ScriptValidator.kt$ScriptValidator$10</ID>
+    <ID>MagicNumber:ScriptValidator.kt$ScriptValidator$5</ID>
+    <ID>MagicNumber:ScriptValidator.kt$ScriptValidator$6</ID>
+    <ID>MagicNumber:ScriptValidator.kt$ScriptValidator$60.0</ID>
+    <ID>MagicNumber:ScriptValidator.kt$ScriptValidator$8</ID>
+    <ID>MagicNumber:SeriesPlanner.kt$SeriesPlanner.Companion$100</ID>
+    <ID>MagicNumber:SimplePdf.kt$SimplePdf$0x80</ID>
+    <ID>MagicNumber:SimplePdf.kt$SimplePdf$0x82</ID>
+    <ID>MagicNumber:SimplePdf.kt$SimplePdf$0x83</ID>
+    <ID>MagicNumber:SimplePdf.kt$SimplePdf$0x84</ID>
+    <ID>MagicNumber:SimplePdf.kt$SimplePdf$0x85</ID>
+    <ID>MagicNumber:SimplePdf.kt$SimplePdf$0x86</ID>
+    <ID>MagicNumber:SimplePdf.kt$SimplePdf$0x87</ID>
+    <ID>MagicNumber:SimplePdf.kt$SimplePdf$0x88</ID>
+    <ID>MagicNumber:SimplePdf.kt$SimplePdf$0x89</ID>
+    <ID>MagicNumber:SimplePdf.kt$SimplePdf$0x8A</ID>
+    <ID>MagicNumber:SimplePdf.kt$SimplePdf$0x8B</ID>
+    <ID>MagicNumber:SimplePdf.kt$SimplePdf$0x8C</ID>
+    <ID>MagicNumber:SimplePdf.kt$SimplePdf$0x8E</ID>
+    <ID>MagicNumber:SimplePdf.kt$SimplePdf$0x91</ID>
+    <ID>MagicNumber:SimplePdf.kt$SimplePdf$0x92</ID>
+    <ID>MagicNumber:SimplePdf.kt$SimplePdf$0x93</ID>
+    <ID>MagicNumber:SimplePdf.kt$SimplePdf$0x94</ID>
+    <ID>MagicNumber:SimplePdf.kt$SimplePdf$0x95</ID>
+    <ID>MagicNumber:SimplePdf.kt$SimplePdf$0x96</ID>
+    <ID>MagicNumber:SimplePdf.kt$SimplePdf$0x97</ID>
+    <ID>MagicNumber:SimplePdf.kt$SimplePdf$0x98</ID>
+    <ID>MagicNumber:SimplePdf.kt$SimplePdf$0x99</ID>
+    <ID>MagicNumber:SimplePdf.kt$SimplePdf$0x9A</ID>
+    <ID>MagicNumber:SimplePdf.kt$SimplePdf$0x9B</ID>
+    <ID>MagicNumber:SimplePdf.kt$SimplePdf$0x9C</ID>
+    <ID>MagicNumber:SimplePdf.kt$SimplePdf$0x9E</ID>
+    <ID>MagicNumber:SimplePdf.kt$SimplePdf$0x9F</ID>
+    <ID>MagicNumber:SimplePdf.kt$SimplePdf$0xA1</ID>
+    <ID>MagicNumber:SimplePdf.kt$SimplePdf$0xAB</ID>
+    <ID>MagicNumber:SimplePdf.kt$SimplePdf$0xBB</ID>
+    <ID>MagicNumber:SimplePdf.kt$SimplePdf$0xBF</ID>
+    <ID>MagicNumber:SimplePdf.kt$SimplePdf$255</ID>
+    <ID>MagicNumber:SkillsSync.kt$SkillsSync$1024</ID>
+    <ID>MagicNumber:SkillsSync.kt$SkillsSync$6</ID>
+    <ID>MagicNumber:SkillsSync.kt$SkillsSync$8192</ID>
+    <ID>MagicNumber:SnapshotManager.kt$SnapshotManager$1024</ID>
+    <ID>MagicNumber:SnapshotManager.kt$SnapshotManager$6</ID>
+    <ID>MagicNumber:SnapshotManager.kt$SnapshotManager$8192</ID>
+    <ID>MagicNumber:SnapshotManager.kt$SnapshotManager.Companion$3</ID>
+    <ID>MagicNumber:TandaStatusChecker.kt$TandaStatusChecker$8</ID>
+    <ID>MagicNumber:TopicRadar.kt$TopicRadar$0.7</ID>
+    <ID>MagicNumber:TopicRadar.kt$TopicRadar$0.85</ID>
+    <ID>MagicNumber:TopicRadar.kt$TopicRadar$120</ID>
+    <ID>MagicNumber:TopicRadar.kt$TopicRadar$15</ID>
+    <ID>MagicNumber:TopicRadar.kt$TopicRadar$20</ID>
+    <ID>MagicNumber:TopicRadar.kt$TopicRadar$3</ID>
+    <ID>MagicNumber:TopicRadar.kt$TopicRadar$4</ID>
+    <ID>MagicNumber:TopicRadar.kt$TopicRadar$60</ID>
+    <ID>MagicNumber:TopicRadar.kt$TopicRadar$8</ID>
+    <ID>MagicNumber:TopicRadar.kt$TopicRadar$80</ID>
+    <ID>MagicNumber:UsageTracker.kt$UsageTracker.Companion$10</ID>
+    <ID>MagicNumber:UsageTracker.kt$UsageTracker.Companion$1_048_576.0</ID>
+    <ID>MagicNumber:VaultBuilder.kt$VaultBuilder$100</ID>
+    <ID>MagicNumber:VaultBuilder.kt$VaultBuilder$60</ID>
+    <ID>MagicNumber:VaultBuilder.kt$VaultBuilder$70</ID>
+    <ID>MagicNumber:VaultBuilder.kt$VaultBuilder$90</ID>
+    <ID>MagicNumber:VoiceprintChecker.kt$ProcessAsrProvider$120</ID>
+    <ID>MagicNumber:VoiceprintChecker.kt$ProcessVoiceSynthProvider$120</ID>
+    <ID>MagicNumber:VoiceprintChecker.kt$VoiceprintChecker$120</ID>
+    <ID>MagicNumber:VoiceprintChecker.kt$VoiceprintChecker$80</ID>
+    <ID>MagicNumber:VoiceprintChecker.kt$VoiceprintChecker.Companion$10</ID>
+    <ID>MagicNumber:VoiceprintChecker.kt$VoiceprintChecker.Companion$100</ID>
+    <ID>MagicNumber:VoiceprintChecker.kt$VoiceprintChecker.Companion$1000</ID>
+    <ID>MagicNumber:WavAnalyzer.kt$WavAnalyzer$10</ID>
+    <ID>MagicNumber:WavAnalyzer.kt$WavAnalyzer$10.0</ID>
+    <ID>MagicNumber:WavAnalyzer.kt$WavAnalyzer$100</ID>
+    <ID>MagicNumber:WavAnalyzer.kt$WavAnalyzer$1000</ID>
+    <ID>MagicNumber:WavAnalyzer.kt$WavAnalyzer$12</ID>
+    <ID>MagicNumber:WavAnalyzer.kt$WavAnalyzer$120</ID>
+    <ID>MagicNumber:WavAnalyzer.kt$WavAnalyzer$1e-9</ID>
+    <ID>MagicNumber:WavAnalyzer.kt$WavAnalyzer$20.0</ID>
+    <ID>MagicNumber:WavAnalyzer.kt$WavAnalyzer$200</ID>
+    <ID>MagicNumber:WavAnalyzer.kt$WavAnalyzer$22</ID>
+    <ID>MagicNumber:WavAnalyzer.kt$WavAnalyzer$3</ID>
+    <ID>MagicNumber:WavAnalyzer.kt$WavAnalyzer$300</ID>
+    <ID>MagicNumber:WavAnalyzer.kt$WavAnalyzer$32768.0</ID>
+    <ID>MagicNumber:WavAnalyzer.kt$WavAnalyzer$4</ID>
+    <ID>MagicNumber:WavAnalyzer.kt$WavAnalyzer$8</ID>
+    <ID>MagicNumber:ZaiCliProvider.kt$ZaiCliProvider$200</ID>
+    <ID>MaxLineLength:IdentityChecker.kt$IdentityChecker$lines += "- treatment: ${bible.treatment} · max ${bible.maxWords} words/sentence (avg ≤ ${bible.averageMax})"</ID>
+    <ID>MaxLineLength:TopicRadar.kt$TopicRadar.Companion$"^(Ene|Feb|Mar|Abr|May|Jun|Jul|Ago|Sep|Oct|Nov|Dic|Jan|Apr|Aug|Dec|Sept?)\\s+\\d{1,2},\\s+\\d{4}\\s*[—-]\\s*"</ID>
+    <ID>MaxLineLength:TopicRadar.kt$TopicRadar.Companion$"concept-drop" to listOf("definición", "por qué nadie te lo cuenta", "aplicación de hoy", "eco final", "cta: seguí la cuenta")</ID>
+    <ID>MaxLineLength:TopicRadar.kt$TopicRadar.Companion$"method-steps" to listOf("promesa alcanzable", "paso-1", "paso-2", "paso-3", "cierre-cta: arrancá la semana")</ID>
+    <ID>MaxLineLength:TopicRadar.kt$TopicRadar.Companion$"myth-tear" to listOf("hook-mito: el mito de frente", "porque-falla", "dato que desmonta", "verdad operativa", "cta: arreglá la estructura")</ID>
+    <ID>MaxLineLength:TopicRadar.kt$TopicRadar.Companion$"objection-chat" to listOf("la objeción (comentario real)", "la respuesta", "la prueba", "giro interactivo", "cta: contame + seguí la cuenta")</ID>
+    <ID>MaxLineLength:TopicRadar.kt$TopicRadar.Companion$"stat-rush" to listOf("hook-num: dato brutal", "dato-2", "dato-3", "cierre: qué significa", "cta: aplicá hoy")</ID>
+    <ID>MaxLineLength:VoiceprintChecker.kt$ProcessVoiceSynthProvider$ProcessBuilder("z-ai", "tts", "-i", text, "-o", outWav.toString(), "-v", voiceId, "-s", speed.toString(), "-f", "wav")</ID>
+    <ID>MaxLineLength:VoiceprintChecker.kt$ProcessVoiceSynthProvider$return if (RATE_PATTERN.containsMatchIn(msg)) SynthOutcome.RateLimited else SynthOutcome.Error(msg.take(120))</ID>
+    <ID>MaxLineLength:VoiceprintChecker.kt$VoiceprintChecker$"${ids.joinToString(", ")} share fingerprint ${fingerprint.first}@${formatSpeed(fingerprint.second)} — they sound alike"</ID>
+    <ID>MayBeConst:ScriptValidator.kt$ScriptValidator.Companion$val FRAME = 1.0 / FPS</ID>
+    <ID>NestedBlockDepth:AccountAdapter.kt$AccountAdapter$fun feasibility( scripts: List&lt;HookScriptInput&gt;, accounts: List&lt;String&gt;, vaultItems: List&lt;VaultItem&gt;, bibleOf: (account: String) -&gt; HookBibleInput, ): List&lt;AdaptationFeasibility&gt;</ID>
+    <ID>NestedBlockDepth:BibleLinter.kt$BibleLinter$fun lint(script: Script, bible: StyleBible): List&lt;BibleCheck&gt;</ID>
+    <ID>NestedBlockDepth:DevicePlanner.kt$DevicePlanner$private fun expandBest(backends: List&lt;String&gt;): List&lt;String&gt;</ID>
+    <ID>NestedBlockDepth:FormatFatigueAnalyzer.kt$FormatFatigueAnalyzer$fun analyze( slots: List&lt;FatigueSlot&gt;, styleBySlug: Map&lt;String, String&gt;, streak: Int = DEFAULT_STREAK, ): FormatFatigueReport</ID>
+    <ID>NestedBlockDepth:LiveSourceChecker.kt$LiveSourceChecker$fun collectUrls(reportFiles: List&lt;Path&gt;): Map&lt;String, List&lt;SourceClaimRef&gt;&gt;</ID>
+    <ID>NestedBlockDepth:ReferenceDoctor.kt$ReferenceDoctor$fun check(payload: Path): ReferenceDoctorReport</ID>
+    <ID>NestedBlockDepth:SkillsSync.kt$SkillsSync$fun buildBundle(payloadRoot: Path, date: LocalDate = LocalDate.now()): BundleReport</ID>
+    <ID>NestedBlockDepth:SkillsSync.kt$SkillsSync$fun zipTree(zipPath: Path, skillsRoot: Path): Map&lt;String, ByteArray&gt;</ID>
+    <ID>NestedBlockDepth:SnapshotManager.kt$SnapshotManager$fun includedPaths(pkgDir: Path, withRender: Boolean): List&lt;Path&gt;</ID>
+    <ID>NestedBlockDepth:SnapshotManager.kt$SnapshotManager$fun restore(payloadRoot: Path, zipPath: Path, destinationSlug: String? = null): Pair&lt;Path, Int&gt;</ID>
+    <ID>NestedBlockDepth:SnapshotManager.kt$SnapshotManager$fun verify(zipPath: Path): Pair&lt;Boolean, String&gt;</ID>
+    <ID>NestedBlockDepth:TopicRadar.kt$TopicRadar$fun renderReport( dateIso: String, ideas: List&lt;RadarTopicIdea&gt;, searches: Int, queriesByAccount: Map&lt;String, List&lt;String&gt;&gt;, personalities: Map&lt;String, String&gt;, includeBriefs: Boolean, ): String</ID>
+    <ID>NestedBlockDepth:VoiceprintChecker.kt$VoiceprintChecker$fun probe( accounts: List&lt;VoiceprintAccount&gt;, voices: Map&lt;String, VoiceprintEntry&gt;, referencePhrase: String, tmpDir: Path, delayMs: Long = DEFAULT_DELAY_MS, withAsr: Boolean = false, ): Pair&lt;List&lt;VoiceProbeRow&gt;, Boolean&gt;</ID>
+    <ID>ReturnCount:AbHookPlanner.kt$AbHookPlanner$fun readLegacyBible(payloadRoot: Path, accountId: String): HookBibleInput?</ID>
+    <ID>ReturnCount:AudioCache.kt$AudioCache$fun getResult(req: TtsRequest): TtsResult?</ID>
+    <ID>ReturnCount:AudioQaAnalyzer.kt$AudioQaAnalyzer$private fun loadReplanVoices(path: Path): Map&lt;String, String&gt;</ID>
+    <ID>ReturnCount:BoardBuilder.kt$BoardBuilder$private fun failsDe(reportesDir: Path, name: String): FailScan</ID>
+    <ID>ReturnCount:BrollAdvisor.kt$BrollAdvisor$fun durationOf(beat: Beat, manifestDurations: Map&lt;String, Double&gt;): Double?</ID>
+    <ID>ReturnCount:CalendarPlanner.kt$CalendarPlanner.Companion$fun isValidTime(time: String): Boolean</ID>
+    <ID>ReturnCount:CampaignPlanner.kt$CampaignPlanner$fun anchorWeek(requested: LocalDate?): Pair&lt;LocalDate, List&lt;CampaignFinding&gt;&gt;</ID>
+    <ID>ReturnCount:ClaimVerifier.kt$ProcessSearchProvider$override fun search(query: String, num: Int): List&lt;SearchResult&gt;</ID>
+    <ID>ReturnCount:DevicePlanner.kt$DevicePlanner$fun plan(profile: HardwareProfile, spec: ModelSpec): DevicePlan</ID>
+    <ID>ReturnCount:DubPlanner.kt$DubPlanner.Companion$fun percentileInclusive(sortedValues: List&lt;Double&gt;, percentile: Int): Double</ID>
+    <ID>ReturnCount:FastComposeRunner.kt$FastComposeRunner$fun resolveBinary(): Path?</ID>
+    <ID>ReturnCount:FormatFatigueAnalyzer.kt$FormatFatigueAnalyzer.Companion$fun readCalendar(file: Path): CalendarRead</ID>
+    <ID>ReturnCount:HandleChecker.kt$HandleChecker$private fun classifyOk(platform: String, body: String): Pair&lt;String, String&gt;</ID>
+    <ID>ReturnCount:HardwareProbe.kt$AudiocppDevices$fun list(): List&lt;HardwareDevice&gt;</ID>
+    <ID>ReturnCount:HardwareProbe.kt$BinaryLocator$fun locate( binary: String, configuredPath: Path? = null, pathEntries: List&lt;Path&gt; = defaultPathEntries(), ): Path?</ID>
+    <ID>ReturnCount:HttpTransport.kt$internal fun httpErrorMessage(body: ByteArray): String?</ID>
+    <ID>ReturnCount:IdentityChecker.kt$IdentityChecker$fun paletteOf(payloadRoot: Path, accountId: String): List&lt;Pair&lt;String, String&gt;&gt;</ID>
+    <ID>ReturnCount:IdentityChecker.kt$IdentityChecker$fun readLegacyBible(payloadRoot: Path, accountId: String): IdentityBibleInput?</ID>
+    <ID>ReturnCount:LiveSourceChecker.kt$LiveSourceChecker$fun classify(code: Int): String</ID>
+    <ID>ReturnCount:ManifestIndex.kt$ManifestIndex$private fun parse(folder: String, file: Path): ManifestEntry?</ID>
+    <ID>ReturnCount:MediaKitGenerator.kt$MediaKitGenerator$fun metricsOf(payloadRoot: Path, accountId: String, kitAccounts: Map&lt;String, String&gt;): MediaKitMetrics?</ID>
+    <ID>ReturnCount:MediaKitGenerator.kt$MediaKitGenerator$fun tokensOf(payloadRoot: Path, accountId: String): Map&lt;String, String&gt;</ID>
+    <ID>ReturnCount:PipelineRunner.kt$PipelineRunner$private fun executeStep( step: PipelineStep, resumePassedTools: Set&lt;String&gt;, stopped: Boolean, ): PipelineStepOutcome</ID>
+    <ID>ReturnCount:PublicationOptimizer.kt$PublicationOptimizer.Companion$private fun hashtagsOf(salidasDir: Path, slug: String): List&lt;String&gt;?</ID>
+    <ID>ReturnCount:PublishKitBuilder.kt$PublishKitBuilder.Companion$fun findPackageBySha(salidasDir: Path, sha256: String): Path?</ID>
+    <ID>ReturnCount:RenderGestorChecker.kt$RenderGestorChecker$private fun stateOf(pkgDir: Path, scriptCurrent: Boolean, timelineFrames: Int): Pair&lt;String, String&gt;</ID>
+    <ID>ReturnCount:RetentionAnalyzer.kt$RetentionAnalyzer$fun analyze( slug: String, csvText: String, beats: List&lt;Beat&gt;?, ): Pair&lt;List&lt;RetentionFinding&gt;, RetentionAnalysis?&gt;</ID>
+    <ID>ReturnCount:SkillsSync.kt$SkillsSync$fun includeInBundle(relative: Path): Boolean</ID>
+    <ID>ReturnCount:SnapshotManager.kt$SnapshotManager$fun verify(zipPath: Path): Pair&lt;Boolean, String&gt;</ID>
+    <ID>ReturnCount:TopicRadar.kt$TopicRadar$fun domainOf(title: String): String?</ID>
+    <ID>ReturnCount:UsageTracker.kt$UsageTracker$private fun countQueries(consultasFile: Path): Int</ID>
+    <ID>ReturnCount:VaultBuilder.kt$VaultBuilder$fun parseManual(text: String?): Pair&lt;List&lt;ManualVaultEntry&gt;, List&lt;VaultFinding&gt;&gt;</ID>
+    <ID>ReturnCount:VoiceprintChecker.kt$ProcessAsrProvider$override fun transcribe(wav: Path): String</ID>
+    <ID>ReturnCount:VoiceprintChecker.kt$ProcessVoiceSynthProvider$override fun synthesize(text: String, voiceId: String, speed: Double, outWav: Path): SynthOutcome</ID>
+    <ID>ReturnCount:ZaiCliProvider.kt$ZaiCliProvider$private fun parseAsrText(stdout: String): String</ID>
+    <ID>SpreadOperator:TopicRadar.kt$TopicRadar$(*TITLE_EDGE_CHARS)</ID>
+    <ID>SwallowedException:AudioCache.kt$AudioCache$error: SerializationException</ID>
+    <ID>SwallowedException:AudioCppAlignProvider.kt$AudioCppAlignProvider$error: Exception</ID>
+    <ID>SwallowedException:AudioCppAlignProvider.kt$AudioCppAlignProvider$error: IllegalArgumentException</ID>
+    <ID>SwallowedException:AudioCppAlignProvider.kt$AudioCppAlignProvider$error: SerializationException</ID>
+    <ID>SwallowedException:AudioQaAnalyzer.kt$AudioQaAnalyzer$error: IllegalArgumentException</ID>
+    <ID>SwallowedException:AudioQaAnalyzer.kt$AudioQaAnalyzer$error: SerializationException</ID>
+    <ID>SwallowedException:BoardBuilder.kt$BoardBuilder$error: SerializationException</ID>
+    <ID>SwallowedException:FastComposeRunner.kt$FastComposeRunner$error: SerializationException</ID>
+    <ID>SwallowedException:HardwareProbe.kt$AudiocppDevices$error: Exception</ID>
+    <ID>SwallowedException:HardwareProbe.kt$HardwareProbe$error: Exception</ID>
+    <ID>SwallowedException:HttpTransport.kt$error: SerializationException</ID>
+    <ID>SwallowedException:MockProvider.kt$MockProvider$error: IllegalArgumentException</ID>
+    <ID>SwallowedException:OpenAiCompatibleProvider.kt$OpenAiCompatibleProvider$error: Exception</ID>
+    <ID>SwallowedException:OpenAiCompatibleProvider.kt$OpenAiCompatibleProvider$error: SerializationException</ID>
+    <ID>SwallowedException:PipelinePlanner.kt$PipelinePlanner.Companion$error: SerializationException</ID>
+    <ID>SwallowedException:PublishKitBuilder.kt$PublishKitBuilder.Companion$error: SerializationException</ID>
+    <ID>SwallowedException:ReferenceDoctor.kt$ReferenceDoctor$error: SerializationException</ID>
+    <ID>SwallowedException:RenderQa.kt$RenderQa$error: SerializationException</ID>
+    <ID>SwallowedException:RenderStatusService.kt$RenderStatusService$error: Exception</ID>
+    <ID>SwallowedException:TandaStatusChecker.kt$TandaStatusChecker$error: SerializationException</ID>
+    <ID>SwallowedException:VoiceprintChecker.kt$ProcessAsrProvider$error: Exception</ID>
+    <ID>SwallowedException:ZaiCliProvider.kt$ZaiCliProvider$error: SerializationException</ID>
+    <ID>ThrowsCount:DubBuilder.kt$DubBuilder$fun parseTexts(jsonText: String): DubTexts</ID>
+    <ID>ThrowsCount:FastComposeRunner.kt$FastComposeRunner$fun render( framesFile: Path, outputDir: Path, chunk: FrameChunk, density: Int = 4, size: String = "270x480", sourceRoots: List&lt;Path&gt; = emptyList(), ): FastComposeResult</ID>
+    <ID>ThrowsCount:FastComposeRunner.kt$FrameAssembler$fun assembleAll( sources: List&lt;Pair&lt;FrameChunk, Path&gt;&gt;, framesDir: Path, ): List&lt;AssembledFrame&gt;</ID>
+    <ID>ThrowsCount:FfmpegEncoder.kt$FfmpegEncoder$fun encode( framesDir: Path, narrationWav: Path, output: Path, dryRun: Boolean = false, ): FfmpegResult</ID>
+    <ID>ThrowsCount:ModelInstaller.kt$ModelInstaller$fun install( packageId: String, modelsRoot: Path, spec: ModelInstallSpec? = null, ): ModelInstallOutcome</ID>
+    <ID>ThrowsCount:RenderQa.kt$RenderQa$fun verify( mp4: Path, narrationWav: Path, expectedFrames: Int, slug: String, expectedWidth: Int = 1080, expectedHeight: Int = 1920, expectedFps: Int = 30, ): RenderQaReport</ID>
+    <ID>TooGenericExceptionCaught:AudioCppAlignProvider.kt$AudioCppAlignProvider$error: Exception</ID>
+    <ID>TooGenericExceptionCaught:ClaimVerifier.kt$ProcessSearchProvider$error: Exception</ID>
+    <ID>TooGenericExceptionCaught:HardwareProbe.kt$AudiocppDevices$error: Exception</ID>
+    <ID>TooGenericExceptionCaught:HardwareProbe.kt$HardwareProbe$error: Exception</ID>
+    <ID>TooGenericExceptionCaught:HttpFetch.kt$JdkHttpFetcher$error: Exception</ID>
+    <ID>TooGenericExceptionCaught:OpenAiCompatibleProvider.kt$OpenAiCompatibleProvider$error: Exception</ID>
+    <ID>TooGenericExceptionCaught:PipelineRunner.kt$PipelineRunner$error: Exception</ID>
+    <ID>TooGenericExceptionCaught:RenderStatusService.kt$RenderStatusService$error: Exception</ID>
+    <ID>TooGenericExceptionCaught:SnapshotManager.kt$SnapshotManager$error: Exception</ID>
+    <ID>TooGenericExceptionCaught:VaultBuilder.kt$VaultBuilder$error: Exception</ID>
+    <ID>TooGenericExceptionCaught:VoiceprintChecker.kt$ProcessAsrProvider$error: Exception</ID>
+    <ID>TooGenericExceptionCaught:VoiceprintChecker.kt$ProcessVoiceSynthProvider$error: Exception</ID>
+    <ID>TooManyFunctions:AudioProviderFactory.kt$AudioProviderFactory</ID>
+    <ID>TooManyFunctions:AudioQaAnalyzer.kt$AudioQaAnalyzer</ID>
+    <ID>TooManyFunctions:ComposePostersService.kt$ComposePostersService</ID>
+    <ID>TooManyFunctions:OpenAiCompatibleProvider.kt$OpenAiCompatibleProvider : TtsPortAsrPort</ID>
+    <ID>TooManyFunctions:SkillsSync.kt$SkillsSync</ID>
+    <ID>TooManyFunctions:SnapshotManager.kt$SnapshotManager</ID>
+    <ID>TooManyFunctions:TopicRadar.kt$TopicRadar</ID>
+    <ID>TooManyFunctions:VaultBuilder.kt$VaultBuilder</ID>
+    <ID>UnreachableCode:AbHookPlanner.kt$AbHookPlanner$return HookBibleInput( forbiddenPhrases = bible.frasesProhibidas ?: emptyList(), avoidedVocab = bible.vocabEvitado ?: emptyList(), maxWords = bible.maxPalabras, )</ID>
+    <ID>UnreachableCode:AbHookPlanner.kt$AbHookPlanner$val bible = runCatching { yaml.decodeFromString&lt;LegacyBibleFile&gt;(Files.readString(file)) }.getOrNull() ?: return null</ID>
+    <ID>UnreachableCode:BoardBuilder.kt$BoardBuilder$series += SeriesBoardEntry( account = seriesFile.cuenta?.ifEmpty { "-" } ?: "-", name = seriesFile.nombre, episodes = episodes, )</ID>
+    <ID>UnreachableCode:BoardBuilder.kt$BoardBuilder$val episodes = seriesFile.episodios.orEmpty().map { episode -&gt; val slug = episode.guionSlug.orEmpty() when { episode.publicado == true -&gt; "publ" slug.isNotEmpty() -&gt; if (packageBySha[shaBySlug[slug]] != null) "paq" else "guion" else -&gt; "brief" } }</ID>
+    <ID>UnreachableCode:BoardBuilder.kt$BoardBuilder$val seriesFile = try { yaml.decodeFromString(LegacySeriesBoardFile.serializer(), Files.readString(seriesPath)) } catch (error: SerializationException) { findings += BoardFinding( severity = "FAIL", rule = "T-series-parse", detail = "series/${seriesPath.fileName}: ${error.message}", ) continue }</ID>
+    <ID>UnreachableCode:BrollAdvisor.kt$BrollAdvisor$out[scriptFile] = perBeat.mapValues { (_, value) -&gt; (((value as? JsonObject)?.get("duracion_s") as? JsonPrimitive) ?.doubleOrNull ?: 0.0) }</ID>
+    <ID>UnreachableCode:BrollAdvisor.kt$BrollAdvisor$val perBeat = ((root["audio"] as? JsonObject)?.get("per_beat") as? JsonObject) ?: continue</ID>
+    <ID>UnreachableCode:BrollAdvisor.kt$BrollAdvisor$val root = runCatching { Json.parseToJsonElement(Files.readString(file)) as? JsonObject }.getOrNull() ?: continue</ID>
+    <ID>UnreachableCode:BrollAdvisor.kt$BrollAdvisor$val scriptFile = ((root["guion"] as? JsonObject)?.get("file") as? JsonPrimitive) ?.contentOrNull?.takeIf { it.isNotBlank() } ?: continue</ID>
+    <ID>UnreachableCode:CalendarPlanner.kt$CalendarPlanner$for (episode in series.episodios) { val slug = episode.guionSlug?.takeIf { it.isNotBlank() } ?: continue out.putIfAbsent(slug, "EP${episode.n} of ${series.nombre}") }</ID>
+    <ID>UnreachableCode:CalendarPlanner.kt$CalendarPlanner$if (!includePublished &amp;&amp; script.slug in published) continue</ID>
+    <ID>UnreachableCode:CalendarPlanner.kt$CalendarPlanner$if (script.account !in registered) { warning( "C4-cuenta-registrada", "${script.slug}: account '${script.account}' is not registered", ) continue }</ID>
+    <ID>UnreachableCode:CalendarPlanner.kt$CalendarPlanner$readyByAccount.getValue(script.account) += ReadyVideo( slug = script.slug, topic = script.topic, folder = pkg.folder, durationS = pkg.durationS, kitReady = kitReady(payloadRoot, pkg.folder), )</ID>
+    <ID>UnreachableCode:CalendarPlanner.kt$CalendarPlanner$val pkg = packageBySha[script.sha256] ?: continue</ID>
+    <ID>UnreachableCode:CalendarPlanner.kt$CalendarPlanner$val series = runCatching { yaml.decodeFromString&lt;LegacySeriesFile&gt;(Files.readString(file)) }.getOrNull() ?: continue</ID>
+    <ID>UnreachableCode:CalendarPlanner.kt$CalendarPlanner.Companion$return hour in 0..23 &amp;&amp; minute in 0..59</ID>
+    <ID>UnreachableCode:CalendarPlanner.kt$CalendarPlanner.Companion$val hour = parts[0].toIntOrNull() ?: return false</ID>
+    <ID>UnreachableCode:CalendarPlanner.kt$CalendarPlanner.Companion$val minute = parts[1].toIntOrNull() ?: return false</ID>
+    <ID>UnreachableCode:ClaimVerifier.kt$ClaimVerifier$beat.onText ?: ""</ID>
+    <ID>UnreachableCode:ClaimVerifier.kt$ProcessSearchProvider$if (start &lt; 0 || end &lt;= start) { System.err.println("[aviso] web_search no JSON for: ${query.take(60)}") return emptyList() }</ID>
+    <ID>UnreachableCode:ClaimVerifier.kt$ProcessSearchProvider$jsonArray</ID>
+    <ID>UnreachableCode:ClaimVerifier.kt$ProcessSearchProvider$parseToJsonElement(output.substring(start, end + 1))</ID>
+    <ID>UnreachableCode:ClaimVerifier.kt$ProcessSearchProvider$return raw.mapNotNull { element -&gt; val obj = element as? JsonObject ?: return@mapNotNull null SearchResult( title = obj.stringField("name")?.trim().orEmpty(), url = obj.stringField("url")?.trim().orEmpty(), snippet = obj.stringField("snippet")?.trim().orEmpty(), host = obj.stringField("host_name")?.trim().orEmpty(), ) }</ID>
+    <ID>UnreachableCode:ClaimVerifier.kt$ProcessSearchProvider$val end = output.lastIndexOf(']')</ID>
+    <ID>UnreachableCode:ClaimVerifier.kt$ProcessSearchProvider$val raw = runCatching { Json.parseToJsonElement(output.substring(start, end + 1)).jsonArray }.getOrNull() ?: run { System.err.println("[aviso] web_search broken JSON for: ${query.take(60)}") return emptyList() }</ID>
+    <ID>UnreachableCode:ClaimVerifier.kt$ProcessSearchProvider$val start = output.indexOf('[')</ID>
+    <ID>UnreachableCode:CollisionChecker.kt$CollisionChecker$beat.onText ?: ""</ID>
+    <ID>UnreachableCode:DubBuilder.kt$DubBuilder$(root[field]) as? JsonPrimitive</ID>
+    <ID>UnreachableCode:DubBuilder.kt$DubBuilder$DubBeatText( role = ((beat["rol"]) as? JsonPrimitive)?.contentOrNull, onText = ((beat["on_text"]) as? JsonPrimitive)?.contentOrNull ?: throw DubBuildException("beat $id misses \"on_text\""), voice = ((beat["voz"]) as? JsonPrimitive)?.contentOrNull ?: throw DubBuildException("beat $id misses \"voz\""), )</ID>
+    <ID>UnreachableCode:DubBuilder.kt$DubBuilder$contentOrNull</ID>
+    <ID>UnreachableCode:DubBuilder.kt$DubBuilder$fun required(field: String): String</ID>
+    <ID>UnreachableCode:DubBuilder.kt$DubBuilder$return DubTexts( language = required("idioma"), baseScript = required("base_guion"), topic = required("tema"), beats = beats, )</ID>
+    <ID>UnreachableCode:DubBuilder.kt$DubBuilder$val beats = beatsObject.mapValues { (id, value) -&gt; val beat = value as? JsonObject ?: throw DubBuildException("beat $id is not an object") DubBeatText( role = ((beat["rol"]) as? JsonPrimitive)?.contentOrNull, onText = ((beat["on_text"]) as? JsonPrimitive)?.contentOrNull ?: throw DubBuildException("beat $id misses \"on_text\""), voice = ((beat["voz"]) as? JsonPrimitive)?.contentOrNull ?: throw DubBuildException("beat $id misses \"voz\""), ) }</ID>
+    <ID>UnreachableCode:DubBuilder.kt$DubBuilder$val beatsObject = root["beats"] as? JsonObject ?: throw DubBuildException("texts file misses \"beats\"")</ID>
+    <ID>UnreachableCode:DubBuilder.kt$DubBuilder$val root = runCatching { Json.parseToJsonElement(jsonText).jsonObject }.getOrNull() ?: throw DubBuildException("texts file is not valid JSON")</ID>
+    <ID>UnreachableCode:DubPlanner.kt$DubPlanner.Companion$bySlug.getOrPut(slug) { mutableListOf() } += retention to views</ID>
+    <ID>UnreachableCode:DubPlanner.kt$DubPlanner.Companion$val retention = cells[7].trim().toDoubleOrNull() ?: continue</ID>
+    <ID>UnreachableCode:DubPlanner.kt$DubPlanner.Companion$val views = cells[3].trim().toDoubleOrNull()?.toInt() ?: continue</ID>
+    <ID>UnreachableCode:FormatFatigueAnalyzer.kt$FormatFatigueAnalyzer.Companion$for (element in array) { val obj = element as? JsonObject ?: continue val slug = obj.stringField("slug") ?: continue val account = obj.stringField("cuenta") ?: obj.stringField("account") ?: continue val date = obj.stringField("fecha") ?: obj.stringField("date") ?: continue slots += FatigueSlot(date = date, account = account, slug = slug) }</ID>
+    <ID>UnreachableCode:FormatFatigueAnalyzer.kt$FormatFatigueAnalyzer.Companion$return CalendarRead.Found(slots)</ID>
+    <ID>UnreachableCode:FormatFatigueAnalyzer.kt$FormatFatigueAnalyzer.Companion$return date.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY)).toString()</ID>
+    <ID>UnreachableCode:FormatFatigueAnalyzer.kt$FormatFatigueAnalyzer.Companion$val array = plan as? kotlinx.serialization.json.JsonArray ?: return CalendarRead.Broken</ID>
+    <ID>UnreachableCode:FormatFatigueAnalyzer.kt$FormatFatigueAnalyzer.Companion$val date = runCatching { LocalDate.parse(isoDate) }.getOrNull() ?: return isoDate</ID>
+    <ID>UnreachableCode:FormatFatigueAnalyzer.kt$FormatFatigueAnalyzer.Companion$val plan = root["plan"] ?: root["entries"] ?: return CalendarRead.Found(emptyList())</ID>
+    <ID>UnreachableCode:FormatFatigueAnalyzer.kt$FormatFatigueAnalyzer.Companion$val root = runCatching { Json.parseToJsonElement(Files.readString(file)) as? JsonObject }.getOrNull() ?: return CalendarRead.Broken</ID>
+    <ID>UnreachableCode:FormatFatigueAnalyzer.kt$FormatFatigueAnalyzer.Companion$val slots = mutableListOf&lt;FatigueSlot&gt;()</ID>
+    <ID>UnreachableCode:IdentityChecker.kt$IdentityChecker$return IdentityBibleInput( tone = bible.tono ?: "", treatment = bible.tratamiento ?: "", maxWords = bible.maxPalabras, averageMax = bible.promedioMax, avoidedVocab = bible.vocabEvitado ?: emptyList(), preferredVocab = bible.vocabPreferido ?: emptyList(), )</ID>
+    <ID>UnreachableCode:IdentityChecker.kt$IdentityChecker$return PALETTE_ROLES.mapNotNull { role -&gt; val hex = ((light[role]) as? JsonPrimitive)?.contentOrNull ?.takeIf { it.isNotBlank() } if (hex == null) null else role to hex }</ID>
+    <ID>UnreachableCode:IdentityChecker.kt$IdentityChecker$val bible = runCatching { yaml.decodeFromString&lt;LegacyBibleFile&gt;(Files.readString(file)) }.getOrNull() ?: return null</ID>
+    <ID>UnreachableCode:IdentityChecker.kt$IdentityChecker$val light = root["light"] as? JsonObject ?: return emptyList()</ID>
+    <ID>UnreachableCode:IdentityChecker.kt$IdentityChecker$val root = runCatching { Json.parseToJsonElement(Files.readString(file)) as? JsonObject }.getOrNull() ?: return emptyList()</ID>
+    <ID>UnreachableCode:LiveSourceChecker.kt$LiveSourceChecker$for (claimElement in claims) { val claim = claimElement as? JsonObject ?: continue val beat = ((claim["beat"]) as? JsonPrimitive)?.contentOrNull ?: "" val sources = (claim["sources"] ?: claim["fuentes"]) as? JsonArray ?: continue for (sourceElement in sources) { val source = sourceElement as? JsonObject ?: continue val url = ((source["url"]) as? JsonPrimitive)?.contentOrNull ?.trim().orEmpty() if (!url.startsWith("http")) continue urls.getOrPut(url) { mutableListOf() } += SourceClaimRef(slug = slug, beat = beat) } }</ID>
+    <ID>UnreachableCode:LiveSourceChecker.kt$LiveSourceChecker$val claims = root["claims"] as? JsonArray ?: continue</ID>
+    <ID>UnreachableCode:LiveSourceChecker.kt$LiveSourceChecker$val root = runCatching { Json.parseToJsonElement(Files.readString(file)) as? JsonObject }.getOrNull() ?: continue</ID>
+    <ID>UnreachableCode:LiveSourceChecker.kt$LiveSourceChecker$val slug = ((root["slug"]) as? JsonPrimitive)?.contentOrNull ?: slugFallback</ID>
+    <ID>UnreachableCode:LiveSourceChecker.kt$LiveSourceChecker$val slugFallback = file.fileName.toString().removePrefix("verificacion-").removeSuffix(".json")</ID>
+    <ID>UnreachableCode:ManifestIndex.kt$ManifestIndex$return ManifestEntry( folder = folder, sha256 = sha, scriptFile = scriptFile, account = account, wpmEst = wpm, durationS = duration, voiceId = voz?.stringField("vozId"), posters = posters, voiceZai = voz?.stringField("zai_voice"), voiceSpeed = voz?.doubleField("speed"), voiceWpm = voz?.doubleField("wpm_est"), )</ID>
+    <ID>UnreachableCode:ManifestIndex.kt$ManifestIndex$val account = guion.stringField("cuenta") ?: ""</ID>
+    <ID>UnreachableCode:ManifestIndex.kt$ManifestIndex$val duration = (root["timeline"] as? JsonObject)?.doubleField("duracion_s")</ID>
+    <ID>UnreachableCode:ManifestIndex.kt$ManifestIndex$val guion = root["guion"] as? JsonObject ?: return null</ID>
+    <ID>UnreachableCode:ManifestIndex.kt$ManifestIndex$val posters = (root["posters"] as? kotlinx.serialization.json.JsonArray) ?.mapNotNull { ((it as? JsonObject)?.get("file") as? JsonPrimitive)?.contentOrNull } ?: emptyList()</ID>
+    <ID>UnreachableCode:ManifestIndex.kt$ManifestIndex$val root = runCatching { Json.parseToJsonElement(Files.readString(file)) as? JsonObject }.getOrNull() ?: return null</ID>
+    <ID>UnreachableCode:ManifestIndex.kt$ManifestIndex$val scriptFile = guion.stringField("file") ?: ""</ID>
+    <ID>UnreachableCode:ManifestIndex.kt$ManifestIndex$val sha = guion.stringField("sha256") ?: return null</ID>
+    <ID>UnreachableCode:ManifestIndex.kt$ManifestIndex$val voz = root["voz"] as? JsonObject</ID>
+    <ID>UnreachableCode:ManifestIndex.kt$ManifestIndex$val wpm = voz?.doubleField("wpm_est")</ID>
+    <ID>UnreachableCode:MediaKitGenerator.kt$MediaKitGenerator$out[slug] = ((root["cuenta"]) as? JsonPrimitive)?.contentOrNull ?: ""</ID>
+    <ID>UnreachableCode:MediaKitGenerator.kt$MediaKitGenerator$retentions += retention</ID>
+    <ID>UnreachableCode:MediaKitGenerator.kt$MediaKitGenerator$return scheme.entries.mapNotNull { (role, value) -&gt; val hex = ((value as? JsonPrimitive)?.contentOrNull)?.takeIf { it.isNotBlank() } if (hex == null) null else role to hex }.toMap()</ID>
+    <ID>UnreachableCode:MediaKitGenerator.kt$MediaKitGenerator$val retention = cells[7].trim().toDoubleOrNull() ?: continue</ID>
+    <ID>UnreachableCode:MediaKitGenerator.kt$MediaKitGenerator$val root = runCatching { Json.parseToJsonElement(Files.readString(file)) as? JsonObject }.getOrNull() ?: continue</ID>
+    <ID>UnreachableCode:MediaKitGenerator.kt$MediaKitGenerator$val root = runCatching { Json.parseToJsonElement(Files.readString(file)) as? JsonObject }.getOrNull() ?: return emptyMap()</ID>
+    <ID>UnreachableCode:MediaKitGenerator.kt$MediaKitGenerator$val rowViews = cells[3].trim().toDoubleOrNull()?.toInt() ?: continue</ID>
+    <ID>UnreachableCode:MediaKitGenerator.kt$MediaKitGenerator$val scheme = (root["dark"] as? JsonObject) ?: (root["light"] as? JsonObject) ?: return emptyMap()</ID>
+    <ID>UnreachableCode:MediaKitGenerator.kt$MediaKitGenerator$val slug = ((root["slug"]) as? JsonPrimitive)?.contentOrNull ?.takeIf { it.isNotBlank() } ?: folder</ID>
+    <ID>UnreachableCode:MediaKitGenerator.kt$MediaKitGenerator$videos++</ID>
+    <ID>UnreachableCode:MediaKitGenerator.kt$MediaKitGenerator$views += rowViews</ID>
+    <ID>UnreachableCode:PublicationOptimizer.kt$PublicationOptimizer.Companion$out[slug] = ((root["cuenta"]) as? JsonPrimitive)?.contentOrNull ?: ""</ID>
+    <ID>UnreachableCode:PublicationOptimizer.kt$PublicationOptimizer.Companion$return tags.mapNotNull { ((it as? JsonPrimitive)?.contentOrNull) }</ID>
+    <ID>UnreachableCode:PublicationOptimizer.kt$PublicationOptimizer.Companion$val root = runCatching { Json.parseToJsonElement(Files.readString(file)) as? JsonObject }.getOrNull() ?: continue</ID>
+    <ID>UnreachableCode:PublicationOptimizer.kt$PublicationOptimizer.Companion$val root = runCatching { Json.parseToJsonElement(Files.readString(file)) as? JsonObject }.getOrNull() ?: return null</ID>
+    <ID>UnreachableCode:PublicationOptimizer.kt$PublicationOptimizer.Companion$val slug = ((root["slug"]) as? JsonPrimitive)?.contentOrNull ?.takeIf { it.isNotBlank() } ?: folder</ID>
+    <ID>UnreachableCode:PublicationOptimizer.kt$PublicationOptimizer.Companion$val tags = root["hashtags"] as? JsonArray ?: return null</ID>
+    <ID>UnreachableCode:ReferenceDoctor.kt$ReferenceDoctor$for (episode in series.episodios.orEmpty()) { val slug = episode.guionSlug.orEmpty() if (slug.isNotEmpty() &amp;&amp; slug !in slugs) { fail( "D1-ep-slug", "series/${seriesPath.fileName} EP${episode.n}: " + "guion_slug \"$slug\" does not exist in guiones/", ) } }</ID>
+    <ID>UnreachableCode:ReferenceDoctor.kt$ReferenceDoctor$if (guionFile.isNotEmpty() &amp;&amp; !Files.exists(guionesDir.resolve(guionFile))) { fail( "D8-manifest-guion", "salidas/${packageDir.fileName}: guion.file \"$guionFile\" " + "does not exist in guiones/", ) }</ID>
+    <ID>UnreachableCode:ReferenceDoctor.kt$ReferenceDoctor$if (series.cuenta !in accountIdSet) { fail( "D2-serie-cuenta", "series/${seriesPath.fileName}: account ${series.cuenta} is not in cuentas.yml", ) }</ID>
+    <ID>UnreachableCode:ReferenceDoctor.kt$ReferenceDoctor$val guionFile = (root["guion"] as? JsonObject).stringField("file")</ID>
+    <ID>UnreachableCode:ReferenceDoctor.kt$ReferenceDoctor$val series = try { yaml.decodeFromString(LegacySeriesFile.serializer(), Files.readString(seriesPath)) } catch (error: SerializationException) { fail("D2-serie-parse", "series/${seriesPath.fileName}: ${error.message}") continue }</ID>
+    <ID>UnreachableCode:RenderGestorChecker.kt$RenderGestorChecker$if (!hasMp4) { return "BROKEN" to "report with OK QA but render.mp4 missing" }</ID>
+    <ID>UnreachableCode:RenderGestorChecker.kt$RenderGestorChecker$if (!scriptCurrent) { return "STALE" to "render of a package with outdated script (different sha)" }</ID>
+    <ID>UnreachableCode:RenderGestorChecker.kt$RenderGestorChecker$if (failedQa.isNotEmpty()) { return "BROKEN" to "render QA failed: ${failedQa.take(3).joinToString(", ")}" }</ID>
+    <ID>UnreachableCode:RenderGestorChecker.kt$RenderGestorChecker$if (renderedFrames != timelineFrames) { return "STALE" to "render $renderedFrames frames vs timeline $timelineFrames " + "— re-render (pkg $slug)" }</ID>
+    <ID>UnreachableCode:RenderGestorChecker.kt$RenderGestorChecker$return "CURRENT" to "$renderedFrames frames @ ${fpsText}fps"</ID>
+    <ID>UnreachableCode:RenderGestorChecker.kt$RenderGestorChecker$return ParsedManifest(scriptFile, scriptSha, timelineFrames)</ID>
+    <ID>UnreachableCode:RenderGestorChecker.kt$RenderGestorChecker$val failedQa = qaItems.mapNotNull { element -&gt; val item = element as? JsonObject ?: return@mapNotNull null val ok = ((item["ok"]) as? JsonPrimitive)?.contentOrNull == "true" if (ok) null else ((item["name"]) as? JsonPrimitive)?.contentOrNull ?: "?" }</ID>
+    <ID>UnreachableCode:RenderGestorChecker.kt$RenderGestorChecker$val fps = ((report["fps"]) as? JsonPrimitive)?.doubleOrNull</ID>
+    <ID>UnreachableCode:RenderGestorChecker.kt$RenderGestorChecker$val fpsText = if (fps == null) "?" else formatNumber(fps)</ID>
+    <ID>UnreachableCode:RenderGestorChecker.kt$RenderGestorChecker$val guion = root["guion"] as? JsonObject</ID>
+    <ID>UnreachableCode:RenderGestorChecker.kt$RenderGestorChecker$val qaItems = (report["qa"] ?: report["items"]) as? JsonArray ?: JsonArray(emptyList())</ID>
+    <ID>UnreachableCode:RenderGestorChecker.kt$RenderGestorChecker$val renderedFrames = ((report["frames_rendered"] ?: report["frames"]) as? JsonPrimitive) ?.doubleOrNull?.toInt() ?: 0</ID>
+    <ID>UnreachableCode:RenderGestorChecker.kt$RenderGestorChecker$val report = runCatching { Json.parseToJsonElement(Files.readString(reportFile)) as? JsonObject }.getOrNull() ?: return "BROKEN" to "render_report.json unreadable"</ID>
+    <ID>UnreachableCode:RenderGestorChecker.kt$RenderGestorChecker$val root = runCatching { Json.parseToJsonElement(Files.readString(file)) as? JsonObject }.getOrNull() ?: return null</ID>
+    <ID>UnreachableCode:RenderGestorChecker.kt$RenderGestorChecker$val scriptFile = ((guion?.get("file")) as? JsonPrimitive)?.contentOrNull ?: ""</ID>
+    <ID>UnreachableCode:RenderGestorChecker.kt$RenderGestorChecker$val scriptSha = ((guion?.get("sha256")) as? JsonPrimitive)?.contentOrNull ?: ""</ID>
+    <ID>UnreachableCode:RenderGestorChecker.kt$RenderGestorChecker$val timelineFrames = ((root["timeline"] as? JsonObject) ?.get("frames") as? JsonPrimitive)?.intOrNull ?: ((root["audio"] as? JsonObject)?.get("per_beat") as? JsonObject) ?.values?.sumOf { beat -&gt; (((beat as? JsonObject)?.get("frames")) as? JsonPrimitive) ?.intOrNull ?: 0 } ?: 0</ID>
+    <ID>UnreachableCode:SeriesPlanner.kt$SeriesPlanner$SeriesInput( file = file.fileName.toString(), account = parsed.cuenta ?: "", name = parsed.nombre ?: "", premise = parsed.premisa ?: "", episodes = parsed.episodios.map { episode -&gt; SeriesEpisodeInput( n = episode.n, topic = episode.tema ?: "", slug = episode.guionSlug?.takeIf { it.isNotBlank() }, published = episode.publicado == true, ) }, )</ID>
+    <ID>UnreachableCode:SeriesPlanner.kt$SeriesPlanner$return script.sha256 in packageShas</ID>
+    <ID>UnreachableCode:SeriesPlanner.kt$SeriesPlanner$val parsed = runCatching { yaml.decodeFromString&lt;LegacySeriesFile&gt;(Files.readString(file)) }.getOrNull() ?: return@mapNotNull null</ID>
+    <ID>UnreachableCode:SeriesPlanner.kt$SeriesPlanner$val script = scriptBySlug[slug] ?: return false</ID>
+    <ID>UnreachableCode:SnapshotManager.kt$SnapshotManager$destinationSlug ?: firstParts.firstOrNull() ?: slugOfZip(zipPath.fileName.toString())</ID>
+    <ID>UnreachableCode:UsageTracker.kt$UsageTracker$audioBytes</ID>
+    <ID>UnreachableCode:UsageTracker.kt$UsageTracker$audioFiles</ID>
+    <ID>UnreachableCode:UsageTracker.kt$UsageTracker$covers</ID>
+    <ID>UnreachableCode:UsageTracker.kt$UsageTracker$coversBytes</ID>
+    <ID>UnreachableCode:UsageTracker.kt$UsageTracker$dirBytes(pkgDir.resolve("audio"))</ID>
+    <ID>UnreachableCode:UsageTracker.kt$UsageTracker$dirBytes(pkgDir.resolve("covers"))</ID>
+    <ID>UnreachableCode:UsageTracker.kt$UsageTracker$dirBytes(pkgDir.resolve("posters"))</ID>
+    <ID>UnreachableCode:UsageTracker.kt$UsageTracker$dirBytes(pkgDir.resolve("publish"))</ID>
+    <ID>UnreachableCode:UsageTracker.kt$UsageTracker$posters</ID>
+    <ID>UnreachableCode:UsageTracker.kt$UsageTracker$postersBytes</ID>
+    <ID>UnreachableCode:UsageTracker.kt$UsageTracker$publishBytes</ID>
+    <ID>UnreachableCode:UsageTracker.kt$UsageTracker$publishFiles</ID>
+    <ID>UnreachableCode:UsageTracker.kt$UsageTracker$return UsagePackage( slug = pkgDir.fileName.toString(), beats = perBeat.size, uniqueSyntheses = cacheEntries, audioSeconds = oneDecimal(perBeat.values.sumOf { beat -&gt; ((beat as? JsonObject)?.get("duracion_s") as? JsonPrimitive) ?.doubleOrNull ?: 0.0 }), audioBytes = audioBytes, audioFiles = audioFiles, renderFrames = perBeat.values.sumOf { beat -&gt; ((beat as? JsonObject)?.get("frames") as? JsonPrimitive) ?.intOrNull ?: 0 }, renderBytes = if (Files.isRegularFile(renderFile)) Files.size(renderFile) else 0, coversBytes = coversBytes, covers = covers, postersBytes = postersBytes, posters = posters, publishBytes = publishBytes, publishFiles = publishFiles, )</ID>
+    <ID>UnreachableCode:UsageTracker.kt$UsageTracker$return parsed.byAccount.values.sumOf { it.size } + parsed.generales.size</ID>
+    <ID>UnreachableCode:UsageTracker.kt$UsageTracker$val cacheEntries = if (Files.isRegularFile(cacheFile)) { runCatching { (Json.parseToJsonElement(Files.readString(cacheFile)) as? JsonObject)?.size ?: 0 }.getOrDefault(0) } else { 0 }</ID>
+    <ID>UnreachableCode:UsageTracker.kt$UsageTracker$val cacheFile = pkgDir.resolve("audio").resolve("cache.json")</ID>
+    <ID>UnreachableCode:UsageTracker.kt$UsageTracker$val manifest = runCatching { Json.parseToJsonElement(Files.readString(pkgDir.resolve("manifest.json"))) as? JsonObject }.getOrNull() ?: return null</ID>
+    <ID>UnreachableCode:UsageTracker.kt$UsageTracker$val parsed = runCatching { yaml.decodeFromString&lt;LegacyConsultas&gt;(Files.readString(consultasFile)) }.getOrNull() ?: return 0</ID>
+    <ID>UnreachableCode:UsageTracker.kt$UsageTracker$val perBeat = ((manifest["audio"] as? JsonObject)?.get("per_beat") as? JsonObject) ?: JsonObject(emptyMap())</ID>
+    <ID>UnreachableCode:UsageTracker.kt$UsageTracker$val renderFile = pkgDir.resolve("render.mp4")</ID>
+    <ID>UnreachableCode:VoiceprintChecker.kt$ProcessAsrProvider$Json.parseToJsonElement(output.substring(start, end + 1)) as? JsonObject</ID>
+    <ID>UnreachableCode:VoiceprintChecker.kt$ProcessAsrProvider$if (start &lt; 0 || end &lt;= start) return ""</ID>
+    <ID>UnreachableCode:VoiceprintChecker.kt$ProcessAsrProvider$return (((root["text"]) as? JsonPrimitive)?.contentOrNull ?: ((root["result"]) as? JsonPrimitive)?.contentOrNull ?: "")</ID>
+    <ID>UnreachableCode:VoiceprintChecker.kt$ProcessAsrProvider$val end = output.lastIndexOf('}')</ID>
+    <ID>UnreachableCode:VoiceprintChecker.kt$ProcessAsrProvider$val root = runCatching { Json.parseToJsonElement(output.substring(start, end + 1)) as? JsonObject }.getOrNull() ?: return ""</ID>
+    <ID>UnreachableCode:VoiceprintChecker.kt$ProcessAsrProvider$val start = output.indexOf('{')</ID>
+    <ID>UnreachableCode:VoiceprintChecker.kt$VoiceprintChecker$for ((field, actual, expected) in checks) { if (!valuesEqual(actual, expected)) { finding( "FAIL", "V3-paquete-huella", "salidas/${pkg.slug}: voice.$field=${formatValue(actual)} != " + formatValue(expected) + " (fingerprint of ${pkg.account})", ) } }</ID>
+    <ID>UnreachableCode:VoiceprintChecker.kt$VoiceprintChecker$if (abs(planned - alias.wpmEst) &gt; DRIFT_WPM_THRESHOLD) { finding( "AVISO", "V4-drift-wpm", "${script.slug}: script plans at $planned wpm, the account at ${alias.wpmEst} " + "(${account.voiceAlias}) — review before re-synthesizing", ) }</ID>
+    <ID>UnreachableCode:VoiceprintChecker.kt$VoiceprintChecker$val account = accountById[pkg.account] ?: continue</ID>
+    <ID>UnreachableCode:VoiceprintChecker.kt$VoiceprintChecker$val account = accountById[script.account] ?: continue</ID>
+    <ID>UnreachableCode:VoiceprintChecker.kt$VoiceprintChecker$val alias = voices[account.voiceAlias] ?: continue</ID>
+    <ID>UnreachableCode:VoiceprintChecker.kt$VoiceprintChecker$val checks = listOf&lt;Triple&lt;String, Any?, Any?&gt;&gt;( Triple("vozId", pkg.voiceId, account.voiceAlias), Triple("zai_voice", pkg.zaiVoice, alias.zaiVoice), Triple("speed", pkg.speed, alias.speed), Triple("wpm_est", pkg.wpmEst, alias.wpmEst), )</ID>
+    <ID>UnreachableCode:VoiceprintChecker.kt$VoiceprintChecker$val planned = script.voiceWpm ?: continue</ID>
+    <ID>UnsafeCallOnNullableType:IdeaRouter.kt$IdeaRouter$bestEpisode!!</ID>
+    <ID>UnsafeCallOnNullableType:IdeaRouter.kt$IdeaRouter$bestScript!!</ID>
+    <ID>UnsafeCallOnNullableType:RenderVideoService.kt$RenderVideoService$height!!</ID>
+    <ID>UnsafeCallOnNullableType:RenderVideoService.kt$RenderVideoService$width!!</ID>
+    <ID>UnusedParameter:DifflibRatio.kt$DifflibRatio$b: String</ID>
+    <ID>UnusedParameter:SkillsSync.kt$SkillsSync$name: String</ID>
+    <ID>UnusedPrivateProperty:LiveSourceChecker.kt$LiveSourceChecker$val fails = findings.count { it.severity == "FAIL" }</ID>
+    <ID>UseCheckOrError:AudioCppAlignProvider.kt$AudioCppAlignProvider$throw IllegalStateException("audiocpp alignment failed: unreadable response")</ID>
+    <ID>UseCheckOrError:AudioCppAlignProvider.kt$AudioCppAlignProvider$throw IllegalStateException("audiocpp alignment request failed: ${error.message}")</ID>
+    <ID>UseCheckOrError:AudioCppCliProvider.kt$AudioCppCliProvider$throw IllegalStateException("audiocpp_cli binary not found on PATH or AUDIOCPP_CLI")</ID>
+    <ID>UseCheckOrError:ComposePostersService.kt$ComposePostersService$throw IllegalStateException("fast-compose produced no PNG for ${kind.fileName}")</ID>
+    <ID>UseCheckOrError:FastComposeRunner.kt$FastComposeRunner$throw IllegalStateException( "fast-compose binary not found on PATH, FAST_COMPOSE_BIN, " + "or tools/fast-compose/bin/fast-compose", )</ID>
+    <ID>UseCheckOrError:FastComposeRunner.kt$FastComposeRunner$throw IllegalStateException( "fast-compose render produced ${png.fileName} at ${width}x$height, " + "expected ${expectedWidth}x$expectedHeight", )</ID>
+    <ID>UseCheckOrError:FastComposeRunner.kt$FastComposeRunner$throw IllegalStateException( "fast-compose render produced ${pngs.size} PNGs, expected ${chunk.frameCount}", )</ID>
+    <ID>UseCheckOrError:FastComposeRunner.kt$FastComposeRunner$throw IllegalStateException("fast-compose render failed: unreadable JSON output")</ID>
+    <ID>UseCheckOrError:FastComposeRunner.kt$FastComposeRunner$throw IllegalStateException("invalid PNG: ${path.fileName}")</ID>
+    <ID>UseCheckOrError:FastComposeRunner.kt$FastComposeRunner$throw lastFailure ?: IllegalStateException("fast-compose render failed")</ID>
+    <ID>UseCheckOrError:FastComposeRunner.kt$FrameAssembler$throw IllegalStateException( "chunk ${chunk.index}: expected ${chunk.frameCount} PNGs, found ${pngs.size} in $dir", )</ID>
+    <ID>UseCheckOrError:FastComposeRunner.kt$FrameAssembler$throw IllegalStateException("duplicate frame $frame from chunk ${chunk.index}")</ID>
+    <ID>UseCheckOrError:FastComposeRunner.kt$FrameAssembler$throw IllegalStateException("missing frame ${expected + position}")</ID>
+    <ID>UseCheckOrError:FfmpegEncoder.kt$FfmpegEncoder$throw IllegalStateException( "ffmpeg encode failed (exit ${outcome.exitCode}): ${detail.take(200)}", )</ID>
+    <ID>UseCheckOrError:FfmpegEncoder.kt$FfmpegEncoder$throw IllegalStateException( "ffmpeg encoder reported success but output is missing: $output", )</ID>
+    <ID>UseCheckOrError:FfmpegEncoder.kt$FfmpegEncoder$throw IllegalStateException("ffmpeg binary not found on PATH or FFMPEG_BIN")</ID>
+    <ID>UseCheckOrError:MockProvider.kt$MockProvider$throw IllegalStateException("invalid audio: ${error.message}")</ID>
+    <ID>UseCheckOrError:ModelInstaller.kt$ModelInstaller$throw IllegalStateException( "audiocpp_model_manager binary not found on PATH or AUDIOCPP_MODEL_MANAGER", )</ID>
+    <ID>UseCheckOrError:ModelInstaller.kt$ModelInstaller$throw IllegalStateException( "audiocpp_model_manager install failed (exit ${outcome.exitCode}): ${detail.take(200)}", )</ID>
+    <ID>UseCheckOrError:ModelInstaller.kt$ModelInstaller$throw IllegalStateException( "installed file sha256 mismatch: ${file.path} " + "(expected ${file.sha256}, got $actual)", )</ID>
+    <ID>UseCheckOrError:ModelInstaller.kt$ModelInstaller$throw IllegalStateException("installed file missing: ${file.path}")</ID>
+    <ID>UseCheckOrError:OpenAiCompatibleProvider.kt$OpenAiCompatibleProvider$throw IllegalStateException( "model is required: set the request model or the provider default model", )</ID>
+    <ID>UseCheckOrError:OpenAiCompatibleProvider.kt$OpenAiCompatibleProvider$throw IllegalStateException("$providerId $operation request failed: ${error.message}")</ID>
+    <ID>UseCheckOrError:RenderQa.kt$RenderQa$throw IllegalStateException( "ffprobe failed (exit ${probeOutcome.exitCode}): ${detail.take(200)}", )</ID>
+    <ID>UseCheckOrError:RenderQa.kt$RenderQa$throw IllegalStateException("ffmpeg binary not found on PATH or FFMPEG_BIN")</ID>
+    <ID>UseCheckOrError:RenderQa.kt$RenderQa$throw IllegalStateException("ffprobe binary not found on PATH or FFPROBE_BIN")</ID>
+    <ID>UseCheckOrError:RenderQa.kt$RenderQa$throw IllegalStateException("ffprobe failed: unreadable JSON output")</ID>
+    <ID>UseCheckOrError:RenderQa.kt$RenderQa$throw IllegalStateException("ffprobe output has no audio stream")</ID>
+    <ID>UseCheckOrError:RenderQa.kt$RenderQa$throw IllegalStateException("ffprobe output has no video stream")</ID>
+    <ID>UseCheckOrError:ZaiCliProvider.kt$ProcessCommandRunner$throw IllegalStateException( "command timed out after ${timeoutSeconds}s: ${command.firstOrNull()}", )</ID>
+    <ID>UseCheckOrError:ZaiCliProvider.kt$ZaiCliProvider$throw IllegalStateException("z-ai binary not found on PATH or ZAI_BIN")</ID>
+    <ID>UseOrEmpty:AbHookPlanner.kt$AbHookPlanner$script.beats.firstOrNull()?.voice ?: ""</ID>
+    <ID>UseOrEmpty:AccountAdapter.kt$AccountAdapter$cta?.text ?: ""</ID>
+    <ID>UseOrEmpty:BioPageGenerator.kt$BioPageGenerator$account.id.firstOrNull()?.uppercase() ?: ""</ID>
+    <ID>UseOrEmpty:BioPageGenerator.kt$BioPageGenerator$block.bio ?: ""</ID>
+    <ID>UseOrEmpty:BioPageGenerator.kt$BioPageGenerator$block.handle ?: ""</ID>
+    <ID>UseOrEmpty:BioPageGenerator.kt$BioPageGenerator$block.offer ?: ""</ID>
+    <ID>UseOrEmpty:BrollAdvisor.kt$BrollAdvisor$beat.brollCue ?: ""</ID>
+    <ID>UseOrEmpty:BrollAdvisor.kt$BrollAdvisor$beat.brollCue?.trim()?.lowercase() ?: ""</ID>
+    <ID>UseOrEmpty:CalendarPlanner.kt$CalendarPlanner.Companion$parsed.publications[account.id]?.horario ?: ""</ID>
+    <ID>UseOrEmpty:CampaignPlanner.kt$CampaignPlanner$bios[account] ?: ""</ID>
+    <ID>UseOrEmpty:IdeaRouter.kt$IdeaRouter$obj.stringField("host") ?: ""</ID>
+    <ID>UseOrEmpty:IdeaRouter.kt$IdeaRouter$obj.stringField("snippet") ?: ""</ID>
+    <ID>UseOrEmpty:IdeaRouter.kt$IdeaRouter$obj.stringField("titulo") ?: ""</ID>
+    <ID>UseOrEmpty:IdentityChecker.kt$IdentityChecker$entry.params?.entries ?.joinToString(", ") { (key, value) -&gt; "$key=$value" } ?: ""</ID>
+    <ID>UseOrEmpty:IdentityChecker.kt$IdentityChecker$publication?.horario ?: ""</ID>
+    <ID>UseOrEmpty:IdentityChecker.kt$IdentityChecker$publication?.tonoCaption ?: ""</ID>
+    <ID>UseOrEmpty:IdentityChecker.kt$IdentityChecker$stacking.paramsText.takeIf { it.isNotBlank() }?.let { " $it" } ?: ""</ID>
+    <ID>UseOrEmpty:ManifestIndex.kt$ManifestIndex$guion.stringField("cuenta") ?: ""</ID>
+    <ID>UseOrEmpty:ManifestIndex.kt$ManifestIndex$guion.stringField("file") ?: ""</ID>
+    <ID>UseOrEmpty:MediaKitGenerator.kt$MediaKitGenerator$account.bio ?: ""</ID>
+    <ID>UseOrEmpty:MediaKitGenerator.kt$MediaKitGenerator$account.offer ?: ""</ID>
+    <ID>UseOrEmpty:TopicRadar.kt$TopicRadar$obj.stringField("cuenta") ?: obj.stringField("account") ?: ""</ID>
+    <ID>UseOrEmpty:TopicRadar.kt$TopicRadar$obj.stringField("host") ?: ""</ID>
+    <ID>UseOrEmpty:TopicRadar.kt$TopicRadar$obj.stringField("snippet") ?: ""</ID>
+    <ID>UseOrEmpty:TopicRadar.kt$TopicRadar$obj.stringField("titulo") ?: obj.stringField("title") ?: ""</ID>
+    <ID>UseOrEmpty:TopicRadar.kt$TopicRadar$obj.stringField("url") ?: ""</ID>
+    <ID>UseOrEmpty:TopicRadar.kt$TopicRadar$personalities[accountId] ?: ""</ID>
+    <ID>UseOrEmpty:VoiceprintChecker.kt$ProcessAsrProvider$((root["text"]) as? JsonPrimitive)?.contentOrNull ?: ((root["result"]) as? JsonPrimitive)?.contentOrNull ?: ""</ID>
+    <ID>UseOrEmpty:VoiceprintChecker.kt$VoiceprintChecker$parsed.mediciones?.referencia ?: ""</ID>
+    <ID>UseRequire:PublishKitBuilder.kt$PublishKitBuilder$throw IllegalArgumentException( "caption-reels.txt exceeds $CAPTION_LIMIT chars (${reels.length})", )</ID>
+    <ID>UseRequire:PublishKitBuilder.kt$PublishKitBuilder$throw IllegalArgumentException( "caption-tiktok.txt exceeds $CAPTION_LIMIT chars (${tiktok.length})", )</ID>
+  </CurrentIssues>
+</SmellBaseline>

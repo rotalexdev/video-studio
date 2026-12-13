@@ -2,6 +2,7 @@ plugins {
     id("videostudio.kmp")
     alias(rootLibs.plugins.compose)
     alias(rootLibs.plugins.compose.compiler)
+    id("videostudio.lint")
 }
 
 kotlin {

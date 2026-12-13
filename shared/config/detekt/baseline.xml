@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<SmellBaseline>
+  <ManuallySuppressedIssues />
+  <CurrentIssues>
+    <ID>ComplexCondition:StudioState.kt$StudioState$band.style == bandStyle &amp;&amp; band.gainDb == bandGainDb &amp;&amp; band.duckDb == bandDuckDb &amp;&amp; band.sfxDb == bandSfxDb &amp;&amp; band.sfx == bandSfx</ID>
+    <ID>CyclomaticComplexMethod:StudioTimeline.kt$@Composable fun StudioTimeline( state: StudioState, onStateChange: (StudioState) -&gt; Unit, modifier: Modifier = Modifier, )</ID>
+    <ID>FunctionNaming:StudioPreview.kt$@Composable fun StudioPreview( state: StudioState, themeAccount: String, themeRoles: Map&lt;String, String&gt;, modifier: Modifier = Modifier, )</ID>
+    <ID>FunctionNaming:StudioPreview.kt$@Composable private fun androidx.compose.foundation.layout.BoxScope.SafeZonesOverlay(platform: String, zones: SafeZones)</ID>
+    <ID>FunctionNaming:StudioTimeline.kt$@Composable fun StudioTimeline( state: StudioState, onStateChange: (StudioState) -&gt; Unit, modifier: Modifier = Modifier, )</ID>
+    <ID>LongMethod:StudioTimeline.kt$@Composable fun StudioTimeline( state: StudioState, onStateChange: (StudioState) -&gt; Unit, modifier: Modifier = Modifier, )</ID>
+    <ID>MagicNumber:StudioBand.kt$0.004</ID>
+    <ID>MagicNumber:StudioBand.kt$0.006</ID>
+    <ID>MagicNumber:StudioBand.kt$0.014</ID>
+    <ID>MagicNumber:StudioBand.kt$0.016</ID>
+    <ID>MagicNumber:StudioBand.kt$0.028</ID>
+    <ID>MagicNumber:StudioBand.kt$0.032</ID>
+    <ID>MagicNumber:StudioBand.kt$0.04</ID>
+    <ID>MagicNumber:StudioBand.kt$0.045</ID>
+    <ID>MagicNumber:StudioBand.kt$0.05</ID>
+    <ID>MagicNumber:StudioBand.kt$0.06</ID>
+    <ID>MagicNumber:StudioBand.kt$0.09</ID>
+    <ID>MagicNumber:StudioBand.kt$0.11</ID>
+    <ID>MagicNumber:StudioBand.kt$0.12</ID>
+    <ID>MagicNumber:StudioBand.kt$0.14</ID>
+    <ID>MagicNumber:StudioBand.kt$0.15</ID>
+    <ID>MagicNumber:StudioBand.kt$0.16</ID>
+    <ID>MagicNumber:StudioBand.kt$0.18</ID>
+    <ID>MagicNumber:StudioBand.kt$0.2</ID>
+    <ID>MagicNumber:StudioBand.kt$0.22</ID>
+    <ID>MagicNumber:StudioBand.kt$0.25</ID>
+    <ID>MagicNumber:StudioBand.kt$0.26</ID>
+    <ID>MagicNumber:StudioBand.kt$0.3</ID>
+    <ID>MagicNumber:StudioBand.kt$0.35</ID>
+    <ID>MagicNumber:StudioBand.kt$0.42</ID>
+    <ID>MagicNumber:StudioBand.kt$0.45</ID>
+    <ID>MagicNumber:StudioBand.kt$0.5</ID>
+    <ID>MagicNumber:StudioBand.kt$0.55</ID>
+    <ID>MagicNumber:StudioBand.kt$0.6</ID>
+    <ID>MagicNumber:StudioBand.kt$0.62</ID>
+    <ID>MagicNumber:StudioBand.kt$0.8</ID>
+    <ID>MagicNumber:StudioBand.kt$0.85</ID>
+    <ID>MagicNumber:StudioBand.kt$0.9</ID>
+    <ID>MagicNumber:StudioBand.kt$0.95</ID>
+    <ID>MagicNumber:StudioBand.kt$0.9985</ID>
+    <ID>MagicNumber:StudioBand.kt$1.0015</ID>
+    <ID>MagicNumber:StudioBand.kt$1.2</ID>
+    <ID>MagicNumber:StudioBand.kt$1.6</ID>
+    <ID>MagicNumber:StudioBand.kt$104.0</ID>
+    <ID>MagicNumber:StudioBand.kt$1040.0</ID>
+    <ID>MagicNumber:StudioBand.kt$11.0</ID>
+    <ID>MagicNumber:StudioBand.kt$110.0</ID>
+    <ID>MagicNumber:StudioBand.kt$120.0</ID>
+    <ID>MagicNumber:StudioBand.kt$146.83</ID>
+    <ID>MagicNumber:StudioBand.kt$150.0</ID>
+    <ID>MagicNumber:StudioBand.kt$16</ID>
+    <ID>MagicNumber:StudioBand.kt$164.81</ID>
+    <ID>MagicNumber:StudioBand.kt$1750.0</ID>
+    <ID>MagicNumber:StudioBand.kt$1760.0</ID>
+    <ID>MagicNumber:StudioBand.kt$186.0</ID>
+    <ID>MagicNumber:StudioBand.kt$196.0</ID>
+    <ID>MagicNumber:StudioBand.kt$1e-9</ID>
+    <ID>MagicNumber:StudioBand.kt$20</ID>
+    <ID>MagicNumber:StudioBand.kt$220.0</ID>
+    <ID>MagicNumber:StudioBand.kt$246.94</ID>
+    <ID>MagicNumber:StudioBand.kt$277.18</ID>
+    <ID>MagicNumber:StudioBand.kt$3.0</ID>
+    <ID>MagicNumber:StudioBand.kt$3.5</ID>
+    <ID>MagicNumber:StudioBand.kt$349.23</ID>
+    <ID>MagicNumber:StudioBand.kt$392.0</ID>
+    <ID>MagicNumber:StudioBand.kt$4.5</ID>
+    <ID>MagicNumber:StudioBand.kt$440.0</ID>
+    <ID>MagicNumber:StudioBand.kt$46.0</ID>
+    <ID>MagicNumber:StudioBand.kt$493.88</ID>
+    <ID>MagicNumber:StudioBand.kt$520.0</ID>
+    <ID>MagicNumber:StudioBand.kt$523.25</ID>
+    <ID>MagicNumber:StudioBand.kt$55.0</ID>
+    <ID>MagicNumber:StudioBand.kt$587.33</ID>
+    <ID>MagicNumber:StudioBand.kt$60.0</ID>
+    <ID>MagicNumber:StudioBand.kt$659.25</ID>
+    <ID>MagicNumber:StudioBand.kt$783.99</ID>
+    <ID>MagicNumber:StudioBand.kt$8</ID>
+    <ID>MagicNumber:StudioBand.kt$92.0</ID>
+    <ID>MagicNumber:StudioBand.kt$98.0</ID>
+    <ID>MagicNumber:StudioBand.kt$BandRng$0xffffffffL</ID>
+    <ID>MagicNumber:StudioBand.kt$BandRng$14</ID>
+    <ID>MagicNumber:StudioBand.kt$BandRng$15</ID>
+    <ID>MagicNumber:StudioBand.kt$BandRng$4294967296.0</ID>
+    <ID>MagicNumber:StudioBand.kt$BandRng$61</ID>
+    <ID>MagicNumber:StudioBand.kt$BandRng$7</ID>
+    <ID>MagicNumber:StudioPreview.kt$100f</ID>
+    <ID>MagicNumber:StudioSafeZones.kt$100.0</ID>
+    <ID>MagicNumber:StudioState.kt$StudioState$12.0</ID>
+    <ID>MagicNumber:StudioState.kt$StudioState$18.0</ID>
+    <ID>MagicNumber:StudioState.kt$StudioState$4.0</ID>
+    <ID>MagicNumber:StudioTimeline.kt$0.25f</ID>
+    <ID>MagicNumber:StudioTimeline.kt$0.5f</ID>
+    <ID>MagicNumber:StudioTimeline.kt$4f</ID>
+    <ID>MatchingDeclarationName:StudioTimeline.kt$TimelineHit</ID>
+    <ID>NestedBlockDepth:StudioBand.kt$private fun synthPiano(samples: DoubleArray, rng: BandRng, rate: Int, durationS: Double)</ID>
+    <ID>ReturnCount:AutosaveController.kt$AutosaveController$private suspend fun runPending()</ID>
+    <ID>ReturnCount:StudioRecipes.kt$fun applyRecipeFrames( cues: List&lt;SceneCue&gt;, recipe: Recipe, fps: Int = 30, ): List&lt;SceneCue&gt;</ID>
+    <ID>ReturnCount:StudioState.kt$StudioState$fun duplicateCue(beatId: String): StudioState</ID>
+    <ID>ReturnCount:StudioState.kt$StudioState$fun editProject(transform: (StudioProject) -&gt; StudioProject): StudioState</ID>
+    <ID>ReturnCount:StudioState.kt$StudioState$fun redo(): StudioState</ID>
+    <ID>ReturnCount:StudioState.kt$StudioState$fun selectCue(beatId: String): StudioState</ID>
+    <ID>ReturnCount:StudioState.kt$StudioState$fun setBand(band: Band): StudioState</ID>
+    <ID>ReturnCount:StudioState.kt$StudioState$fun setThemeAccount(account: String): StudioState</ID>
+    <ID>ReturnCount:StudioState.kt$StudioState$fun toggleBand(enabled: Boolean): StudioState</ID>
+    <ID>ReturnCount:StudioState.kt$StudioState$fun undo(): StudioState</ID>
+    <ID>ReturnCount:StudioTimeline.kt$fun hitTestTimeline( cues: List&lt;SceneCue&gt;, xPx: Float, pxPerFrame: Float, edgeTolerancePx: Float, ): Pair&lt;SceneCue?, TimelineHit&gt;</ID>
+    <ID>ReturnCount:StudioTimeline.kt$fun moveCueFrames(cues: List&lt;SceneCue&gt;, beatId: String, newStart: Int): List&lt;SceneCue&gt;</ID>
+    <ID>ReturnCount:StudioTimeline.kt$fun stackCardFrames(cues: List&lt;SceneCue&gt;, beatId: String, card: String): List&lt;SceneCue&gt;</ID>
+    <ID>TooGenericExceptionCaught:AutosaveController.kt$AutosaveController$error: Throwable</ID>
+    <ID>TooManyFunctions:StudioApiClient.kt$StudioApiClient</ID>
+    <ID>TooManyFunctions:StudioBand.kt$com.rotalex.videostudio.shared.StudioBand.kt</ID>
+    <ID>TooManyFunctions:StudioState.kt$StudioState</ID>
+    <ID>TooManyFunctions:StudioTimeline.kt$com.rotalex.videostudio.shared.StudioTimeline.kt</ID>
+    <ID>UnusedParameter:StudioBand.kt$rng: BandRng</ID>
+    <ID>UnusedParameter:StudioBand.kt$sampleRate: Int</ID>
+  </CurrentIssues>
+</SmellBaseline>

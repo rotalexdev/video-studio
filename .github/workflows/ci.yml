@@ -62,6 +62,10 @@ jobs:
         run: bash scripts/next-version-test.sh
       - name: Build
         run: ${{ matrix.command }}
+      - name: Verify coverage (Kover soft bounds)
+        if: runner.os == 'Linux'
+        shell: bash
+        run: ./gradlew koverVerify
       - name: Build Android release (minified)
         if: runner.os == 'Linux'
         shell: bash

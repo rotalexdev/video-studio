@@ -1,6 +1,8 @@
 plugins {
     id("videostudio.kotlin-jvm")
     id("videostudio.kotlin-serialization")
+    id("videostudio.lint")
+    id("videostudio.coverage")
 }
 
 dependencies {
@@ -25,5 +27,19 @@ tasks.test {
     testLogging {
         events("passed", "skipped", "failed")
         exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL
+    }
+}
+
+// Soft coverage floor from measured CI coverage (81.4% LINE
+// in docs/lint-coverage.md), minus a 2-point margin.
+kover {
+    reports {
+        verify {
+            rule {
+                bound {
+                    minValue = 79
+                }
+            }
+        }
     }
 }

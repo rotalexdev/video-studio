@@ -1,0 +1,279 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<SmellBaseline>
+  <ManuallySuppressedIssues />
+  <CurrentIssues>
+    <ID>CyclomaticComplexMethod:CardRegistry.kt$CardRegistry$@Composable fun Card( cue: SceneCue, palette: CardPalette = CardPalette.Default, account: String = "", phase: Float = 1f, overlay: Boolean = false, )</ID>
+    <ID>FunctionNaming:CardRegistry.kt$CardRegistry$@Composable fun Card( cue: SceneCue, palette: CardPalette = CardPalette.Default, account: String = "", phase: Float = 1f, overlay: Boolean = false, )</ID>
+    <ID>FunctionNaming:DataCards.kt$@Composable fun BarRiseCard(values: List&lt;Int&gt;, phase: Float = 1f, palette: CardPalette = CardPalette.Default)</ID>
+    <ID>FunctionNaming:DataCards.kt$@Composable fun CounterRollCard(value: String, label: String, delta: String, phase: Float = 1f, palette: CardPalette = CardPalette.Default)</ID>
+    <ID>FunctionNaming:DataCards.kt$@Composable fun ProgressRingCard(percent: Int, label: String, phase: Float = 1f, palette: CardPalette = CardPalette.Default)</ID>
+    <ID>FunctionNaming:DataCards.kt$@Composable fun SliderStatCard(label: String, value: String, filledFraction: Float, phase: Float = 1f, palette: CardPalette = CardPalette.Default)</ID>
+    <ID>FunctionNaming:DataCards.kt$@Composable fun SparklineMetricCard(value: String, label: String, points: List&lt;Int&gt;, phase: Float = 1f, palette: CardPalette = CardPalette.Default)</ID>
+    <ID>FunctionNaming:DataCards.kt$@Composable fun StepLineCard(steps: List&lt;String&gt;, currentIndex: Int, phase: Float = 1f, palette: CardPalette = CardPalette.Default)</ID>
+    <ID>FunctionNaming:DataCards.kt$@Composable fun UnitGridCard(filled: Int, total: Int, label: String, phase: Float = 1f, palette: CardPalette = CardPalette.Default)</ID>
+    <ID>FunctionNaming:DataCards.kt$@Preview(widthDp = 270, heightDp = 480, showBackground = true) @Composable private fun BarRisePreview()</ID>
+    <ID>FunctionNaming:DataCards.kt$@Preview(widthDp = 270, heightDp = 480, showBackground = true) @Composable private fun CounterRollPreview()</ID>
+    <ID>FunctionNaming:DataCards.kt$@Preview(widthDp = 270, heightDp = 480, showBackground = true) @Composable private fun ProgressRingPreview()</ID>
+    <ID>FunctionNaming:DataCards.kt$@Preview(widthDp = 270, heightDp = 480, showBackground = true) @Composable private fun SliderStatPreview()</ID>
+    <ID>FunctionNaming:DataCards.kt$@Preview(widthDp = 270, heightDp = 480, showBackground = true) @Composable private fun SparklineMetricPreview()</ID>
+    <ID>FunctionNaming:DataCards.kt$@Preview(widthDp = 270, heightDp = 480, showBackground = true) @Composable private fun StepLinePreview()</ID>
+    <ID>FunctionNaming:DataCards.kt$@Preview(widthDp = 270, heightDp = 480, showBackground = true) @Composable private fun UnitGridPreview()</ID>
+    <ID>FunctionNaming:FeaturedCards.kt$@Composable fun FollowCtaCard(text: String, button: String, phase: Float = 1f, palette: CardPalette = CardPalette.Default)</ID>
+    <ID>FunctionNaming:FeaturedCards.kt$@Composable fun ImpactOpenCard(text: String, phase: Float = 1f, palette: CardPalette = CardPalette.Default)</ID>
+    <ID>FunctionNaming:FeaturedCards.kt$@Composable fun StatCard(value: String, label: String, phase: Float = 1f, palette: CardPalette = CardPalette.Default)</ID>
+    <ID>FunctionNaming:FeaturedCards.kt$@Preview(widthDp = 270, heightDp = 480, showBackground = true) @Composable private fun FollowCtaPreview()</ID>
+    <ID>FunctionNaming:FeaturedCards.kt$@Preview(widthDp = 270, heightDp = 480, showBackground = true) @Composable private fun ImpactOpenMidPreview()</ID>
+    <ID>FunctionNaming:FeaturedCards.kt$@Preview(widthDp = 270, heightDp = 480, showBackground = true) @Composable private fun ImpactOpenPreview()</ID>
+    <ID>FunctionNaming:FeaturedCards.kt$@Preview(widthDp = 270, heightDp = 480, showBackground = true) @Composable private fun StatCardPreview()</ID>
+    <ID>FunctionNaming:HostEmphasisCards.kt$@Composable fun CornerBubbleCard(content: String, bubble: String, overlay: Boolean = false, phase: Float = 1f, palette: CardPalette = CardPalette.Default)</ID>
+    <ID>FunctionNaming:HostEmphasisCards.kt$@Composable fun HandCircleCard(context: String, circled: String, overlay: Boolean = false, phase: Float = 1f, palette: CardPalette = CardPalette.Default)</ID>
+    <ID>FunctionNaming:HostEmphasisCards.kt$@Composable fun HighlightSweepCard(before: String, highlight: String, after: String, overlay: Boolean = false, phase: Float = 1f, palette: CardPalette = CardPalette.Default)</ID>
+    <ID>FunctionNaming:HostEmphasisCards.kt$@Composable fun LowerThirdCard(content: String, name: String, role: String, overlay: Boolean = false, phase: Float = 1f, palette: CardPalette = CardPalette.Default)</ID>
+    <ID>FunctionNaming:HostEmphasisCards.kt$@Composable fun SidePanelCard(content: String, title: String, body: String, overlay: Boolean = false, phase: Float = 1f, palette: CardPalette = CardPalette.Default)</ID>
+    <ID>FunctionNaming:HostEmphasisCards.kt$@Composable fun SpotlightDimCard(text: String, overlay: Boolean = false, phase: Float = 1f, palette: CardPalette = CardPalette.Default)</ID>
+    <ID>FunctionNaming:HostEmphasisCards.kt$@Composable fun StrikeSwapCard(oldText: String, newText: String, overlay: Boolean = false, phase: Float = 1f, palette: CardPalette = CardPalette.Default)</ID>
+    <ID>FunctionNaming:HostEmphasisCards.kt$@Preview(widthDp = 270, heightDp = 480, showBackground = true) @Composable private fun CornerBubblePreview()</ID>
+    <ID>FunctionNaming:HostEmphasisCards.kt$@Preview(widthDp = 270, heightDp = 480, showBackground = true) @Composable private fun HandCirclePreview()</ID>
+    <ID>FunctionNaming:HostEmphasisCards.kt$@Preview(widthDp = 270, heightDp = 480, showBackground = true) @Composable private fun HighlightSweepPreview()</ID>
+    <ID>FunctionNaming:HostEmphasisCards.kt$@Preview(widthDp = 270, heightDp = 480, showBackground = true) @Composable private fun LowerThirdPreview()</ID>
+    <ID>FunctionNaming:HostEmphasisCards.kt$@Preview(widthDp = 270, heightDp = 480, showBackground = true) @Composable private fun SidePanelPreview()</ID>
+    <ID>FunctionNaming:HostEmphasisCards.kt$@Preview(widthDp = 270, heightDp = 480, showBackground = true) @Composable private fun SpotlightDimPreview()</ID>
+    <ID>FunctionNaming:HostEmphasisCards.kt$@Preview(widthDp = 270, heightDp = 480, showBackground = true) @Composable private fun StrikeSwapPreview()</ID>
+    <ID>FunctionNaming:NarrativeCards.kt$@Composable fun ChatPlayCard(userText: String, replyText: String, phase: Float = 1f, palette: CardPalette = CardPalette.Default)</ID>
+    <ID>FunctionNaming:NarrativeCards.kt$@Composable fun DefinitionCard(term: String, definition: String, phase: Float = 1f, palette: CardPalette = CardPalette.Default)</ID>
+    <ID>FunctionNaming:NarrativeCards.kt$@Composable fun DuelSplitCard(leftTitle: String, leftValue: String, rightTitle: String, rightValue: String, phase: Float = 1f, palette: CardPalette = CardPalette.Default)</ID>
+    <ID>FunctionNaming:NarrativeCards.kt$@Composable fun ListPopCard(title: String, items: List&lt;String&gt;, phase: Float = 1f, palette: CardPalette = CardPalette.Default)</ID>
+    <ID>FunctionNaming:NarrativeCards.kt$@Composable fun MythSwitchCard(myth: String, truth: String, phase: Float = 1f, palette: CardPalette = CardPalette.Default)</ID>
+    <ID>FunctionNaming:NarrativeCards.kt$@Composable fun PollChipsCard(question: String, options: List&lt;Pair&lt;String, Int&gt;&gt;, phase: Float = 1f, palette: CardPalette = CardPalette.Default)</ID>
+    <ID>FunctionNaming:NarrativeCards.kt$@Composable fun QuizChipsCard(question: String, options: List&lt;String&gt;, correctIndex: Int, phase: Float = 1f, palette: CardPalette = CardPalette.Default)</ID>
+    <ID>FunctionNaming:NarrativeCards.kt$@Preview(widthDp = 270, heightDp = 480, showBackground = true) @Composable private fun ChatPlayPreview()</ID>
+    <ID>FunctionNaming:NarrativeCards.kt$@Preview(widthDp = 270, heightDp = 480, showBackground = true) @Composable private fun DefinitionCardPreview()</ID>
+    <ID>FunctionNaming:NarrativeCards.kt$@Preview(widthDp = 270, heightDp = 480, showBackground = true) @Composable private fun DuelSplitPreview()</ID>
+    <ID>FunctionNaming:NarrativeCards.kt$@Preview(widthDp = 270, heightDp = 480, showBackground = true) @Composable private fun ListPopPreview()</ID>
+    <ID>FunctionNaming:NarrativeCards.kt$@Preview(widthDp = 270, heightDp = 480, showBackground = true) @Composable private fun MythSwitchPreview()</ID>
+    <ID>FunctionNaming:NarrativeCards.kt$@Preview(widthDp = 270, heightDp = 480, showBackground = true) @Composable private fun PollChipsPreview()</ID>
+    <ID>FunctionNaming:NarrativeCards.kt$@Preview(widthDp = 270, heightDp = 480, showBackground = true) @Composable private fun QuizChipsPreview()</ID>
+    <ID>FunctionNaming:PosterTemplates.kt$@Composable fun CoverQuestionPoster( question: String, answer: String = "", kicker: String = "", handle: String = "", palette: CardPalette = CardPalette.Default, )</ID>
+    <ID>FunctionNaming:PosterTemplates.kt$@Composable fun CoverStatementPoster( statement: String, sub: String = "", kicker: String = "", handle: String = "", palette: CardPalette = CardPalette.Default, )</ID>
+    <ID>FunctionNaming:PosterTemplates.kt$@Composable fun EndcardFollowPoster( initial: String, handle: String, tease: String = "", button: String = "SEGUIR", palette: CardPalette = CardPalette.Default, )</ID>
+    <ID>FunctionNaming:PosterTemplates.kt$@Composable fun EndcardListPoster( title: String, items: List&lt;String&gt;, button: String = "", handle: String = "", palette: CardPalette = CardPalette.Default, )</ID>
+    <ID>FunctionNaming:PosterTemplates.kt$@Composable fun QuotePoster( quote: String, author: String = "", kicker: String = "", handle: String = "", palette: CardPalette = CardPalette.Default, )</ID>
+    <ID>FunctionNaming:PosterTemplates.kt$@Composable fun StatHeroPoster( value: String, suffix: String = "", label: String = "", percent: Int = 0, delta: String = "", deltaUp: Boolean = true, kicker: String = "", handle: String = "", palette: CardPalette = CardPalette.Default, )</ID>
+    <ID>FunctionNaming:PosterTemplates.kt$@Composable private fun DisplayText( text: String, style: androidx.compose.ui.text.TextStyle, )</ID>
+    <ID>FunctionNaming:PosterTemplates.kt$@Composable private fun KickerChip(text: String, palette: CardPalette)</ID>
+    <ID>FunctionNaming:PosterTemplates.kt$@Composable private fun PillButton(text: String, palette: CardPalette)</ID>
+    <ID>FunctionNaming:PosterTemplates.kt$@Composable private fun PosterFooter(handle: String, tag: String, palette: CardPalette)</ID>
+    <ID>FunctionNaming:PosterTemplates.kt$@Composable private fun PosterScaffold( palette: CardPalette, deco: Boolean, kicker: String, handle: String, tag: String, content: @Composable () -&gt; Unit, )</ID>
+    <ID>FunctionNaming:PosterTemplates.kt$@Composable private fun Rule(palette: CardPalette)</ID>
+    <ID>FunctionNaming:PosterTemplates.kt$@Composable private fun SubText(text: String, palette: CardPalette)</ID>
+    <ID>FunctionNaming:PosterTemplates.kt$@Preview(widthDp = 270, heightDp = 270, showBackground = true) @Composable private fun QuotePosterPreview()</ID>
+    <ID>FunctionNaming:PosterTemplates.kt$@Preview(widthDp = 270, heightDp = 480, showBackground = true) @Composable private fun CoverQuestionPreview()</ID>
+    <ID>FunctionNaming:PosterTemplates.kt$@Preview(widthDp = 270, heightDp = 480, showBackground = true) @Composable private fun CoverStatementPreview()</ID>
+    <ID>FunctionNaming:PosterTemplates.kt$@Preview(widthDp = 270, heightDp = 480, showBackground = true) @Composable private fun EndcardFollowPreview()</ID>
+    <ID>FunctionNaming:PosterTemplates.kt$@Preview(widthDp = 270, heightDp = 480, showBackground = true) @Composable private fun EndcardListPreview()</ID>
+    <ID>FunctionNaming:PosterTemplates.kt$@Preview(widthDp = 270, heightDp = 480, showBackground = true) @Composable private fun StatHeroPreview()</ID>
+    <ID>FunctionNaming:StaticCards.kt$@Composable fun BlackSlamCard(phase: Float = 1f, palette: CardPalette = CardPalette.Default)</ID>
+    <ID>FunctionNaming:StaticCards.kt$@Composable fun ColorSlamCard(phase: Float = 1f, palette: CardPalette = CardPalette.Default)</ID>
+    <ID>FunctionNaming:StaticCards.kt$@Composable fun QuietStageCard(phase: Float = 1f, palette: CardPalette = CardPalette.Default)</ID>
+    <ID>FunctionNaming:StaticCards.kt$@Composable fun ShapeWipeCard(phase: Float = 1f, palette: CardPalette = CardPalette.Default)</ID>
+    <ID>FunctionNaming:StaticCards.kt$@Composable fun SlowPushCard(value: String, label: String, phase: Float = 1f, palette: CardPalette = CardPalette.Default)</ID>
+    <ID>FunctionNaming:StaticCards.kt$@Composable fun ThemeFlipCard(phase: Float = 1f, palette: CardPalette = CardPalette.Default)</ID>
+    <ID>FunctionNaming:StaticCards.kt$@Preview(widthDp = 270, heightDp = 480, showBackground = true) @Composable private fun BlackSlamPreview()</ID>
+    <ID>FunctionNaming:StaticCards.kt$@Preview(widthDp = 270, heightDp = 480, showBackground = true) @Composable private fun ColorSlamPreview()</ID>
+    <ID>FunctionNaming:StaticCards.kt$@Preview(widthDp = 270, heightDp = 480, showBackground = true) @Composable private fun QuietStagePreview()</ID>
+    <ID>FunctionNaming:StaticCards.kt$@Preview(widthDp = 270, heightDp = 480, showBackground = true) @Composable private fun ShapeWipePreview()</ID>
+    <ID>FunctionNaming:StaticCards.kt$@Preview(widthDp = 270, heightDp = 480, showBackground = true) @Composable private fun SlowPushPreview()</ID>
+    <ID>FunctionNaming:StaticCards.kt$@Preview(widthDp = 270, heightDp = 480, showBackground = true) @Composable private fun ThemeFlipPreview()</ID>
+    <ID>FunctionNaming:TextCards.kt$@Composable fun BannerTipCard(tip: String, phase: Float = 1f, palette: CardPalette = CardPalette.Default)</ID>
+    <ID>FunctionNaming:TextCards.kt$@Composable fun KeywordPopCard(keyword: String, context: String, footer: String = "", phase: Float = 1f, palette: CardPalette = CardPalette.Default)</ID>
+    <ID>FunctionNaming:TextCards.kt$@Composable fun QuoteCardCard(quote: String, author: String, phase: Float = 1f, palette: CardPalette = CardPalette.Default)</ID>
+    <ID>FunctionNaming:TextCards.kt$@Composable fun TypewriterCard(text: String, phase: Float = 1f, palette: CardPalette = CardPalette.Default)</ID>
+    <ID>FunctionNaming:TextCards.kt$@Composable fun WordRiseCard(words: List&lt;String&gt;, phase: Float = 1f, palette: CardPalette = CardPalette.Default)</ID>
+    <ID>FunctionNaming:TextCards.kt$@Preview(widthDp = 270, heightDp = 480, showBackground = true) @Composable private fun BannerTipPreview()</ID>
+    <ID>FunctionNaming:TextCards.kt$@Preview(widthDp = 270, heightDp = 480, showBackground = true) @Composable private fun KeywordPopPreview()</ID>
+    <ID>FunctionNaming:TextCards.kt$@Preview(widthDp = 270, heightDp = 480, showBackground = true) @Composable private fun QuoteCardPreview()</ID>
+    <ID>FunctionNaming:TextCards.kt$@Preview(widthDp = 270, heightDp = 480, showBackground = true) @Composable private fun TypewriterPreview()</ID>
+    <ID>FunctionNaming:TextCards.kt$@Preview(widthDp = 270, heightDp = 480, showBackground = true) @Composable private fun WordRisePreview()</ID>
+    <ID>LongMethod:CardRegistry.kt$CardRegistry$@Composable fun Card( cue: SceneCue, palette: CardPalette = CardPalette.Default, account: String = "", phase: Float = 1f, overlay: Boolean = false, )</ID>
+    <ID>LongMethod:DataCards.kt$@Composable fun SparklineMetricCard(value: String, label: String, points: List&lt;Int&gt;, phase: Float = 1f, palette: CardPalette = CardPalette.Default)</ID>
+    <ID>LongMethod:DataCards.kt$@Composable fun StepLineCard(steps: List&lt;String&gt;, currentIndex: Int, phase: Float = 1f, palette: CardPalette = CardPalette.Default)</ID>
+    <ID>LongMethod:NarrativeCards.kt$@Composable fun DuelSplitCard(leftTitle: String, leftValue: String, rightTitle: String, rightValue: String, phase: Float = 1f, palette: CardPalette = CardPalette.Default)</ID>
+    <ID>LongMethod:NarrativeCards.kt$@Composable fun MythSwitchCard(myth: String, truth: String, phase: Float = 1f, palette: CardPalette = CardPalette.Default)</ID>
+    <ID>LongMethod:NarrativeCards.kt$@Composable fun PollChipsCard(question: String, options: List&lt;Pair&lt;String, Int&gt;&gt;, phase: Float = 1f, palette: CardPalette = CardPalette.Default)</ID>
+    <ID>LongMethod:PosterTemplates.kt$@Composable fun StatHeroPoster( value: String, suffix: String = "", label: String = "", percent: Int = 0, delta: String = "", deltaUp: Boolean = true, kicker: String = "", handle: String = "", palette: CardPalette = CardPalette.Default, )</ID>
+    <ID>LongParameterList:HostEmphasisCards.kt$(before: String, highlight: String, after: String, overlay: Boolean = false, phase: Float = 1f, palette: CardPalette = CardPalette.Default)</ID>
+    <ID>LongParameterList:HostEmphasisCards.kt$(content: String, name: String, role: String, overlay: Boolean = false, phase: Float = 1f, palette: CardPalette = CardPalette.Default)</ID>
+    <ID>LongParameterList:HostEmphasisCards.kt$(content: String, title: String, body: String, overlay: Boolean = false, phase: Float = 1f, palette: CardPalette = CardPalette.Default)</ID>
+    <ID>LongParameterList:NarrativeCards.kt$(leftTitle: String, leftValue: String, rightTitle: String, rightValue: String, phase: Float = 1f, palette: CardPalette = CardPalette.Default)</ID>
+    <ID>LongParameterList:PosterTemplates.kt$( palette: CardPalette, deco: Boolean, kicker: String, handle: String, tag: String, content: @Composable () -&gt; Unit, )</ID>
+    <ID>LongParameterList:PosterTemplates.kt$( value: String, suffix: String = "", label: String = "", percent: Int = 0, delta: String = "", deltaUp: Boolean = true, kicker: String = "", handle: String = "", palette: CardPalette = CardPalette.Default, )</ID>
+    <ID>MagicNumber:Anim.kt$Anim$0.8f</ID>
+    <ID>MagicNumber:Anim.kt$Anim$3</ID>
+    <ID>MagicNumber:CardPalette.kt$CardPalette$0xFF3A2420</ID>
+    <ID>MagicNumber:CardPalette.kt$CardPalette$0xFF53433F</ID>
+    <ID>MagicNumber:CardPalette.kt$CardPalette$0xFF5C4033</ID>
+    <ID>MagicNumber:CardPalette.kt$CardPalette$0xFF66231E</ID>
+    <ID>MagicNumber:CardPalette.kt$CardPalette$0xFFE9D9D3</ID>
+    <ID>MagicNumber:CardPalette.kt$CardPalette$0xFFFFDAD5</ID>
+    <ID>MagicNumber:CardPalette.kt$CardPalette$0xFFFFDCC2</ID>
+    <ID>MagicNumber:CardPalette.kt$CardPalette.Companion$16</ID>
+    <ID>MagicNumber:CardPalette.kt$CardPalette.Companion$3</ID>
+    <ID>MagicNumber:CardPalette.kt$CardPalette.Companion$5</ID>
+    <ID>MagicNumber:CardPalette.kt$CardPalette.Companion$7</ID>
+    <ID>MagicNumber:CardRegistry.kt$CardRegistry$0.25f</ID>
+    <ID>MagicNumber:CardRegistry.kt$CardRegistry$100</ID>
+    <ID>MagicNumber:CardRegistry.kt$CardRegistry$12</ID>
+    <ID>MagicNumber:CardRegistry.kt$CardRegistry$128</ID>
+    <ID>MagicNumber:CardRegistry.kt$CardRegistry$180</ID>
+    <ID>MagicNumber:CardRegistry.kt$CardRegistry$22</ID>
+    <ID>MagicNumber:CardRegistry.kt$CardRegistry$27</ID>
+    <ID>MagicNumber:CardRegistry.kt$CardRegistry$32</ID>
+    <ID>MagicNumber:CardRegistry.kt$CardRegistry$34</ID>
+    <ID>MagicNumber:CardRegistry.kt$CardRegistry$35</ID>
+    <ID>MagicNumber:CardRegistry.kt$CardRegistry$38</ID>
+    <ID>MagicNumber:CardRegistry.kt$CardRegistry$4</ID>
+    <ID>MagicNumber:CardRegistry.kt$CardRegistry$48</ID>
+    <ID>MagicNumber:CardRegistry.kt$CardRegistry$5</ID>
+    <ID>MagicNumber:CardRegistry.kt$CardRegistry$56</ID>
+    <ID>MagicNumber:CardRegistry.kt$CardRegistry$64</ID>
+    <ID>MagicNumber:CardRegistry.kt$CardRegistry$68</ID>
+    <ID>MagicNumber:CardRegistry.kt$CardRegistry$72</ID>
+    <ID>MagicNumber:CardRegistry.kt$CardRegistry$84</ID>
+    <ID>MagicNumber:CardRegistry.kt$CardRegistry$88</ID>
+    <ID>MagicNumber:CardRegistry.kt$CardRegistry$9</ID>
+    <ID>MagicNumber:CardRegistry.kt$CardRegistry$92</ID>
+    <ID>MagicNumber:CardText.kt$CardText$100</ID>
+    <ID>MagicNumber:DataCards.kt$0.11f</ID>
+    <ID>MagicNumber:DataCards.kt$0.18f</ID>
+    <ID>MagicNumber:DataCards.kt$0.78f</ID>
+    <ID>MagicNumber:DataCards.kt$100f</ID>
+    <ID>MagicNumber:DataCards.kt$12.566f</ID>
+    <ID>MagicNumber:DataCards.kt$128</ID>
+    <ID>MagicNumber:DataCards.kt$22</ID>
+    <ID>MagicNumber:DataCards.kt$34</ID>
+    <ID>MagicNumber:DataCards.kt$38</ID>
+    <ID>MagicNumber:DataCards.kt$4</ID>
+    <ID>MagicNumber:DataCards.kt$48</ID>
+    <ID>MagicNumber:DataCards.kt$50</ID>
+    <ID>MagicNumber:DataCards.kt$56</ID>
+    <ID>MagicNumber:DataCards.kt$64</ID>
+    <ID>MagicNumber:DataCards.kt$72</ID>
+    <ID>MagicNumber:DataCards.kt$84</ID>
+    <ID>MagicNumber:DataCards.kt$88</ID>
+    <ID>MagicNumber:DataCards.kt$92</ID>
+    <ID>MagicNumber:FeaturedCards.kt$0.04f</ID>
+    <ID>MagicNumber:FeaturedCards.kt$0.15f</ID>
+    <ID>MagicNumber:FeaturedCards.kt$0.3f</ID>
+    <ID>MagicNumber:FeaturedCards.kt$0.85f</ID>
+    <ID>MagicNumber:FeaturedCards.kt$12.566f</ID>
+    <ID>MagicNumber:FeaturedCards.kt$50</ID>
+    <ID>MagicNumber:HostEmphasisCards.kt$0.2f</ID>
+    <ID>MagicNumber:HostEmphasisCards.kt$0.5f</ID>
+    <ID>MagicNumber:HostEmphasisCards.kt$0.7f</ID>
+    <ID>MagicNumber:HostEmphasisCards.kt$0xFF120B0A</ID>
+    <ID>MagicNumber:NarrativeCards.kt$0.05f</ID>
+    <ID>MagicNumber:NarrativeCards.kt$0.15f</ID>
+    <ID>MagicNumber:NarrativeCards.kt$0.35f</ID>
+    <ID>MagicNumber:NarrativeCards.kt$0.3f</ID>
+    <ID>MagicNumber:NarrativeCards.kt$0.4f</ID>
+    <ID>MagicNumber:NarrativeCards.kt$0.55f</ID>
+    <ID>MagicNumber:NarrativeCards.kt$0.65f</ID>
+    <ID>MagicNumber:NarrativeCards.kt$100f</ID>
+    <ID>MagicNumber:NarrativeCards.kt$12.566f</ID>
+    <ID>MagicNumber:NarrativeCards.kt$27</ID>
+    <ID>MagicNumber:NarrativeCards.kt$35</ID>
+    <ID>MagicNumber:NarrativeCards.kt$38</ID>
+    <ID>MagicNumber:NarrativeCards.kt$50</ID>
+    <ID>MagicNumber:PosterTemplates.kt$0.04f</ID>
+    <ID>MagicNumber:PosterTemplates.kt$0.12f</ID>
+    <ID>MagicNumber:PosterTemplates.kt$1.05f</ID>
+    <ID>MagicNumber:PosterTemplates.kt$100</ID>
+    <ID>MagicNumber:PosterTemplates.kt$3</ID>
+    <ID>MagicNumber:PosterTemplates.kt$45f</ID>
+    <ID>MagicNumber:PosterTemplates.kt$50</ID>
+    <ID>MagicNumber:StaticCards.kt$24f</ID>
+    <ID>MagicNumber:StaticCards.kt$8f</ID>
+    <ID>MagicNumber:TextCards.kt$0.16f</ID>
+    <ID>MagicNumber:TextCards.kt$0.1f</ID>
+    <ID>MagicNumber:TextCards.kt$0.34f</ID>
+    <ID>MagicNumber:TextCards.kt$0.9f</ID>
+    <ID>MaxLineLength:CardRegistry.kt$CardRegistry$SidePanelCard(content = params["content"] ?: content, title = params["title"] ?: title, body = params["body"] ?: body, palette = palette, phase = phase, overlay = overlay)</ID>
+    <ID>MaxLineLength:CardRegistry.kt$CardRegistry$StatCard(value = params["value"] ?: parts[0], label = params["label"] ?: parts[1], palette = palette, phase = phase)</ID>
+    <ID>MaxLineLength:CardRegistry.kt$CardRegistry$currentIndex = params["current"]?.toIntOrNull()?.coerceIn(0, steps.lastIndex) ?: (steps.size / 2).coerceIn(0, steps.lastIndex)</ID>
+    <ID>MaxLineLength:CardRegistry.kt$CardRegistry$options</ID>
+    <ID>MaxLineLength:CardRegistry.kt$CardRegistry$points = params["points"]?.split(",")?.mapNotNull { it.trim().toIntOrNull() }?.takeIf { it.size &gt;= 2 } ?: points</ID>
+    <ID>MaxLineLength:CardRegistry.kt$CardRegistry$values = params["values"]?.split(",")?.mapNotNull { it.trim().toIntOrNull() }?.takeIf { it.size &gt;= 2 } ?: if (parsed.size &gt;= 2) parsed else listOf(48, 92, 64, 128, 84)</ID>
+    <ID>MaxLineLength:DataCards.kt$.</ID>
+    <ID>MaxLineLength:DataCards.kt$drawCircle(color = palette.onBg, radius = 5.dp.toPx(), center = androidx.compose.ui.geometry.Offset(x, y))</ID>
+    <ID>MaxLineLength:DataCards.kt$fun</ID>
+    <ID>MaxLineLength:DataCards.kt$if (index == values.lastIndex) palette.accent else palette.muted.copy(alpha = 0.55f)</ID>
+    <ID>MaxLineLength:FeaturedCards.kt$modifier = Modifier.graphicsLayer { val s = 0.85f + 0.15f * Anim.eased(phase, 0f, 0.3f); scaleX = s; scaleY = s }</ID>
+    <ID>MaxLineLength:HostEmphasisCards.kt$.</ID>
+    <ID>MaxLineLength:HostEmphasisCards.kt$fun</ID>
+    <ID>MaxLineLength:HostEmphasisCards.kt$modifier = Modifier.fillMaxSize().background(if (overlay) Color.Transparent else Color(0xFF120B0A).copy(alpha = Anim.easeOutCubic(Anim.segment(phase, 0f, 0.5f))))</ID>
+    <ID>MaxLineLength:HostEmphasisCards.kt$withStyle</ID>
+    <ID>MaxLineLength:NarrativeCards.kt$.</ID>
+    <ID>MaxLineLength:NarrativeCards.kt$fun</ID>
+    <ID>MaxLineLength:TextCards.kt$color = (if (isLast) palette.accent else palette.muted).copy(alpha = Anim.easeOutCubic(Anim.segment(phase, index * 0.16f, index * 0.16f + 0.34f)))</ID>
+    <ID>MaxLineLength:TextCards.kt$fun</ID>
+    <ID>ReturnCount:CardPalette.kt$CardPalette.Companion$private fun parseHexColor(hex: String): Color?</ID>
+    <ID>ReturnCount:CardText.kt$CardText$fun stripToken(text: String, token: String): String</ID>
+    <ID>ReturnCount:SceneRenderer.kt$SceneRenderer$fun layers(scene: Scene, frameIndex: Int): List&lt;SceneCue&gt;</ID>
+    <ID>ReturnCount:SceneRenderer.kt$SceneRenderer$fun phaseAt(scene: Scene, frameIndex: Int): Float</ID>
+    <ID>TooManyFunctions:DataCards.kt$com.rotalex.videostudio.render.DataCards.kt</ID>
+    <ID>TooManyFunctions:HostEmphasisCards.kt$com.rotalex.videostudio.render.HostEmphasisCards.kt</ID>
+    <ID>TooManyFunctions:NarrativeCards.kt$com.rotalex.videostudio.render.NarrativeCards.kt</ID>
+    <ID>TooManyFunctions:PosterTemplates.kt$com.rotalex.videostudio.render.posters.PosterTemplates.kt</ID>
+    <ID>TooManyFunctions:StaticCards.kt$com.rotalex.videostudio.render.StaticCards.kt</ID>
+    <ID>UnusedParameter:FeaturedCards.kt$phase: Float = 1f</ID>
+    <ID>UnusedParameter:HostEmphasisCards.kt$phase: Float = 1f</ID>
+    <ID>UnusedParameter:NarrativeCards.kt$phase: Float = 1f</ID>
+    <ID>UnusedParameter:PosterTemplates.kt$palette: CardPalette</ID>
+    <ID>UnusedParameter:StaticCards.kt$palette: CardPalette = CardPalette.Default</ID>
+    <ID>UnusedParameter:StaticCards.kt$phase: Float = 1f</ID>
+    <ID>UnusedParameter:TextCards.kt$phase: Float = 1f</ID>
+    <ID>UnusedPrivateMember:DataCards.kt$@Preview(widthDp = 270, heightDp = 480, showBackground = true) @Composable private fun BarRisePreview()</ID>
+    <ID>UnusedPrivateMember:DataCards.kt$@Preview(widthDp = 270, heightDp = 480, showBackground = true) @Composable private fun CounterRollPreview()</ID>
+    <ID>UnusedPrivateMember:DataCards.kt$@Preview(widthDp = 270, heightDp = 480, showBackground = true) @Composable private fun ProgressRingPreview()</ID>
+    <ID>UnusedPrivateMember:DataCards.kt$@Preview(widthDp = 270, heightDp = 480, showBackground = true) @Composable private fun SliderStatPreview()</ID>
+    <ID>UnusedPrivateMember:DataCards.kt$@Preview(widthDp = 270, heightDp = 480, showBackground = true) @Composable private fun SparklineMetricPreview()</ID>
+    <ID>UnusedPrivateMember:DataCards.kt$@Preview(widthDp = 270, heightDp = 480, showBackground = true) @Composable private fun StepLinePreview()</ID>
+    <ID>UnusedPrivateMember:DataCards.kt$@Preview(widthDp = 270, heightDp = 480, showBackground = true) @Composable private fun UnitGridPreview()</ID>
+    <ID>UnusedPrivateMember:FeaturedCards.kt$@Preview(widthDp = 270, heightDp = 480, showBackground = true) @Composable private fun FollowCtaPreview()</ID>
+    <ID>UnusedPrivateMember:FeaturedCards.kt$@Preview(widthDp = 270, heightDp = 480, showBackground = true) @Composable private fun ImpactOpenMidPreview()</ID>
+    <ID>UnusedPrivateMember:FeaturedCards.kt$@Preview(widthDp = 270, heightDp = 480, showBackground = true) @Composable private fun ImpactOpenPreview()</ID>
+    <ID>UnusedPrivateMember:FeaturedCards.kt$@Preview(widthDp = 270, heightDp = 480, showBackground = true) @Composable private fun StatCardPreview()</ID>
+    <ID>UnusedPrivateMember:HostEmphasisCards.kt$@Preview(widthDp = 270, heightDp = 480, showBackground = true) @Composable private fun CornerBubblePreview()</ID>
+    <ID>UnusedPrivateMember:HostEmphasisCards.kt$@Preview(widthDp = 270, heightDp = 480, showBackground = true) @Composable private fun HandCirclePreview()</ID>
+    <ID>UnusedPrivateMember:HostEmphasisCards.kt$@Preview(widthDp = 270, heightDp = 480, showBackground = true) @Composable private fun HighlightSweepPreview()</ID>
+    <ID>UnusedPrivateMember:HostEmphasisCards.kt$@Preview(widthDp = 270, heightDp = 480, showBackground = true) @Composable private fun LowerThirdPreview()</ID>
+    <ID>UnusedPrivateMember:HostEmphasisCards.kt$@Preview(widthDp = 270, heightDp = 480, showBackground = true) @Composable private fun SidePanelPreview()</ID>
+    <ID>UnusedPrivateMember:HostEmphasisCards.kt$@Preview(widthDp = 270, heightDp = 480, showBackground = true) @Composable private fun SpotlightDimPreview()</ID>
+    <ID>UnusedPrivateMember:HostEmphasisCards.kt$@Preview(widthDp = 270, heightDp = 480, showBackground = true) @Composable private fun StrikeSwapPreview()</ID>
+    <ID>UnusedPrivateMember:NarrativeCards.kt$@Preview(widthDp = 270, heightDp = 480, showBackground = true) @Composable private fun ChatPlayPreview()</ID>
+    <ID>UnusedPrivateMember:NarrativeCards.kt$@Preview(widthDp = 270, heightDp = 480, showBackground = true) @Composable private fun DefinitionCardPreview()</ID>
+    <ID>UnusedPrivateMember:NarrativeCards.kt$@Preview(widthDp = 270, heightDp = 480, showBackground = true) @Composable private fun DuelSplitPreview()</ID>
+    <ID>UnusedPrivateMember:NarrativeCards.kt$@Preview(widthDp = 270, heightDp = 480, showBackground = true) @Composable private fun ListPopPreview()</ID>
+    <ID>UnusedPrivateMember:NarrativeCards.kt$@Preview(widthDp = 270, heightDp = 480, showBackground = true) @Composable private fun MythSwitchPreview()</ID>
+    <ID>UnusedPrivateMember:NarrativeCards.kt$@Preview(widthDp = 270, heightDp = 480, showBackground = true) @Composable private fun PollChipsPreview()</ID>
+    <ID>UnusedPrivateMember:NarrativeCards.kt$@Preview(widthDp = 270, heightDp = 480, showBackground = true) @Composable private fun QuizChipsPreview()</ID>
+    <ID>UnusedPrivateMember:PosterTemplates.kt$@Preview(widthDp = 270, heightDp = 270, showBackground = true) @Composable private fun QuotePosterPreview()</ID>
+    <ID>UnusedPrivateMember:PosterTemplates.kt$@Preview(widthDp = 270, heightDp = 480, showBackground = true) @Composable private fun CoverQuestionPreview()</ID>
+    <ID>UnusedPrivateMember:PosterTemplates.kt$@Preview(widthDp = 270, heightDp = 480, showBackground = true) @Composable private fun CoverStatementPreview()</ID>
+    <ID>UnusedPrivateMember:PosterTemplates.kt$@Preview(widthDp = 270, heightDp = 480, showBackground = true) @Composable private fun EndcardFollowPreview()</ID>
+    <ID>UnusedPrivateMember:PosterTemplates.kt$@Preview(widthDp = 270, heightDp = 480, showBackground = true) @Composable private fun EndcardListPreview()</ID>
+    <ID>UnusedPrivateMember:PosterTemplates.kt$@Preview(widthDp = 270, heightDp = 480, showBackground = true) @Composable private fun StatHeroPreview()</ID>
+    <ID>UnusedPrivateMember:StaticCards.kt$@Preview(widthDp = 270, heightDp = 480, showBackground = true) @Composable private fun BlackSlamPreview()</ID>
+    <ID>UnusedPrivateMember:StaticCards.kt$@Preview(widthDp = 270, heightDp = 480, showBackground = true) @Composable private fun ColorSlamPreview()</ID>
+    <ID>UnusedPrivateMember:StaticCards.kt$@Preview(widthDp = 270, heightDp = 480, showBackground = true) @Composable private fun QuietStagePreview()</ID>
+    <ID>UnusedPrivateMember:StaticCards.kt$@Preview(widthDp = 270, heightDp = 480, showBackground = true) @Composable private fun ShapeWipePreview()</ID>
+    <ID>UnusedPrivateMember:StaticCards.kt$@Preview(widthDp = 270, heightDp = 480, showBackground = true) @Composable private fun SlowPushPreview()</ID>
+    <ID>UnusedPrivateMember:StaticCards.kt$@Preview(widthDp = 270, heightDp = 480, showBackground = true) @Composable private fun ThemeFlipPreview()</ID>
+    <ID>UnusedPrivateMember:TextCards.kt$@Preview(widthDp = 270, heightDp = 480, showBackground = true) @Composable private fun BannerTipPreview()</ID>
+    <ID>UnusedPrivateMember:TextCards.kt$@Preview(widthDp = 270, heightDp = 480, showBackground = true) @Composable private fun KeywordPopPreview()</ID>
+    <ID>UnusedPrivateMember:TextCards.kt$@Preview(widthDp = 270, heightDp = 480, showBackground = true) @Composable private fun QuoteCardPreview()</ID>
+    <ID>UnusedPrivateMember:TextCards.kt$@Preview(widthDp = 270, heightDp = 480, showBackground = true) @Composable private fun TypewriterPreview()</ID>
+    <ID>UnusedPrivateMember:TextCards.kt$@Preview(widthDp = 270, heightDp = 480, showBackground = true) @Composable private fun WordRisePreview()</ID>
+    <ID>UseCheckOrError:CardRegistry.kt$CardRegistry$throw IllegalStateException( "Unknown card '${cue.onScreen}' for beat ${cue.beatId}", )</ID>
+  </CurrentIssues>
+</SmellBaseline>
