@@ -8,12 +8,15 @@ kotlin {
 
 dependencies {
     // The repo-wide JUnit 5 test stack; modules add their own
-    // test dependencies on top of these. Versions come from
-    // build-logic/gradle/libs.versions.toml, mirrored from the
-    // root local catalog.
+    // test dependencies on top of these. Coordinates are literal
+    // because precompiled script plugins get no generated catalog
+    // accessors in this Gradle version (verified in CI: both a
+    // settings-declared libs catalog and the default
+    // gradle/libs.versions.toml stay unresolved inside precompiled
+    // scripts). Mirror versions from ../gradle/libs.versions.toml.
     testImplementation(kotlin("test"))
-    testImplementation(libs.junit.jupiter)
-    testRuntimeOnly(libs.junit.platform.launcher)
+    testImplementation("org.junit.jupiter:junit-jupiter:5.11.4")
+    testRuntimeOnly("org.junit.platform:junit-platform-launcher:1.11.4")
 }
 
 tasks.test {
