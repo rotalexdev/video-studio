@@ -84,7 +84,7 @@ class StudioTunnelTest {
 
         assertNull(info.url)
         assertTrue(Files.readString(temp.resolve("jobs/tunnel.json")).contains("\"url\": null"))
-        assertTrue(!launcher.handle.closed)
+        verify(exactly = 0) { probe.handle.close() }
         tunnel.close()
         verify(exactly = 1) { probe.handle.close() }
     }

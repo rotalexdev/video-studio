@@ -146,7 +146,8 @@ class WebAppDeliveryTest {
             "https://api.github.com/repos/rotalexdev/video-studio/releases/latest" to
                 """{"tag_name":"v0.3.0"}""".toByteArray()
             )
-        val fetcher = fakeFetcher(responses)
+        val fetchLog = FetchLog()
+        val fetcher = fakeFetcher(responses, fetchLog)
 
         val installed = delivery("0.1.0-SNAPSHOT", fetcher).ensureInstalled(null)
 
@@ -171,7 +172,8 @@ class WebAppDeliveryTest {
         val local = temp.resolve("local")
         Files.createDirectories(local)
         Files.writeString(local.resolve("index.html"), "<html>local</html>")
-        val fetcher = fakeFetcher(emptyMap())
+        val fetchLog = FetchLog()
+        val fetcher = fakeFetcher(emptyMap(), fetchLog)
 
         val installed = delivery("0.2.0", fetcher).ensureInstalled(local)
 
