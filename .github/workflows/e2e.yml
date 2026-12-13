@@ -68,7 +68,8 @@ jobs:
           printf 'style: test\n' > "$WS/scripts/demo.yaml"
           printf 'RIFF' > "$WS/audio/demo.wav"
           JAR=$(ls cli/build/libs/*-all.jar | head -n 1)
-          (cd "$WS" && nohup java -jar "$GITHUB_WORKSPACE/$JAR" serve --port 18080 --token e2e-token --web-assets "$GITHUB_WORKSPACE/webApp/build/dist/js/productionExecutable" > "$RUNNER_TEMP/server.log" 2>&1 &)
+          test -f webApp/build/dist/wasmJs/productionExecutable/index.html
+          (cd "$WS" && nohup java -jar "$GITHUB_WORKSPACE/$JAR" serve --port 18080 --token e2e-token --web-assets "$GITHUB_WORKSPACE/webApp/build/dist/wasmJs/productionExecutable" > "$RUNNER_TEMP/server.log" 2>&1 &)
           for i in $(seq 1 30); do
             curl -fs http://127.0.0.1:18080/api/health >/dev/null 2>&1 && break
             sleep 2
