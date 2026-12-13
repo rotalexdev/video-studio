@@ -23,10 +23,25 @@ for (const [name, launcher] of [['chromium', chromium], ['firefox', firefox]]) {
     page.on('console', (m) => {
       if (m.type() === 'error') errors.push(m.text());
     });
+    page.on('requestfailed', (r) => {
+      errors.push(`requestfailed ${r.method()} ${r.url()} ${r.failure()?.errorText ?? ''}`);
+    });
+    page.on('response', (r) => {
+      if (r.status() >= 400) errors.push(`http ${r.status()} ${r.url()}`);
+    });
 
     await page.goto(`${base}/`, { waitUntil: 'load', timeout: 30000 });
     const canvas = page.locator('#composeApplication canvas');
-    await canvas.waitFor({ state: 'visible', timeout: 30000 });
+    try {
+      await canvas.waitFor({ state: 'visible', timeout: 60000 });
+    } catch (e) {
+      await page.screenshot({ path: `e2e-${name}-timeout.png` }).catch(() => {});
+      const html = await page.evaluate(() => document.body.innerHTML.slice(0, 2000)).catch(() => '?');
+      throw new Error(
+        `canvas never became visible (${e.message.split('\n')[0]}); ` +
+        `page errors: ${JSON.stringify(errors)}; body: ${html}`,
+      );
+    }
     const box = await canvas.boundingBox();
     if (!box || box.width <= 0 || box.height <= 0) {
       throw new Error(`canvas has no size: ${JSON.stringify(box)}`);
@@ -34,7 +49,7 @@ for (const [name, launcher] of [['chromium', chromium], ['firefox', firefox]]) {
     await page.screenshot({ path: `e2e-${name}.png` });
 
     const fatal = errors.filter((e) =>
-      /wasm|WebAssembly|Skiko|TypeError|ReferenceError|Uncaught/i.test(e),
+      /wasm|WebAssembly|Skiko|TypeError|ReferenceError|Uncaught|requestfailed|http 4|http 5/i.test(e),
     );
     if (fatal.length > 0) {
       throw new Error(`page errors: ${fatal.join(' | ')}`);
