@@ -1,13 +1,9 @@
 import org.gradle.api.file.DuplicatesStrategy
 
 plugins {
-    alias(rootLibs.plugins.kotlin.jvm)
-    alias(rootLibs.plugins.kotlin.serialization)
+    id("videostudio.kotlin-jvm")
+    id("videostudio.kotlin-serialization")
     application
-}
-
-kotlin {
-    jvmToolchain(21)
 }
 
 application {
@@ -51,14 +47,8 @@ dependencies {
     implementation(rootLibs.kotlinx.serialization.core)
     implementation(rootLibs.kotlinx.serialization.json)
 
-    testImplementation(kotlin("test"))
-    testImplementation(libs.junit.jupiter)
-    testRuntimeOnly(libs.junit.platform.launcher)
 }
 
-tasks.test {
-    useJUnitPlatform()
-}
 
 // Portable fat jar: every runtime dependency merged into one
 // executable archive (signatures/module metadata excluded). The

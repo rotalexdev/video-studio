@@ -1,5 +1,5 @@
 plugins {
-    alias(rootLibs.plugins.kotlin.multiplatform)
+    id("videostudio.kmp")
     alias(rootLibs.plugins.compose)
     alias(rootLibs.plugins.compose.compiler)
 }

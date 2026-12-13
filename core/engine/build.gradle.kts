@@ -1,10 +1,6 @@
 plugins {
-    alias(rootLibs.plugins.kotlin.jvm)
-    alias(rootLibs.plugins.kotlin.serialization)
-}
-
-kotlin {
-    jvmToolchain(21)
+    id("videostudio.kotlin-jvm")
+    id("videostudio.kotlin-serialization")
 }
 
 dependencies {
@@ -17,11 +13,5 @@ dependencies {
     implementation(libs.kotlinx.coroutines.core)
 
     testImplementation(projects.render.cards)
-    testImplementation(kotlin("test"))
-    testImplementation(libs.junit.jupiter)
-    testRuntimeOnly(libs.junit.platform.launcher)
 }
 
-tasks.test {
-    useJUnitPlatform()
-}

@@ -1,6 +1,6 @@
 plugins {
-    alias(rootLibs.plugins.kotlin.multiplatform)
-    alias(rootLibs.plugins.kotlin.serialization)
+    id("videostudio.kmp")
+    id("videostudio.kotlin-serialization")
     alias(rootLibs.plugins.android.kotlin.multiplatform.library)
     alias(rootLibs.plugins.compose)
     alias(rootLibs.plugins.compose.compiler)
