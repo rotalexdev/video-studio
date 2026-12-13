@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
@@ -53,6 +54,7 @@ private const val SIDE_NAV_WIDTH_DP: Int = 200
 private const val PROJECTS_PANE_WIDTH_DP: Int = 320
 private const val CONTENT_MAX_WIDTH_DP: Int = 720
 private const val PREVIEW_MAX_WIDTH_DP: Int = 400
+private const val PREVIEW_MAX_HEIGHT_DP: Int = 720
 
 private enum class EditorSection(val label: String) {
     Editor("Editor"),
@@ -445,7 +447,9 @@ private fun EditorSectionContent(holder: EditorShellState, showProjectStrip: Boo
                 state = holder.state,
                 themeAccount = holder.themeAccount,
                 themeRoles = holder.themeRoles,
-                modifier = Modifier.widthIn(max = PREVIEW_MAX_WIDTH_DP.dp),
+                modifier = Modifier
+                    .widthIn(max = PREVIEW_MAX_WIDTH_DP.dp)
+                    .heightIn(max = PREVIEW_MAX_HEIGHT_DP.dp),
             )
         }
         Row(
