@@ -111,11 +111,11 @@ fun StudioPreview(
     ) {
         Box(
             modifier = Modifier
-                .size(STAGE_DESIGN_WIDTH_DP.dp, STAGE_DESIGN_HEIGHT_DP.dp)
                 .graphicsLayer(
                     scaleX = state.zoom,
                     scaleY = state.zoom,
-                ),
+                )
+                .size(STAGE_DESIGN_WIDTH_DP.dp, STAGE_DESIGN_HEIGHT_DP.dp),
         ) {
             SceneRenderer.render(
                 scene = scene,
