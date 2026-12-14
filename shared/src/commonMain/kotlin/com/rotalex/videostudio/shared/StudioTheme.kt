@@ -1,3 +1,5 @@
+@file:Suppress("MagicNumber")
+
 package com.rotalex.videostudio.shared
 
 import androidx.compose.material3.ColorScheme
