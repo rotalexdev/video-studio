@@ -56,7 +56,6 @@ internal fun EditorSectionContent(holder: EditorShellState, showProjectStrip: Bo
                     state = holder.state,
                     themeAccount = holder.themeAccount,
                     themeRoles = holder.themeRoles,
-                    modifier = Modifier.fillMaxSize(),
                 )
             }
         }

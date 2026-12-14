@@ -410,7 +410,6 @@ private fun StageColumn(holder: EditorShellState, modifier: Modifier = Modifier)
                     state = holder.state,
                     themeAccount = holder.themeAccount,
                     themeRoles = holder.themeRoles,
-                    modifier = Modifier.fillMaxSize(),
                 )
             }
         }
