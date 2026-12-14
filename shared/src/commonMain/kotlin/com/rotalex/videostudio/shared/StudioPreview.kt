@@ -122,8 +122,8 @@ fun StudioPreview(
             // (proven on Android logcat + desktop render test).
             Box(
                 modifier = Modifier
-                    .size(STAGE_DESIGN_WIDTH_DP.dp, STAGE_DESIGN_HEIGHT_DP.dp)
                     .align(Alignment.Center)
+                    .size(STAGE_DESIGN_WIDTH_DP.dp, STAGE_DESIGN_HEIGHT_DP.dp)
                     .graphicsLayer(
                         scaleX = fitScale * state.zoom,
                         scaleY = fitScale * state.zoom,
