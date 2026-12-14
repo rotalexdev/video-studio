@@ -74,11 +74,11 @@ jobs:
           ls -lh androidApp/build/outputs/apk/release/
           test -n "$(ls androidApp/build/outputs/apk/release/*.apk 2>/dev/null)"
           test -f androidApp/build/outputs/mapping/release/mapping.txt
-      - name: Verify committed yarn.lock matches the generated one
+      - name: Verify committed yarn.lock matches the Wasm workspace
         shell: bash
         run: |
           test -f yarn.lock
-          diff -q yarn.lock build/js/yarn.lock && echo "yarn.lock reproducible: committed == generated"
+          diff -q yarn.lock build/wasm/yarn.lock && echo "yarn.lock reproducible: committed == wasm workspace"
       - name: Verify web distribution
         shell: bash
         run: |
