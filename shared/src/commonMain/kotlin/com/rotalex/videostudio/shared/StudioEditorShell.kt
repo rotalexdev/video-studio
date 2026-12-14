@@ -313,21 +313,47 @@ private fun CompactLayout(
     section: EditorSection,
     modifier: Modifier = Modifier,
 ) {
-    Column(
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-        modifier = modifier
-            .verticalScroll(rememberScrollState())
-            .padding(16.dp),
-    ) {
-        when (section) {
-            EditorSection.Editor -> {
+    if (section == EditorSection.Editor) {
+        // Canvas-first on compact: the stage is measured in a
+        // bounded slot above the scroll region, never inside it
+        // (infinite-height measure crashes scrollable subtrees).
+        Column(modifier = modifier.fillMaxSize()) {
+            Column(
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+            ) {
                 ProjectStrip(holder)
-                StageColumn(holder)
+                StageOnly(holder)
+                TransportRow(holder)
+                StudioTimeline(
+                    state = holder.state,
+                    onStateChange = { holder.state = it },
+                    modifier = Modifier.fillMaxWidth().testTag("timeline"),
+                )
+            }
+            Column(
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+                modifier = Modifier
+                    .weight(1f)
+                    .verticalScroll(rememberScrollState())
+                    .padding(horizontal = 16.dp),
+            ) {
                 SelectedCueCard(holder)
             }
-            EditorSection.Cues -> CuesSectionContent(holder)
-            EditorSection.Projects -> ProjectsSectionContent(holder)
-            EditorSection.Style -> StyleSectionContent(holder)
+        }
+    } else {
+        Column(
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+            modifier = modifier
+                .verticalScroll(rememberScrollState())
+                .padding(16.dp),
+        ) {
+            when (section) {
+                EditorSection.Editor -> Unit
+                EditorSection.Cues -> CuesSectionContent(holder)
+                EditorSection.Projects -> ProjectsSectionContent(holder)
+                EditorSection.Style -> StyleSectionContent(holder)
+            }
         }
     }
 }
@@ -393,9 +419,7 @@ private fun TwoPaneLayout(holder: EditorShellState, modifier: Modifier = Modifie
 private fun StageColumn(holder: EditorShellState, modifier: Modifier = Modifier) {
     Column(
         verticalArrangement = Arrangement.spacedBy(12.dp),
-        modifier = modifier
-            .verticalScroll(rememberScrollState())
-            .padding(16.dp),
+        modifier = modifier.padding(16.dp),
     ) {
         Box(
             contentAlignment = Alignment.Center,
@@ -419,6 +443,26 @@ private fun StageColumn(holder: EditorShellState, modifier: Modifier = Modifier)
             onStateChange = { holder.state = it },
             modifier = Modifier.fillMaxWidth().testTag("timeline"),
         )
+    }
+}
+
+@Composable
+private fun StageOnly(holder: EditorShellState) {
+    Box(
+        contentAlignment = Alignment.Center,
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Box(
+            modifier = Modifier
+                .widthIn(max = PREVIEW_MAX_WIDTH_DP.dp)
+                .aspectRatio(STAGE_ASPECT_RATIO),
+        ) {
+            StudioPreview(
+                state = holder.state,
+                themeAccount = holder.themeAccount,
+                themeRoles = holder.themeRoles,
+            )
+        }
     }
 }
 
