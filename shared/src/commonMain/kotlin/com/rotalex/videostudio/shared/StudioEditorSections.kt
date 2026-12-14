@@ -1,14 +1,13 @@
 package com.rotalex.videostudio.shared
-
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -30,6 +29,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
+
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -357,3 +357,50 @@ internal fun StyleFields(holder: EditorShellState) {
     )
 }
 
+
+@Composable
+internal fun ProjectStrip(holder: EditorShellState) {
+    if (holder.projects.isNotEmpty()) {
+        LazyRow(
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            items(holder.projects) { project ->
+                OutlinedButton(onClick = { holder.loadProject(project, holder.scope) }) {
+                    Text(project.name)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+internal fun SelectedCueCard(holder: EditorShellState) {
+    val cue = holder.selectedCue
+    Column(
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(MaterialTheme.colorScheme.surfaceContainerHigh)
+            .padding(12.dp),
+    ) {
+        Text(
+            "Selected cue" + (cue?.beatId?.let { " · $it" } ?: ""),
+            style = MaterialTheme.typography.labelSmall,
+        )
+        if (cue != null) {
+            Text(
+                cue.onText,
+                style = MaterialTheme.typography.titleMedium,
+                maxLines = 2,
+            )
+        } else {
+            Text(
+                "No cue selected",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        CueEditorContent(holder)
+    }
+}

@@ -1,12 +1,12 @@
 package com.rotalex.videostudio.desktop
 
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import com.rotalex.videostudio.core.engine.render.ThemeTokensLoader
 import com.rotalex.videostudio.shared.StudioApiClient
 import com.rotalex.videostudio.shared.StudioEditorShell
 import com.rotalex.videostudio.shared.StudioEditorShellConfig
+import com.rotalex.videostudio.shared.StudioTheme
 import com.rotalex.videostudio.shared.StudioState
 import com.rotalex.videostudio.shared.createStudioApiClient
 
@@ -28,7 +28,7 @@ fun DesktopStudioApp(
         remember(apiClient, baseUrl, token) {
             apiClient ?: createStudioApiClient(baseUrl = baseUrl, tokenProvider = { token })
         }
-    MaterialTheme {
+    StudioTheme {
         StudioEditorShell(
             apiClient = client,
             config =

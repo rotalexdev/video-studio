@@ -12,7 +12,13 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
+import android.os.Build
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.dynamicDarkColorScheme
+import androidx.compose.material3.dynamicLightColorScheme
+import com.rotalex.videostudio.shared.StudioDarkColorScheme
+import com.rotalex.videostudio.shared.StudioLightColorScheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -70,7 +76,16 @@ class MainActivity : ComponentActivity() {
 
         var resolution by mutableStateOf(initial)
         setContent {
-            MaterialTheme {
+            val dark = isSystemInDarkTheme()
+            val scheme = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                val context = this@MainActivity
+                if (dark) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
+            } else if (dark) {
+                StudioDarkColorScheme
+            } else {
+                StudioLightColorScheme
+            }
+            MaterialTheme(colorScheme = scheme) {
                 Surface {
                     when (val current = resolution) {
                         is EndpointResolution.Configured -> AndroidStudioApp(
