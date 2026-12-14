@@ -1,5 +1,4 @@
 package com.rotalex.videostudio.webapp
-
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.window.ComposeViewport
 import com.rotalex.videostudio.shared.StudioApiClient
@@ -7,6 +6,7 @@ import com.rotalex.videostudio.shared.StudioTheme
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.js.Js
 import kotlinx.browser.window
+
 
 @OptIn(ExperimentalComposeUiApi::class)
 fun main() {

@@ -1,14 +1,14 @@
 package com.rotalex.videostudio.desktop
-
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import com.rotalex.videostudio.core.engine.render.ThemeTokensLoader
 import com.rotalex.videostudio.shared.StudioApiClient
 import com.rotalex.videostudio.shared.StudioEditorShell
 import com.rotalex.videostudio.shared.StudioEditorShellConfig
-import com.rotalex.videostudio.shared.StudioTheme
 import com.rotalex.videostudio.shared.StudioState
+import com.rotalex.videostudio.shared.StudioTheme
 import com.rotalex.videostudio.shared.createStudioApiClient
+
 
 /**
  * Desktop studio shell: the shared adaptive editor (see
