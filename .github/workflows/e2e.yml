@@ -187,10 +187,15 @@ jobs:
           adb shell wm dismiss-keyguard || true
           adb shell input keyevent 224 || true
           adb shell am start -W -n com.rotalex.videostudio.androidapp/.MainActivity --es api_url http://10.0.2.2:8080 --es token e2e-token
-          sleep 10
-          PID=$(adb shell pidof com.rotalex.videostudio.androidapp | tr -d '\r' || true)
+          PID=""
+          for i in $(seq 1 12); do
+            PID=$(adb shell pidof com.rotalex.videostudio.androidapp | tr -d '\r' || true)
+            [ -n "$PID" ] && break
+            echo "waiting for app process (attempt $i)"
+            sleep 5
+          done
           if [ -z "$PID" ]; then
-            echo "app process died after launch"
+            echo "app process never appeared after launch"
             adb logcat -d | tail -n 200
             cleanup
             exit 1
