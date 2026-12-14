@@ -229,6 +229,7 @@ jobs:
           if [ "$FOUND" != "1" ]; then
             echo "seeded project not visible in UI hierarchy"
             cat ui.xml
+            adb exec-out screencap -p > android-e2e.png || true
             cleanup
             exit 1
           fi
