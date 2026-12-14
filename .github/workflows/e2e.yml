@@ -181,13 +181,15 @@ jobs:
             sleep 2
           done
           # ICMP can answer while TCP still fails (observed runs):
-          # require a real HTTP round-trip from inside the guest.
+          # require a real TCP connect from inside the guest
+          # (toybox wget proved unreliable here; /dev/tcp via sh is
+          # the actual transport the app will use).
           for i in $(seq 1 30); do
-            adb shell "toybox wget -q -O - http://10.0.2.2:8080/api/health" 2>/dev/null | grep -q '"ok"' && break
+            adb shell "sh -c 'exec 3<>/dev/tcp/10.0.2.2/8080' " >/dev/null 2>&1 && break
             echo "guest tcp not ready (attempt $i)"
             sleep 2
           done
-          adb shell "toybox wget -q -O - http://10.0.2.2:8080/api/health" || echo "warning: guest cannot reach backend over TCP yet, launching anyway"
+          adb shell "sh -c 'exec 3<>/dev/tcp/10.0.2.2/8080'" >/dev/null 2>&1 || echo "warning: guest cannot reach backend over TCP yet, launching anyway"
           APK=$(find androidApp/build/outputs/apk/debug -name "*.apk" | head -n 1)
           echo "installing $APK"
           adb install "$APK"
