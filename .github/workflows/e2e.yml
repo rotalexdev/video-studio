@@ -214,7 +214,7 @@ jobs:
           if [ -z "$PID" ]; then
             echo "warning: app process not visible yet; continuing to UI dump attempts"
           fi
-          if adb logcat -d | grep -qE "FATAL EXCEPTION.*(videostudio|MainActivity)|Process: com.rotalex"; then
+          if adb logcat -d | grep -v "android-e2e.sh" | grep -qE "FATAL EXCEPTION.*(videostudio|MainActivity)|Process: com.rotalex"; then
             echo "fatal exception during launch"
             adb logcat -d | tail -n 200
             cleanup
