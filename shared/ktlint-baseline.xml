@@ -116,29 +116,31 @@
         <error line="282" column="13" source="standard:function-naming" />
         <error line="289" column="20" source="standard:multiline-expression-wrapping" />
         <error line="311" column="13" source="standard:function-naming" />
-        <error line="318" column="20" source="standard:multiline-expression-wrapping" />
-        <error line="336" column="13" source="standard:function-naming" />
-        <error line="349" column="39" source="standard:multiline-expression-wrapping" />
-        <error line="352" column="36" source="standard:multiline-expression-wrapping" />
-        <error line="360" column="13" source="standard:function-naming" />
-        <error line="373" column="39" source="standard:multiline-expression-wrapping" />
-        <error line="376" column="36" source="standard:multiline-expression-wrapping" />
-        <error line="384" column="13" source="standard:function-naming" />
-        <error line="384" column="27" source="standard:function-signature" />
-        <error line="384" column="53" source="standard:function-signature" />
-        <error line="384" column="82" source="standard:function-signature" />
-        <error line="393" column="13" source="standard:function-naming" />
-        <error line="393" column="25" source="standard:function-signature" />
-        <error line="393" column="51" source="standard:function-signature" />
-        <error line="393" column="80" source="standard:function-signature" />
-        <error line="396" column="20" source="standard:multiline-expression-wrapping" />
-        <error line="405" column="28" source="standard:multiline-expression-wrapping" />
-        <error line="426" column="13" source="standard:function-naming" />
-        <error line="443" column="13" source="standard:function-naming" />
-        <error line="443" column="26" source="standard:function-signature" />
-        <error line="443" column="52" source="standard:function-signature" />
-        <error line="443" column="81" source="standard:function-signature" />
-        <error line="446" column="20" source="standard:multiline-expression-wrapping" />
+        <error line="336" column="28" source="standard:multiline-expression-wrapping" />
+        <error line="347" column="24" source="standard:multiline-expression-wrapping" />
+        <error line="362" column="13" source="standard:function-naming" />
+        <error line="375" column="39" source="standard:multiline-expression-wrapping" />
+        <error line="378" column="36" source="standard:multiline-expression-wrapping" />
+        <error line="386" column="13" source="standard:function-naming" />
+        <error line="399" column="39" source="standard:multiline-expression-wrapping" />
+        <error line="402" column="36" source="standard:multiline-expression-wrapping" />
+        <error line="410" column="13" source="standard:function-naming" />
+        <error line="410" column="27" source="standard:function-signature" />
+        <error line="410" column="53" source="standard:function-signature" />
+        <error line="410" column="82" source="standard:function-signature" />
+        <error line="419" column="13" source="standard:function-naming" />
+        <error line="419" column="25" source="standard:function-signature" />
+        <error line="419" column="51" source="standard:function-signature" />
+        <error line="419" column="80" source="standard:function-signature" />
+        <error line="429" column="28" source="standard:multiline-expression-wrapping" />
+        <error line="450" column="13" source="standard:function-naming" />
+        <error line="456" column="24" source="standard:multiline-expression-wrapping" />
+        <error line="470" column="13" source="standard:function-naming" />
+        <error line="487" column="13" source="standard:function-naming" />
+        <error line="487" column="26" source="standard:function-signature" />
+        <error line="487" column="52" source="standard:function-signature" />
+        <error line="487" column="81" source="standard:function-signature" />
+        <error line="490" column="20" source="standard:multiline-expression-wrapping" />
     </file>
     <file name="src/commonMain/kotlin/com/rotalex/videostudio/shared/StudioPreview.kt">
         <error line="3" column="1" source="standard:import-ordering" />
