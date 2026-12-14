@@ -49,6 +49,7 @@ private const val EXPANDED_MIN_WIDTH_DP: Int = 1100
 private const val SIDE_NAV_WIDTH_DP: Int = 200
 private const val WIDE_SIDE_NAV_WIDTH_DP: Int = 240
 private const val SUPPORT_PANE_WIDTH_DP: Int = 340
+private const val STAGE_PANE_WEIGHT: Float = 1.15f
 internal const val CONTENT_MAX_WIDTH_DP: Int = 720
 internal const val PREVIEW_MAX_WIDTH_DP: Int = 400
 internal const val PERCENT_FACTOR: Int = 100
@@ -382,7 +383,7 @@ private fun ExpandedLayout(
 @Composable
 private fun TwoPaneLayout(holder: EditorShellState, modifier: Modifier = Modifier) {
     Row(modifier = modifier) {
-        StageColumn(holder, Modifier.weight(1.15f))
+        StageColumn(holder, Modifier.weight(STAGE_PANE_WEIGHT))
         VerticalDivider()
         SupportPanel(holder, Modifier.width(SUPPORT_PANE_WIDTH_DP.dp))
     }
