@@ -1,9 +1,8 @@
 package com.rotalex.videostudio.webapp
-
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.window.ComposeViewport
 import com.rotalex.videostudio.shared.StudioApiClient
+import com.rotalex.videostudio.shared.StudioTheme
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.js.Js
 import kotlinx.browser.window
@@ -20,7 +19,7 @@ fun main() {
         viewportContainerId = "composeApplication",
         configure = { isA11YEnabled = true },
     ) {
-        MaterialTheme {
+        StudioTheme {
             WebStudioApp(apiClient = client)
         }
     }

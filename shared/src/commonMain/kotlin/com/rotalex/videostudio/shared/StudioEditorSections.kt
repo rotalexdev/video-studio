@@ -1,14 +1,14 @@
 package com.rotalex.videostudio.shared
-
 import androidx.compose.foundation.background
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -16,8 +16,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
@@ -31,46 +29,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 
+
 @OptIn(ExperimentalLayoutApi::class)
-@Composable
-internal fun ProjectsPane(holder: EditorShellState) {
-    Column(
-        verticalArrangement = Arrangement.spacedBy(8.dp),
-        modifier = Modifier
-            .width(PROJECTS_PANE_WIDTH_DP.dp)
-            .fillMaxHeight()
-            .background(MaterialTheme.colorScheme.surfaceContainerLow)
-            .verticalScroll(rememberScrollState())
-            .padding(16.dp),
-    ) {
-        Text("Projects", style = MaterialTheme.typography.titleMedium)
-        holder.projects.forEach { project ->
-            OutlinedButton(
-                onClick = { holder.loadProject(project, holder.scope) },
-                modifier = Modifier.fillMaxWidth().testTag("project-${project.id}"),
-            ) { Text(project.name) }
-        }
-        Spacer(modifier = Modifier.height(16.dp))
-        Text("Recipes", style = MaterialTheme.typography.titleMedium)
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            holder.accounts.forEach { account ->
-                val recipe = account.recipe
-                OutlinedButton(
-                    onClick = { holder.state = holder.state.applyRecipe(recipe) },
-                    enabled = holder.state.project != null,
-                ) { Text(recipe.name) }
-            }
-        }
-        Text(
-            "Theme: " + (holder.state.themeAccount ?: "default"),
-            style = MaterialTheme.typography.bodySmall,
-        )
-        Spacer(modifier = Modifier.height(16.dp))
-        StyleSectionContent(holder, Modifier.fillMaxWidth(), scrollable = false)
-    }
-}
-
-
 @Composable
 internal fun EditorSectionContent(holder: EditorShellState, showProjectStrip: Boolean) {
     Column(
@@ -80,17 +40,8 @@ internal fun EditorSectionContent(holder: EditorShellState, showProjectStrip: Bo
             .verticalScroll(rememberScrollState())
             .padding(16.dp),
     ) {
-        if (showProjectStrip && holder.projects.isNotEmpty()) {
-            LazyRow(
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                modifier = Modifier.fillMaxWidth(),
-            ) {
-                items(holder.projects) { project ->
-                    OutlinedButton(onClick = { holder.loadProject(project, holder.scope) }) {
-                        Text(project.name)
-                    }
-                }
-            }
+        if (showProjectStrip) {
+            ProjectStrip(holder)
         }
         Box(
             contentAlignment = Alignment.Center,
@@ -105,7 +56,6 @@ internal fun EditorSectionContent(holder: EditorShellState, showProjectStrip: Bo
                     state = holder.state,
                     themeAccount = holder.themeAccount,
                     themeRoles = holder.themeRoles,
-                    modifier = Modifier.fillMaxSize(),
                 )
             }
         }
@@ -357,3 +307,56 @@ internal fun StyleFields(holder: EditorShellState) {
     )
 }
 
+
+@Composable
+internal fun ProjectStrip(holder: EditorShellState) {
+    if (holder.projects.isNotEmpty()) {
+        // Row (not LazyRow): a lazy container inside the editor's
+        // verticalScroll column receives infinite height and
+        // crashes measure - the same nested-scroll class of bug
+        // as the preview cards. Project counts are small.
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .horizontalScroll(rememberScrollState()),
+        ) {
+            holder.projects.forEach { project ->
+                OutlinedButton(onClick = { holder.loadProject(project, holder.scope) }) {
+                    Text(project.name)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+internal fun SelectedCueCard(holder: EditorShellState) {
+    val cue = holder.selectedCue
+    Column(
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(MaterialTheme.colorScheme.surfaceContainerHigh)
+            .padding(12.dp),
+    ) {
+        Text(
+            "Selected cue" + (cue?.beatId?.let { " · $it" } ?: ""),
+            style = MaterialTheme.typography.labelSmall,
+        )
+        if (cue != null) {
+            Text(
+                cue.onText,
+                style = MaterialTheme.typography.titleMedium,
+                maxLines = 2,
+            )
+        } else {
+            Text(
+                "No cue selected",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        CueEditorContent(holder)
+    }
+}

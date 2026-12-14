@@ -1,18 +1,22 @@
 @file:Suppress("TooManyFunctions")
 
 package com.rotalex.videostudio.shared
-
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.HorizontalDivider
@@ -39,10 +43,13 @@ import com.rotalex.videostudio.core.domain.StudioProject
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 
+
 private const val COMPACT_MAX_WIDTH_DP: Int = 600
 private const val EXPANDED_MIN_WIDTH_DP: Int = 1100
 private const val SIDE_NAV_WIDTH_DP: Int = 200
-internal const val PROJECTS_PANE_WIDTH_DP: Int = 320
+private const val WIDE_SIDE_NAV_WIDTH_DP: Int = 240
+private const val SUPPORT_PANE_WIDTH_DP: Int = 340
+private const val STAGE_PANE_WEIGHT: Float = 1.15f
 internal const val CONTENT_MAX_WIDTH_DP: Int = 720
 internal const val PREVIEW_MAX_WIDTH_DP: Int = 400
 internal const val PERCENT_FACTOR: Int = 100
@@ -94,17 +101,19 @@ internal class EditorShellState(
 }
 
 /**
- * The adaptive studio editor shell shared by every CMP client
- * (web, Android, desktop). One state/API wiring, laid out by
- * available width:
+ * The canvas-first adaptive studio editor (design variant A,
+ * chosen from the 2026-12 design gallery): the 9:16 stage stays
+ * visible in every section and width class, with transport and
+ * the timeline anchored under it — editing never scrolls the
+ * preview away. One state/API wiring, laid out by available
+ * width:
  *
- * - compact (< 600dp): single section with a bottom navigation bar;
- *   the Editor section leads with a horizontal project strip.
- * - medium (600–1099dp): side navigation (200dp) plus one section,
- *   content capped at a readable width.
- * - expanded (>= 1100dp): two panes — Projects + Style always
- *   visible on the left (320dp), Editor/Cues switchable on the
- *   right.
+ * - compact (< 600dp): bottom navigation bar; the Editor tab is
+ *   project strip + stage + transport + timeline + selected cue.
+ * - medium (600–1099dp): side navigation (200dp); stage column
+ *   beside a scrollable support panel (cue, platform, band).
+ * - expanded (>= 1100dp): wide side navigation (240dp), stage
+ *   column, support panel always visible (340dp).
  *
  * Theme roles come from the API by default; desktop passes
  * [StudioEditorShellConfig.localThemeRoles] to resolve them from
@@ -270,11 +279,15 @@ private fun BottomNav(current: EditorSection, onSelect: (EditorSection) -> Unit)
 }
 
 @Composable
-private fun SideNav(current: EditorSection, onSelect: (EditorSection) -> Unit) {
+private fun SideNav(
+    current: EditorSection,
+    onSelect: (EditorSection) -> Unit,
+    wide: Boolean = false,
+) {
     Column(
         verticalArrangement = Arrangement.spacedBy(8.dp),
         modifier = Modifier
-            .width(SIDE_NAV_WIDTH_DP.dp)
+            .width(if (wide) WIDE_SIDE_NAV_WIDTH_DP.dp else SIDE_NAV_WIDTH_DP.dp)
             .fillMaxHeight()
             .padding(12.dp),
     ) {
@@ -300,8 +313,48 @@ private fun CompactLayout(
     section: EditorSection,
     modifier: Modifier = Modifier,
 ) {
-    Box(modifier = modifier) {
-        SectionContent(holder, section, showProjectStrip = true)
+    if (section == EditorSection.Editor) {
+        // Canvas-first on compact: the stage is measured in a
+        // bounded slot above the scroll region, never inside it
+        // (infinite-height measure crashes scrollable subtrees).
+        Column(modifier = modifier.fillMaxSize()) {
+            Column(
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+            ) {
+                ProjectStrip(holder)
+                StageOnly(holder)
+                TransportRow(holder)
+                StudioTimeline(
+                    state = holder.state,
+                    onStateChange = { holder.state = it },
+                    modifier = Modifier.fillMaxWidth().testTag("timeline"),
+                )
+            }
+            Column(
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+                modifier = Modifier
+                    .weight(1f)
+                    .verticalScroll(rememberScrollState())
+                    .padding(horizontal = 16.dp),
+            ) {
+                SelectedCueCard(holder)
+            }
+        }
+    } else {
+        Column(
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+            modifier = modifier
+                .verticalScroll(rememberScrollState())
+                .padding(16.dp),
+        ) {
+            when (section) {
+                EditorSection.Editor -> Unit
+                EditorSection.Cues -> CuesSectionContent(holder)
+                EditorSection.Projects -> ProjectsSectionContent(holder)
+                EditorSection.Style -> StyleSectionContent(holder)
+            }
+        }
     }
 }
 
@@ -315,8 +368,16 @@ private fun MediumLayout(
     Row(modifier = modifier) {
         SideNav(section, onSelect)
         VerticalDivider()
-        Box(modifier = Modifier.weight(1f)) {
-            SectionContent(holder, section, showProjectStrip = true)
+        when (section) {
+            EditorSection.Editor,
+            EditorSection.Cues,
+            -> TwoPaneLayout(holder, Modifier.weight(1f))
+            EditorSection.Projects -> Box(modifier = Modifier.weight(1f)) {
+                ProjectsSectionContent(holder)
+            }
+            EditorSection.Style -> Box(modifier = Modifier.weight(1f)) {
+                StyleSectionContent(holder)
+            }
         }
     }
 }
@@ -329,47 +390,111 @@ private fun ExpandedLayout(
     modifier: Modifier = Modifier,
 ) {
     Row(modifier = modifier) {
-        ProjectsPane(holder)
+        SideNav(section, onSelect, wide = true)
         VerticalDivider()
-        Column(modifier = Modifier.weight(1f)) {
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                modifier = Modifier.padding(12.dp),
-            ) {
-                NavButton(
-                    target = EditorSection.Editor,
-                    selected = section != EditorSection.Cues,
-                    onClick = { onSelect(EditorSection.Editor) },
-                )
-                NavButton(
-                    target = EditorSection.Cues,
-                    selected = section == EditorSection.Cues,
-                    onClick = { onSelect(EditorSection.Cues) },
-                )
+        when (section) {
+            EditorSection.Editor,
+            EditorSection.Cues,
+            -> TwoPaneLayout(holder, Modifier.weight(1f))
+            EditorSection.Projects -> Box(modifier = Modifier.weight(1f)) {
+                ProjectsSectionContent(holder)
             }
-            HorizontalDivider()
-            Box(modifier = Modifier.weight(1f)) {
-                if (section == EditorSection.Cues) {
-                    CuesSectionContent(holder)
-                } else {
-                    EditorSectionContent(holder, showProjectStrip = false)
-                }
+            EditorSection.Style -> Box(modifier = Modifier.weight(1f)) {
+                StyleSectionContent(holder)
             }
         }
     }
 }
 
 @Composable
-private fun SectionContent(
-    holder: EditorShellState,
-    section: EditorSection,
-    showProjectStrip: Boolean,
-) {
-    when (section) {
-        EditorSection.Editor -> EditorSectionContent(holder, showProjectStrip)
-        EditorSection.Cues -> CuesSectionContent(holder)
-        EditorSection.Projects -> ProjectsSectionContent(holder)
-        EditorSection.Style -> StyleSectionContent(holder)
+private fun TwoPaneLayout(holder: EditorShellState, modifier: Modifier = Modifier) {
+    Row(modifier = modifier) {
+        StageColumn(holder, Modifier.weight(STAGE_PANE_WEIGHT))
+        VerticalDivider()
+        SupportPanel(holder, Modifier.width(SUPPORT_PANE_WIDTH_DP.dp))
     }
 }
 
+@Composable
+private fun StageColumn(holder: EditorShellState, modifier: Modifier = Modifier) {
+    Column(
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+        modifier = modifier.padding(16.dp),
+    ) {
+        Box(
+            contentAlignment = Alignment.Center,
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            Box(
+                modifier = Modifier
+                    .widthIn(max = PREVIEW_MAX_WIDTH_DP.dp)
+                    .aspectRatio(STAGE_ASPECT_RATIO),
+            ) {
+                StudioPreview(
+                    state = holder.state,
+                    themeAccount = holder.themeAccount,
+                    themeRoles = holder.themeRoles,
+                )
+            }
+        }
+        TransportRow(holder)
+        StudioTimeline(
+            state = holder.state,
+            onStateChange = { holder.state = it },
+            modifier = Modifier.fillMaxWidth().testTag("timeline"),
+        )
+    }
+}
+
+@Composable
+private fun StageOnly(holder: EditorShellState) {
+    Box(
+        contentAlignment = Alignment.Center,
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Box(
+            modifier = Modifier
+                .widthIn(max = PREVIEW_MAX_WIDTH_DP.dp)
+                .aspectRatio(STAGE_ASPECT_RATIO),
+        ) {
+            StudioPreview(
+                state = holder.state,
+                themeAccount = holder.themeAccount,
+                themeRoles = holder.themeRoles,
+            )
+        }
+    }
+}
+
+@Composable
+private fun TransportRow(holder: EditorShellState) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Text(
+            "Playhead frame ${holder.state.playheadFrame}",
+            style = MaterialTheme.typography.titleMedium,
+            modifier = Modifier.testTag("playhead-label"),
+        )
+        OutlinedButton(onClick = { holder.state = holder.state.zoomOut() }) { Text("Zoom −") }
+        Text("${(holder.state.zoom * PERCENT_FACTOR).toInt()}%")
+        OutlinedButton(onClick = { holder.state = holder.state.zoomIn() }) { Text("Zoom +") }
+    }
+}
+
+@Composable
+private fun SupportPanel(holder: EditorShellState, modifier: Modifier = Modifier) {
+    Column(
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+        modifier = modifier
+            .fillMaxHeight()
+            .background(MaterialTheme.colorScheme.surfaceContainerLow)
+            .verticalScroll(rememberScrollState())
+            .padding(16.dp),
+    ) {
+        SelectedCueCard(holder)
+        Text("Style", style = MaterialTheme.typography.titleMedium)
+        StyleFields(holder)
+    }
+}

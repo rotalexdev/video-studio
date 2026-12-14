@@ -1,7 +1,7 @@
 package com.rotalex.videostudio.render
 
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
@@ -68,9 +68,13 @@ object CardRegistry {
         overlay: Boolean = false,
     ) {
         val (text, params) = CardText.parseParams(cue.onText)
+        // Fixed design size (270x480dp): fillMaxSize here
+        // forwards unbounded height from scrollable parents
+        // (editor preview) into the card subtree and crashes
+        // measure (Android logcat + desktop render test).
         Box(
             modifier = Modifier
-                .fillMaxSize()
+                .size(270.dp, 480.dp)
                 .graphicsLayer {
                     val enter = Anim.easeOutCubic(Anim.segment(phase, 0f, 0.25f))
                     alpha = enter

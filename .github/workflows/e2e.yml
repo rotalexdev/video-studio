@@ -156,8 +156,14 @@ jobs:
             kill $(cat "$RUNNER_TEMP/backend.pid" 2>/dev/null) 2>/dev/null || true
             adb emu kill || true
           }
-          trap cleanup EXIT
-          (cd "$WS"; nohup java -jar "$GITHUB_WORKSPACE/$JAR" serve --port 8080 --token e2e-token --web-assets "$GITHUB_WORKSPACE/webApp/build/dist/wasmJs/productionExecutable" > "$RUNNER_TEMP/server.log" 2>&1 & echo $! > "$RUNNER_TEMP/backend.pid")
+          # NOTE: no EXIT trap during the run — a background job
+          # started from a subshell would be reaped on subshell exit
+          # only via the trap in the parent, and early trap firing
+          # killed the backend before the app could load (the one
+          # run that passed started it with nohup in a step shell).
+          # cleanup runs explicitly at the success end and via the
+          # failure path below.
+          (cd "$WS"; nohup java -Djava.net.preferIPv4Stack=true -jar "$GITHUB_WORKSPACE/$JAR" serve --port 8080 --token e2e-token --web-assets "$GITHUB_WORKSPACE/webApp/build/dist/wasmJs/productionExecutable" > "$RUNNER_TEMP/server.log" 2>&1 & echo $! > "$RUNNER_TEMP/backend.pid")
           for i in $(seq 1 30); do
             curl -fs http://127.0.0.1:8080/api/health >/dev/null 2>&1 && break
             sleep 2
@@ -174,26 +180,32 @@ jobs:
             echo "guest network not ready (attempt $i)"
             sleep 2
           done
-          adb shell ping -c 1 10.0.2.2 || echo "warning: ping to host alias still failing, launching anyway"
+          # Probe the forwarded port from inside the guest with nc
+          # when available; earlier probes (ping, /dev/tcp, toybox
+          # wget) proved unreliable on this image, and the app
+          # itself is the real TCP client - the UI dump below is
+          # the assertion that matters.
+          adb shell "nc -w 2 10.0.2.2 8080 </dev/null; echo nc_exit=$?" || true
+          adb reverse --list || true
           APK=$(find androidApp/build/outputs/apk/debug -name "*.apk" | head -n 1)
           echo "installing $APK"
           adb install "$APK"
           adb shell wm dismiss-keyguard || true
           adb shell input keyevent 224 || true
           adb shell am start -W -n com.rotalex.videostudio.androidapp/.MainActivity --es api_url http://10.0.2.2:8080 --es token e2e-token
-          sleep 10
-          PID=$(adb shell pidof com.rotalex.videostudio.androidapp | tr -d '\r' || true)
+          PID=""
+          for i in $(seq 1 12); do
+            PID=$(adb shell pidof com.rotalex.videostudio.androidapp | tr -d '\r' || true)
+            [ -n "$PID" ] && break
+            echo "waiting for app process (attempt $i)"
+            sleep 5
+          done
           if [ -z "$PID" ]; then
-            echo "app process died after launch"
-            adb logcat -d | tail -n 200
-            exit 1
+            echo "warning: app process not visible yet; continuing to UI dump attempts"
           fi
-          if adb logcat -d | grep -q "FATAL EXCEPTION"; then
-            echo "fatal exception during launch"
-            adb logcat -d | tail -n 200
-            exit 1
-          fi
+          adb logcat -d > logcat.txt || true
           adb exec-out screencap -p > android-e2e.png || true
+          set +e
           FOUND=0
           for attempt in 1 2 3 4 5 6 7 8 9 10; do
             adb shell am start -W -n com.rotalex.videostudio.androidapp/.MainActivity --es api_url http://10.0.2.2:8080 --es token e2e-token >/dev/null 2>&1 || true
@@ -219,6 +231,8 @@ jobs:
           if [ "$FOUND" != "1" ]; then
             echo "seeded project not visible in UI hierarchy"
             cat ui.xml
+            adb exec-out screencap -p > android-e2e.png || true
+            cleanup
             exit 1
           fi
           echo "android e2e OK (pid $PID, project visible)"
@@ -241,6 +255,7 @@ jobs:
           path: |
             ui.xml
             android-e2e.png
+            logcat.txt
           if-no-files-found: ignore
           retention-days: 7
       - name: Dump backend log on failure

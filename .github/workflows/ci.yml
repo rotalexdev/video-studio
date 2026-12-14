@@ -74,11 +74,11 @@ jobs:
           ls -lh androidApp/build/outputs/apk/release/
           test -n "$(ls androidApp/build/outputs/apk/release/*.apk 2>/dev/null)"
           test -f androidApp/build/outputs/mapping/release/mapping.txt
-      - name: Verify committed yarn.lock matches the generated one
+      - name: Verify committed yarn.lock matches the Wasm workspace
         shell: bash
         run: |
           test -f yarn.lock
-          diff -q yarn.lock build/js/yarn.lock && echo "yarn.lock reproducible: committed == generated"
+          diff -q yarn.lock build/wasm/yarn.lock && echo "yarn.lock reproducible: committed == wasm workspace"
       - name: Verify web distribution
         shell: bash
         run: |
@@ -173,11 +173,11 @@ jobs:
       - name: Build CLI distribution and webApp
         run: |
           chmod +x gradlew
-          ./gradlew :cli:installDist :webApp:jsBrowserDistribution
-          ls webApp/build/dist/js/productionExecutable
+          ./gradlew :cli:installDist :webApp:wasmJsBrowserDistribution
+          ls webApp/build/dist/wasmJs/productionExecutable
       - name: Start studio server
         run: |
-          nohup cli/build/install/cli/bin/cli serve --port 18080 --token parity-token --web-assets webApp/build/dist/js/productionExecutable > "$RUNNER_TEMP/studio-server.log" 2>&1 &
+          nohup cli/build/install/cli/bin/cli serve --port 18080 --token parity-token --web-assets webApp/build/dist/wasmJs/productionExecutable > "$RUNNER_TEMP/studio-server.log" 2>&1 &
           for i in $(seq 1 60); do
             curl -fs http://127.0.0.1:18080/api/health && break
             sleep 2
