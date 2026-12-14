@@ -33,45 +33,6 @@ import androidx.compose.ui.unit.dp
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-internal fun ProjectsPane(holder: EditorShellState) {
-    Column(
-        verticalArrangement = Arrangement.spacedBy(8.dp),
-        modifier = Modifier
-            .width(PROJECTS_PANE_WIDTH_DP.dp)
-            .fillMaxHeight()
-            .background(MaterialTheme.colorScheme.surfaceContainerLow)
-            .verticalScroll(rememberScrollState())
-            .padding(16.dp),
-    ) {
-        Text("Projects", style = MaterialTheme.typography.titleMedium)
-        holder.projects.forEach { project ->
-            OutlinedButton(
-                onClick = { holder.loadProject(project, holder.scope) },
-                modifier = Modifier.fillMaxWidth().testTag("project-${project.id}"),
-            ) { Text(project.name) }
-        }
-        Spacer(modifier = Modifier.height(16.dp))
-        Text("Recipes", style = MaterialTheme.typography.titleMedium)
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            holder.accounts.forEach { account ->
-                val recipe = account.recipe
-                OutlinedButton(
-                    onClick = { holder.state = holder.state.applyRecipe(recipe) },
-                    enabled = holder.state.project != null,
-                ) { Text(recipe.name) }
-            }
-        }
-        Text(
-            "Theme: " + (holder.state.themeAccount ?: "default"),
-            style = MaterialTheme.typography.bodySmall,
-        )
-        Spacer(modifier = Modifier.height(16.dp))
-        StyleSectionContent(holder, Modifier.fillMaxWidth(), scrollable = false)
-    }
-}
-
-
-@Composable
 internal fun EditorSectionContent(holder: EditorShellState, showProjectStrip: Boolean) {
     Column(
         verticalArrangement = Arrangement.spacedBy(16.dp),
