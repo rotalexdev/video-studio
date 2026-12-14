@@ -151,13 +151,11 @@
         <error line="52" column="71" source="standard:function-signature" />
         <error line="71" column="16" source="standard:multiline-expression-wrapping" />
         <error line="92" column="5" source="standard:function-naming" />
-        <error line="107" column="20" source="standard:multiline-expression-wrapping" />
-        <error line="113" column="24" source="standard:multiline-expression-wrapping" />
-        <error line="138" column="57" source="standard:function-naming" />
-        <error line="138" column="74" source="standard:function-signature" />
-        <error line="138" column="92" source="standard:function-signature" />
-        <error line="138" column="108" source="standard:function-signature" />
-        <error line="172" column="20" source="standard:multiline-expression-wrapping" />
+        <error line="139" column="57" source="standard:function-naming" />
+        <error line="139" column="74" source="standard:function-signature" />
+        <error line="139" column="92" source="standard:function-signature" />
+        <error line="139" column="108" source="standard:function-signature" />
+        <error line="173" column="20" source="standard:multiline-expression-wrapping" />
     </file>
     <file name="src/commonMain/kotlin/com/rotalex/videostudio/shared/StudioRecipes.kt">
         <error line="13" column="22" source="standard:function-signature" />
