@@ -1,7 +1,8 @@
 package com.rotalex.videostudio.render
 
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.size
+import androidx.compose.ui.unit.dp
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 
@@ -59,7 +60,11 @@ object SceneRenderer {
             return
         }
         val phase = phaseAt(scene, frameIndex)
-        Box(modifier = Modifier.fillMaxSize()) {
+        // Fixed stage size (270x480dp, the render design size):
+        // card roots fillMaxSize and would otherwise measure at
+        // infinite height inside scrollable parents (editor
+        // preview) and crash.
+        Box(modifier = Modifier.size(270.dp, 480.dp)) {
             layers.forEachIndexed { index, layer ->
                 registry.Card(
                     cue = layer,
