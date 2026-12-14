@@ -1,5 +1,6 @@
 package com.rotalex.videostudio.shared
 import androidx.compose.foundation.background
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -15,8 +16,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
@@ -41,17 +40,8 @@ internal fun EditorSectionContent(holder: EditorShellState, showProjectStrip: Bo
             .verticalScroll(rememberScrollState())
             .padding(16.dp),
     ) {
-        if (showProjectStrip && holder.projects.isNotEmpty()) {
-            LazyRow(
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                modifier = Modifier.fillMaxWidth(),
-            ) {
-                items(holder.projects) { project ->
-                    OutlinedButton(onClick = { holder.loadProject(project, holder.scope) }) {
-                        Text(project.name)
-                    }
-                }
-            }
+        if (showProjectStrip) {
+            ProjectStrip(holder)
         }
         Box(
             contentAlignment = Alignment.Center,
@@ -322,11 +312,17 @@ internal fun StyleFields(holder: EditorShellState) {
 @Composable
 internal fun ProjectStrip(holder: EditorShellState) {
     if (holder.projects.isNotEmpty()) {
-        LazyRow(
+        // Row (not LazyRow): a lazy container inside the editor's
+        // verticalScroll column receives infinite height and
+        // crashes measure - the same nested-scroll class of bug
+        // as the preview cards. Project counts are small.
+        Row(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier
+                .fillMaxWidth()
+                .horizontalScroll(rememberScrollState()),
         ) {
-            items(holder.projects) { project ->
+            holder.projects.forEach { project ->
                 OutlinedButton(onClick = { holder.loadProject(project, holder.scope) }) {
                     Text(project.name)
                 }
