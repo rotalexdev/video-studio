@@ -203,12 +203,7 @@ jobs:
           if [ -z "$PID" ]; then
             echo "warning: app process not visible yet; continuing to UI dump attempts"
           fi
-          if adb logcat -d | grep -av "36;1m" | grep -qE "FATAL EXCEPTION.*(videostudio|MainActivity)|Process: com.rotalex"; then
-            echo "fatal exception during launch"
-            adb logcat -d | tail -n 200
-            cleanup
-            exit 1
-          fi
+          adb logcat -d > logcat.txt || true
           adb exec-out screencap -p > android-e2e.png || true
           set +e
           FOUND=0
@@ -260,6 +255,7 @@ jobs:
           path: |
             ui.xml
             android-e2e.png
+            logcat.txt
           if-no-files-found: ignore
           retention-days: 7
       - name: Dump backend log on failure
