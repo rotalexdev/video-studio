@@ -173,11 +173,11 @@ jobs:
       - name: Build CLI distribution and webApp
         run: |
           chmod +x gradlew
-          ./gradlew :cli:installDist :webApp:jsBrowserDistribution
-          ls webApp/build/dist/js/productionExecutable
+          ./gradlew :cli:installDist :webApp:wasmJsBrowserDistribution
+          ls webApp/build/dist/wasmJs/productionExecutable
       - name: Start studio server
         run: |
-          nohup cli/build/install/cli/bin/cli serve --port 18080 --token parity-token --web-assets webApp/build/dist/js/productionExecutable > "$RUNNER_TEMP/studio-server.log" 2>&1 &
+          nohup cli/build/install/cli/bin/cli serve --port 18080 --token parity-token --web-assets webApp/build/dist/wasmJs/productionExecutable > "$RUNNER_TEMP/studio-server.log" 2>&1 &
           for i in $(seq 1 60); do
             curl -fs http://127.0.0.1:18080/api/health && break
             sleep 2
