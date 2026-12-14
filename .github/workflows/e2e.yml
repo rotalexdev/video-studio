@@ -185,20 +185,25 @@ jobs:
           # (toybox wget proved unreliable here; /dev/tcp via sh is
           # the actual transport the app will use).
           for i in $(seq 1 30); do
-            adb shell "sh -c 'exec 3<>/dev/tcp/10.0.2.2/8080' " >/dev/null 2>&1 && break
+            adb shell "sh -c 'exec 3<>/dev/tcp/127.0.0.1/8080' " >/dev/null 2>&1 && break
             echo "guest tcp not ready (attempt $i)"
             sleep 2
           done
-          adb shell "sh -c 'exec 3<>/dev/tcp/10.0.2.2/8080'" >/dev/null 2>&1 || echo "warning: guest cannot reach backend over TCP yet, launching anyway"
+          adb shell "sh -c 'exec 3<>/dev/tcp/127.0.0.1/8080'" >/dev/null 2>&1 || echo "warning: guest cannot reach backend over TCP yet, launching anyway"
           adb shell "ip addr show eth0; ip route; getprop net.dns1" || true
-          adb shell "ip addr add 10.0.2.15/24 dev eth0; ip link set eth0 up; ip route add default via 10.0.2.2 dev eth0" || true
+          # The guest cannot add routes (rtnetlink permission denied)
+          # and 10.0.2.2 only reaches services bound on all host
+          # interfaces, while the backend binds loopback. adb reverse
+          # forwards guest localhost:8080 to the host backend - the
+          # mechanism designed for exactly this.
+          adb reverse tcp:8080 tcp:8080 || true
           ss -ltnp 2>/dev/null | grep 8080 || netstat -ltnp 2>/dev/null | grep 8080 || true
           APK=$(find androidApp/build/outputs/apk/debug -name "*.apk" | head -n 1)
           echo "installing $APK"
           adb install "$APK"
           adb shell wm dismiss-keyguard || true
           adb shell input keyevent 224 || true
-          adb shell am start -W -n com.rotalex.videostudio.androidapp/.MainActivity --es api_url http://10.0.2.2:8080 --es token e2e-token
+          adb shell am start -W -n com.rotalex.videostudio.androidapp/.MainActivity --es api_url http://127.0.0.1:8080 --es token e2e-token
           PID=""
           for i in $(seq 1 12); do
             PID=$(adb shell pidof com.rotalex.videostudio.androidapp | tr -d '\r' || true)
@@ -218,7 +223,7 @@ jobs:
           adb exec-out screencap -p > android-e2e.png || true
           FOUND=0
           for attempt in 1 2 3 4 5 6 7 8 9 10; do
-            adb shell am start -W -n com.rotalex.videostudio.androidapp/.MainActivity --es api_url http://10.0.2.2:8080 --es token e2e-token >/dev/null 2>&1 || true
+            adb shell am start -W -n com.rotalex.videostudio.androidapp/.MainActivity --es api_url http://127.0.0.1:8080 --es token e2e-token >/dev/null 2>&1 || true
             sleep 3
             adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1 || true
             adb pull /sdcard/ui.xml ui.xml >/dev/null 2>&1 || true
