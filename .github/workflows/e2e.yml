@@ -185,7 +185,7 @@ jobs:
           # wget) proved unreliable on this image, and the app
           # itself is the real TCP client - the UI dump below is
           # the assertion that matters.
-          adb shell "nc -w 2 127.0.0.1 8080 </dev/null; echo nc_exit=$?" || true
+          adb shell "nc -w 2 10.0.2.2 8080 </dev/null; echo nc_exit=$?" || true
           adb reverse --list || true
           APK=$(find androidApp/build/outputs/apk/debug -name "*.apk" | head -n 1)
           echo "installing $APK"
