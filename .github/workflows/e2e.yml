@@ -180,29 +180,13 @@ jobs:
             echo "guest network not ready (attempt $i)"
             sleep 2
           done
-          # ICMP can answer while TCP still fails (observed runs):
-          # require a real TCP connect from inside the guest
-          # (toybox wget proved unreliable here; /dev/tcp via sh is
-          # the actual transport the app will use).
-          for i in $(seq 1 30); do
-            adb shell "sh -c 'exec 3<>/dev/tcp/127.0.0.1/8080' " >/dev/null 2>&1 && break
-            echo "guest tcp not ready (attempt $i)"
-            sleep 2
-          done
-          adb shell "sh -c 'exec 3<>/dev/tcp/127.0.0.1/8080'" >/dev/null 2>&1 || echo "warning: guest cannot reach backend over TCP yet, launching anyway"
-          adb shell "toybox wget -q -O - http://127.0.0.1:8080/api/health; echo wget_exit=$?" || true
+          # Probe the forwarded port from inside the guest with nc
+          # when available; earlier probes (ping, /dev/tcp, toybox
+          # wget) proved unreliable on this image, and the app
+          # itself is the real TCP client - the UI dump below is
+          # the assertion that matters.
+          adb shell "nc -w 2 127.0.0.1 8080 </dev/null; echo nc_exit=$?" || true
           adb reverse --list || true
-          adb shell "ip addr show eth0; ip route; getprop net.dns1" || true
-          # The guest cannot add routes (rtnetlink permission denied)
-          # and 10.0.2.2 only reaches services bound on all host
-          # interfaces, while the backend binds loopback. adb reverse
-          # forwards guest localhost:8080 to the host backend - the
-          # mechanism designed for exactly this. Re-assert it right
-          # before probing: the emulator runner can drop forwards
-          # when the device settles after boot.
-          adb reverse tcp:8080 tcp:8080 || true
-          adb reverse --list || true
-          ss -ltnp 2>/dev/null | grep 8080 || netstat -ltnp 2>/dev/null | grep 8080 || true
           APK=$(find androidApp/build/outputs/apk/debug -name "*.apk" | head -n 1)
           echo "installing $APK"
           adb install "$APK"
