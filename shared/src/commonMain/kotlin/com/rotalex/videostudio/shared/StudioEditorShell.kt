@@ -1,6 +1,6 @@
-@file:Suppress("TooManyFunctions")
-
 package com.rotalex.videostudio.shared
+
+@file:Suppress("TooManyFunctions")
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box

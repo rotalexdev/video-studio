@@ -180,7 +180,14 @@ jobs:
             echo "guest network not ready (attempt $i)"
             sleep 2
           done
-          adb shell ping -c 1 10.0.2.2 || echo "warning: ping to host alias still failing, launching anyway"
+          # ICMP can answer while TCP still fails (observed runs):
+          # require a real HTTP round-trip from inside the guest.
+          for i in $(seq 1 30); do
+            adb shell "toybox wget -q -O - http://10.0.2.2:8080/api/health" 2>/dev/null | grep -q '"ok"' && break
+            echo "guest tcp not ready (attempt $i)"
+            sleep 2
+          done
+          adb shell "toybox wget -q -O - http://10.0.2.2:8080/api/health" || echo "warning: guest cannot reach backend over TCP yet, launching anyway"
           APK=$(find androidApp/build/outputs/apk/debug -name "*.apk" | head -n 1)
           echo "installing $APK"
           adb install "$APK"
