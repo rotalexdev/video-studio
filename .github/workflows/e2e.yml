@@ -156,7 +156,13 @@ jobs:
             kill $(cat "$RUNNER_TEMP/backend.pid" 2>/dev/null) 2>/dev/null || true
             adb emu kill || true
           }
-          trap cleanup EXIT
+          # NOTE: no EXIT trap during the run — a background job
+          # started from a subshell would be reaped on subshell exit
+          # only via the trap in the parent, and early trap firing
+          # killed the backend before the app could load (the one
+          # run that passed started it with nohup in a step shell).
+          # cleanup runs explicitly at the success end and via the
+          # failure path below.
           (cd "$WS"; nohup java -jar "$GITHUB_WORKSPACE/$JAR" serve --port 8080 --token e2e-token --web-assets "$GITHUB_WORKSPACE/webApp/build/dist/wasmJs/productionExecutable" > "$RUNNER_TEMP/server.log" 2>&1 & echo $! > "$RUNNER_TEMP/backend.pid")
           for i in $(seq 1 30); do
             curl -fs http://127.0.0.1:8080/api/health >/dev/null 2>&1 && break
@@ -186,11 +192,13 @@ jobs:
           if [ -z "$PID" ]; then
             echo "app process died after launch"
             adb logcat -d | tail -n 200
+            cleanup
             exit 1
           fi
           if adb logcat -d | grep -q "FATAL EXCEPTION"; then
             echo "fatal exception during launch"
             adb logcat -d | tail -n 200
+            cleanup
             exit 1
           fi
           adb exec-out screencap -p > android-e2e.png || true
@@ -219,6 +227,7 @@ jobs:
           if [ "$FOUND" != "1" ]; then
             echo "seeded project not visible in UI hierarchy"
             cat ui.xml
+            cleanup
             exit 1
           fi
           echo "android e2e OK (pid $PID, project visible)"

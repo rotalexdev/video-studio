@@ -9,7 +9,6 @@ import com.rotalex.videostudio.shared.StudioState
 import com.rotalex.videostudio.shared.StudioTheme
 import com.rotalex.videostudio.shared.createStudioApiClient
 
-
 /**
  * Desktop studio shell: the shared adaptive editor (see
  * StudioEditorShell) with theme tokens resolved from the bundled
