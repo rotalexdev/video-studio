@@ -4,12 +4,10 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -29,8 +27,6 @@ import com.rotalex.videostudio.render.SceneRenderer
 private const val STAGE_DESIGN_WIDTH_DP: Float = 270f
 private const val STAGE_DESIGN_HEIGHT_DP: Float = 480f
 internal const val STAGE_ASPECT_RATIO: Float = 9f / 16f
-private const val PREVIEW_FALLBACK_WIDTH_DP: Int = 360
-private const val MIN_FIT_SCALE: Float = 0.1f
 
 /**
  * The dark-scheme roles embedded in generated render scenes, in
@@ -101,47 +97,34 @@ fun StudioPreview(
 ) {
     val scene = sceneFromState(state, themeAccount, themeRoles)
     val zones = PLATFORM_ZONES[state.platform]
-    // The stage renders at its native 270x480dp design size and is
-    // scaled to fit the available width (capped at 400dp wide) so
-    // the preview is usable from phones to desktop windows instead
-    // of a fixed postage stamp. User zoom multiplies the fit scale.
-    BoxWithConstraints(modifier = modifier) {
-        val availableWidth = if (maxWidth.value.isFinite()) maxWidth else PREVIEW_FALLBACK_WIDTH_DP.dp
-        val targetWidth = minOf(availableWidth, PREVIEW_MAX_WIDTH_DP.dp)
-        val fitScale = (targetWidth.value / STAGE_DESIGN_WIDTH_DP).coerceAtLeast(MIN_FIT_SCALE)
+    // Fixed stage at the 270x480dp design size. The fit/zoom
+    // scale lives on the graphicsLayer of a fixed-size box:
+    // layout-level scaling (or fillMaxSize anywhere inside)
+    // propagates the editor scroll column unbounded height
+    // into the card subtree and crashes measure (proven on
+    // Android logcat + desktop render test).
+    Box(
+        modifier = modifier
+            .size(STAGE_DESIGN_WIDTH_DP.dp, STAGE_DESIGN_HEIGHT_DP.dp)
+            .border(1.dp, MaterialTheme.colorScheme.outline)
+            .background(Color.White),
+    ) {
         Box(
             modifier = Modifier
-                .width(targetWidth)
-                .aspectRatio(STAGE_ASPECT_RATIO)
-                .border(1.dp, MaterialTheme.colorScheme.outline)
-                .background(Color.White),
+                .size(STAGE_DESIGN_WIDTH_DP.dp, STAGE_DESIGN_HEIGHT_DP.dp)
+                .graphicsLayer(
+                    scaleX = state.zoom,
+                    scaleY = state.zoom,
+                ),
         ) {
-            // Fixed-size content (never fillMaxSize): inside a
-            // scrollable column a fill-sized child of the scaled
-            // layer is measured with infinite height and crashes
-            // (proven on Android logcat + desktop render test).
-            Box(
-                modifier = Modifier
-                    .align(Alignment.Center)
-                    .size(STAGE_DESIGN_WIDTH_DP.dp, STAGE_DESIGN_HEIGHT_DP.dp)
-                    .graphicsLayer(
-                        scaleX = fitScale * state.zoom,
-                        scaleY = fitScale * state.zoom,
-                    ),
-            ) {
-                Box(
-                    modifier = Modifier.size(STAGE_DESIGN_WIDTH_DP.dp, STAGE_DESIGN_HEIGHT_DP.dp),
-                ) {
-                    SceneRenderer.render(
-                        scene = scene,
-                        frameIndex = state.playheadFrame,
-                        registry = CardRegistry,
-                    )
-                }
-            }
-            if (zones != null) {
-                SafeZonesOverlay(platform = state.platform, zones = zones)
-            }
+            SceneRenderer.render(
+                scene = scene,
+                frameIndex = state.playheadFrame,
+                registry = CardRegistry,
+            )
+        }
+        if (zones != null) {
+            SafeZonesOverlay(platform = state.platform, zones = zones)
         }
     }
 }
