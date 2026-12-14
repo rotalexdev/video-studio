@@ -97,12 +97,11 @@ fun StudioPreview(
 ) {
     val scene = sceneFromState(state, themeAccount, themeRoles)
     val zones = PLATFORM_ZONES[state.platform]
-    // Fixed stage at the 270x480dp design size. The fit/zoom
-    // scale lives on the graphicsLayer of a fixed-size box:
-    // layout-level scaling (or fillMaxSize anywhere inside)
-    // propagates the editor scroll column unbounded height
-    // into the card subtree and crashes measure (proven on
-    // Android logcat + desktop render test).
+    // Fixed stage at the 270x480dp design size. The zoom scale
+    // must sit INSIDE the fixed size: a graphicsLayer placed
+    // before .size() forwards the scroll column unbounded
+    // height into the card subtree and crashes measure
+    // (proven on Android logcat + desktop render test).
     Box(
         modifier = modifier
             .size(STAGE_DESIGN_WIDTH_DP.dp, STAGE_DESIGN_HEIGHT_DP.dp)
@@ -111,11 +110,11 @@ fun StudioPreview(
     ) {
         Box(
             modifier = Modifier
+                .size(STAGE_DESIGN_WIDTH_DP.dp, STAGE_DESIGN_HEIGHT_DP.dp)
                 .graphicsLayer(
                     scaleX = state.zoom,
                     scaleY = state.zoom,
-                )
-                .size(STAGE_DESIGN_WIDTH_DP.dp, STAGE_DESIGN_HEIGHT_DP.dp),
+                ),
         ) {
             SceneRenderer.render(
                 scene = scene,
@@ -128,7 +127,6 @@ fun StudioPreview(
         }
     }
 }
-
 /**
  * The platform blocked-zone overlay (legacy T20): translucent
  * bands over the stage edges. Purely visual — it draws after
