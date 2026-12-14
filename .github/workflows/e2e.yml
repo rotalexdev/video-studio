@@ -190,13 +190,18 @@ jobs:
             sleep 2
           done
           adb shell "sh -c 'exec 3<>/dev/tcp/127.0.0.1/8080'" >/dev/null 2>&1 || echo "warning: guest cannot reach backend over TCP yet, launching anyway"
+          adb shell "toybox wget -q -O - http://127.0.0.1:8080/api/health; echo wget_exit=$?" || true
+          adb reverse --list || true
           adb shell "ip addr show eth0; ip route; getprop net.dns1" || true
           # The guest cannot add routes (rtnetlink permission denied)
           # and 10.0.2.2 only reaches services bound on all host
           # interfaces, while the backend binds loopback. adb reverse
           # forwards guest localhost:8080 to the host backend - the
-          # mechanism designed for exactly this.
+          # mechanism designed for exactly this. Re-assert it right
+          # before probing: the emulator runner can drop forwards
+          # when the device settles after boot.
           adb reverse tcp:8080 tcp:8080 || true
+          adb reverse --list || true
           ss -ltnp 2>/dev/null | grep 8080 || netstat -ltnp 2>/dev/null | grep 8080 || true
           APK=$(find androidApp/build/outputs/apk/debug -name "*.apk" | head -n 1)
           echo "installing $APK"
