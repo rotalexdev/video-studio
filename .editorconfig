@@ -1,0 +1,8 @@
+root = true
+
+[*]
+# Composable functions follow the Compose PascalCase convention;
+# ktlint's function-naming rule otherwise flags every screen and
+# section composable. (Previously tolerated via ktlint baselines,
+# which are line-based and churn on every edit.)
+ktlint_function_naming_ignore_when_annotated_with = "Composable"

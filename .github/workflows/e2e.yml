@@ -201,8 +201,14 @@ jobs:
             adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1 || true
             adb pull /sdcard/ui.xml ui.xml >/dev/null 2>&1 || true
             if grep -q "isn't responding" ui.xml; then
-              echo "system ANR dialog visible, dismissing"
-              adb shell input keyevent 4 || true
+              echo "system ANR dialog visible, tapping Wait"
+              BOUNDS=$(grep -o 'text="Wait"[^>]*bounds="\[[0-9]*,[0-9]*\]\[[0-9]*,[0-9]*\]"' ui.xml | head -n 1 | sed -E 's/.*bounds="\[([0-9]+),([0-9]+)\]\[([0-9]+),([0-9]+)\]".*/\1 \2 \3 \4/')
+              if [ -n "$BOUNDS" ]; then
+                set -- $BOUNDS
+                adb shell input tap $(($1 + ($3 - $1) / 2)) $(($2 + ($4 - $2) / 2)) || true
+              else
+                adb shell input keyevent 4 || true
+              fi
               sleep 2
               continue
             fi
