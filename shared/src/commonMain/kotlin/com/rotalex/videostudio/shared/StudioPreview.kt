@@ -16,7 +16,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.dp
 import com.rotalex.videostudio.core.domain.ThemeTokens
 import com.rotalex.videostudio.render.CardRegistry
@@ -97,11 +96,15 @@ fun StudioPreview(
 ) {
     val scene = sceneFromState(state, themeAccount, themeRoles)
     val zones = PLATFORM_ZONES[state.platform]
-    // Fixed stage at the 270x480dp design size. The zoom scale
-    // must sit INSIDE the fixed size: a graphicsLayer placed
-    // before .size() forwards the scroll column unbounded
-    // height into the card subtree and crashes measure
-    // (proven on Android logcat + desktop render test).
+    // Fixed stage at the 270x480dp design size, measured at
+    // exactly that size. No scaling layer and no fillMaxSize
+    // anywhere in this subtree: inside the editor scroll
+    // column they forward unbounded height into the cards
+    // and crash measure (proven on Android logcat + desktop
+    // render test). Zoom buttons still adjust state.zoom for
+    // the timeline/playhead math; the stage itself renders
+    // at design size (fit-to-width scaling needs a bounded
+    // parent, which the scroll column is not).
     Box(
         modifier =
             modifier
@@ -111,12 +114,7 @@ fun StudioPreview(
     ) {
         Box(
             modifier =
-                Modifier
-                    .size(STAGE_DESIGN_WIDTH_DP.dp, STAGE_DESIGN_HEIGHT_DP.dp)
-                    .graphicsLayer(
-                        scaleX = state.zoom,
-                        scaleY = state.zoom,
-                    ),
+                Modifier.size(STAGE_DESIGN_WIDTH_DP.dp, STAGE_DESIGN_HEIGHT_DP.dp),
         ) {
             SceneRenderer.render(
                 scene = scene,
