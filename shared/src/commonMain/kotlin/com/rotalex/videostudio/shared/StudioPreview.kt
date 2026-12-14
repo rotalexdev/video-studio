@@ -103,18 +103,20 @@ fun StudioPreview(
     // height into the card subtree and crashes measure
     // (proven on Android logcat + desktop render test).
     Box(
-        modifier = modifier
-            .size(STAGE_DESIGN_WIDTH_DP.dp, STAGE_DESIGN_HEIGHT_DP.dp)
-            .border(1.dp, MaterialTheme.colorScheme.outline)
-            .background(Color.White),
+        modifier =
+            modifier
+                .size(STAGE_DESIGN_WIDTH_DP.dp, STAGE_DESIGN_HEIGHT_DP.dp)
+                .border(1.dp, MaterialTheme.colorScheme.outline)
+                .background(Color.White),
     ) {
         Box(
-            modifier = Modifier
-                .size(STAGE_DESIGN_WIDTH_DP.dp, STAGE_DESIGN_HEIGHT_DP.dp)
-                .graphicsLayer(
-                    scaleX = state.zoom,
-                    scaleY = state.zoom,
-                ),
+            modifier =
+                Modifier
+                    .size(STAGE_DESIGN_WIDTH_DP.dp, STAGE_DESIGN_HEIGHT_DP.dp)
+                    .graphicsLayer(
+                        scaleX = state.zoom,
+                        scaleY = state.zoom,
+                    ),
         ) {
             SceneRenderer.render(
                 scene = scene,
@@ -127,6 +129,7 @@ fun StudioPreview(
         }
     }
 }
+
 /**
  * The platform blocked-zone overlay (legacy T20): translucent
  * bands over the stage edges. Purely visual — it draws after
