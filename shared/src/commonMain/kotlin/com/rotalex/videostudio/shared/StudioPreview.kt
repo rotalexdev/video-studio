@@ -116,6 +116,10 @@ fun StudioPreview(
                 .border(1.dp, MaterialTheme.colorScheme.outline)
                 .background(Color.White),
         ) {
+            // Fixed-size content (never fillMaxSize): inside a
+            // scrollable column a fill-sized child of the scaled
+            // layer is measured with infinite height and crashes
+            // (proven on Android logcat + desktop render test).
             Box(
                 modifier = Modifier
                     .size(STAGE_DESIGN_WIDTH_DP.dp, STAGE_DESIGN_HEIGHT_DP.dp)
@@ -125,11 +129,15 @@ fun StudioPreview(
                         scaleY = fitScale * state.zoom,
                     ),
             ) {
-                SceneRenderer.render(
-                    scene = scene,
-                    frameIndex = state.playheadFrame,
-                    registry = CardRegistry,
-                )
+                Box(
+                    modifier = Modifier.size(STAGE_DESIGN_WIDTH_DP.dp, STAGE_DESIGN_HEIGHT_DP.dp),
+                ) {
+                    SceneRenderer.render(
+                        scene = scene,
+                        frameIndex = state.playheadFrame,
+                        registry = CardRegistry,
+                    )
+                }
             }
             if (zones != null) {
                 SafeZonesOverlay(platform = state.platform, zones = zones)
