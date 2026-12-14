@@ -73,6 +73,11 @@ test('seeded project is served by the API the shell uses', async ({ page }) => {
   // documented in odd/tasks/skiko-paragraph-fix.md, so this
   // batch asserts the load path at the API level the shell
   // consumes; interaction checks return with that fix.
+  // The canvas-first shell keeps the project list behind the
+  // Projects destination on compact widths; at the harness
+  // viewport (1280px, expanded) it is always visible, but open
+  // the destination either way so the assertion holds at any width.
+  await page.getByText('Projects').first().click().catch(() => {});
   await expect(byText(page, 'Parity Demo')).toBeAttached({ timeout: 15_000 });
 
   const res = await page.request.get('/api/projects/demo', {
