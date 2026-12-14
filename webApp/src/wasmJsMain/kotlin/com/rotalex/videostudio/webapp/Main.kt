@@ -7,7 +7,6 @@ import io.ktor.client.HttpClient
 import io.ktor.client.engine.js.Js
 import kotlinx.browser.window
 
-
 @OptIn(ExperimentalComposeUiApi::class)
 fun main() {
     val client =
