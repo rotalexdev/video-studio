@@ -11,7 +11,6 @@ import kotlin.test.assertFailsWith
 import kotlin.test.assertTrue
 
 class JobBundleEdgeTest {
-
     @TempDir
     lateinit var temp: Path
 
@@ -29,7 +28,10 @@ class JobBundleEdgeTest {
             env = env,
         )
 
-    private fun bundleEntries(spec: JobSpec, root: Path): Map<String, String> {
+    private fun bundleEntries(
+        spec: JobSpec,
+        root: Path,
+    ): Map<String, String> {
         val stream = ByteArrayOutputStream()
         BundleBuilder.build(spec, root, stream)
         val bytes = stream.toByteArray()
