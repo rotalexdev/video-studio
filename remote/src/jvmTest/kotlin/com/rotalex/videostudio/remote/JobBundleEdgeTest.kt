@@ -35,9 +35,10 @@ class JobBundleEdgeTest {
         val bytes = stream.toByteArray()
         val entries = mutableMapOf<String, String>()
         ZipInputStream(bytes.inputStream()).use { zip ->
-            while (true) {
-                val entry = zip.nextEntry ?: break
+            var entry = zip.nextEntry
+            while (entry != null) {
                 entries[entry.name] = zip.readBytes().decodeToString()
+                entry = zip.nextEntry
             }
         }
         return entries

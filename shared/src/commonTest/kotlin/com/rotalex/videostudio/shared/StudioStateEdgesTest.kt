@@ -1,0 +1,129 @@
+package com.rotalex.videostudio.shared
+
+import com.rotalex.videostudio.core.domain.Band
+import com.rotalex.videostudio.core.domain.SceneCue
+import com.rotalex.videostudio.core.domain.StudioProject
+import kotlin.test.assertEquals
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+import kotlin.test.Test
+
+class StudioStateEdgesTest {
+
+    private fun cue(beatId: String, start: Int, end: Int) =
+        SceneCue(
+            beatId = beatId,
+            onScreen = "text/keyword-pop",
+            onText = beatId,
+            startFrame = start,
+            endFrame = end,
+        )
+
+    private fun loaded(): StudioState {
+        val project =
+            StudioProject(
+                id = "demo",
+                name = "Demo",
+                account = "demo",
+                cues =
+                    listOf(
+                        cue("a", 0, 29),
+                        cue("b", 30, 59),
+                        cue("c", 60, 89),
+                    ),
+            )
+        return StudioState().load(project)
+    }
+
+    @Test
+    fun zoomStepsAreMultiplicativeQuarters() {
+        val state = loaded()
+
+        assertEquals(1.25f, state.zoomIn().zoom, 1e-6f)
+        assertEquals(1.5625f, state.zoomIn().zoomIn().zoom, 1e-6f)
+        assertEquals(0.8f, state.zoomOut().zoom, 1e-6f)
+        assertEquals(0.64f, state.zoomOut().zoomOut().zoom, 1e-6f)
+    }
+
+    @Test
+    fun deletingSelectedMiddleCueMovesSelectionForward() {
+        val state = loaded().selectCue("b").deleteCue("b")
+
+        assertEquals("c", state.selectedBeatId)
+        val remaining = state.project?.cues.orEmpty()
+        assertEquals(listOf("a", "c"), remaining.map { it.beatId })
+    }
+
+    @Test
+    fun deletingUnselectedCueKeepsSelection() {
+        val state = loaded().selectCue("b").deleteCue("a")
+
+        assertEquals("b", state.selectedBeatId)
+    }
+
+    @Test
+    fun deletingOnlyCueClearsSelection() {
+        val single =
+            StudioState().load(
+                StudioProject(
+                    id = "demo",
+                    name = "Demo",
+                    account = "demo",
+                    cues = listOf(cue("only", 0, 29)),
+                ),
+            )
+
+        val state = single.deleteCue("only")
+
+        assertNull(state.selectedBeatId)
+        assertTrue(state.project?.cues.orEmpty().isEmpty())
+    }
+
+    @Test
+    fun opsWithoutProjectAreNoOps() {
+        val empty = StudioState()
+
+        assertEquals(empty, empty.undo())
+        assertEquals(empty, empty.redo())
+        assertEquals(empty, empty.selectCue("x"))
+        assertEquals(empty, empty.duplicateCue("x"))
+        assertEquals(empty, empty.deleteCue("x"))
+        assertEquals(empty, empty.toggleBand(true))
+        assertEquals(empty, empty.setBand(Band(style = "pad")))
+        assertEquals(empty, empty.setThemeAccount("otra"))
+        assertEquals(empty, empty.editCueText("x", "texto"))
+    }
+
+    @Test
+    fun bandNoOpsDoNotDirtyOrPushUndo() {
+        val state = loaded()
+
+        val toggled = state.toggleBand(false)
+        val banded = state.setBand(Band())
+
+        assertEquals(state, toggled)
+        assertEquals(state, banded)
+        assertEquals(0, toggled.revision)
+        assertTrue(toggled.undoStack.isEmpty())
+    }
+
+    @Test
+    fun undoRedoOnEmptyStacksReturnTheSameState() {
+        val state = loaded()
+
+        assertEquals(state, state.undo())
+        assertEquals(state, state.redo())
+    }
+
+    @Test
+    fun showCueRestoresTheDefaultScreenAfterHide() {
+        val hidden = loaded().hideCue("b")
+        val shown = hidden.showCue("b")
+        val reshown = hidden.showCue("b", screen = "host/lower-third")
+
+        val shownCue = shown.project?.cues?.first { it.beatId == "b" }
+        val reshownCue = reshown.project?.cues?.first { it.beatId == "b" }
+        assertEquals("text/keyword-pop", shownCue?.onScreen)
+        assertEquals("host/lower-third", reshownCue?.onScreen)
+    }
+}
