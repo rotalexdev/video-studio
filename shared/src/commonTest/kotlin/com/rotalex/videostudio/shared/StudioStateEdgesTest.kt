@@ -9,11 +9,7 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class StudioStateEdgesTest {
-    private fun cue(
-        beatId: String,
-        start: Int,
-        end: Int,
-    ): SceneCue = SceneCue(
+    private fun cue(beatId: String, start: Int, end: Int) = SceneCue(
         beatId = beatId,
         onScreen = "text/keyword-pop",
         onText = beatId,
