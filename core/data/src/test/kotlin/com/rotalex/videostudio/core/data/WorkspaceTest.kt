@@ -57,4 +57,24 @@ class WorkspaceTest {
         assertEquals(temp.resolve("accounts"), workspace.accountsDir)
         assertEquals(temp.resolve("video-studio.json"), workspace.configFile)
     }
+
+    @Test
+    fun `detect ignores a PLAN dot md directory`() {
+        val root = temp.resolve("repo")
+        val nested = root.resolve("a/b")
+        Files.createDirectories(root.resolve("PLAN.md"))
+        Files.createDirectories(nested)
+
+        assertEquals(nested.toAbsolutePath().normalize(), Workspace.detect(nested).root)
+    }
+
+    @Test
+    fun `detect ignores an accounts regular file`() {
+        val outer = temp.resolve("outer")
+        Files.createDirectories(outer)
+        Files.writeString(outer.resolve("accounts"), "not a dir")
+        Files.createDirectories(outer.resolve("real").resolve("accounts"))
+
+        assertEquals(outer.resolve("real"), Workspace.detect(outer.resolve("real")).root)
+    }
 }
