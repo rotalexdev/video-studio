@@ -9,26 +9,37 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class StudioStateEdgesTest {
-    private fun cue(beatId: String, start: Int, end: Int) = SceneCue(
-        beatId = beatId,
-        onScreen = "text/keyword-pop",
-        onText = beatId,
-        startFrame = start,
-        endFrame = end,
-    )
-
     private fun loaded(): StudioState {
+        val cueA =
+            SceneCue(
+                beatId = "a",
+                onScreen = "text/keyword-pop",
+                onText = "a",
+                startFrame = 0,
+                endFrame = 29,
+            )
+        val cueB =
+            SceneCue(
+                beatId = "b",
+                onScreen = "text/keyword-pop",
+                onText = "b",
+                startFrame = 30,
+                endFrame = 59,
+            )
+        val cueC =
+            SceneCue(
+                beatId = "c",
+                onScreen = "text/keyword-pop",
+                onText = "c",
+                startFrame = 60,
+                endFrame = 89,
+            )
         val project =
             StudioProject(
                 id = "demo",
                 name = "Demo",
                 account = "demo",
-                cues =
-                    listOf(
-                        cue("a", 0, 29),
-                        cue("b", 30, 59),
-                        cue("c", 60, 89),
-                    ),
+                cues = listOf(cueA, cueB, cueC),
             )
         return StudioState().load(project)
     }
@@ -61,13 +72,21 @@ class StudioStateEdgesTest {
 
     @Test
     fun deletingOnlyCueClearsSelection() {
+        val only =
+            SceneCue(
+                beatId = "only",
+                onScreen = "text/keyword-pop",
+                onText = "only",
+                startFrame = 0,
+                endFrame = 29,
+            )
         val single =
             StudioState().load(
                 StudioProject(
                     id = "demo",
                     name = "Demo",
                     account = "demo",
-                    cues = listOf(cue("only", 0, 29)),
+                    cues = listOf(only),
                 ),
             )
 
