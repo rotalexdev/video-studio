@@ -6,7 +6,6 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class CardTextAnimTest {
-
     @Test
     fun firstPercentExtractsBoundedPercentsOnly() {
         assertEquals(45, CardText.firstPercent("sube 45% hoy"))

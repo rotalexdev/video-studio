@@ -1,14 +1,12 @@
 package com.rotalex.videostudio.core.domain
 
+import org.junit.jupiter.api.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
-import org.junit.jupiter.api.Test
-
 
 class ThemeTokensTest {
-
     private fun pack(light: Map<String, String>, dark: Map<String, String> = light): ThemeTokens =
         ThemeTokens(
             meta = ThemeMeta(account = "demo", seed = "#7C3AED", variant = "tonal-spot"),

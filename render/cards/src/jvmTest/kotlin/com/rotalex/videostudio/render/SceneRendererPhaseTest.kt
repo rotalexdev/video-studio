@@ -7,7 +7,6 @@ import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 class SceneRendererPhaseTest {
-
     private fun scene(onScreen: String? = "text/impact-open"): Scene = Scene(
         slug = "s",
         account = "demo",

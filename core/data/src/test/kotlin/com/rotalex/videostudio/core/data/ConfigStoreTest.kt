@@ -1,15 +1,13 @@
 package com.rotalex.videostudio.core.data
 
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.io.TempDir
 import java.nio.file.Files
 import java.nio.file.Path
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
-import org.junit.jupiter.api.Test
-import org.junit.jupiter.api.io.TempDir
-
 
 class ConfigStoreTest {
-
     @TempDir
     lateinit var temp: Path
 

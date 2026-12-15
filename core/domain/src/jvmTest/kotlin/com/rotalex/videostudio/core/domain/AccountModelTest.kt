@@ -1,13 +1,11 @@
 package com.rotalex.videostudio.core.domain
 
-import kotlin.test.assertEquals
-import kotlin.test.assertTrue
 import kotlinx.serialization.json.Json
 import org.junit.jupiter.api.Test
-
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 
 class AccountModelTest {
-
     private val json = Json { ignoreUnknownKeys = true }
 
     @Test
