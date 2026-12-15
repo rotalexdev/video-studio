@@ -7,10 +7,11 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class DomainModelsTest {
-    private val json = Json {
-        ignoreUnknownKeys = true
-        encodeDefaults = true
-    }
+    private val json =
+        Json {
+            ignoreUnknownKeys = true
+            encodeDefaults = true
+        }
 
     @Test
     fun `card spec defaults to textless unbounded duration`() {
@@ -102,7 +103,8 @@ class DomainModelsTest {
             )
 
         assertEquals(30, plan.fps)
-        assertTrue(plan.frames.single().stack.isEmpty())
+        val plannedFrame = plan.frames.single()
+        assertTrue(plannedFrame.stack.isEmpty())
     }
 
     @Test

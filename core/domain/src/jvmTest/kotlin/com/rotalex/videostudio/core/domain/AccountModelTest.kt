@@ -6,10 +6,11 @@ import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 class AccountModelTest {
-    private val json = Json {
-        ignoreUnknownKeys = true
-        encodeDefaults = true
-    }
+    private val json =
+        Json {
+            ignoreUnknownKeys = true
+            encodeDefaults = true
+        }
 
     @Test
     fun `account defaults match the legacy recipe and band`() {
