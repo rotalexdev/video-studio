@@ -13,7 +13,7 @@ class StudioStateEdgesTest {
         beatId: String,
         start: Int,
         end: Int,
-    ) =
+    ): SceneCue =
         SceneCue(
             beatId = beatId,
             onScreen = "text/keyword-pop",
