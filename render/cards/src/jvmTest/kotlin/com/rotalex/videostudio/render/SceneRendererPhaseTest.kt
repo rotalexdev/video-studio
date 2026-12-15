@@ -5,11 +5,8 @@ import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 class SceneRendererPhaseTest {
-    private fun scene(onScreen: String? = "text/impact-open"): Scene = Scene(
-        slug = "s",
-        account = "demo",
-        themeAccount = "demo",
-        cues = listOf(
+    private fun scene(onScreen: String? = "text/impact-open"): Scene {
+        val cue =
             SceneCue(
                 beatId = "b1",
                 onScreen = onScreen,
@@ -17,9 +14,14 @@ class SceneRendererPhaseTest {
                 stack = listOf("host/lower-third"),
                 startFrame = 10,
                 endFrame = 19,
-            ),
-        ),
-    )
+            )
+        return Scene(
+            slug = "s",
+            account = "demo",
+            themeAccount = "demo",
+            cues = listOf(cue),
+        )
+    }
 
     @Test
     fun phaseIsCueLocalAndInclusiveAtBothEdges() {
