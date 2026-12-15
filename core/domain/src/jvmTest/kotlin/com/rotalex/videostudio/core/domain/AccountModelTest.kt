@@ -6,17 +6,21 @@ import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 class AccountModelTest {
-    private val json = Json { ignoreUnknownKeys = true }
+    private val json = Json {
+        ignoreUnknownKeys = true
+        encodeDefaults = true
+    }
 
     @Test
     fun `account defaults match the legacy recipe and band`() {
-        val account = Account(
-            id = "demo",
-            label = "Demo",
-            seed = "#7C3AED",
-            variant = "tonal-spot",
-            voiceId = "em_alex",
-        )
+        val account =
+            Account(
+                id = "demo",
+                label = "Demo",
+                seed = "#7C3AED",
+                variant = "tonal-spot",
+                voiceId = "em_alex",
+            )
 
         assertEquals(AccountStatus.ACTIVE, account.status)
         assertEquals("default", account.recipe.name)
@@ -30,13 +34,14 @@ class AccountModelTest {
 
     @Test
     fun `account serializes canonical english keys`() {
-        val account = Account(
-            id = "demo",
-            label = "Demo",
-            seed = "#7C3AED",
-            variant = "tonal-spot",
-            voiceId = "em_alex",
-        )
+        val account =
+            Account(
+                id = "demo",
+                label = "Demo",
+                seed = "#7C3AED",
+                variant = "tonal-spot",
+                voiceId = "em_alex",
+            )
 
         val encoded = json.encodeToString(account)
 
@@ -48,18 +53,22 @@ class AccountModelTest {
 
     @Test
     fun `account round-trips through json`() {
-        val account = Account(
-            id = "demo",
-            label = "Demo",
-            seed = "#7C3AED",
-            variant = "tonal-spot",
-            personality = "estoico",
-            voiceId = "em_alex",
-            recipe = Recipe(name = "hook", stacking = listOf(Stacking(target = "hook", card = "host/follow-cta"))),
-            band = Band(style = "pad", gainDb = -12.0),
-            publication = Publication(schedule = "07:30", captionTone = "direct", hashtags = listOf("viral")),
-            status = AccountStatus.PAUSED,
-        )
+        val stacking =
+            Stacking(target = "hook", card = "host/follow-cta")
+        val account =
+            Account(
+                id = "demo",
+                label = "Demo",
+                seed = "#7C3AED",
+                variant = "tonal-spot",
+                personality = "estoico",
+                voiceId = "em_alex",
+                recipe = Recipe(name = "hook", stacking = listOf(stacking)),
+                band = Band(style = "pad", gainDb = -12.0),
+                publication =
+                    Publication(schedule = "07:30", captionTone = "direct", hashtags = listOf("viral")),
+                status = AccountStatus.PAUSED,
+            )
 
         val decoded = json.decodeFromString<Account>(json.encodeToString(account))
 

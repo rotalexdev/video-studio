@@ -7,7 +7,10 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class DomainModelsTest {
-    private val json = Json { ignoreUnknownKeys = true }
+    private val json = Json {
+        ignoreUnknownKeys = true
+        encodeDefaults = true
+    }
 
     @Test
     fun `card spec defaults to textless unbounded duration`() {
@@ -20,7 +23,8 @@ class DomainModelsTest {
 
     @Test
     fun `scene cue defaults to an empty stack`() {
-        val cue = SceneCue(beatId = "hook", onScreen = "host/hook", onText = "Mira", startFrame = 0, endFrame = 89)
+        val cue =
+            SceneCue(beatId = "hook", onScreen = "host/hook", onText = "Mira", startFrame = 0, endFrame = 89)
 
         assertTrue(cue.stack.isEmpty())
         assertEquals(89, cue.endFrame)
@@ -28,14 +32,15 @@ class DomainModelsTest {
 
     @Test
     fun `scene defaults to empty theme roles and round-trips`() {
-        val scene = Scene(
-            slug = "demo-01",
-            account = "demo",
-            themeAccount = "demo",
-            cues = listOf(
-                SceneCue(beatId = "hook", onScreen = null, onText = "", startFrame = 0, endFrame = 29),
-            ),
-        )
+        val cue =
+            SceneCue(beatId = "hook", onScreen = null, onText = "", startFrame = 0, endFrame = 29)
+        val scene =
+            Scene(
+                slug = "demo-01",
+                account = "demo",
+                themeAccount = "demo",
+                cues = listOf(cue),
+            )
 
         assertTrue(scene.themeRoles.isEmpty())
         assertEquals(scene, json.decodeFromString<Scene>(json.encodeToString(scene)))
@@ -43,16 +48,17 @@ class DomainModelsTest {
 
     @Test
     fun `script and beat serialize canonical english keys`() {
-        val script = Script(
-            style = "direct",
-            account = "demo",
-            duration = 12.5,
-            voiceWpm = 150,
-            topic = "ahorro",
-            beats = listOf(
-                Beat(id = "hook", role = "hook", tIn = 0.0, tOut = 3.0, onScreen = "host/hook", onText = "Mira"),
-            ),
-        )
+        val beat =
+            Beat(id = "hook", role = "hook", tIn = 0.0, tOut = 3.0, onScreen = "host/hook", onText = "Mira")
+        val script =
+            Script(
+                style = "direct",
+                account = "demo",
+                duration = 12.5,
+                voiceWpm = 150,
+                topic = "ahorro",
+                beats = listOf(beat),
+            )
 
         val encoded = json.encodeToString(script)
 
@@ -76,27 +82,24 @@ class DomainModelsTest {
     @Test
     fun `studio project draft defaults to no cues`() {
         val draft = StudioProjectDraft(name = "Demo", account = "demo")
+        val project = StudioProject(id = "demo", name = "Demo", account = "demo")
 
         assertTrue(draft.cues.isEmpty())
-        assertEquals(
-            StudioProject(id = "demo", name = "Demo", account = "demo"),
-            json.decodeFromString<StudioProject>(
-                json.encodeToString(StudioProject(id = "demo", name = "Demo", account = "demo")),
-            ),
-        )
+        assertEquals(project, json.decodeFromString<StudioProject>(json.encodeToString(project)))
     }
 
     @Test
     fun `frame plan defaults to thirty fps`() {
-        val plan = FramePlan(
-            slug = "demo-01",
-            durationS = 3.0,
-            totalFrames = 90,
-            hookFrames = 90,
-            frames = listOf(
-                FrameSpec(index = 0, t = 0.0, beatId = "hook", onScreen = "host/hook", onText = "Mira"),
-            ),
-        )
+        val frame =
+            FrameSpec(index = 0, t = 0.0, beatId = "hook", onScreen = "host/hook", onText = "Mira")
+        val plan =
+            FramePlan(
+                slug = "demo-01",
+                durationS = 3.0,
+                totalFrames = 90,
+                hookFrames = 90,
+                frames = listOf(frame),
+            )
 
         assertEquals(30, plan.fps)
         assertTrue(plan.frames.single().stack.isEmpty())

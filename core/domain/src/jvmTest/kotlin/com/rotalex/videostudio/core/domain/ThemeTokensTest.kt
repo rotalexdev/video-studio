@@ -7,7 +7,10 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class ThemeTokensTest {
-    private fun pack(light: Map<String, String>, dark: Map<String, String> = light): ThemeTokens =
+    private fun pack(
+        light: Map<String, String>,
+        dark: Map<String, String> = light,
+    ): ThemeTokens =
         ThemeTokens(
             meta = ThemeMeta(account = "demo", seed = "#7C3AED", variant = "tonal-spot"),
             light = light,
@@ -16,10 +19,11 @@ class ThemeTokensTest {
 
     @Test
     fun `color resolves light and dark roles`() {
-        val tokens = pack(
-            light = mapOf("primary" to "#732EE4"),
-            dark = mapOf("primary" to "#D2BBFF"),
-        )
+        val tokens =
+            pack(
+                light = mapOf("primary" to "#732EE4"),
+                dark = mapOf("primary" to "#D2BBFF"),
+            )
 
         assertEquals("#732EE4", tokens.color("primary", dark = false))
         assertEquals("#D2BBFF", tokens.color("primary", dark = true))
@@ -28,7 +32,8 @@ class ThemeTokensTest {
 
     @Test
     fun `missingRoles reports canonical roles absent from the scheme`() {
-        val tokens = pack(light = mapOf("primary" to "#732EE4"))
+        val tokens =
+            pack(light = mapOf("primary" to "#732EE4"))
 
         val missing = tokens.missingRoles(dark = false)
 
