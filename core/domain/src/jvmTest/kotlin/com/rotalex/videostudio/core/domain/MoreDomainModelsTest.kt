@@ -13,9 +13,6 @@ class MoreDomainModelsTest {
             encodeDefaults = true
         }
 
-    private fun roundTrip(value: VoiceProfile): VoiceProfile =
-        json.decodeFromString<VoiceProfile>(json.encodeToString(value))
-
     @Test
     fun `voice profile defaults to spanish twenty four kilohertz`() {
         val voice =
@@ -33,7 +30,7 @@ class MoreDomainModelsTest {
         assertNull(voice.provider)
         val encoded = json.encodeToString(voice)
         assertTrue(encoded.contains("\"voice\":\"em_alex\""), encoded)
-        assertEquals(voice, roundTrip(voice))
+        assertEquals(voice, json.decodeFromString<VoiceProfile>(json.encodeToString(voice)))
     }
 
     @Test

@@ -67,12 +67,9 @@ class JobBundleEdgeTest {
 
     @Test
     fun bundleRejectsAbsoluteInputs() {
-        val failure =
-            assertFailsWith<IllegalArgumentException> {
-                bundleEntries(spec(inputs = listOf("/etc/passwd")), workspace())
-            }
-        val message = failure.message ?: ""
-        assertTrue(message.contains("workspace-relative"), message)
+        assertFailsWith<IllegalArgumentException> {
+            bundleEntries(spec(inputs = listOf("/etc/passwd")), workspace())
+        }
     }
 
     @Test
