@@ -21,7 +21,8 @@ class CommandTreeTest {
         assertEquals("video-studio", root.commandName)
 
         val topLevel = root.registeredSubcommands().map { it.commandName }
-        val expectedTopLevel = listOf(
+        val expectedTopLevel =
+            listOf(
             "version",
             "init",
             "doctor",
