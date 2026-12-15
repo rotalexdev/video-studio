@@ -92,4 +92,49 @@ class StudioEndpointResolverTest {
         ) as EndpointResolution.Configured
         assertEquals("http://192.168.1.10:8080", debug.config.baseUrl)
     }
+
+    @Test
+    fun `trailing slashes and surrounding spaces are trimmed from the stored url`() {
+        val result =
+            resolve(
+                debuggable = false,
+                storedUrl = "  https://studio.example.com///  ",
+                storedToken = "s3cret",
+            ) as EndpointResolution.Configured
+        assertEquals("https://studio.example.com", result.config.baseUrl)
+    }
+
+    @Test
+    fun `release still configures with a blank stored token`() {
+        val result =
+            resolve(
+                debuggable = false,
+                storedUrl = "https://studio.example.com",
+                storedToken = "   ",
+            ) as EndpointResolution.Configured
+        assertNull(result.config.token)
+    }
+
+    @Test
+    fun `debug prefers the intent token when the stored token is blank`() {
+        val result =
+            resolve(
+                debuggable = true,
+                storedUrl = "https://stored.example.com",
+                storedToken = " ",
+                intentToken = "intent-token",
+            ) as EndpointResolution.Configured
+        assertEquals("intent-token", result.config.token)
+    }
+
+    @Test
+    fun `debug falls back to the default when the intent url is blank`() {
+        val result =
+            resolve(
+                debuggable = true,
+                intentUrl = "   ",
+            ) as EndpointResolution.Configured
+        assertEquals(DEBUG_DEFAULT_BASE_URL, result.config.baseUrl)
+        assertNull(result.config.token)
+    }
 }
