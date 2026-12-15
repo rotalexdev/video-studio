@@ -32,7 +32,11 @@ class CommandTreeTest {
     fun `sibling command names are unique at every level`() {
         fun check(command: CoreCliktCommand) {
             val names = command.registeredSubcommands().map { it.commandName }
-            assertEquals(names.size, names.distinct().size, "duplicate subcommands under ${command.commandName}: $names")
+            assertEquals(
+                names.size,
+                names.distinct().size,
+                "duplicate subcommands under ${command.commandName}: $names",
+            )
             command.registeredSubcommands().forEach(::check)
         }
         check(root)

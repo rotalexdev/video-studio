@@ -63,7 +63,10 @@ class CardTextAnimTest {
 
     @Test
     fun parseParamsSplitsTrailingSegmentAndDropsInvalidPairs() {
-        assertEquals("Texto" to mapOf("color" to "rojo", "size" to "2"), CardText.parseParams("Texto|params:color=rojo;size=2"))
+        assertEquals(
+            "Texto" to mapOf("color" to "rojo", "size" to "2"),
+            CardText.parseParams("Texto|params:color=rojo;size=2"),
+        )
         assertEquals("plano" to emptyMap(), CardText.parseParams("plano"))
         assertEquals("T" to mapOf("ok" to "1"), CardText.parseParams("T|params:sinigual;=vacio;ok=1"))
         assertEquals("A|params:x=1" to mapOf("y" to "2"), CardText.parseParams("A|params:x=1|params:y=2"))
