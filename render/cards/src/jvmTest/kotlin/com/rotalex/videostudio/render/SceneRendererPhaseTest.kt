@@ -1,7 +1,5 @@
 package com.rotalex.videostudio.render
 
-import com.rotalex.videostudio.core.domain.Scene
-import com.rotalex.videostudio.core.domain.SceneCue
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
