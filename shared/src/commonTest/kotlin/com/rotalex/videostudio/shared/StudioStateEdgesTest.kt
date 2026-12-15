@@ -3,14 +3,17 @@ package com.rotalex.videostudio.shared
 import com.rotalex.videostudio.core.domain.Band
 import com.rotalex.videostudio.core.domain.SceneCue
 import com.rotalex.videostudio.core.domain.StudioProject
+import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
-import kotlin.test.Test
 
 class StudioStateEdgesTest {
-
-    private fun cue(beatId: String, start: Int, end: Int) =
+    private fun cue(
+        beatId: String,
+        start: Int,
+        end: Int,
+    ) =
         SceneCue(
             beatId = beatId,
             onScreen = "text/keyword-pop",
@@ -76,7 +79,8 @@ class StudioStateEdgesTest {
         val state = single.deleteCue("only")
 
         assertNull(state.selectedBeatId)
-        assertTrue(state.project?.cues.orEmpty().isEmpty())
+        val remaining = state.project?.cues.orEmpty()
+        assertTrue(remaining.isEmpty())
     }
 
     @Test
@@ -121,8 +125,10 @@ class StudioStateEdgesTest {
         val shown = hidden.showCue("b")
         val reshown = hidden.showCue("b", screen = "host/lower-third")
 
-        val shownCue = shown.project?.cues?.first { it.beatId == "b" }
-        val reshownCue = reshown.project?.cues?.first { it.beatId == "b" }
+        val shownCues = shown.project?.cues
+        val shownCue = shownCues?.first { it.beatId == "b" }
+        val reshownCues = reshown.project?.cues
+        val reshownCue = reshownCues?.first { it.beatId == "b" }
         assertEquals("text/keyword-pop", shownCue?.onScreen)
         assertEquals("host/lower-third", reshownCue?.onScreen)
     }
