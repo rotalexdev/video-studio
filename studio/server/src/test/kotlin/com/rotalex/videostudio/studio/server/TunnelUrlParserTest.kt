@@ -5,7 +5,6 @@ import kotlin.test.assertEquals
 import kotlin.test.assertNull
 
 class TunnelUrlParserTest {
-
     @Test
     fun `quick mode extracts the trycloudflare url`() {
         val line = "INF https://brave-fox-42.trycloudflare.com listo"
