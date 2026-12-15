@@ -8,7 +8,10 @@ import kotlin.test.assertTrue
 class CommandTreeTest {
     private val root = videoStudioRoot()
 
-    private fun walk(command: CoreCliktCommand, prefix: String = ""): List<Pair<String, CoreCliktCommand>> {
+    private fun walk(
+        command: CoreCliktCommand,
+        prefix: String = "",
+    ): List<Pair<String, CoreCliktCommand>> {
         val path = if (prefix.isEmpty()) command.commandName else "$prefix ${command.commandName}"
         return listOf(path to command) + command.registeredSubcommands().flatMap { walk(it, path) }
     }
@@ -18,12 +21,34 @@ class CommandTreeTest {
         assertEquals("video-studio", root.commandName)
 
         val topLevel = root.registeredSubcommands().map { it.commandName }
-        for (expected in listOf(
-            "version", "init", "doctor", "inspect", "config", "account", "script",
-            "bible", "board", "status", "pipeline", "audio", "voice", "render",
-            "captions", "publish", "covers", "posters", "serve", "studio", "remote",
-            "job", "radar", "tui", "manual",
-        )) {
+        val expectedTopLevel = listOf(
+            "version",
+            "init",
+            "doctor",
+            "inspect",
+            "config",
+            "account",
+            "script",
+            "bible",
+            "board",
+            "status",
+            "pipeline",
+            "audio",
+            "voice",
+            "render",
+            "captions",
+            "publish",
+            "covers",
+            "posters",
+            "serve",
+            "studio",
+            "remote",
+            "job",
+            "radar",
+            "tui",
+            "manual",
+        )
+        for (expected in expectedTopLevel) {
             assertTrue(expected in topLevel, "missing top-level command: $expected")
         }
     }
