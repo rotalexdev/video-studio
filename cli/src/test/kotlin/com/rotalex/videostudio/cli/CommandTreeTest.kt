@@ -48,7 +48,7 @@ class CommandTreeTest {
                 "radar",
                 "tui",
                 "manual",
-                )
+            )
         for (expected in expectedTopLevel) {
             assertTrue(expected in topLevel, "missing top-level command: $expected")
         }
