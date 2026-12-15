@@ -13,15 +13,13 @@ class StudioStateEdgesTest {
         beatId: String,
         start: Int,
         end: Int,
-    ): SceneCue {
-        return SceneCue(
-            beatId = beatId,
-            onScreen = "text/keyword-pop",
-            onText = beatId,
-            startFrame = start,
-            endFrame = end,
-        )
-    }
+    ): SceneCue = SceneCue(
+        beatId = beatId,
+        onScreen = "text/keyword-pop",
+        onText = beatId,
+        startFrame = start,
+        endFrame = end,
+    )
 
     private fun loaded(): StudioState {
         val project =
