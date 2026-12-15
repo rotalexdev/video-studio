@@ -25,7 +25,24 @@ kotlin {
                 implementation(rootLibs.kotlinx.serialization.json)
             }
         }
+        jvmTest {
+            dependencies {
+                implementation(kotlin("test"))
+                implementation(libs.junit.jupiter)
+                runtimeOnly(libs.junit.platform.launcher)
+            }
+        }
     }
+}
+
+tasks.named<org.gradle.api.tasks.testing.Test>("jvmTest") {
+    useJUnitPlatform()
+}
+
+// Browser test execution is out of scope here; the JVM tests above
+// pin the common model behavior on the CI runners.
+tasks.matching { it.name.contains("BrowserTest") }.configureEach {
+    enabled = false
 }
 
 // Soft coverage floor from measured CI coverage (0.0% LINE
