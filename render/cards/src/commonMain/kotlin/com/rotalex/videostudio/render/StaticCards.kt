@@ -309,20 +309,5 @@ private fun ThemeFlipPreview() {
     ThemeFlipCard()
 }
 
-@Preview(widthDp = 270, heightDp = 480, showBackground = true)
-@Composable
-private fun GradientDriftPreview() {
-    GradientDriftCard()
-}
 
-@Preview(widthDp = 270, heightDp = 480, showBackground = true)
-@Composable
-private fun SlowPullPreview() {
-    SlowPullCard(value = "92%", label = "zoom lento")
-}
 
-@Preview(widthDp = 270, heightDp = 480, showBackground = true)
-@Composable
-private fun DiagonalWipePreview() {
-    DiagonalWipeCard()
-}

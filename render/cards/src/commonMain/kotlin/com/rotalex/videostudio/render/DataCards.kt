@@ -581,14 +581,4 @@ private fun UnitGridPreview() {
     UnitGridCard(filled = 9, total = 12, label = "semanas con registro")
 }
 
-@Preview(widthDp = 270, heightDp = 480, showBackground = true)
-@Composable
-private fun GaugeArcPreview() {
-    GaugeArcCard(percent = 68, label = "del sueldo registrado")
-}
 
-@Preview(widthDp = 270, heightDp = 480, showBackground = true)
-@Composable
-private fun CompareRacePreview() {
-    CompareRaceCard(sideA = RaceSide("Antes", 84), sideB = RaceSide("Después", 41))
-}
