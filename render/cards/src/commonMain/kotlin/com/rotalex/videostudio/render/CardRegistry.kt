@@ -143,7 +143,8 @@ object CardRegistry {
                 val percentToken = CardText.firstPercentToken(text)
                 val stripped = percentToken?.let { CardText.stripToken(text, it) }
                 val labelText =
-                    params["label"] ?: stripped?.ifBlank { "del sueldo registrado" } ?: text.ifBlank { "del sueldo registrado" }
+                    params["label"] ?: stripped?.ifBlank { "del sueldo registrado" }
+                        ?: text.ifBlank { "del sueldo registrado" }
                 GaugeArcCard(percent = percent, label = labelText, palette = palette, phase = phase)
             }
             "data/slider-stat" -> {
