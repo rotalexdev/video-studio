@@ -933,6 +933,7 @@
         <error line="95" column="116" source="standard:function-literal" />
         <error line="95" column="116" source="standard:function-signature" />
         <error line="97" column="28" source="standard:multiline-expression-wrapping" />
+        <error line="103" column="21" source="standard:chain-method-continuation" />
         <error line="111" column="5" source="standard:function-naming" />
         <error line="111" column="13" source="standard:function-naming" />
         <error line="117" column="13" source="standard:function-naming" />
@@ -1365,6 +1366,7 @@
         <error line="221" column="40" source="standard:chain-method-continuation" />
         <error line="222" column="40" source="standard:chain-method-continuation" />
         <error line="226" column="25" source="standard:chain-method-continuation" />
+        <error line="227" column="25" source="standard:chain-method-continuation" />
         <error line="230" column="36" source="standard:multiline-expression-wrapping" />
         <error line="231" column="36" source="standard:multiline-expression-wrapping" />
         <error line="264" column="5" source="standard:function-naming" />
@@ -1454,6 +1456,7 @@
         <error line="422" column="162" source="standard:function-literal" />
         <error line="423" column="48" source="standard:function-literal" />
         <error line="423" column="48" source="standard:function-signature" />
+        <error line="423" column="65" source="standard:if-else-wrapping" />
         <error line="423" column="67" source="standard:function-literal" />
         <error line="423" column="67" source="standard:function-signature" />
         <error line="423" column="80" source="standard:max-line-length" />
@@ -1472,7 +1475,9 @@
         <error line="423" column="162" source="standard:function-literal" />
         <error line="423" column="162" source="standard:function-signature" />
         <error line="427" column="33" source="standard:chain-method-continuation" />
+        <error line="428" column="33" source="standard:chain-method-continuation" />
         <error line="432" column="33" source="standard:chain-method-continuation" />
+        <error line="433" column="33" source="standard:chain-method-continuation" />
         <error line="459" column="5" source="standard:function-naming" />
         <error line="459" column="13" source="standard:function-naming" />
         <error line="459" column="20" source="standard:function-literal" />
