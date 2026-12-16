@@ -20,6 +20,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.font.FontWeight
@@ -454,6 +455,47 @@ fun QuizChipsCard(question: String, options: List<String>, correctIndex: Int, ph
     }
 }
 
+@Composable
+fun LineRevealCard(lines: List<String>, phase: Float = 1f, palette: CardPalette = CardPalette.Default) {
+    Box(
+        modifier = Modifier.fillMaxSize().background(palette.bg).padding(32.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Column(modifier = Modifier.fillMaxWidth()) {
+            lines.forEachIndexed { index, line ->
+                val reveal = Anim.eased(phase, index * 0.18f, index * 0.18f + 0.42f)
+                val isLast = index == lines.lastIndex
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Box(
+                        modifier = Modifier.width(10.dp).height(34.dp)
+                            .background(
+                                if (isLast) palette.accent else palette.muted.copy(alpha = 0.35f),
+                                RoundedCornerShape(5.dp),
+                            ),
+                    )
+                    Spacer(modifier = Modifier.width(16.dp))
+                    Box(modifier = Modifier.height(34.dp).clipToBounds()) {
+                        Text(
+                            text = line,
+                            color = if (isLast) palette.accent else palette.onBg,
+                            fontSize = 24.sp,
+                            lineHeight = 34.sp,
+                            fontWeight = FontWeight.ExtraBold,
+                            modifier = Modifier.graphicsLayer {
+                                translationY = (1f - reveal) * 34.dp.toPx()
+                                alpha = reveal
+                            },
+                        )
+                    }
+                }
+                if (!isLast) {
+                    Spacer(modifier = Modifier.height(14.dp))
+                }
+            }
+        }
+    }
+}
+
 @Preview(widthDp = 270, heightDp = 480, showBackground = true)
 @Composable
 private fun ChatPlayPreview() {
@@ -518,4 +560,10 @@ private fun QuizChipsPreview() {
         options = listOf("Gasto hormiga", "Sueldo bajo", "La tarjeta", "La suerte"),
         correctIndex = 0,
     )
+}
+
+@Preview(widthDp = 270, heightDp = 480, showBackground = true)
+@Composable
+private fun LineRevealPreview() {
+    LineRevealCard(lines = listOf("No es falta", "de ingreso.", "Es fuga sin registro."))
 }
