@@ -65,7 +65,10 @@ jobs:
       - name: Verify coverage (Kover soft bounds)
         if: runner.os == 'Linux'
         shell: bash
-        run: ./gradlew koverVerify
+        run: |
+          ./gradlew koverVerify
+          ./gradlew koverXmlReport
+          find . -path '*/reports/kover/*' -type f | head -n 50
       - name: Upload Kover reports
         if: runner.os == 'Linux'
         uses: actions/upload-artifact@v4
@@ -73,7 +76,7 @@ jobs:
           name: kover-reports
           if-no-files-found: warn
           path: |
-            **/build/reports/kover/report.xml
+            **/build/reports/kover/**
       - name: Build Android release (minified)
         if: runner.os == 'Linux'
         shell: bash
