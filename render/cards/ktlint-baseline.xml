@@ -757,6 +757,17 @@
         <error line="476" column="74" source="standard:function-signature" />
         <error line="476" column="116" source="standard:function-literal" />
         <error line="476" column="116" source="standard:function-signature" />
+        <error line="479" column="5" source="standard:function-naming" />
+        <error line="479" column="21" source="standard:function-literal" />
+        <error line="479" column="21" source="standard:function-signature" />
+        <error line="479" column="38" source="standard:function-literal" />
+        <error line="479" column="38" source="standard:function-signature" />
+        <error line="479" column="55" source="standard:function-literal" />
+        <error line="479" column="55" source="standard:function-signature" />
+        <error line="479" column="74" source="standard:function-literal" />
+        <error line="479" column="74" source="standard:function-signature" />
+        <error line="479" column="116" source="standard:function-literal" />
+        <error line="479" column="116" source="standard:function-signature" />
         <error line="502" column="13" source="standard:function-naming" />
         <error line="502" column="21" source="standard:function-literal" />
         <error line="502" column="21" source="standard:function-signature" />
@@ -770,23 +781,58 @@
         <error line="502" column="78" source="standard:function-signature" />
         <error line="502" column="98" source="standard:function-literal" />
         <error line="502" column="98" source="standard:function-signature" />
+        <error line="505" column="13" source="standard:function-naming" />
+        <error line="505" column="21" source="standard:function-literal" />
+        <error line="505" column="21" source="standard:function-signature" />
+        <error line="505" column="36" source="standard:function-literal" />
+        <error line="505" column="36" source="standard:function-signature" />
+        <error line="505" column="48" source="standard:function-literal" />
+        <error line="505" column="48" source="standard:function-signature" />
+        <error line="505" column="61" source="standard:function-literal" />
+        <error line="505" column="61" source="standard:function-signature" />
+        <error line="505" column="78" source="standard:function-literal" />
+        <error line="505" column="78" source="standard:function-signature" />
+        <error line="505" column="98" source="standard:function-literal" />
+        <error line="505" column="98" source="standard:function-signature" />
         <error line="527" column="24" source="standard:multiline-expression-wrapping" />
         <error line="527" column="32" source="standard:chain-method-continuation" />
         <error line="527" column="47" source="standard:chain-method-continuation" />
+        <error line="530" column="24" source="standard:multiline-expression-wrapping" />
+        <error line="530" column="32" source="standard:chain-method-continuation" />
+        <error line="530" column="47" source="standard:chain-method-continuation" />
         <error line="531" column="28" source="standard:multiline-expression-wrapping" />
         <error line="531" column="36" source="standard:chain-method-continuation" />
         <error line="531" column="91" source="standard:chain-method-continuation" />
+        <error line="534" column="28" source="standard:multiline-expression-wrapping" />
+        <error line="534" column="36" source="standard:chain-method-continuation" />
+        <error line="534" column="91" source="standard:chain-method-continuation" />
         <error line="540" column="13" source="standard:function-naming" />
+        <error line="543" column="13" source="standard:function-naming" />
         <error line="546" column="13" source="standard:function-naming" />
+        <error line="549" column="13" source="standard:function-naming" />
         <error line="552" column="13" source="standard:function-naming" />
+        <error line="555" column="13" source="standard:function-naming" />
         <error line="558" column="13" source="standard:function-naming" />
+        <error line="561" column="13" source="standard:function-naming" />
         <error line="564" column="13" source="standard:function-naming" />
+        <error line="567" column="13" source="standard:function-naming" />
         <error line="574" column="13" source="standard:function-naming" />
+        <error line="577" column="13" source="standard:function-naming" />
         <error line="580" column="13" source="standard:function-naming" />
+        <error line="583" column="13" source="standard:function-naming" />
     </file>
     <file name="src/commonMain/kotlin/com/rotalex/videostudio/render/FeaturedCards.kt">
         <error line="16" column="1" source="standard:no-unused-imports" />
         <error line="24" column="1" source="standard:no-consecutive-blank-lines" />
+        <error line="25" column="5" source="standard:function-naming" />
+        <error line="25" column="20" source="standard:function-literal" />
+        <error line="25" column="20" source="standard:function-signature" />
+        <error line="25" column="34" source="standard:function-literal" />
+        <error line="25" column="34" source="standard:function-signature" />
+        <error line="25" column="53" source="standard:function-literal" />
+        <error line="25" column="53" source="standard:function-signature" />
+        <error line="25" column="95" source="standard:function-literal" />
+        <error line="25" column="95" source="standard:function-signature" />
         <error line="26" column="5" source="standard:function-naming" />
         <error line="26" column="20" source="standard:function-signature" />
         <error line="26" column="34" source="standard:function-signature" />
@@ -801,8 +847,20 @@
         <error line="27" column="53" source="standard:function-signature" />
         <error line="27" column="95" source="standard:function-literal" />
         <error line="27" column="95" source="standard:function-signature" />
+        <error line="39" column="24" source="standard:multiline-expression-wrapping" />
         <error line="40" column="24" source="standard:multiline-expression-wrapping" />
         <error line="41" column="24" source="standard:multiline-expression-wrapping" />
+        <error line="49" column="5" source="standard:function-naming" />
+        <error line="49" column="14" source="standard:function-literal" />
+        <error line="49" column="14" source="standard:function-signature" />
+        <error line="49" column="29" source="standard:function-literal" />
+        <error line="49" column="29" source="standard:function-signature" />
+        <error line="49" column="44" source="standard:function-literal" />
+        <error line="49" column="44" source="standard:function-signature" />
+        <error line="49" column="63" source="standard:function-literal" />
+        <error line="49" column="63" source="standard:function-signature" />
+        <error line="49" column="105" source="standard:function-literal" />
+        <error line="49" column="105" source="standard:function-signature" />
         <error line="50" column="5" source="standard:function-naming" />
         <error line="50" column="14" source="standard:function-signature" />
         <error line="50" column="29" source="standard:function-signature" />
@@ -849,6 +907,17 @@
         <error line="78" column="68" source="standard:function-signature" />
         <error line="78" column="110" source="standard:function-literal" />
         <error line="78" column="110" source="standard:function-signature" />
+        <error line="81" column="5" source="standard:function-naming" />
+        <error line="81" column="19" source="standard:function-literal" />
+        <error line="81" column="19" source="standard:function-signature" />
+        <error line="81" column="33" source="standard:function-literal" />
+        <error line="81" column="33" source="standard:function-signature" />
+        <error line="81" column="49" source="standard:function-literal" />
+        <error line="81" column="49" source="standard:function-signature" />
+        <error line="81" column="68" source="standard:function-literal" />
+        <error line="81" column="68" source="standard:function-signature" />
+        <error line="81" column="110" source="standard:function-literal" />
+        <error line="81" column="110" source="standard:function-signature" />
         <error line="93" column="28" source="standard:multiline-expression-wrapping" />
         <error line="94" column="28" source="standard:multiline-expression-wrapping" />
         <error line="94" column="38" source="standard:statement-wrapping" />
@@ -863,16 +932,21 @@
         <error line="95" column="104" source="standard:function-signature" />
         <error line="95" column="116" source="standard:function-literal" />
         <error line="95" column="116" source="standard:function-signature" />
+        <error line="97" column="28" source="standard:multiline-expression-wrapping" />
         <error line="111" column="5" source="standard:function-naming" />
         <error line="111" column="13" source="standard:function-naming" />
         <error line="117" column="13" source="standard:function-naming" />
+        <error line="118" column="5" source="standard:function-naming" />
         <error line="123" column="13" source="standard:function-naming" />
         <error line="132" column="13" source="standard:function-naming" />
         <error line="141" column="32" source="standard:multiline-expression-wrapping" />
+        <error line="148" column="32" source="standard:multiline-expression-wrapping" />
         <error line="176" column="13" source="standard:function-naming" />
         <error line="182" column="13" source="standard:function-naming" />
         <error line="188" column="13" source="standard:function-naming" />
+        <error line="194" column="13" source="standard:function-naming" />
         <error line="197" column="13" source="standard:function-naming" />
+        <error line="203" column="13" source="standard:function-naming" />
     </file>
     <file name="src/commonMain/kotlin/com/rotalex/videostudio/render/HostEmphasisCards.kt">
         <error line="3" column="1" source="standard:import-ordering" />
@@ -1134,6 +1208,17 @@
         <error line="273" column="32" source="standard:multiline-expression-wrapping" />
         <error line="276" column="32" source="standard:multiline-expression-wrapping" />
         <error line="294" column="13" source="standard:function-naming" />
+        <error line="295" column="5" source="standard:function-naming" />
+        <error line="295" column="17" source="standard:function-literal" />
+        <error line="295" column="17" source="standard:function-signature" />
+        <error line="295" column="31" source="standard:function-literal" />
+        <error line="295" column="31" source="standard:function-signature" />
+        <error line="295" column="50" source="standard:function-literal" />
+        <error line="295" column="50" source="standard:function-signature" />
+        <error line="295" column="94" source="standard:function-literal" />
+        <error line="295" column="94" source="standard:function-signature" />
+        <error line="295" column="118" source="standard:function-literal" />
+        <error line="295" column="118" source="standard:function-signature" />
         <error line="296" column="5" source="standard:function-naming" />
         <error line="296" column="17" source="standard:function-literal" />
         <error line="296" column="17" source="standard:function-signature" />
@@ -1145,26 +1230,39 @@
         <error line="296" column="94" source="standard:function-signature" />
         <error line="296" column="118" source="standard:function-literal" />
         <error line="296" column="118" source="standard:function-signature" />
+        <error line="299" column="20" source="standard:multiline-expression-wrapping" />
+        <error line="299" column="28" source="standard:chain-method-continuation" />
         <error line="300" column="13" source="standard:function-naming" />
         <error line="300" column="20" source="standard:multiline-expression-wrapping" />
         <error line="300" column="28" source="standard:chain-method-continuation" />
+        <error line="305" column="24" source="standard:multiline-expression-wrapping" />
         <error line="306" column="13" source="standard:function-naming" />
         <error line="306" column="24" source="standard:multiline-expression-wrapping" />
         <error line="316" column="13" source="standard:function-naming" />
         <error line="322" column="13" source="standard:function-naming" />
+        <error line="330" column="13" source="standard:function-naming" />
         <error line="331" column="13" source="standard:function-naming" />
         <error line="332" column="13" source="standard:function-naming" />
+        <error line="336" column="13" source="standard:function-naming" />
         <error line="337" column="13" source="standard:function-naming" />
         <error line="338" column="13" source="standard:function-naming" />
+        <error line="342" column="13" source="standard:function-naming" />
         <error line="343" column="13" source="standard:function-naming" />
+        <error line="352" column="13" source="standard:function-naming" />
         <error line="353" column="13" source="standard:function-naming" />
+        <error line="358" column="13" source="standard:function-naming" />
         <error line="359" column="13" source="standard:function-naming" />
+        <error line="368" column="13" source="standard:function-naming" />
         <error line="369" column="13" source="standard:function-naming" />
+        <error line="374" column="13" source="standard:function-naming" />
         <error line="375" column="13" source="standard:function-naming" />
+        <error line="378" column="1" source="standard:no-consecutive-blank-lines" />
     </file>
     <file name="src/commonMain/kotlin/com/rotalex/videostudio/render/NarrativeCards.kt">
         <error line="23" column="1" source="standard:no-unused-imports" />
+        <error line="24" column="1" source="standard:no-unused-imports" />
         <error line="32" column="1" source="standard:no-consecutive-blank-lines" />
+        <error line="33" column="1" source="standard:no-consecutive-blank-lines" />
         <error line="34" column="5" source="standard:function-naming" />
         <error line="34" column="18" source="standard:function-signature" />
         <error line="34" column="36" source="standard:function-signature" />
@@ -1402,6 +1500,7 @@
         <error line="539" column="13" source="standard:function-naming" />
         <error line="548" column="13" source="standard:function-naming" />
         <error line="557" column="13" source="standard:function-naming" />
+        <error line="565" column="1" source="standard:no-consecutive-blank-lines" />
     </file>
     <file name="src/commonMain/kotlin/com/rotalex/videostudio/render/SceneRenderer.kt">
         <error line="3" column="1" source="standard:import-ordering" />
@@ -1422,6 +1521,7 @@
         <error line="30" column="20" source="standard:function-signature" />
         <error line="30" column="39" source="standard:function-signature" />
         <error line="30" column="81" source="standard:function-signature" />
+        <error line="33" column="1" source="standard:no-consecutive-blank-lines" />
         <error line="35" column="5" source="standard:function-naming" />
         <error line="35" column="20" source="standard:function-literal" />
         <error line="35" column="20" source="standard:function-signature" />
@@ -1557,10 +1657,14 @@
         <error line="296" column="13" source="standard:function-naming" />
         <error line="302" column="13" source="standard:function-naming" />
         <error line="308" column="13" source="standard:function-naming" />
+        <error line="312" column="1" source="standard:no-consecutive-blank-lines" />
     </file>
     <file name="src/commonMain/kotlin/com/rotalex/videostudio/render/TextCards.kt">
         <error line="18" column="1" source="standard:no-unused-imports" />
+        <error line="19" column="1" source="standard:no-unused-imports" />
+        <error line="20" column="1" source="standard:no-unused-imports" />
         <error line="27" column="1" source="standard:no-consecutive-blank-lines" />
+        <error line="29" column="1" source="standard:no-consecutive-blank-lines" />
         <error line="29" column="5" source="standard:function-naming" />
         <error line="29" column="19" source="standard:function-signature" />
         <error line="29" column="32" source="standard:function-signature" />
@@ -1691,6 +1795,7 @@
         <error line="224" column="13" source="standard:function-naming" />
         <error line="228" column="13" source="standard:function-naming" />
         <error line="230" column="13" source="standard:function-naming" />
+        <error line="234" column="1" source="standard:no-consecutive-blank-lines" />
     </file>
     <file name="src/commonMain/kotlin/com/rotalex/videostudio/render/posters/PosterTemplates.kt">
         <error line="47" column="5" source="standard:function-naming" />
