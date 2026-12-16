@@ -30,14 +30,14 @@ tasks.test {
     }
 }
 
-// Soft coverage floor from measured CI coverage (63.6% LINE after the adaptive-shell delegation
+// Soft coverage floor from measured CI coverage (64.7% LINE
 // in docs/lint-coverage.md), minus a 2-point margin.
 kover {
     reports {
         verify {
             rule {
                 bound {
-                    minValue = 61
+                    minValue = 62
                 }
             }
         }

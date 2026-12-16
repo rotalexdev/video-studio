@@ -45,14 +45,14 @@ tasks.matching { it.name.contains("BrowserTest") }.configureEach {
     enabled = false
 }
 
-// Soft coverage floor from measured CI coverage (0.0% LINE
+// Soft coverage floor from measured CI coverage (89.6% LINE
 // in docs/lint-coverage.md), minus a 2-point margin.
 kover {
     reports {
         verify {
             rule {
                 bound {
-                    minValue = 0
+                    minValue = 87
                 }
             }
         }

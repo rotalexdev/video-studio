@@ -153,21 +153,22 @@ Cobertura LINE medida (Kover, CI) y bound soft aplicado
 
 | Módulo | Medido | Bound |
 |---|---|---|
+| core/data | 96.4% | 94 |
 | core/accounts | 95.2% | 93 |
 | core/engine | 93.2% | 91 |
 | tui | 90.2% | 88 |
-| studio/server | 81.4% | 79 |
-| shared | 77.2% | 75 |
-| desktopApp | 75.9% | 73 |
+| core/domain | 89.6% | 87 |
+| studio/server | 81.6% | 79 |
 | remote | 67.8% | 65 |
-| cli | 20.4% | 18 |
-| render/cards | 6.3% | 4 |
-| androidApp | 4.9% | 2 |
-| core/data | 0.0% | 0 |
-| core/domain | 0.0% | 0 |
+| desktopApp | 64.7% | 62 |
+| shared | 43.0% | 41 |
+| cli | 20.6% | 18 |
+| androidApp | 11.6% | 9 |
+| render/cards | 7.5% | 5 |
 
-`core:domain` y `core:data` miden 0 porque sus tests no ejercitan
-targets JVM que Kover mida (comunes JS/Wasm o sin tests JVM): el
-bound 0 es honesto, no aspiracional, y marcará cualquier regresión
-que introduzca tests JVM sin cobertura. `studio:web` y `webApp`
-(JS/Wasm) no llevan Kover por diseño de plataforma.
+Medido en CI Linux desde el artefacto `kover-reports`
+(`koverXmlReport` tras `koverVerify`): `core:domain` y `core:data`
+dejaron el 0 cuando recibieron suites JVM propias en diciembre de
+2026 (modelos puros y workspace/config), y sus cotas ya no son
+decorativas. `studio:web` y `webApp` (JS/Wasm) no llevan Kover por
+diseño de plataforma.
