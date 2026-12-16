@@ -31,7 +31,6 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-
 @Composable
 fun CornerBubbleCard(content: String, bubble: String, overlay: Boolean = false, phase: Float = 1f, palette: CardPalette = CardPalette.Default) {
     Box(modifier = Modifier.fillMaxSize().background(if (overlay) Color.Transparent else palette.bg)) {
