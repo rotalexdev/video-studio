@@ -171,10 +171,14 @@ object CardRegistry {
                     .toList()
                 val parts = CardText.pipeParts(text)
                 CompareRaceCard(
-                    labelA = params["aLabel"] ?: parts.getOrElse(0) { "Antes" },
-                    valueA = params["a"]?.toIntOrNull() ?: percents.getOrElse(0) { 72 },
-                    labelB = params["bLabel"] ?: parts.getOrElse(1) { "Después" },
-                    valueB = params["b"]?.toIntOrNull() ?: percents.getOrElse(1) { 38 },
+                    sideA = RaceSide(
+                        label = params["aLabel"] ?: parts.getOrElse(0) { "Antes" },
+                        value = params["a"]?.toIntOrNull() ?: percents.getOrElse(0) { 72 },
+                    ),
+                    sideB = RaceSide(
+                        label = params["bLabel"] ?: parts.getOrElse(1) { "Después" },
+                        value = params["b"]?.toIntOrNull() ?: percents.getOrElse(1) { 38 },
+                    ),
                     palette = palette, phase = phase,
                 )
             }

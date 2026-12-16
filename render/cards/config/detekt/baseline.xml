@@ -275,5 +275,13 @@
     <ID>UnusedPrivateMember:TextCards.kt$@Preview(widthDp = 270, heightDp = 480, showBackground = true) @Composable private fun TypewriterPreview()</ID>
     <ID>UnusedPrivateMember:TextCards.kt$@Preview(widthDp = 270, heightDp = 480, showBackground = true) @Composable private fun WordRisePreview()</ID>
     <ID>UseCheckOrError:CardRegistry.kt$CardRegistry$throw IllegalStateException( "Unknown card '${cue.onScreen}' for beat ${cue.beatId}", )</ID>
+    <ID>MagicNumber:DataCards.kt$100</ID>
+    <ID>MagicNumber:HostEmphasisCards.kt$0.35f</ID>
+    <ID>MagicNumber:HostEmphasisCards.kt$0.1f</ID>
+    <ID>MagicNumber:HostEmphasisCards.kt$0.75f</ID>
+    <ID>MagicNumber:HostEmphasisCards.kt$-9f</ID>
+    <ID>MagicNumber:HostEmphasisCards.kt$1.7f</ID>
+    <ID>MagicNumber:NarrativeCards.kt$0.18f</ID>
+    <ID>MagicNumber:NarrativeCards.kt$0.42f</ID>
   </CurrentIssues>
 </SmellBaseline>

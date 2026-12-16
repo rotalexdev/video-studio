@@ -562,8 +562,3 @@ private fun QuizChipsPreview() {
     )
 }
 
-@Preview(widthDp = 270, heightDp = 480, showBackground = true)
-@Composable
-private fun LineRevealPreview() {
-    LineRevealCard(lines = listOf("No es falta", "de ingreso.", "Es fuga sin registro."))
-}

@@ -470,31 +470,26 @@ fun GaugeArcCard(percent: Int, label: String, phase: Float = 1f, palette: CardPa
     }
 }
 
+data class RaceSide(val label: String, val value: Int)
+
 @Composable
-fun CompareRaceCard(
-    labelA: String,
-    valueA: Int,
-    labelB: String,
-    valueB: Int,
-    phase: Float = 1f,
-    palette: CardPalette = CardPalette.Default,
-) {
+fun CompareRaceCard(sideA: RaceSide, sideB: RaceSide, phase: Float = 1f, palette: CardPalette = CardPalette.Default) {
     Box(
         modifier = Modifier.fillMaxSize().background(palette.bg).padding(32.dp),
         contentAlignment = Alignment.Center,
     ) {
         Column(modifier = Modifier.fillMaxWidth()) {
             RaceRow(
-                label = labelA,
-                value = valueA.coerceIn(0, 100),
+                label = sideA.label,
+                value = sideA.value,
                 grow = Anim.eased(phase, 0f, 0.5f),
                 barColor = palette.accent,
                 palette = palette,
             )
             Spacer(modifier = Modifier.height(44.dp))
             RaceRow(
-                label = labelB,
-                value = valueB.coerceIn(0, 100),
+                label = sideB.label,
+                value = sideB.value,
                 grow = Anim.eased(phase, 0.3f, 0.8f),
                 barColor = palette.onBg,
                 palette = palette,
@@ -505,6 +500,7 @@ fun CompareRaceCard(
 
 @Composable
 private fun RaceRow(label: String, value: Int, grow: Float, barColor: Color, palette: CardPalette) {
+    val clamped = value.coerceIn(0, 100)
     Column(modifier = Modifier.fillMaxWidth()) {
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -519,7 +515,7 @@ private fun RaceRow(label: String, value: Int, grow: Float, barColor: Color, pal
                 modifier = Modifier.weight(1f),
             )
             Text(
-                text = "$value%",
+                text = "$clamped%",
                 color = barColor,
                 fontSize = 24.sp,
                 lineHeight = 28.sp,
@@ -532,7 +528,7 @@ private fun RaceRow(label: String, value: Int, grow: Float, barColor: Color, pal
                 .background(palette.panel, RoundedCornerShape(9.dp)),
         ) {
             Box(
-                modifier = Modifier.fillMaxWidth((value / 100f * grow).coerceIn(0f, 1f)).height(18.dp)
+                modifier = Modifier.fillMaxWidth((clamped / 100f * grow).coerceIn(0f, 1f)).height(18.dp)
                     .background(barColor, RoundedCornerShape(9.dp)),
             )
         }
@@ -594,5 +590,5 @@ private fun GaugeArcPreview() {
 @Preview(widthDp = 270, heightDp = 480, showBackground = true)
 @Composable
 private fun CompareRacePreview() {
-    CompareRaceCard(labelA = "Antes", valueA = 84, labelB = "Después", valueB = 41)
+    CompareRaceCard(sideA = RaceSide("Antes", 84), sideB = RaceSide("Después", 41))
 }

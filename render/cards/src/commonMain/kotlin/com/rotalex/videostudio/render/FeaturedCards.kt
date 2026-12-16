@@ -13,6 +13,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.font.FontWeight
@@ -105,6 +106,70 @@ fun FollowCtaCard(text: String, button: String, phase: Float = 1f, palette: Card
         }
     }
 }
+
+@Composable
+fun RotatingWordCard(
+    before: String,
+    words: List<String>,
+    after: String,
+    phase: Float = 1f,
+    palette: CardPalette = CardPalette.Default,
+) {
+    val options = words.ifEmpty { listOf("evapora") }
+    val count = options.size
+    val slot = (phase * count).toInt().coerceIn(0, count - 1)
+    val local = Anim.easeOutCubic(Anim.segment(phase, slot / count.toFloat(), (slot + 1) / count.toFloat()))
+    Box(
+        modifier = Modifier.fillMaxSize().background(palette.bg).padding(32.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            if (before.isNotBlank()) {
+                Text(
+                    text = before,
+                    color = palette.onBg,
+                    fontSize = 22.sp,
+                    lineHeight = 28.sp,
+                    fontWeight = FontWeight.Bold,
+                    textAlign = TextAlign.Center,
+                )
+                Spacer(modifier = Modifier.height(18.dp))
+            }
+            Box(modifier = Modifier.height(52.dp).clipToBounds(), contentAlignment = Alignment.Center) {
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    modifier = Modifier.graphicsLayer {
+                        translationY = -(slot + (1f - local)) * 52.dp.toPx()
+                    },
+                ) {
+                    options.forEach { word ->
+                        Text(
+                            text = word.uppercase(),
+                            color = palette.accent,
+                            fontSize = 34.sp,
+                            lineHeight = 52.sp,
+                            fontWeight = FontWeight.ExtraBold,
+                            textAlign = TextAlign.Center,
+                            maxLines = 1,
+                        )
+                    }
+                }
+            }
+            if (after.isNotBlank()) {
+                Spacer(modifier = Modifier.height(18.dp))
+                Text(
+                    text = after,
+                    color = palette.muted,
+                    fontSize = 18.sp,
+                    lineHeight = 24.sp,
+                    fontWeight = FontWeight.Bold,
+                    textAlign = TextAlign.Center,
+                )
+            }
+        }
+    }
+}
+
 
 @Preview(widthDp = 270, heightDp = 480, showBackground = true)
 @Composable
