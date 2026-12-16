@@ -32,6 +32,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
 
+private const val STAMP_FADE_END_PHASE: Float = 0.25f
+
 @Composable
 fun CornerBubbleCard(content: String, bubble: String, overlay: Boolean = false, phase: Float = 1f, palette: CardPalette = CardPalette.Default) {
     Box(modifier = Modifier.fillMaxSize().background(if (overlay) Color.Transparent else palette.bg)) {
@@ -308,7 +310,7 @@ fun StampInCard(text: String, phase: Float = 1f, palette: CardPalette = CardPale
                     rotationZ = -9f * (1f - settle)
                     scaleX = 1.7f - 0.7f * slam
                     scaleY = 1.7f - 0.7f * slam
-                    alpha = Anim.segment(phase, 0f, 0.25f)
+                    alpha = Anim.segment(phase, 0f, STAMP_FADE_END_PHASE)
                 },
             contentAlignment = Alignment.Center,
         ) {
@@ -374,8 +376,3 @@ private fun StrikeSwapPreview() {
     StrikeSwapCard(oldText = "falta ingreso", newText = "falta registro")
 }
 
-@Preview(widthDp = 270, heightDp = 480, showBackground = true)
-@Composable
-private fun StampInPreview() {
-    StampInCard(text = "sin registro")
-}
