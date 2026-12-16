@@ -10,9 +10,11 @@ class ConfigCommand : CliktCommand(name = "config") {
     override fun run() = Unit
 }
 
-class ConfigListCommand : CliktCommand(name = "list") {
+class ConfigListCommand(
+    private val store: () -> ConfigStore = { ConfigStore(Workspace.detect().configFile) },
+) : CliktCommand(name = "list") {
     override fun run() {
-        val config = ConfigStore(Workspace.detect().configFile).list()
+        val config = store().list()
         if (config.isEmpty()) {
             echo("No configuration values.")
             return
@@ -21,11 +23,13 @@ class ConfigListCommand : CliktCommand(name = "list") {
     }
 }
 
-class ConfigGetCommand : CliktCommand(name = "get") {
+class ConfigGetCommand(
+    private val store: () -> ConfigStore = { ConfigStore(Workspace.detect().configFile) },
+) : CliktCommand(name = "get") {
     private val key by argument("key")
 
     override fun run() {
-        val value = ConfigStore(Workspace.detect().configFile).get(key)
+        val value = store().get(key)
         if (value == null) {
             echo("Configuration key not found: $key")
             throw ProgramResult(5)
@@ -34,26 +38,30 @@ class ConfigGetCommand : CliktCommand(name = "get") {
     }
 }
 
-class ConfigSetCommand : CliktCommand(name = "set") {
+class ConfigSetCommand(
+    private val store: () -> ConfigStore = { ConfigStore(Workspace.detect().configFile) },
+) : CliktCommand(name = "set") {
     private val key by argument("key")
     private val value by argument("value")
 
     override fun run() {
-        ConfigStore(Workspace.detect().configFile).set(key, value)
+        store().set(key, value)
         echo("$key=$value")
     }
 }
 
-class ConfigRemoveCommand : CliktCommand(name = "remove") {
+class ConfigRemoveCommand(
+    private val store: () -> ConfigStore = { ConfigStore(Workspace.detect().configFile) },
+) : CliktCommand(name = "remove") {
     private val key by argument("key")
 
     override fun run() {
-        val store = ConfigStore(Workspace.detect().configFile)
-        if (store.get(key) == null) {
+        val configStore = store()
+        if (configStore.get(key) == null) {
             echo("Configuration key not found: $key")
             throw ProgramResult(5)
         }
-        store.remove(key)
+        configStore.remove(key)
         echo("removed: $key")
     }
 }
