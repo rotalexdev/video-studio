@@ -10,7 +10,7 @@ class CliRunPathsTest {
     fun `version command prints the single-source version`() {
         val result = VersionCommand().test("")
 
-        assertEquals(0, result.exitCode)
+        assertEquals(0, result.statusCode)
         assertTrue(result.stdout.contains("video-studio ${AppVersion.VERSION}"), result.stdout)
     }
 
@@ -18,7 +18,7 @@ class CliRunPathsTest {
     fun `root version subcommand prints the version`() {
         val result = videoStudioRoot().test("version")
 
-        assertEquals(0, result.exitCode)
+        assertEquals(0, result.statusCode)
         assertTrue(result.stdout.contains("video-studio"), result.stdout)
     }
 
@@ -26,7 +26,7 @@ class CliRunPathsTest {
     fun `help for version exits zero and shows usage`() {
         val result = VersionCommand().test("--help")
 
-        assertEquals(0, result.exitCode)
+        assertEquals(0, result.statusCode)
         assertTrue(result.stdout.contains("Usage"), result.stdout)
         assertTrue(result.stdout.contains("version"), result.stdout)
     }
@@ -35,7 +35,7 @@ class CliRunPathsTest {
     fun `unknown root subcommand fails without exiting the process`() {
         val result = videoStudioRoot().test("comando-que-no-existe")
 
-        assertTrue(result.exitCode != 0)
+        assertTrue(result.statusCode != 0)
         assertTrue(result.output.isNotBlank())
     }
 
@@ -43,7 +43,7 @@ class CliRunPathsTest {
     fun `config get on a missing key exits five`() {
         val result = ConfigGetCommand().test("clave-que-no-existe-xyz")
 
-        assertEquals(5, result.exitCode)
+        assertEquals(5, result.statusCode)
         assertTrue(result.stdout.contains("clave-que-no-existe-xyz"), result.stdout)
     }
 
@@ -51,7 +51,7 @@ class CliRunPathsTest {
     fun `config list on an empty store says so`() {
         val result = ConfigListCommand().test("")
 
-        assertEquals(0, result.exitCode)
+        assertEquals(0, result.statusCode)
         assertTrue(result.stdout.contains("No configuration values."), result.stdout)
     }
 }
