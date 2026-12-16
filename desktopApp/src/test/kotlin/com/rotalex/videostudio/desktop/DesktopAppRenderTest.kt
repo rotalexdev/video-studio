@@ -53,22 +53,17 @@ class DesktopAppRenderTest {
             ImageComposeScene(width = 1280, height = 860) {
                 DesktopStudioApp(initialState = state, loadOnStart = false)
             }
-        try {
-            var brightness = 0.0
-            val deadline = System.currentTimeMillis() + 30_000
-            while (System.currentTimeMillis() < deadline) {
-                val image = scene.render()
-                val png = image.encodeToData(EncodedImageFormat.PNG)?.bytes
-                if (png != null && png.isNotEmpty()) {
-                    brightness = meanBrightness(png)
-                    if (brightness > 5.0) break
-                }
-                Thread.sleep(100)
+        var brightness = 0.0
+        val deadline = System.currentTimeMillis() + 30_000
+        while (System.currentTimeMillis() < deadline && brightness <= 5.0) {
+            val png = scene.render().encodeToData(EncodedImageFormat.PNG)?.bytes
+            if (png != null && png.isNotEmpty()) {
+                brightness = meanBrightness(png)
             }
-            return brightness
-        } finally {
-            scene.close()
+            Thread.sleep(100)
         }
+        scene.close()
+        return brightness
     }
 
     private fun meanBrightness(png: ByteArray): Double {
