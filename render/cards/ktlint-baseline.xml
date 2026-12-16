@@ -1325,16 +1325,22 @@
         <error line="120" column="5" source="standard:function-naming" />
         <error line="120" column="19" source="standard:function-literal" />
         <error line="120" column="19" source="standard:function-signature" />
+        <error line="120" column="19" source="standard:parameter-list-wrapping" />
         <error line="120" column="38" source="standard:function-literal" />
         <error line="120" column="38" source="standard:function-signature" />
+        <error line="120" column="38" source="standard:parameter-list-wrapping" />
         <error line="120" column="57" source="standard:function-literal" />
         <error line="120" column="57" source="standard:function-signature" />
+        <error line="120" column="57" source="standard:parameter-list-wrapping" />
         <error line="120" column="77" source="standard:function-literal" />
         <error line="120" column="77" source="standard:function-signature" />
+        <error line="120" column="77" source="standard:parameter-list-wrapping" />
         <error line="120" column="97" source="standard:function-literal" />
         <error line="120" column="97" source="standard:function-signature" />
+        <error line="120" column="97" source="standard:parameter-list-wrapping" />
         <error line="120" column="116" source="standard:function-literal" />
         <error line="120" column="116" source="standard:function-signature" />
+        <error line="120" column="116" source="standard:parameter-list-wrapping" />
         <error line="120" column="141" source="standard:max-line-length" />
         <error line="120" column="158" source="standard:function-literal" />
         <error line="120" column="158" source="standard:function-signature" />
@@ -1428,14 +1434,19 @@
         <error line="400" column="5" source="standard:function-naming" />
         <error line="400" column="19" source="standard:function-literal" />
         <error line="400" column="19" source="standard:function-signature" />
+        <error line="400" column="19" source="standard:parameter-list-wrapping" />
         <error line="400" column="37" source="standard:function-literal" />
         <error line="400" column="37" source="standard:function-signature" />
+        <error line="400" column="37" source="standard:parameter-list-wrapping" />
         <error line="400" column="60" source="standard:function-literal" />
         <error line="400" column="60" source="standard:function-signature" />
+        <error line="400" column="60" source="standard:parameter-list-wrapping" />
         <error line="400" column="79" source="standard:function-literal" />
         <error line="400" column="79" source="standard:function-signature" />
+        <error line="400" column="79" source="standard:parameter-list-wrapping" />
         <error line="400" column="98" source="standard:function-literal" />
         <error line="400" column="98" source="standard:function-signature" />
+        <error line="400" column="98" source="standard:parameter-list-wrapping" />
         <error line="400" column="140" source="standard:function-literal" />
         <error line="400" column="140" source="standard:function-signature" />
         <error line="400" column="141" source="standard:max-line-length" />
