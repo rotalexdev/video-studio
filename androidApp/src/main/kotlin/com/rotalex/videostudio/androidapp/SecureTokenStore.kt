@@ -36,9 +36,13 @@ class SecureTokenStore(context: Context) {
 
     fun load(): String? {
         if (!file.isFile) return null
-        val stored = runCatching { file.readText() }.getOrNull() ?: return null
-        val storeKey = runCatching { key() }.getOrNull() ?: return null
-        return unsealToken(storeKey, stored)
+        val stored = runCatching { file.readText() }.getOrNull()
+        val storeKey = runCatching { key() }.getOrNull()
+        return if (stored == null || storeKey == null) {
+            null
+        } else {
+            unsealToken(storeKey, stored)
+        }
     }
 
     fun clear() {
