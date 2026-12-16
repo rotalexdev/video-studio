@@ -1342,8 +1342,10 @@
         <error line="120" column="116" source="standard:function-signature" />
         <error line="120" column="116" source="standard:parameter-list-wrapping" />
         <error line="120" column="141" source="standard:max-line-length" />
+        <error line="120" column="158" source="standard:argument-list-wrapping" />
         <error line="120" column="158" source="standard:function-literal" />
         <error line="120" column="158" source="standard:function-signature" />
+        <error line="120" column="158" source="standard:parameter-list-wrapping" />
         <error line="123" column="28" source="standard:multiline-expression-wrapping" />
         <error line="124" column="28" source="standard:multiline-expression-wrapping" />
         <error line="153" column="28" source="standard:multiline-expression-wrapping" />
@@ -1447,8 +1449,10 @@
         <error line="400" column="98" source="standard:function-literal" />
         <error line="400" column="98" source="standard:function-signature" />
         <error line="400" column="98" source="standard:parameter-list-wrapping" />
+        <error line="400" column="140" source="standard:argument-list-wrapping" />
         <error line="400" column="140" source="standard:function-literal" />
         <error line="400" column="140" source="standard:function-signature" />
+        <error line="400" column="140" source="standard:parameter-list-wrapping" />
         <error line="400" column="141" source="standard:max-line-length" />
         <error line="420" column="40" source="standard:multiline-expression-wrapping" />
         <error line="421" column="40" source="standard:multiline-expression-wrapping" />
@@ -1468,21 +1472,33 @@
         <error line="423" column="48" source="standard:function-literal" />
         <error line="423" column="48" source="standard:function-signature" />
         <error line="423" column="65" source="standard:if-else-wrapping" />
+        <error line="423" column="67" source="standard:argument-list-wrapping" />
         <error line="423" column="67" source="standard:function-literal" />
         <error line="423" column="67" source="standard:function-signature" />
+        <error line="423" column="67" source="standard:parameter-list-wrapping" />
         <error line="423" column="80" source="standard:max-line-length" />
         <error line="423" column="109" source="standard:argument-list-wrapping" />
+        <error line="423" column="124" source="standard:argument-list-wrapping" />
         <error line="423" column="124" source="standard:function-literal" />
         <error line="423" column="124" source="standard:function-signature" />
+        <error line="423" column="124" source="standard:parameter-list-wrapping" />
+        <error line="423" column="126" source="standard:argument-list-wrapping" />
         <error line="423" column="126" source="standard:function-literal" />
         <error line="423" column="126" source="standard:function-signature" />
+        <error line="423" column="126" source="standard:parameter-list-wrapping" />
+        <error line="423" column="135" source="standard:binary-expression-wrapping" />
         <error line="423" column="135" source="standard:max-line-length" />
         <error line="423" column="141" source="standard:max-line-length" />
+        <error line="423" column="143" source="standard:argument-list-wrapping" />
         <error line="423" column="143" source="standard:function-literal" />
         <error line="423" column="143" source="standard:function-signature" />
+        <error line="423" column="143" source="standard:parameter-list-wrapping" />
+        <error line="423" column="152" source="standard:binary-expression-wrapping" />
         <error line="423" column="152" source="standard:max-line-length" />
+        <error line="423" column="160" source="standard:argument-list-wrapping" />
         <error line="423" column="160" source="standard:function-literal" />
         <error line="423" column="160" source="standard:function-signature" />
+        <error line="423" column="160" source="standard:parameter-list-wrapping" />
         <error line="423" column="162" source="standard:function-literal" />
         <error line="423" column="162" source="standard:function-signature" />
         <error line="427" column="33" source="standard:chain-method-continuation" />
@@ -1793,14 +1809,23 @@
         <error line="187" column="141" source="standard:max-line-length" />
         <error line="187" column="143" source="standard:argument-list-wrapping" />
         <error line="187" column="143" source="standard:max-line-length" />
+        <error line="187" column="143" source="standard:multiline-expression-wrapping" />
+        <error line="187" column="150" source="standard:binary-expression-wrapping" />
         <error line="187" column="150" source="standard:max-line-length" />
+        <error line="187" column="158" source="standard:binary-expression-wrapping" />
         <error line="187" column="158" source="standard:max-line-length" />
+        <error line="187" column="164" source="standard:argument-list-wrapping" />
         <error line="187" column="164" source="standard:function-literal" />
         <error line="187" column="164" source="standard:function-signature" />
+        <error line="187" column="164" source="standard:parameter-list-wrapping" />
+        <error line="187" column="165" source="standard:argument-list-wrapping" />
         <error line="187" column="165" source="standard:function-literal" />
         <error line="187" column="165" source="standard:function-signature" />
+        <error line="187" column="165" source="standard:parameter-list-wrapping" />
+        <error line="187" column="166" source="standard:argument-list-wrapping" />
         <error line="187" column="166" source="standard:function-literal" />
         <error line="187" column="166" source="standard:function-signature" />
+        <error line="187" column="166" source="standard:parameter-list-wrapping" />
         <error line="201" column="13" source="standard:function-naming" />
         <error line="203" column="13" source="standard:function-naming" />
         <error line="207" column="13" source="standard:function-naming" />
