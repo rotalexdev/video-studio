@@ -2,13 +2,11 @@ package com.rotalex.videostudio.shared
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -43,22 +41,12 @@ internal fun EditorSectionContent(holder: EditorShellState, showProjectStrip: Bo
         if (showProjectStrip) {
             ProjectStrip(holder)
         }
-        Box(
-            contentAlignment = Alignment.Center,
+        ZoomedStagePreview(
+            state = holder.state,
+            themeAccount = holder.themeAccount,
+            themeRoles = holder.themeRoles,
             modifier = Modifier.fillMaxWidth(),
-        ) {
-            Box(
-                modifier = Modifier
-                    .widthIn(max = PREVIEW_MAX_WIDTH_DP.dp)
-                    .aspectRatio(STAGE_ASPECT_RATIO),
-            ) {
-                StudioPreview(
-                    state = holder.state,
-                    themeAccount = holder.themeAccount,
-                    themeRoles = holder.themeRoles,
-                )
-            }
-        }
+        )
         Row(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp),

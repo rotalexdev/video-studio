@@ -10,7 +10,6 @@
     <ID>MaxLineLength:DesktopApp.kt$state.selectedBeatId?.let { beatId -&gt; state = state.stackCard(beatId, "host/follow-cta") }</ID>
     <ID>MaxLineLength:DesktopApp.kt$state.selectedBeatId?.let { beatId -&gt; state = state.unstackCard(beatId, "host/follow-cta") }</ID>
     <ID>MaxLineLength:DesktopApp.kt$val themeAccount = themeAccountFor(state.themeAccount ?: state.project?.account, ThemeTokensLoader.bundledAccounts())</ID>
-    <ID>NestedBlockDepth:DesktopAppRenderTest.kt$DesktopAppRenderTest$@Test fun `desktop app renders headlessly with a loaded project`()</ID>
     <ID>UnusedPrivateProperty:DesktopApp.kt$val maxFrame = state.project?.cues?.maxOfOrNull { it.endFrame } ?: 0</ID>
   </CurrentIssues>
 </SmellBaseline>

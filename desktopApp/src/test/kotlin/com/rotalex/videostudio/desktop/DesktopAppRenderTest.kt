@@ -38,27 +38,32 @@ class DesktopAppRenderTest {
 
     @Test
     fun `desktop app renders headlessly with a loaded project`() {
-        val scene = ImageComposeScene(width = 1280, height = 860) {
-            DesktopStudioApp(initialState = loadedState(), loadOnStart = false)
-        }
-        try {
-            var bytes: ByteArray? = null
-            val deadline = System.currentTimeMillis() + 30_000
-            while (System.currentTimeMillis() < deadline) {
-                val image = scene.render()
-                val data = image.encodeToData(EncodedImageFormat.PNG)
-                val png = data?.bytes
-                if (png != null && png.isNotEmpty()) {
-                    bytes = png
-                    if (meanBrightness(png) > 5.0) break
-                }
-                Thread.sleep(100)
+        assertTrue(captureMeanBrightness(loadedState()) > 5.0, "capture stayed blank")
+    }
+
+    @Test
+    fun `desktop app renders the stage at double zoom`() {
+        val zoomed = loadedState().copy(zoom = 2f)
+
+        assertTrue(captureMeanBrightness(zoomed) > 5.0, "zoomed capture stayed blank")
+    }
+
+    private fun captureMeanBrightness(state: StudioState): Double {
+        val scene =
+            ImageComposeScene(width = 1280, height = 860) {
+                DesktopStudioApp(initialState = state, loadOnStart = false)
             }
-            assertTrue(bytes != null && bytes.isNotEmpty(), "no PNG captured")
-            assertTrue(meanBrightness(bytes!!) > 5.0, "capture stayed blank")
-        } finally {
-            scene.close()
+        var brightness = 0.0
+        val deadline = System.currentTimeMillis() + 30_000
+        while (System.currentTimeMillis() < deadline && brightness <= 5.0) {
+            val png = scene.render().encodeToData(EncodedImageFormat.PNG)?.bytes
+            if (png != null && png.isNotEmpty()) {
+                brightness = meanBrightness(png)
+            }
+            Thread.sleep(100)
         }
+        scene.close()
+        return brightness
     }
 
     private fun meanBrightness(png: ByteArray): Double {

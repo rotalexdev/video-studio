@@ -6,6 +6,8 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
@@ -13,9 +15,12 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.dp
 import com.rotalex.videostudio.core.domain.ThemeTokens
 import com.rotalex.videostudio.render.CardRegistry
@@ -26,6 +31,15 @@ import com.rotalex.videostudio.render.SceneRenderer
 private const val STAGE_DESIGN_WIDTH_DP: Float = 270f
 private const val STAGE_DESIGN_HEIGHT_DP: Float = 480f
 internal const val STAGE_ASPECT_RATIO: Float = 9f / 16f
+
+/**
+ * Layout height in dp of the zoomed stage pane for a given editor
+ * zoom: the 480dp design height scaled by zoom (clamped to the
+ * editor zoom range). The pane measures to this explicit height —
+ * never to the scaled child's — so a zoomed stage cannot forward
+ * unbounded height into the scroll column.
+ */
+internal fun stageHeightDp(zoom: Float): Float = STAGE_DESIGN_HEIGHT_DP * zoom.coerceIn(MIN_ZOOM, MAX_ZOOM)
 
 /**
  * The dark-scheme roles embedded in generated render scenes, in
@@ -101,10 +115,9 @@ fun StudioPreview(
     // anywhere in this subtree: inside the editor scroll
     // column they forward unbounded height into the cards
     // and crash measure (proven on Android logcat + desktop
-    // render test). Zoom buttons still adjust state.zoom for
-    // the timeline/playhead math; the stage itself renders
-    // at design size (fit-to-width scaling needs a bounded
-    // parent, which the scroll column is not).
+    // render test). Visual zoom lives outside this subtree in
+    // ZoomedStagePreview: a draw-only graphicsLayer around a
+    // fixed-size stage inside an explicitly sized pane.
     Box(
         modifier =
             modifier
@@ -124,6 +137,48 @@ fun StudioPreview(
         }
         if (zones != null) {
             SafeZonesOverlay(platform = state.platform, zones = zones)
+        }
+    }
+}
+
+/**
+ * The stage pane with visual zoom applied. The pane has an
+ * explicit height ([stageHeightDp]) and the preview inside is
+ * measured at its fixed 270x480dp design size; zoom scales only
+ * the drawing via a draw-only [graphicsLayer], so measure never
+ * sees scaled sizes and the scroll column stays bounded. The
+ * scaled stage is centered and clipped to the pane: at high
+ * zoom on narrow windows the edges crop until the user zooms
+ * back out.
+ */
+@Composable
+fun ZoomedStagePreview(
+    state: StudioState,
+    themeAccount: String,
+    themeRoles: Map<String, String>,
+    modifier: Modifier = Modifier,
+) {
+    val zoom = state.zoom.coerceIn(MIN_ZOOM, MAX_ZOOM)
+    Box(
+        contentAlignment = Alignment.Center,
+        modifier =
+            modifier
+                .fillMaxWidth()
+                .height(stageHeightDp(zoom).dp)
+                .clipToBounds(),
+    ) {
+        Box(
+            Modifier.graphicsLayer {
+                scaleX = zoom
+                scaleY = zoom
+                transformOrigin = TransformOrigin.Center
+            },
+        ) {
+            StudioPreview(
+                state = state,
+                themeAccount = themeAccount,
+                themeRoles = themeRoles,
+            )
         }
     }
 }
