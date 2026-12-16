@@ -59,3 +59,56 @@ object StudioEndpointResolver {
         )
     }
 }
+
+/**
+ * Outcome of validating the endpoint configuration form: either the
+ * normalized coordinates ready to persist, or the exact message the
+ * screen shows. Extracted from the composable so the JVM tests pin
+ * the same rules the UI enforces.
+ */
+internal sealed interface EndpointInputValidation {
+    data class Valid(
+        val baseUrl: String,
+        val token: String?,
+    ) : EndpointInputValidation
+
+    data class Invalid(
+        val message: String,
+    ) : EndpointInputValidation
+}
+
+internal fun validateEndpointInput(
+    baseUrl: String,
+    token: String,
+): EndpointInputValidation {
+    val trimmed = baseUrl.trim()
+    return when {
+        trimmed.isEmpty() ->
+            EndpointInputValidation.Invalid("Enter the studio URL first.")
+        !trimmed.startsWith("http://") && !trimmed.startsWith("https://") ->
+            EndpointInputValidation.Invalid("The studio URL must start with http:// or https://.")
+        else ->
+            EndpointInputValidation.Valid(
+                baseUrl = trimmed.trimEnd('/'),
+                token = token.trim().takeIf { it.isNotEmpty() },
+            )
+    }
+}
+
+/**
+ * Whether launch intent extras should be migrated into stored
+ * configuration: debuggable builds only, only when resolution came
+ * from the extras themselves (nothing stored yet) and at least one
+ * extra was actually supplied.
+ */
+internal fun shouldPersistIntentEndpoint(
+    isDebuggable: Boolean,
+    resolution: EndpointResolution,
+    storedBaseUrl: String?,
+    intentUrl: String?,
+    intentToken: String?,
+): Boolean =
+    isDebuggable &&
+        resolution is EndpointResolution.Configured &&
+        storedBaseUrl == null &&
+        (!intentUrl.isNullOrBlank() || !intentToken.isNullOrBlank())

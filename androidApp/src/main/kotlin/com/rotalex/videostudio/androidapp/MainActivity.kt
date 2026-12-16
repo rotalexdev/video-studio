@@ -65,10 +65,13 @@ class MainActivity : ComponentActivity() {
         // persisted so later launches use stored configuration.
         val initial = resolve()
         if (
-            isDebuggable &&
-            initial is EndpointResolution.Configured &&
-            prefs.getString(KEY_BASE_URL, null) == null &&
-            (!intentUrl.isNullOrBlank() || !intentToken.isNullOrBlank())
+            shouldPersistIntentEndpoint(
+                isDebuggable = isDebuggable,
+                resolution = initial,
+                storedBaseUrl = prefs.getString(KEY_BASE_URL, null),
+                intentUrl = intentUrl,
+                intentToken = intentToken,
+            )
         ) {
             prefs.edit().putString(KEY_BASE_URL, initial.config.baseUrl).apply()
             tokenStore.save(initial.config.token)
@@ -161,15 +164,12 @@ private fun EndpointConfigScreen(onSave: (baseUrl: String, token: String?) -> Un
         Spacer(modifier = Modifier.height(16.dp))
         Button(
             onClick = {
-                val trimmed = baseUrl.trim()
-                error = when {
-                    trimmed.isEmpty() -> "Enter the studio URL first."
-                    !trimmed.startsWith("http://") && !trimmed.startsWith("https://") ->
-                        "The studio URL must start with http:// or https://."
-                    else -> null
-                }
-                if (error == null) {
-                    onSave(trimmed.trimEnd('/'), token.trim().takeIf { it.isNotEmpty() })
+                when (val validation = validateEndpointInput(baseUrl, token)) {
+                    is EndpointInputValidation.Invalid -> error = validation.message
+                    is EndpointInputValidation.Valid -> {
+                        error = null
+                        onSave(validation.baseUrl, validation.token)
+                    }
                 }
             },
         ) { Text("Save configuration") }
