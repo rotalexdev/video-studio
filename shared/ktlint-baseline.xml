@@ -59,37 +59,37 @@
         <error line="307" column="43" source="standard:chain-method-continuation" />
     </file>
     <file name="src/commonMain/kotlin/com/rotalex/videostudio/shared/StudioEditorSections.kt">
-        <error line="11" column="1" source="standard:no-unused-imports" />
-        <error line="16" column="1" source="standard:no-unused-imports" />
-        <error line="31" column="1" source="standard:no-consecutive-blank-lines" />
-        <error line="34" column="14" source="standard:function-naming" />
-        <error line="34" column="35" source="standard:function-signature" />
-        <error line="34" column="61" source="standard:function-signature" />
-        <error line="34" column="86" source="standard:function-signature" />
-        <error line="37" column="20" source="standard:multiline-expression-wrapping" />
-        <error line="72" column="1" source="standard:no-consecutive-blank-lines" />
-        <error line="74" column="14" source="standard:function-naming" />
-        <error line="77" column="20" source="standard:multiline-expression-wrapping" />
-        <error line="106" column="1" source="standard:no-consecutive-blank-lines" />
-        <error line="109" column="14" source="standard:function-naming" />
-        <error line="114" column="1" source="standard:no-consecutive-blank-lines" />
-        <error line="116" column="14" source="standard:function-naming" />
-        <error line="135" column="1" source="standard:no-consecutive-blank-lines" />
-        <error line="138" column="14" source="standard:function-naming" />
-        <error line="164" column="36" source="standard:multiline-expression-wrapping" />
-        <error line="191" column="1" source="standard:no-consecutive-blank-lines" />
-        <error line="194" column="14" source="standard:function-naming" />
-        <error line="197" column="20" source="standard:multiline-expression-wrapping" />
-        <error line="235" column="1" source="standard:no-consecutive-blank-lines" />
-        <error line="238" column="14" source="standard:function-naming" />
-        <error line="249" column="20" source="standard:multiline-expression-wrapping" />
-        <error line="257" column="1" source="standard:no-consecutive-blank-lines" />
-        <error line="260" column="14" source="standard:function-naming" />
-        <error line="299" column="1" source="standard:no-consecutive-blank-lines" />
-        <error line="301" column="14" source="standard:function-naming" />
-        <error line="309" column="24" source="standard:multiline-expression-wrapping" />
-        <error line="323" column="14" source="standard:function-naming" />
-        <error line="327" column="20" source="standard:multiline-expression-wrapping" />
+        <error line="10" column="1" source="standard:no-unused-imports" />
+        <error line="15" column="1" source="standard:no-unused-imports" />
+        <error line="30" column="1" source="standard:no-consecutive-blank-lines" />
+        <error line="33" column="14" source="standard:function-naming" />
+        <error line="33" column="35" source="standard:function-signature" />
+        <error line="33" column="61" source="standard:function-signature" />
+        <error line="33" column="86" source="standard:function-signature" />
+        <error line="36" column="20" source="standard:multiline-expression-wrapping" />
+        <error line="71" column="1" source="standard:no-consecutive-blank-lines" />
+        <error line="73" column="14" source="standard:function-naming" />
+        <error line="76" column="20" source="standard:multiline-expression-wrapping" />
+        <error line="105" column="1" source="standard:no-consecutive-blank-lines" />
+        <error line="108" column="14" source="standard:function-naming" />
+        <error line="113" column="1" source="standard:no-consecutive-blank-lines" />
+        <error line="115" column="14" source="standard:function-naming" />
+        <error line="134" column="1" source="standard:no-consecutive-blank-lines" />
+        <error line="137" column="14" source="standard:function-naming" />
+        <error line="163" column="36" source="standard:multiline-expression-wrapping" />
+        <error line="190" column="1" source="standard:no-consecutive-blank-lines" />
+        <error line="193" column="14" source="standard:function-naming" />
+        <error line="196" column="20" source="standard:multiline-expression-wrapping" />
+        <error line="234" column="1" source="standard:no-consecutive-blank-lines" />
+        <error line="237" column="14" source="standard:function-naming" />
+        <error line="248" column="20" source="standard:multiline-expression-wrapping" />
+        <error line="256" column="1" source="standard:no-consecutive-blank-lines" />
+        <error line="259" column="14" source="standard:function-naming" />
+        <error line="298" column="1" source="standard:no-consecutive-blank-lines" />
+        <error line="300" column="14" source="standard:function-naming" />
+        <error line="308" column="24" source="standard:multiline-expression-wrapping" />
+        <error line="322" column="14" source="standard:function-naming" />
+        <error line="326" column="20" source="standard:multiline-expression-wrapping" />
     </file>
     <file name="src/commonMain/kotlin/com/rotalex/videostudio/shared/StudioEditorShell.kt">
         <error line="20" column="1" source="standard:no-unused-imports" />
@@ -150,6 +150,7 @@
         <error line="66" column="71" source="standard:function-signature" />
         <error line="85" column="16" source="standard:multiline-expression-wrapping" />
         <error line="106" column="5" source="standard:function-naming" />
+        <error line="155" column="5" source="standard:function-naming" />
         <error line="192" column="57" source="standard:function-naming" />
         <error line="192" column="74" source="standard:function-signature" />
         <error line="192" column="92" source="standard:function-signature" />

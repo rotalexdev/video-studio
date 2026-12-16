@@ -39,8 +39,7 @@ internal const val STAGE_ASPECT_RATIO: Float = 9f / 16f
  * never to the scaled child's — so a zoomed stage cannot forward
  * unbounded height into the scroll column.
  */
-internal fun stageHeightDp(zoom: Float): Float =
-    STAGE_DESIGN_HEIGHT_DP * zoom.coerceIn(MIN_ZOOM, MAX_ZOOM)
+internal fun stageHeightDp(zoom: Float): Float = STAGE_DESIGN_HEIGHT_DP * zoom.coerceIn(MIN_ZOOM, MAX_ZOOM)
 
 /**
  * The dark-scheme roles embedded in generated render scenes, in
@@ -162,10 +161,11 @@ fun ZoomedStagePreview(
     val zoom = state.zoom.coerceIn(MIN_ZOOM, MAX_ZOOM)
     Box(
         contentAlignment = Alignment.Center,
-        modifier = modifier
-            .fillMaxWidth()
-            .height(stageHeightDp(zoom).dp)
-            .clipToBounds(),
+        modifier =
+            modifier
+                .fillMaxWidth()
+                .height(stageHeightDp(zoom).dp)
+                .clipToBounds(),
     ) {
         Box(
             Modifier.graphicsLayer {
