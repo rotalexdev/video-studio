@@ -104,13 +104,9 @@ object CardRegistry {
             }
             "camera/slow-pull" -> {
                 val token = CardText.numberTokens(text).firstOrNull()
-                SlowPullCard(
-                    value = token ?: "92%",
-                    label = params["label"] ?: token?.let { CardText.stripToken(text, it) }
-                        ?.ifBlank { "zoom lento" }
-                        ?: text.ifBlank { "zoom lento" },
-                    palette = palette, phase = phase,
-                )
+                val stripped = token?.let { CardText.stripToken(text, it) }
+                val labelText = params["label"] ?: stripped?.ifBlank { "zoom lento" } ?: text.ifBlank { "zoom lento" }
+                SlowPullCard(value = token ?: "92%", label = labelText, palette = palette, phase = phase)
             }
             "data/bar-rise" -> {
                 val parsed = CardText.numberTokens(text)
@@ -145,13 +141,10 @@ object CardRegistry {
             "data/gauge-arc" -> {
                 val percent = params["percent"]?.toIntOrNull() ?: CardText.firstPercent(text) ?: 68
                 val percentToken = CardText.firstPercentToken(text)
-                GaugeArcCard(
-                    percent = percent,
-                    label = percentToken?.let { CardText.stripToken(text, it) }
-                        ?.ifBlank { "del sueldo registrado" }
-                        ?: text.ifBlank { "del sueldo registrado" },
-                    palette = palette, phase = phase,
-                )
+                val stripped = percentToken?.let { CardText.stripToken(text, it) }
+                val labelText =
+                    params["label"] ?: stripped?.ifBlank { "del sueldo registrado" } ?: text.ifBlank { "del sueldo registrado" }
+                GaugeArcCard(percent = percent, label = labelText, palette = palette, phase = phase)
             }
             "data/slider-stat" -> {
                 val percent = params["percent"]?.toIntOrNull() ?: CardText.firstPercent(text) ?: 32
@@ -166,9 +159,8 @@ object CardRegistry {
                 )
             }
             "data/compare-race" -> {
-                val percents = Regex("""(\d{1,3})\s*%""").findAll(text)
-                    .mapNotNull { it.groupValues[1].toIntOrNull() }
-                    .toList()
+                val percentMatches = Regex("""(\d{1,3})\s*%""").findAll(text)
+                val percents = percentMatches.mapNotNull { it.groupValues[1].toIntOrNull() }.toList()
                 val parts = CardText.pipeParts(text)
                 CompareRaceCard(
                     sideA = RaceSide(
