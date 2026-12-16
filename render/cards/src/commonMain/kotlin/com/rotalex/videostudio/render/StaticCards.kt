@@ -182,22 +182,24 @@ fun GradientDriftCard(phase: Float = 1f, palette: CardPalette = CardPalette.Defa
     val drift = Anim.eased(phase, 0f, 1f)
     Box(modifier = Modifier.fillMaxSize().background(palette.bg)) {
         Canvas(modifier = Modifier.fillMaxSize()) {
+            val accentCenter = Offset(size.width * (0.22f + 0.38f * drift), size.height * (0.30f + 0.18f * drift))
             val accentBrush = Brush.radialGradient(
                 colors = listOf(palette.accent.copy(alpha = 0.55f), palette.accent.copy(alpha = 0f)),
-                center = Offset(size.width * (0.22f + 0.38f * drift), size.height * (0.30f + 0.18f * drift)),
+                center = accentCenter,
                 radius = size.width * 0.62f,
             )
-            drawCircle(brush = accentBrush, radius = size.width * 0.62f, center = accentBrush.center)
+            drawCircle(brush = accentBrush, radius = size.width * 0.62f, center = accentCenter)
+            val tertiaryCenter = Offset(size.width * (0.82f - 0.34f * drift), size.height * (0.78f - 0.16f * drift))
             val tertiaryBrush = Brush.radialGradient(
                 colors =
                     listOf(
                         palette.tertiaryContainer.copy(alpha = 0.85f),
                         palette.tertiaryContainer.copy(alpha = 0f),
                     ),
-                center = Offset(size.width * (0.82f - 0.34f * drift), size.height * (0.78f - 0.16f * drift)),
+                center = tertiaryCenter,
                 radius = size.width * 0.5f,
             )
-            drawCircle(brush = tertiaryBrush, radius = size.width * 0.5f, center = tertiaryBrush.center)
+            drawCircle(brush = tertiaryBrush, radius = size.width * 0.5f, center = tertiaryCenter)
         }
         Box(
             modifier = Modifier.align(Alignment.Center).size(140.dp)
