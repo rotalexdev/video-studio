@@ -36,9 +36,9 @@ class SecureTokenStore(context: Context) {
 
     fun load(): String? {
         if (!file.isFile) return null
-        return runCatching {
-            unsealToken(key(), file.readText())
-        }.getOrNull()
+        val stored = runCatching { file.readText() }.getOrNull() ?: return null
+        val storeKey = runCatching { key() }.getOrNull() ?: return null
+        return unsealToken(storeKey, stored)
     }
 
     fun clear() {
@@ -81,7 +81,10 @@ private const val TOKEN_GCM_TAG_BITS = 128
  * round-trip is JVM-testable with any AES key; the Keystore only
  * ever supplies the key on device.
  */
-internal fun sealToken(key: SecretKey, token: String): String {
+internal fun sealToken(
+    key: SecretKey,
+    token: String,
+): String {
     val cipher = Cipher.getInstance(TOKEN_TRANSFORMATION)
     cipher.init(Cipher.ENCRYPT_MODE, key)
     val sealed = cipher.doFinal(token.toByteArray(Charsets.UTF_8))
@@ -94,7 +97,10 @@ internal fun sealToken(key: SecretKey, token: String): String {
  * separator, invalid Base64, wrong key, GCM tag mismatch) reads as
  * null, matching the store's fail-closed load.
  */
-internal fun unsealToken(key: SecretKey, stored: String): String? =
+internal fun unsealToken(
+    key: SecretKey,
+    stored: String,
+): String? =
     runCatching {
         val parts = stored.trim().split(":", limit = 2)
         require(parts.size == 2) { "corrupt token store" }

@@ -73,8 +73,9 @@ class MainActivity : ComponentActivity() {
                 intentToken = intentToken,
             )
         ) {
-            prefs.edit().putString(KEY_BASE_URL, initial.config.baseUrl).apply()
-            tokenStore.save(initial.config.token)
+            val configured = initial as EndpointResolution.Configured
+            prefs.edit().putString(KEY_BASE_URL, configured.config.baseUrl).apply()
+            tokenStore.save(configured.config.token)
         }
 
         var resolution by mutableStateOf(initial)
@@ -92,17 +93,19 @@ class MainActivity : ComponentActivity() {
             MaterialTheme(colorScheme = scheme) {
                 Surface {
                     when (val current = resolution) {
-                        is EndpointResolution.Configured -> AndroidStudioApp(
-                            baseUrl = current.config.baseUrl,
-                            token = current.config.token,
-                        )
-                        EndpointResolution.Missing -> EndpointConfigScreen(
-                            onSave = { baseUrl, token ->
-                                prefs.edit().putString(KEY_BASE_URL, baseUrl).apply()
-                                tokenStore.save(token)
-                                resolution = resolve()
-                            },
-                        )
+                        is EndpointResolution.Configured ->
+                            AndroidStudioApp(
+                                baseUrl = current.config.baseUrl,
+                                token = current.config.token,
+                            )
+                        EndpointResolution.Missing ->
+                            EndpointConfigScreen(
+                                onSave = { baseUrl, token ->
+                                    prefs.edit().putString(KEY_BASE_URL, baseUrl).apply()
+                                    tokenStore.save(token)
+                                    resolution = resolve()
+                                },
+                            )
                     }
                 }
             }
@@ -128,9 +131,10 @@ private fun EndpointConfigScreen(onSave: (baseUrl: String, token: String?) -> Un
     var error by remember { mutableStateOf<String?>(null) }
 
     Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(16.dp),
+        modifier =
+            Modifier
+                .fillMaxSize()
+                .padding(16.dp),
     ) {
         Text("Video Studio", style = MaterialTheme.typography.headlineSmall)
         Spacer(modifier = Modifier.height(12.dp))
@@ -165,7 +169,8 @@ private fun EndpointConfigScreen(onSave: (baseUrl: String, token: String?) -> Un
         Button(
             onClick = {
                 when (val validation = validateEndpointInput(baseUrl, token)) {
-                    is EndpointInputValidation.Invalid -> error = validation.message
+                    is EndpointInputValidation.Invalid ->
+                        error = validation.message
                     is EndpointInputValidation.Valid -> {
                         error = null
                         onSave(validation.baseUrl, validation.token)
