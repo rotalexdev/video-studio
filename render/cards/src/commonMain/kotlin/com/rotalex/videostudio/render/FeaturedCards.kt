@@ -14,14 +14,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-
 
 @Composable
 fun ImpactOpenCard(text: String, phase: Float = 1f, palette: CardPalette = CardPalette.Default) {
@@ -56,7 +54,12 @@ fun StatCard(value: String, label: String, phase: Float = 1f, palette: CardPalet
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Text(
                 text = value,
-                modifier = Modifier.graphicsLayer { val s = 0.85f + 0.15f * Anim.eased(phase, 0f, 0.3f); scaleX = s; scaleY = s },
+                modifier =
+                    Modifier.graphicsLayer {
+                        val s = 0.85f + 0.15f * Anim.eased(phase, 0f, 0.3f)
+                        scaleX = s
+                        scaleY = s
+                    },
                 color = palette.accent,
                 fontSize = 76.sp,
                 fontWeight = FontWeight.ExtraBold,
@@ -92,7 +95,11 @@ fun FollowCtaCard(text: String, button: String, phase: Float = 1f, palette: Card
             Spacer(modifier = Modifier.height(28.dp))
             Box(
                 modifier = Modifier
-                    .graphicsLayer { val s = 1f + 0.04f * kotlin.math.sin(phase * 12.566f); scaleX = s; scaleY = s }
+                    .graphicsLayer {
+                        val s = 1f + 0.04f * kotlin.math.sin(phase * 12.566f)
+                        scaleX = s
+                        scaleY = s
+                    }
                     .background(palette.accent, RoundedCornerShape(50))
                     .padding(horizontal = 28.dp, vertical = 14.dp),
             ) {
@@ -169,7 +176,6 @@ fun RotatingWordCard(
         }
     }
 }
-
 
 @Preview(widthDp = 270, heightDp = 480, showBackground = true)
 @Composable

@@ -32,8 +32,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
 
-private const val STAMP_FADE_END_PHASE: Float = 0.25f
-
 @Composable
 fun CornerBubbleCard(content: String, bubble: String, overlay: Boolean = false, phase: Float = 1f, palette: CardPalette = CardPalette.Default) {
     Box(modifier = Modifier.fillMaxSize().background(if (overlay) Color.Transparent else palette.bg)) {
@@ -291,6 +289,8 @@ fun StrikeSwapCard(oldText: String, newText: String, overlay: Boolean = false, p
         }
     }
 }
+
+private const val STAMP_FADE_END_PHASE: Float = 0.25f
 
 @Composable
 fun StampInCard(text: String, phase: Float = 1f, palette: CardPalette = CardPalette.Default, overlay: Boolean = false) {

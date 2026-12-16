@@ -470,7 +470,10 @@ fun GaugeArcCard(percent: Int, label: String, phase: Float = 1f, palette: CardPa
     }
 }
 
-data class RaceSide(val label: String, val value: Int)
+data class RaceSide(
+    val label: String,
+    val value: Int,
+)
 
 @Composable
 fun CompareRaceCard(sideA: RaceSide, sideB: RaceSide, phase: Float = 1f, palette: CardPalette = CardPalette.Default) {
@@ -580,5 +583,3 @@ private fun StepLinePreview() {
 private fun UnitGridPreview() {
     UnitGridCard(filled = 9, total = 12, label = "semanas con registro")
 }
-
-
