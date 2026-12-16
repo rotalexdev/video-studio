@@ -10,17 +10,15 @@ import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 class ManualRunPathsTest {
-
     @TempDir
     lateinit var temp: Path
 
-    private fun manualFile(): Path =
-        temp.resolve("fabrica-guiones/manual/OPERACION.md")
+    private fun manualFile(): Path = temp.resolve("fabrica-guiones/manual/OPERACION.md")
 
     @Test
     fun `print mode announces the manual and writes nothing`() {
         val result =
-            ManualCommand().test("--legacy ${temp}")
+            ManualCommand().test("--legacy $temp")
 
         assertEquals(0, result.statusCode)
         assertTrue(result.stdout.contains("# manual (T44)"), result.stdout)
@@ -32,7 +30,7 @@ class ManualRunPathsTest {
     @Test
     fun `write mode persists the operations manual under the legacy payload`() {
         val result =
-            ManualCommand().test("--legacy ${temp} --write")
+            ManualCommand().test("--legacy $temp --write")
 
         assertEquals(0, result.statusCode)
         assertTrue(result.stdout.contains("manual: "), result.stdout)
@@ -46,7 +44,7 @@ class ManualRunPathsTest {
     @Test
     fun `json mode emits the structured report`() {
         val result =
-            ManualCommand().test("--legacy ${temp} --json")
+            ManualCommand().test("--legacy $temp --json")
 
         assertEquals(0, result.statusCode)
         assertTrue(result.stdout.contains("\"summary\""), result.stdout.take(300))
@@ -56,7 +54,7 @@ class ManualRunPathsTest {
     @Test
     fun `gate mode passes when the inventory has no failures`() {
         val result =
-            ManualCommand().test("--legacy ${temp} --gate")
+            ManualCommand().test("--legacy $temp --gate")
 
         assertEquals(0, result.statusCode)
         assertTrue(result.stdout.contains("GATE manual: OK"), result.stdout)

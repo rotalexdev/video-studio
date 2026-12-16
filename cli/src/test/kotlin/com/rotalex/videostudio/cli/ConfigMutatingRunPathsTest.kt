@@ -11,7 +11,6 @@ import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 class ConfigMutatingRunPathsTest {
-
     @TempDir
     lateinit var temp: Path
 
