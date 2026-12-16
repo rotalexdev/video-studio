@@ -38,24 +38,34 @@ class DesktopAppRenderTest {
 
     @Test
     fun `desktop app renders headlessly with a loaded project`() {
-        val scene = ImageComposeScene(width = 1280, height = 860) {
-            DesktopStudioApp(initialState = loadedState(), loadOnStart = false)
-        }
+        assertTrue(captureMeanBrightness(loadedState()) > 5.0, "capture stayed blank")
+    }
+
+    @Test
+    fun `desktop app renders the stage at double zoom`() {
+        val zoomed = loadedState().copy(zoom = 2f)
+
+        assertTrue(captureMeanBrightness(zoomed) > 5.0, "zoomed capture stayed blank")
+    }
+
+    private fun captureMeanBrightness(state: StudioState): Double {
+        val scene =
+            ImageComposeScene(width = 1280, height = 860) {
+                DesktopStudioApp(initialState = state, loadOnStart = false)
+            }
         try {
-            var bytes: ByteArray? = null
+            var brightness = 0.0
             val deadline = System.currentTimeMillis() + 30_000
             while (System.currentTimeMillis() < deadline) {
                 val image = scene.render()
-                val data = image.encodeToData(EncodedImageFormat.PNG)
-                val png = data?.bytes
+                val png = image.encodeToData(EncodedImageFormat.PNG)?.bytes
                 if (png != null && png.isNotEmpty()) {
-                    bytes = png
-                    if (meanBrightness(png) > 5.0) break
+                    brightness = meanBrightness(png)
+                    if (brightness > 5.0) break
                 }
                 Thread.sleep(100)
             }
-            assertTrue(bytes != null && bytes.isNotEmpty(), "no PNG captured")
-            assertTrue(meanBrightness(bytes!!) > 5.0, "capture stayed blank")
+            return brightness
         } finally {
             scene.close()
         }
