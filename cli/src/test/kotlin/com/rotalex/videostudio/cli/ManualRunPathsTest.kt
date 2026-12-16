@@ -18,7 +18,7 @@ class ManualRunPathsTest {
     @Test
     fun `print mode announces the manual and writes nothing`() {
         val result =
-            ManualCommand().test("--legacy", temp.toString())
+            ManualCommand().test(listOf("--legacy", temp.toString()))
 
         assertEquals(0, result.statusCode)
         assertTrue(result.stdout.contains("# manual (T44)"), result.stdout)
@@ -30,7 +30,7 @@ class ManualRunPathsTest {
     @Test
     fun `write mode persists the operations manual under the legacy payload`() {
         val result =
-            ManualCommand().test("--legacy", temp.toString(), "--write")
+            ManualCommand().test(listOf("--legacy", temp.toString(), "--write"))
 
         assertEquals(0, result.statusCode)
         assertTrue(result.stdout.contains("manual: "), result.stdout)
@@ -44,7 +44,7 @@ class ManualRunPathsTest {
     @Test
     fun `json mode emits the structured report`() {
         val result =
-            ManualCommand().test("--legacy", temp.toString(), "--json")
+            ManualCommand().test(listOf("--legacy", temp.toString(), "--json"))
 
         assertEquals(0, result.statusCode)
         assertTrue(result.stdout.contains("\"summary\""), result.stdout.take(300))
@@ -54,7 +54,7 @@ class ManualRunPathsTest {
     @Test
     fun `gate mode passes when the inventory has no failures`() {
         val result =
-            ManualCommand().test("--legacy", temp.toString(), "--gate")
+            ManualCommand().test(listOf("--legacy", temp.toString(), "--gate"))
 
         assertEquals(0, result.statusCode)
         assertTrue(result.stdout.contains("GATE manual: OK"), result.stdout)
