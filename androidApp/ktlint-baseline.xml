@@ -16,8 +16,6 @@
         <error line="24" column="24" source="standard:class-signature" />
         <error line="24" column="40" source="standard:class-signature" />
         <error line="25" column="1" source="standard:no-empty-first-line-in-class-body" />
-        <error line="55" column="32" source="standard:chain-method-continuation" />
-        <error line="59" column="17" source="standard:chain-method-continuation" />
     </file>
     <file name="src/main/kotlin/com/rotalex/videostudio/androidapp/StudioEndpoint.kt">
         <error line="11" column="27" source="standard:class-signature" />
