@@ -162,8 +162,8 @@ Cobertura LINE medida (Kover, CI) y bound soft aplicado
 | remote | 67.8% | 65 |
 | desktopApp | 64.7% | 62 |
 | shared | 43.0% | 41 |
-| cli | 20.6% | 18 |
-| androidApp | 11.6% | 9 |
+| androidApp | 28.5% | 26 |
+| cli | 21.7% | 19 |
 | render/cards | 7.5% | 5 |
 
 Medido en CI Linux desde el artefacto `kover-reports`

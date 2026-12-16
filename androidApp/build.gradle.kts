@@ -64,14 +64,14 @@ dependencies {
     testRuntimeOnly(libs.junit.platform.launcher)
 }
 
-// Soft coverage floor from measured CI coverage (11.6% LINE
+// Soft coverage floor from measured CI coverage (28.5% LINE
 // in docs/lint-coverage.md), minus a 2-point margin.
 kover {
     reports {
         verify {
             rule {
                 bound {
-                    minValue = 9
+                    minValue = 26
                 }
             }
         }
