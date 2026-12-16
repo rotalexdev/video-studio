@@ -10,19 +10,12 @@
     </file>
     <file name="src/main/kotlin/com/rotalex/videostudio/androidapp/MainActivity.kt">
         <error line="33" column="1" source="standard:no-consecutive-blank-lines" />
-        <error line="92" column="61" source="standard:multiline-expression-wrapping" />
-        <error line="96" column="55" source="standard:multiline-expression-wrapping" />
-        <error line="122" column="13" source="standard:function-naming" />
-        <error line="128" column="20" source="standard:multiline-expression-wrapping" />
-        <error line="165" column="25" source="standard:multiline-expression-wrapping" />
+        <error line="128" column="13" source="standard:function-naming" />
     </file>
     <file name="src/main/kotlin/com/rotalex/videostudio/androidapp/SecureTokenStore.kt">
         <error line="24" column="24" source="standard:class-signature" />
         <error line="24" column="40" source="standard:class-signature" />
         <error line="25" column="1" source="standard:no-empty-first-line-in-class-body" />
-        <error line="37" column="23" source="standard:multiline-expression-wrapping" />
-        <error line="66" column="32" source="standard:chain-method-continuation" />
-        <error line="70" column="17" source="standard:chain-method-continuation" />
     </file>
     <file name="src/main/kotlin/com/rotalex/videostudio/androidapp/StudioEndpoint.kt">
         <error line="11" column="27" source="standard:class-signature" />

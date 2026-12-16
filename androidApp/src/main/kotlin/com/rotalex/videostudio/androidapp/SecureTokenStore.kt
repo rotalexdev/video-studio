@@ -3,9 +3,9 @@ package com.rotalex.videostudio.androidapp
 import android.content.Context
 import android.security.keystore.KeyGenParameterSpec
 import android.security.keystore.KeyProperties
-import android.util.Base64
 import java.io.File
 import java.security.KeyStore
+import java.util.Base64
 import javax.crypto.Cipher
 import javax.crypto.KeyGenerator
 import javax.crypto.SecretKey
@@ -31,25 +31,18 @@ class SecureTokenStore(context: Context) {
             clear()
             return
         }
-        val cipher = Cipher.getInstance(TRANSFORMATION)
-        cipher.init(Cipher.ENCRYPT_MODE, key())
-        val sealed = cipher.doFinal(value.toByteArray(Charsets.UTF_8))
-        val encoded = Base64.encodeToString(cipher.iv, Base64.NO_WRAP) + ":" +
-            Base64.encodeToString(sealed, Base64.NO_WRAP)
-        file.writeText(encoded)
+        file.writeText(sealToken(key(), value))
     }
 
     fun load(): String? {
         if (!file.isFile) return null
-        return runCatching {
-            val parts = file.readText().trim().split(":", limit = 2)
-            require(parts.size == 2) { "corrupt token store" }
-            val iv = Base64.decode(parts[0], Base64.NO_WRAP)
-            val sealed = Base64.decode(parts[1], Base64.NO_WRAP)
-            val cipher = Cipher.getInstance(TRANSFORMATION)
-            cipher.init(Cipher.DECRYPT_MODE, key(), GCMParameterSpec(GCM_TAG_BITS, iv))
-            cipher.doFinal(sealed).toString(Charsets.UTF_8)
-        }.getOrNull()
+        val stored = runCatching { file.readText() }.getOrNull()
+        val storeKey = runCatching { key() }.getOrNull()
+        return if (stored == null || storeKey == null) {
+            null
+        } else {
+            unsealToken(storeKey, stored)
+        }
     }
 
     fun clear() {
@@ -62,25 +55,60 @@ class SecureTokenStore(context: Context) {
             return entry.secretKey
         }
         val generator = KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES, KEYSTORE)
-        generator.init(
-            KeyGenParameterSpec.Builder(
-                KEY_ALIAS,
-                KeyProperties.PURPOSE_ENCRYPT or KeyProperties.PURPOSE_DECRYPT,
-            )
+        val parameters =
+            KeyGenParameterSpec
+                .Builder(KEY_ALIAS, KeyProperties.PURPOSE_ENCRYPT or KeyProperties.PURPOSE_DECRYPT)
                 .setBlockModes(KeyProperties.BLOCK_MODE_GCM)
                 .setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE)
                 .setKeySize(KEY_BITS)
-                .build(),
-        )
+                .build()
+        generator.init(parameters)
         return generator.generateKey()
     }
 
     private companion object {
         const val KEYSTORE = "AndroidKeyStore"
         const val KEY_ALIAS = "video-studio-studio-token"
-        const val TRANSFORMATION = "AES/GCM/NoPadding"
         const val KEY_BITS = 256
-        const val GCM_TAG_BITS = 128
         const val TOKEN_FILE = "studio-token.enc"
     }
 }
+
+private const val TOKEN_TRANSFORMATION = "AES/GCM/NoPadding"
+private const val TOKEN_GCM_TAG_BITS = 128
+
+/**
+ * Seals [token] under [key] as `<base64 iv>:<base64 ciphertext>` —
+ * the exact on-disk format of [SecureTokenStore]. Pure JCA, so the
+ * round-trip is JVM-testable with any AES key; the Keystore only
+ * ever supplies the key on device.
+ */
+internal fun sealToken(
+    key: SecretKey,
+    token: String,
+): String {
+    val cipher = Cipher.getInstance(TOKEN_TRANSFORMATION)
+    cipher.init(Cipher.ENCRYPT_MODE, key)
+    val sealed = cipher.doFinal(token.toByteArray(Charsets.UTF_8))
+    val encoder = Base64.getEncoder()
+    return encoder.encodeToString(cipher.iv) + ":" + encoder.encodeToString(sealed)
+}
+
+/**
+ * Inverse of [sealToken]. Any malformed or tampered value (missing
+ * separator, invalid Base64, wrong key, GCM tag mismatch) reads as
+ * null, matching the store's fail-closed load.
+ */
+internal fun unsealToken(
+    key: SecretKey,
+    stored: String,
+): String? =
+    runCatching {
+        val parts = stored.trim().split(":", limit = 2)
+        require(parts.size == 2) { "corrupt token store" }
+        val iv = Base64.getDecoder().decode(parts[0])
+        val sealed = Base64.getDecoder().decode(parts[1])
+        val cipher = Cipher.getInstance(TOKEN_TRANSFORMATION)
+        cipher.init(Cipher.DECRYPT_MODE, key, GCMParameterSpec(TOKEN_GCM_TAG_BITS, iv))
+        cipher.doFinal(sealed).toString(Charsets.UTF_8)
+    }.getOrNull()
