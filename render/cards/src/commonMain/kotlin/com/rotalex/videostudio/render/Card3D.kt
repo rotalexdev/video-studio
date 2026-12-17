@@ -1,0 +1,174 @@
+package com.rotalex.videostudio.render
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+
+/**
+ * Shared 2.5D camera for card layers: one camera distance for the
+ * whole registry (see skills/card-3d-motion). Draw-only transform:
+ * layout measure never sees rotation or perspective.
+ */
+internal fun Modifier.cardPerspective(tiltX: Float = 0f, tiltY: Float = 0f): Modifier =
+    graphicsLayer {
+        rotationX = tiltX
+        rotationY = tiltY
+        cameraDistance = 12.dp.toPx()
+    }
+
+@Composable
+fun FlipRevealCard(
+    frontLabel: String,
+    backValue: String,
+    backLabel: String,
+    phase: Float = 1f,
+    palette: CardPalette = CardPalette.Default,
+) {
+    val angle = Anim.flipAngle(phase, 0.15f, 0.9f)
+    Box(
+        modifier = Modifier.fillMaxSize().background(palette.bg).padding(32.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Box(
+            modifier = Modifier.size(190.dp, 260.dp).cardPerspective(tiltY = angle),
+            contentAlignment = Alignment.Center,
+        ) {
+            if (Anim.facingFront(angle)) {
+                Box(
+                    modifier = Modifier.fillMaxSize()
+                        .border(3.dp, palette.accent, RoundedCornerShape(18.dp))
+                        .background(palette.panel, RoundedCornerShape(18.dp))
+                        .padding(24.dp),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(
+                        text = frontLabel.uppercase(),
+                        color = palette.muted,
+                        fontSize = 21.sp,
+                        lineHeight = 27.sp,
+                        fontWeight = FontWeight.ExtraBold,
+                        textAlign = TextAlign.Center,
+                    )
+                }
+            } else {
+                Box(
+                    modifier = Modifier.fillMaxSize()
+                        .cardPerspective(tiltY = 180f)
+                        .background(palette.accent, RoundedCornerShape(18.dp))
+                        .padding(24.dp),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        Text(
+                            text = backValue,
+                            color = palette.onAccent,
+                            fontSize = 52.sp,
+                            lineHeight = 56.sp,
+                            fontWeight = FontWeight.ExtraBold,
+                            textAlign = TextAlign.Center,
+                        )
+                        Spacer(modifier = Modifier.height(12.dp))
+                        Text(
+                            text = backLabel.uppercase(),
+                            color = palette.onAccent.copy(alpha = 0.75f),
+                            fontSize = 15.sp,
+                            lineHeight = 19.sp,
+                            fontWeight = FontWeight.Bold,
+                            textAlign = TextAlign.Center,
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun DepthExtrudeCard(word: String, phase: Float = 1f, palette: CardPalette = CardPalette.Default) {
+    val grow = Anim.eased(phase, 0.1f, 0.85f)
+    Box(
+        modifier = Modifier.fillMaxSize().background(palette.bg).padding(32.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Box(contentAlignment = Alignment.Center) {
+            for (depth in 5 downTo 1) {
+                Text(
+                    text = word.uppercase(),
+                    color = palette.muted.copy(alpha = 0.62f - depth * 0.09f),
+                    fontSize = 40.sp,
+                    lineHeight = 46.sp,
+                    fontWeight = FontWeight.ExtraBold,
+                    textAlign = TextAlign.Center,
+                    maxLines = 1,
+                    modifier = Modifier.padding(start = (depth * 1.7f * grow).dp, top = (depth * 1.7f * grow).dp),
+                )
+            }
+            Text(
+                text = word.uppercase(),
+                color = palette.accent,
+                fontSize = 40.sp,
+                lineHeight = 46.sp,
+                fontWeight = FontWeight.ExtraBold,
+                textAlign = TextAlign.Center,
+                maxLines = 1,
+            )
+        }
+    }
+}
+
+@Composable
+fun DepthStackCard(lines: List<String>, phase: Float = 1f, palette: CardPalette = CardPalette.Default) {
+    val entries = lines.ifEmpty { listOf("Registro", "Análisis", "Acción") }.take(3)
+    Box(
+        modifier = Modifier.fillMaxSize().background(palette.bg).padding(32.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Box(modifier = Modifier.size(210.dp, 170.dp), contentAlignment = Alignment.Center) {
+            for (index in entries.lastIndex downTo 0) {
+                val fan = Anim.eased(phase, index * 0.18f, index * 0.18f + 0.55f)
+                val isTop = index == 0
+                Box(
+                    modifier = Modifier.size(200.dp, 120.dp)
+                        .graphicsLayer {
+                            rotationX = 14f * (1f - fan)
+                            cameraDistance = 12.dp.toPx()
+                            translationY = -index * 20f * fan
+                            scaleX = 1f - index * 0.045f * fan
+                            scaleY = 1f - index * 0.045f * fan
+                        }
+                        .background(if (isTop) palette.accent else palette.panel, RoundedCornerShape(16.dp))
+                        .border(2.dp, if (isTop) palette.accent else palette.muted, RoundedCornerShape(16.dp))
+                        .padding(18.dp),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    if (isTop) {
+                        Text(
+                            text = entries[index].uppercase(),
+                            color = palette.onAccent,
+                            fontSize = 22.sp,
+                            lineHeight = 27.sp,
+                            fontWeight = FontWeight.ExtraBold,
+                            textAlign = TextAlign.Center,
+                        )
+                    }
+                }
+            }
+        }
+    }
+}

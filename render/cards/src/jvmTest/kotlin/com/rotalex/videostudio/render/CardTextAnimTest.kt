@@ -101,4 +101,24 @@ class CardTextAnimTest {
         assertEquals("43", Anim.animateCount("50", 0.4f))
         assertEquals("abc", Anim.animateCount("abc", 0.5f))
     }
+
+    @Test
+    fun flipAngleTurnsFrontToBackAcrossTheWindow() {
+        assertEquals(0f, Anim.flipAngle(0f, 0.15f, 0.85f), 1e-6f)
+        assertEquals(180f, Anim.flipAngle(1f, 0.15f, 0.85f), 1e-6f)
+        assertEquals(157.5f, Anim.flipAngle(0.5f, 0f, 1f), 1e-4f)
+        assertEquals(true, Anim.flipAngle(0.1f, 0f, 1f) < 90f)
+    }
+
+    @Test
+    fun facingFrontSwapsAtNinetyDegrees() {
+        assertEquals(true, Anim.facingFront(0f))
+        assertEquals(true, Anim.facingFront(90f))
+        assertEquals(false, Anim.facingFront(91f))
+        assertEquals(false, Anim.facingFront(180f))
+        assertEquals(false, Anim.facingFront(269f))
+        assertEquals(true, Anim.facingFront(270f))
+        assertEquals(true, Anim.facingFront(-10f))
+        assertEquals(false, Anim.facingFront(450f))
+    }
 }

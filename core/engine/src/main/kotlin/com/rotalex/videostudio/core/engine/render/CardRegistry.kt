@@ -37,10 +37,11 @@ object SimpleSceneRenderer : SceneRenderer {
 }
 
 /**
- * The 80-card registry (PLAN §13.9 categories and ids plus the
+ * The 83-card registry (PLAN §13.9 categories and ids plus the
  * clean-motion additions: gradient drift/pull, gauge, race, stamp,
- * rotating word, line reveal and diagonal wipe, and the 37-card
- * expansion across every category).
+ * rotating word, line reveal and diagonal wipe, the 37-card
+ * expansion across every category, and the 2.5D proof cards:
+ * flip reveal, depth extrude and depth stack).
  *
  * `textSlots` marks which cards consume on-screen text today; detailed
  * per-card parameters are refined by the card implementation units
@@ -134,6 +135,9 @@ object CardRegistry {
         spec("transition/circle-wipe", "transition", text = false),
         spec("transition/split-flip", "transition", text = false),
         spec("transition/fade-veil", "transition", text = false),
+        spec("transition/flip-reveal", "transition", text = true),
+        spec("text/depth-extrude", "text", text = true),
+        spec("narrative/depth-stack", "narrative", text = true),
     )
 
     private val byId: Map<String, CardSpec> = specs.associateBy { it.id }
