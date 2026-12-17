@@ -249,7 +249,7 @@ fun SlowPullCard(value: String, label: String, phase: Float = 1f, palette: CardP
 
 @Composable
 fun DiagonalWipeCard(phase: Float = 1f, palette: CardPalette = CardPalette.Default) {
-    val sweep = Anim.eased(phase, 0f, 1f)
+    val sweep = Anim.segment(phase, 0.15f, 0.85f)
     Box(modifier = Modifier.fillMaxSize().background(palette.bg)) {
         Canvas(modifier = Modifier.fillMaxSize()) {
             val stripeHalf = size.width * 0.22f

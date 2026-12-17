@@ -484,8 +484,10 @@ fun LineRevealCard(lines: List<String>, phase: Float = 1f, palette: CardPalette 
                         Text(
                             text = line,
                             color = if (isLast) palette.accent else palette.onBg,
-                            fontSize = 24.sp,
+                            fontSize = 22.sp,
                             lineHeight = 34.sp,
+                            maxLines = 1,
+                            softWrap = false,
                             fontWeight = FontWeight.ExtraBold,
                             modifier = Modifier.graphicsLayer {
                                 translationY = (1f - reveal) * 34.dp.toPx()
