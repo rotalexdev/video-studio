@@ -144,27 +144,19 @@ fun RotatingWordCard(
                 )
                 Spacer(modifier = Modifier.height(18.dp))
             }
-            Box(modifier = Modifier.fillMaxWidth().height(52.dp).clipToBounds(), contentAlignment = Alignment.TopCenter) {
-                Text(
-                    text = options[slot].uppercase(),
-                    color = palette.accent,
-                    fontSize = 26.sp,
-                    lineHeight = 52.sp,
-                    fontWeight = FontWeight.ExtraBold,
-                    textAlign = TextAlign.Center,
-                    maxLines = 1,
-                    modifier = Modifier.graphicsLayer { translationY = -local * 52.dp.toPx() },
-                )
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(52.dp)
+                    .clipToBounds(),
+                contentAlignment = Alignment.TopCenter,
+            ) {
+                RollingSlotWord(word = options[slot], translationY = -local * 52.dp.toPx(), palette = palette)
                 if (!isLastSlot) {
-                    Text(
-                        text = options[slot + 1].uppercase(),
-                        color = palette.accent,
-                        fontSize = 26.sp,
-                        lineHeight = 52.sp,
-                        fontWeight = FontWeight.ExtraBold,
-                        textAlign = TextAlign.Center,
-                        maxLines = 1,
-                        modifier = Modifier.graphicsLayer { translationY = (1f - local) * 52.dp.toPx() },
+                    RollingSlotWord(
+                        word = options[slot + 1],
+                        translationY = (1f - local) * 52.dp.toPx(),
+                        palette = palette,
                     )
                 }
             }
@@ -181,6 +173,20 @@ fun RotatingWordCard(
             }
         }
     }
+}
+
+@Composable
+private fun RollingSlotWord(word: String, translationY: Float, palette: CardPalette) {
+    Text(
+        text = word.uppercase(),
+        color = palette.accent,
+        fontSize = 26.sp,
+        lineHeight = 52.sp,
+        fontWeight = FontWeight.ExtraBold,
+        textAlign = TextAlign.Center,
+        maxLines = 1,
+        modifier = Modifier.graphicsLayer { this.translationY = translationY },
+    )
 }
 
 @Preview(widthDp = 270, heightDp = 480, showBackground = true)
