@@ -66,10 +66,12 @@ fun FlipRevealCard(
         ) {
             if (Anim.facingFront(angle)) {
                 Box(
-                    modifier = Modifier.fillMaxSize()
-                        .border(3.dp, palette.accent, RoundedCornerShape(18.dp))
-                        .background(palette.panel, RoundedCornerShape(18.dp))
-                        .padding(24.dp),
+                    modifier =
+                        Modifier
+                            .fillMaxSize()
+                            .border(3.dp, palette.accent, RoundedCornerShape(18.dp))
+                            .background(palette.panel, RoundedCornerShape(18.dp))
+                            .padding(24.dp),
                     contentAlignment = Alignment.Center,
                 ) {
                     Text(
@@ -83,10 +85,12 @@ fun FlipRevealCard(
                 }
             } else {
                 Box(
-                    modifier = Modifier.fillMaxSize()
-                        .cardPerspective(tiltY = 180f)
-                        .background(palette.accent, RoundedCornerShape(18.dp))
-                        .padding(24.dp),
+                    modifier =
+                        Modifier
+                            .fillMaxSize()
+                            .cardPerspective(tiltY = 180f)
+                            .background(palette.accent, RoundedCornerShape(18.dp))
+                            .padding(24.dp),
                     contentAlignment = Alignment.Center,
                 ) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
@@ -115,7 +119,11 @@ fun FlipRevealCard(
 }
 
 @Composable
-fun DepthExtrudeCard(word: String, phase: Float = 1f, palette: CardPalette = CardPalette.Default) {
+fun DepthExtrudeCard(
+    word: String,
+    phase: Float = 1f,
+    palette: CardPalette = CardPalette.Default,
+) {
     val grow = Anim.eased(phase, EXTRUDE_START_PHASE, EXTRUDE_END_PHASE)
     Box(
         modifier = Modifier.fillMaxSize().background(palette.bg).padding(32.dp),
