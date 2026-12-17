@@ -8,7 +8,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.dp
 
 /**
- * Maps each of the 43 card ids (§13.9) to its `@Composable`.
+ * Maps each of the 80 card ids (§13.9) to its `@Composable`.
  *
  * Dispatch reads parameters from the cue's `onText`: structured text
  * uses `|` segments (and `:` inside a segment); plain text falls back
@@ -65,6 +65,43 @@ object CardRegistry {
         "transition/shape-wipe",
         "transition/theme-flip",
         "transition/diagonal-wipe",
+        "bg/radial-pulse",
+        "bg/diagonal-stripes",
+        "bg/dot-wave",
+        "bg/vignette-breathe",
+        "camera/pan-right",
+        "camera/tilt-rise",
+        "camera/focus-in",
+        "camera/orbit-drift",
+        "data/donut-split",
+        "data/thermometer",
+        "data/ring-ticks",
+        "data/area-fill",
+        "data/waveform-bars",
+        "emphasis/spotlight-ring",
+        "emphasis/slash-reveal",
+        "emphasis/bracket-focus",
+        "emphasis/arrow-drop",
+        "emphasis/magnet-words",
+        "host/live-badge",
+        "host/ticker-strip",
+        "host/avatar-intro",
+        "host/qr-frame",
+        "host/chapter-tag",
+        "narrative/timeline-date",
+        "narrative/card-stack",
+        "narrative/number-sequence",
+        "narrative/big-question",
+        "narrative/checklist",
+        "text/karaoke-fill",
+        "text/outline-to-fill",
+        "text/slide-words",
+        "text/word-scramble",
+        "text/center-out",
+        "transition/blinds",
+        "transition/circle-wipe",
+        "transition/split-flip",
+        "transition/fade-veil",
     )
 
     @Composable
@@ -113,10 +150,10 @@ object CardRegistry {
                     .mapNotNull { numberValue(it) }
                     .map { it.coerceIn(12, 180) }
                     .take(5)
-                BarRiseCard(
-                    values = params["values"]?.split(",")?.mapNotNull { it.trim().toIntOrNull() }?.takeIf { it.size >= 2 } ?: if (parsed.size >= 2) parsed else listOf(48, 92, 64, 128, 84),
-                    palette = palette, phase = phase,
-                )
+                val fromParams = params["values"]?.split(",")?.mapNotNull { it.trim().toIntOrNull() }
+                val values = fromParams?.takeIf { it.size >= 2 }
+                    ?: if (parsed.size >= 2) parsed else listOf(48, 92, 64, 128, 84)
+                BarRiseCard(values = values, palette = palette, phase = phase)
             }
             "data/counter-roll" -> {
                 val token = CardText.numberTokens(text).firstOrNull() ?: "1.024"
@@ -193,7 +230,9 @@ object CardRegistry {
                     label = valueToken?.let { CardText.stripToken(text, it) }
                         ?.ifBlank { "fuga semanal" }
                         ?: text.ifBlank { "fuga semanal" },
-                    points = params["points"]?.split(",")?.mapNotNull { it.trim().toIntOrNull() }?.takeIf { it.size >= 2 } ?: points,
+                    points =
+                        params["points"]?.split(",")?.mapNotNull { it.trim().toIntOrNull() }
+                            ?.takeIf { it.size >= 2 } ?: points,
                     palette = palette, phase = phase,
                 )
             }
@@ -221,11 +260,9 @@ object CardRegistry {
                     fromCommas.size > 1 -> fromCommas
                     else -> listOf("Alta", "Plan", "Fondo", "Meta")
                 }.take(4)
-                StepLineCard(
-                    steps = steps,
-                    currentIndex = params["current"]?.toIntOrNull()?.coerceIn(0, steps.lastIndex) ?: (steps.size / 2).coerceIn(0, steps.lastIndex),
-                    palette = palette, phase = phase,
-                )
+                val currentParam = params["current"]?.toIntOrNull()
+                val currentIndex = (currentParam ?: steps.size / 2).coerceIn(0, steps.lastIndex)
+                StepLineCard(steps = steps, currentIndex = currentIndex, palette = palette, phase = phase)
             }
             "data/unit-grid" -> {
                 val fraction = Regex("""(\d+)\s*/\s*(\d+)""").find(text)
@@ -406,13 +443,16 @@ object CardRegistry {
                         ?: pair.second.removeSuffix("%").trim().toIntOrNull()
                     if (pair.first.isBlank() || percent == null) null else pair.first to percent
                 }
-                PollChipsCard(
-                    question = question,
-                    options = params["options"]?.split(",")?.mapNotNull { val pair = CardText.splitPair(it); val pct = CardText.firstPercent(pair.second) ?: pair.second.removeSuffix("%").trim().toIntOrNull(); if (pair.first.isBlank() || pct == null) null else pair.first to pct }?.takeIf { it.isNotEmpty() } ?: parsed.ifEmpty {
-                        listOf("Delivery" to 38, "Comida" to 27, "Varios" to 35)
-                    },
-                    palette = palette, phase = phase,
-                )
+                val fromParams = params["options"]?.split(",")?.mapNotNull { segment ->
+                    val pair = CardText.splitPair(segment)
+                    val pct = CardText.firstPercent(pair.second)
+                        ?: pair.second.removeSuffix("%").trim().toIntOrNull()
+                    if (pair.first.isBlank() || pct == null) null else pair.first to pct
+                }?.takeIf { it.isNotEmpty() }
+                val options = fromParams ?: parsed.ifEmpty {
+                    listOf("Delivery" to 38, "Comida" to 27, "Varios" to 35)
+                }
+                PollChipsCard(question = question, options = options, palette = palette, phase = phase)
             }
             "narrative/quiz-chips" -> {
                 val parts = CardText.pipeParts(text)
@@ -422,11 +462,14 @@ object CardRegistry {
                     .map { it.trim() }
                     .filter { it.isNotEmpty() }
                     .take(4)
+                val fromParams = params["options"]?.split(",")?.map { it.trim() }?.filter { it.isNotEmpty() }
+                    ?.take(4)?.takeIf { it.isNotEmpty() }
+                val options = fromParams ?: parsed.ifEmpty {
+                    listOf("Gasto hormiga", "Sueldo bajo", "La tarjeta", "La suerte")
+                }
                 QuizChipsCard(
                     question = question,
-                    options = params["options"]?.split(",")?.map { it.trim() }?.filter { it.isNotEmpty() }?.take(4)?.takeIf { it.isNotEmpty() } ?: parsed.ifEmpty {
-                        listOf("Gasto hormiga", "Sueldo bajo", "La tarjeta", "La suerte")
-                    },
+                    options = options,
                     correctIndex = params["correct"]?.toIntOrNull() ?: 0,
                     palette = palette, phase = phase,
                 )
@@ -492,6 +535,231 @@ object CardRegistry {
             "transition/theme-flip" -> ThemeFlipCard(palette = palette, phase = phase)
             "transition/diagonal-wipe" -> DiagonalWipeCard(palette = palette, phase = phase)
             null -> QuietStageCard(palette = palette, phase = phase)
+
+            "bg/radial-pulse" -> RadialPulseCard(palette = palette, phase = phase)
+            "bg/diagonal-stripes" -> DiagonalStripesCard(palette = palette, phase = phase)
+            "bg/dot-wave" -> DotWaveCard(palette = palette, phase = phase)
+            "bg/vignette-breathe" -> VignetteBreatheCard(palette = palette, phase = phase)
+            "camera/pan-right" -> {
+                val token = CardText.numberTokens(text).firstOrNull()
+                val stripped = token?.let { CardText.stripToken(text, it) }
+                val labelText = params["label"] ?: stripped?.ifBlank { "zoom lento" } ?: text.ifBlank { "zoom lento" }
+                PanRightCard(value = token ?: "92%", label = labelText, palette = palette, phase = phase)
+            }
+            "camera/tilt-rise" -> {
+                val token = CardText.numberTokens(text).firstOrNull()
+                val stripped = token?.let { CardText.stripToken(text, it) }
+                val labelText = params["label"] ?: stripped?.ifBlank { "zoom lento" } ?: text.ifBlank { "zoom lento" }
+                TiltRiseCard(value = token ?: "92%", label = labelText, palette = palette, phase = phase)
+            }
+            "camera/focus-in" -> {
+                val token = CardText.numberTokens(text).firstOrNull()
+                FocusInCard(
+                    value = token ?: "92%",
+                    label = params["label"] ?: text.ifBlank { "zoom lento" },
+                    palette = palette, phase = phase,
+                )
+            }
+            "camera/orbit-drift" -> {
+                val token = CardText.numberTokens(text).firstOrNull()
+                OrbitDriftCard(
+                    value = token ?: "92%",
+                    label = params["label"] ?: text.ifBlank { "zoom lento" },
+                    palette = palette, phase = phase,
+                )
+            }
+            "data/donut-split" -> {
+                val percentMatches = Regex("""(\d{1,3})\s*%""").findAll(text)
+                val percents = percentMatches.mapNotNull { it.groupValues[1].toIntOrNull() }.toList()
+                val parts = CardText.pipeParts(text)
+                val shareA = params["a"]?.toIntOrNull() ?: percents.getOrElse(0) { 62 }
+                val shareB = params["b"]?.toIntOrNull() ?: percents.getOrElse(1) { 38 }
+                DonutSplitCard(
+                    parts = listOf(
+                        DonutPart(label = params["aLabel"] ?: parts.getOrElse(0) { "Registrado" }, share = shareA),
+                        DonutPart(label = params["bLabel"] ?: parts.getOrElse(1) { "Sin registro" }, share = shareB),
+                    ),
+                    palette = palette, phase = phase,
+                )
+            }
+            "data/thermometer" -> {
+                val percent = params["percent"]?.toIntOrNull() ?: CardText.firstPercent(text) ?: 68
+                val percentToken = CardText.firstPercentToken(text)
+                val stripped = percentToken?.let { CardText.stripToken(text, it) }
+                val labelText =
+                    params["label"] ?: stripped?.ifBlank { "del sueldo registrado" }
+                        ?: text.ifBlank { "del sueldo registrado" }
+                ThermometerCard(percent = percent, label = labelText, palette = palette, phase = phase)
+            }
+            "data/ring-ticks" -> {
+                val percent = params["percent"]?.toIntOrNull() ?: CardText.firstPercent(text) ?: 68
+                val percentToken = CardText.firstPercentToken(text)
+                val stripped = percentToken?.let { CardText.stripToken(text, it) }
+                val labelText =
+                    params["label"] ?: stripped?.ifBlank { "del sueldo registrado" }
+                        ?: text.ifBlank { "del sueldo registrado" }
+                RingTicksCard(percent = percent, label = labelText, palette = palette, phase = phase)
+            }
+            "data/area-fill" -> {
+                val tokens = CardText.numberTokens(text)
+                val valueToken = tokens.firstOrNull()
+                val value = params["value"] ?: valueToken?.let {
+                    if (text.contains('$') && !it.startsWith("$")) "$" + it else it
+                } ?: "$18.400"
+                val numeric = tokens.drop(1).mapNotNull { numberValue(it) }
+                val maxPoint = (numeric.maxOrNull() ?: 1).coerceAtLeast(1)
+                val points = if (numeric.size >= 2) {
+                    numeric.map { (it * 100 / maxPoint).coerceIn(0, 100) }
+                } else {
+                    listOf(22, 38, 34, 56, 48, 72, 64, 88)
+                }
+                AreaFillCard(
+                    value = value,
+                    label =
+                        params["label"] ?: valueToken?.let { CardText.stripToken(text, it) }
+                            ?.ifBlank { "fuga semanal" } ?: "fuga semanal",
+                    points =
+                        params["points"]?.split(",")?.mapNotNull { it.trim().toIntOrNull() }
+                            ?.takeIf { it.size >= 2 } ?: points,
+                    palette = palette, phase = phase,
+                )
+            }
+            "data/waveform-bars" -> {
+                val numbers = CardText.numberTokens(text).mapNotNull { numberValue(it) }
+                val values =
+                    params["values"]?.split(",")?.mapNotNull { it.trim().toIntOrNull() }?.takeIf { it.isNotEmpty() }
+                    ?: numbers.ifEmpty { listOf(18, 42, 26, 60, 34, 78, 52, 88, 44, 66) }
+                WaveformBarsCard(values = values, palette = palette, phase = phase)
+            }
+            "emphasis/spotlight-ring" -> SpotlightRingCard(
+                text = text.ifBlank { "esto es lo que se escapa" },
+                palette = palette, phase = phase, overlay = overlay,
+            )
+            "emphasis/slash-reveal" -> {
+                val slashWord = CardText.longestWord(text)
+                val index = if (slashWord.isBlank()) -1 else text.indexOf(slashWord)
+                if (index >= 0) {
+                    SlashRevealCard(
+                        parts = SlashParts(
+                            before = text.substring(0, index),
+                            slashWord = slashWord,
+                            after = text.substring(index + slashWord.length),
+                        ),
+                        palette = palette, phase = phase, overlay = overlay,
+                    )
+                } else {
+                    SlashRevealCard(
+                        parts = SlashParts(
+                            before = "El problema no es el ingreso: es la ",
+                            slashWord = "fuga",
+                            after = " diaria.",
+                        ),
+                        palette = palette, phase = phase, overlay = overlay,
+                    )
+                }
+            }
+            "emphasis/bracket-focus" -> BracketFocusCard(
+                text = text.ifBlank { "esto es lo que se escapa" },
+                palette = palette, phase = phase, overlay = overlay,
+            )
+            "emphasis/arrow-drop" -> {
+                val target = CardText.longestWord(text).ifBlank { "fuga" }
+                val context = CardText.stripToken(text, target).ifBlank { "El dinero se va por la" }
+                ArrowDropCard(context = context, target = target, palette = palette, phase = phase, overlay = overlay)
+            }
+            "emphasis/magnet-words" -> {
+                val words = params["words"]?.split(",")?.map { it.trim() }?.filter { it.isNotEmpty() }
+                    ?: text.split(Regex("""\s+""")).map { it.trim() }.filter { it.isNotEmpty() }
+                MagnetWordsCard(
+                    words = words.ifEmpty { listOf("El", "dinero", "se", "evapora") },
+                    palette = palette, phase = phase, overlay = overlay,
+                )
+            }
+            "host/live-badge" -> LiveBadgeCard(
+                label = params["label"] ?: text.ifBlank { "EN VIVO" },
+                palette = palette, phase = phase,
+            )
+            "host/ticker-strip" -> TickerStripCard(
+                text = text.ifBlank { "El 92% se evapora sin registro" },
+                palette = palette, phase = phase,
+            )
+            "host/avatar-intro" -> {
+                val parts = CardText.pipeParts(text)
+                val derivedInitials = parts.getOrElse(0) { "AF" }.split(" ")
+                    .mapNotNull { it.firstOrNull() }.joinToString("").take(2).ifBlank { "AF" }
+                val initials = params["initials"] ?: derivedInitials
+                AvatarIntroCard(
+                    name = params["name"] ?: parts.getOrElse(0) { "Alex Frontera" },
+                    role = params["role"] ?: parts.getOrElse(1) { "Creador" },
+                    initials = initials,
+                    palette = palette, phase = phase,
+                )
+            }
+            "host/qr-frame" -> QrFrameCard(
+                label = params["label"] ?: text.ifBlank { "Escaneá para seguir" },
+                seed = params["seed"]?.toIntOrNull() ?: 7,
+                palette = palette, phase = phase,
+            )
+            "host/chapter-tag" -> ChapterTagCard(
+                label = params["label"] ?: text.ifBlank { "Capítulo 3" },
+                palette = palette, phase = phase,
+            )
+            "narrative/timeline-date" -> {
+                val parts = CardText.pipeParts(text)
+                TimelineDateCard(
+                    date = params["date"] ?: parts.getOrElse(0) { "2026" },
+                    title = params["title"] ?: parts.getOrElse(1) { "El registro empezó" },
+                    body = params["body"] ?: parts.getOrElse(2) { "Tres meses de gastos anotados a mano." },
+                    palette = palette, phase = phase,
+                )
+            }
+            "narrative/card-stack" -> {
+                val lines = params["lines"]?.split(",")?.map { it.trim() }?.filter { it.isNotEmpty() }
+                    ?: CardText.pipeParts(text).takeIf { it.isNotEmpty() }
+                    ?: listOf("Registro", "Análisis", "Acción")
+                CardStackCard(lines = lines, palette = palette, phase = phase)
+            }
+            "narrative/number-sequence" -> {
+                val labels = params["labels"]?.split(",")?.map { it.trim() }?.filter { it.isNotEmpty() }
+                    ?: CardText.pipeParts(text).takeIf { it.isNotEmpty() }
+                    ?: listOf("Registro", "Análisis", "Acción")
+                NumberSequenceCard(labels = labels, palette = palette, phase = phase)
+            }
+            "narrative/big-question" -> BigQuestionCard(
+                question = text.ifBlank { "¿Por qué se va el dinero?" },
+                palette = palette, phase = phase,
+            )
+            "narrative/checklist" -> {
+                val items = params["items"]?.split(",")?.map { it.trim() }?.filter { it.isNotEmpty() }
+                    ?: CardText.pipeParts(text).takeIf { it.isNotEmpty() }
+                    ?: listOf("Registrar el gasto", "Revisar la fuga", "Apartar el ahorro")
+                ChecklistCard(items = items, palette = palette, phase = phase)
+            }
+            "text/karaoke-fill" -> {
+                val words = params["words"]?.split(",")?.map { it.trim() }?.filter { it.isNotEmpty() }
+                    ?: text.split(Regex("""\s+""")).map { it.trim() }.filter { it.isNotEmpty() }
+                KaraokeFillCard(
+                    words = words.ifEmpty { listOf("El", "92%", "se", "evapora") },
+                    palette = palette, phase = phase,
+                )
+            }
+            "text/outline-to-fill" -> OutlineToFillCard(
+                word = text.ifBlank { "evapora" },
+                palette = palette, phase = phase,
+            )
+            "text/slide-words" -> SlideWordsCard(
+                text = text.ifBlank { "se evapora sin registro" },
+                palette = palette, phase = phase,
+            )
+            "text/word-scramble" -> WordScrambleCard(
+                word = text.ifBlank { "evapora" },
+                palette = palette, phase = phase,
+            )
+            "text/center-out" -> CenterOutCard(word = text.ifBlank { "evapora" }, palette = palette, phase = phase)
+            "transition/blinds" -> BlindsCard(palette = palette, phase = phase)
+            "transition/circle-wipe" -> CircleWipeCard(palette = palette, phase = phase)
+            "transition/split-flip" -> SplitFlipCard(palette = palette, phase = phase)
+            "transition/fade-veil" -> FadeVeilCard(palette = palette, phase = phase)
             else -> throw IllegalStateException(
                 "Unknown card '${cue.onScreen}' for beat ${cue.beatId}",
             )
@@ -499,9 +767,10 @@ object CardRegistry {
         }
     }
 
-    private fun numberValue(token: String): Int? = token
-        .removeSuffix("%")
-        .replace(".", "")
-        .replace(",", "")
-        .toIntOrNull()
+    private fun numberValue(token: String): Int? =
+        token
+            .removeSuffix("%")
+            .replace(".", "")
+            .replace(",", "")
+            .toIntOrNull()
 }

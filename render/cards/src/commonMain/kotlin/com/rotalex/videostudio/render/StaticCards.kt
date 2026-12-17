@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -23,6 +24,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -310,4 +312,72 @@ private fun ShapeWipePreview() {
 @Composable
 private fun ThemeFlipPreview() {
     ThemeFlipCard()
+}
+
+@Composable
+fun DroppingArrowCanvas(draw: Float, palette: CardPalette, modifier: Modifier = Modifier) {
+    Canvas(modifier = modifier.fillMaxWidth().height(110.dp)) {
+        val start = Offset(size.width * 0.24f, 8.dp.toPx())
+        val control = Offset(size.width * 0.62f, size.height * 0.35f)
+        val end = Offset(size.width * 0.5f, size.height * 0.92f)
+        val steps = 24
+        val reached = (draw * steps).toInt().coerceAtLeast(1)
+        var previous = start
+        for (step in 1..reached) {
+            val t = step / steps.toFloat()
+            val inverse = 1f - t
+            val point = Offset(
+                x = inverse * inverse * start.x + 2f * inverse * t * control.x + t * t * end.x,
+                y = inverse * inverse * start.y + 2f * inverse * t * control.y + t * t * end.y,
+            )
+            drawLine(
+                color = palette.accent,
+                start = previous,
+                end = point,
+                strokeWidth = 4.dp.toPx(),
+                cap = StrokeCap.Round,
+            )
+            previous = point
+        }
+        if (draw > 0.92f) {
+            drawLine(
+                color = palette.accent,
+                start = end,
+                end = Offset(end.x - 16.dp.toPx(), end.y - 20.dp.toPx()),
+                strokeWidth = 4.dp.toPx(),
+                cap = StrokeCap.Round,
+            )
+            drawLine(
+                color = palette.accent,
+                start = end,
+                end = Offset(end.x + 16.dp.toPx(), end.y - 20.dp.toPx()),
+                strokeWidth = 4.dp.toPx(),
+                cap = StrokeCap.Round,
+            )
+        }
+    }
+}
+
+@Composable
+fun ChapterTagCard(label: String, phase: Float = 1f, palette: CardPalette = CardPalette.Default) {
+    val enter = Anim.eased(phase, 0f, 0.7f)
+    Box(modifier = Modifier.fillMaxSize().background(palette.bg)) {
+        Box(
+            modifier = Modifier.align(Alignment.TopEnd).padding(20.dp)
+                .background(palette.accent, RoundedCornerShape(50))
+                .padding(horizontal = 18.dp, vertical = 10.dp)
+                .graphicsLayer {
+                    translationX = (1f - enter) * 56.dp.toPx()
+                    alpha = enter
+                },
+        ) {
+            Text(
+                text = label.uppercase(),
+                color = palette.onAccent,
+                fontSize = 15.sp,
+                lineHeight = 19.sp,
+                fontWeight = FontWeight.ExtraBold,
+            )
+        }
+    }
 }

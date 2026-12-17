@@ -9,9 +9,9 @@ import org.junit.jupiter.api.Test
 
 class CardRegistryTest {
     @Test
-    fun `registry carries the 43 cards across eight categories`() {
-        assertEquals(43, CardRegistry.specs.size)
-        assertEquals(43, CardRegistry.specs.map { it.id }.toSet().size)
+    fun `registry carries the 80 cards across eight categories`() {
+        assertEquals(80, CardRegistry.specs.size)
+        assertEquals(80, CardRegistry.specs.map { it.id }.toSet().size)
         assertEquals(
             setOf("bg", "camera", "data", "emphasis", "host", "narrative", "text", "transition"),
             CardRegistry.specs.map { it.category }.toSet(),
