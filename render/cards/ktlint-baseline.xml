@@ -367,6 +367,8 @@
         <error line="267" column="1" source="standard:indent" />
         <error line="268" column="1" source="standard:indent" />
         <error line="269" column="1" source="standard:indent" />
+        <error line="269" column="31" source="standard:multiline-expression-wrapping" />
+        <error line="269" column="39" source="standard:chain-method-continuation" />
         <error line="270" column="1" source="standard:indent" />
         <error line="271" column="1" source="standard:indent" />
         <error line="271" column="31" source="standard:multiline-expression-wrapping" />
@@ -403,6 +405,7 @@
         <error line="293" column="36" source="standard:argument-list-wrapping" />
         <error line="293" column="51" source="standard:argument-list-wrapping" />
         <error line="294" column="1" source="standard:indent" />
+        <error line="294" column="40" source="standard:argument-list-wrapping" />
         <error line="295" column="1" source="standard:indent" />
         <error line="296" column="1" source="standard:indent" />
         <error line="296" column="29" source="standard:multiline-expression-wrapping" />
@@ -432,6 +435,8 @@
         <error line="311" column="1" source="standard:indent" />
         <error line="312" column="1" source="standard:indent" />
         <error line="313" column="1" source="standard:indent" />
+        <error line="313" column="44" source="standard:argument-list-wrapping" />
+        <error line="313" column="59" source="standard:argument-list-wrapping" />
         <error line="314" column="1" source="standard:indent" />
         <error line="315" column="1" source="standard:indent" />
         <error line="315" column="40" source="standard:argument-list-wrapping" />
@@ -442,28 +447,37 @@
         <error line="318" column="1" source="standard:indent" />
         <error line="319" column="1" source="standard:indent" />
         <error line="320" column="1" source="standard:indent" />
+        <error line="320" column="44" source="standard:argument-list-wrapping" />
         <error line="321" column="1" source="standard:indent" />
         <error line="322" column="1" source="standard:indent" />
         <error line="322" column="44" source="standard:argument-list-wrapping" />
         <error line="323" column="1" source="standard:indent" />
         <error line="324" column="1" source="standard:indent" />
+        <error line="324" column="36" source="standard:multiline-expression-wrapping" />
         <error line="324" column="40" source="standard:argument-list-wrapping" />
         <error line="324" column="55" source="standard:argument-list-wrapping" />
         <error line="325" column="1" source="standard:indent" />
         <error line="326" column="1" source="standard:indent" />
+        <error line="326" column="36" source="standard:argument-list-wrapping" />
         <error line="326" column="36" source="standard:multiline-expression-wrapping" />
+        <error line="326" column="51" source="standard:argument-list-wrapping" />
         <error line="327" column="1" source="standard:indent" />
         <error line="328" column="1" source="standard:indent" />
         <error line="328" column="36" source="standard:argument-list-wrapping" />
+        <error line="328" column="41" source="standard:multiline-expression-wrapping" />
         <error line="328" column="51" source="standard:argument-list-wrapping" />
         <error line="329" column="1" source="standard:indent" />
         <error line="330" column="1" source="standard:indent" />
+        <error line="330" column="36" source="standard:argument-list-wrapping" />
         <error line="330" column="41" source="standard:multiline-expression-wrapping" />
+        <error line="330" column="51" source="standard:argument-list-wrapping" />
         <error line="331" column="1" source="standard:indent" />
         <error line="332" column="1" source="standard:indent" />
         <error line="332" column="36" source="standard:argument-list-wrapping" />
         <error line="332" column="51" source="standard:argument-list-wrapping" />
         <error line="333" column="1" source="standard:indent" />
+        <error line="333" column="29" source="standard:multiline-expression-wrapping" />
+        <error line="333" column="33" source="standard:chain-method-continuation" />
         <error line="334" column="1" source="standard:indent" />
         <error line="335" column="1" source="standard:indent" />
         <error line="335" column="29" source="standard:multiline-expression-wrapping" />
@@ -472,6 +486,8 @@
         <error line="337" column="1" source="standard:indent" />
         <error line="338" column="1" source="standard:indent" />
         <error line="339" column="1" source="standard:indent" />
+        <error line="339" column="40" source="standard:argument-list-wrapping" />
+        <error line="339" column="55" source="standard:argument-list-wrapping" />
         <error line="340" column="1" source="standard:indent" />
         <error line="341" column="1" source="standard:indent" />
         <error line="341" column="31" source="standard:argument-list-wrapping" />
@@ -485,10 +501,13 @@
         <error line="341" column="170" source="standard:argument-list-wrapping" />
         <error line="341" column="187" source="standard:argument-list-wrapping" />
         <error line="342" column="1" source="standard:indent" />
+        <error line="342" column="37" source="standard:multiline-expression-wrapping" />
         <error line="343" column="1" source="standard:indent" />
         <error line="344" column="1" source="standard:indent" />
         <error line="344" column="37" source="standard:multiline-expression-wrapping" />
         <error line="345" column="1" source="standard:indent" />
+        <error line="345" column="36" source="standard:argument-list-wrapping" />
+        <error line="345" column="51" source="standard:argument-list-wrapping" />
         <error line="346" column="1" source="standard:indent" />
         <error line="347" column="1" source="standard:indent" />
         <error line="347" column="36" source="standard:argument-list-wrapping" />
@@ -499,6 +518,7 @@
         <error line="350" column="1" source="standard:indent" />
         <error line="351" column="1" source="standard:indent" />
         <error line="352" column="1" source="standard:indent" />
+        <error line="352" column="40" source="standard:argument-list-wrapping" />
         <error line="353" column="1" source="standard:indent" />
         <error line="354" column="1" source="standard:indent" />
         <error line="354" column="40" source="standard:argument-list-wrapping" />
@@ -511,6 +531,8 @@
         <error line="359" column="40" source="standard:argument-list-wrapping" />
         <error line="360" column="1" source="standard:indent" />
         <error line="361" column="1" source="standard:indent" />
+        <error line="361" column="40" source="standard:argument-list-wrapping" />
+        <error line="361" column="55" source="standard:argument-list-wrapping" />
         <error line="362" column="1" source="standard:indent" />
         <error line="363" column="1" source="standard:indent" />
         <error line="363" column="40" source="standard:argument-list-wrapping" />
@@ -536,6 +558,17 @@
         <error line="377" column="1" source="standard:indent" />
         <error line="377" column="30" source="standard:chain-method-continuation" />
         <error line="378" column="1" source="standard:indent" />
+        <error line="378" column="31" source="standard:argument-list-wrapping" />
+        <error line="378" column="71" source="standard:argument-list-wrapping" />
+        <error line="378" column="105" source="standard:argument-list-wrapping" />
+        <error line="378" column="136" source="standard:argument-list-wrapping" />
+        <error line="378" column="141" source="standard:max-line-length" />
+        <error line="378" column="155" source="standard:argument-list-wrapping" />
+        <error line="378" column="170" source="standard:argument-list-wrapping" />
+        <error line="378" column="187" source="standard:argument-list-wrapping" />
+        <error line="378" column="187" source="standard:function-literal" />
+        <error line="378" column="187" source="standard:parameter-list-wrapping" />
+        <error line="378" column="187" source="standard:statement-wrapping" />
         <error line="379" column="1" source="standard:indent" />
         <error line="380" column="1" source="standard:indent" />
         <error line="380" column="31" source="standard:argument-list-wrapping" />
@@ -556,6 +589,7 @@
         <error line="385" column="1" source="standard:indent" />
         <error line="385" column="29" source="standard:multiline-expression-wrapping" />
         <error line="385" column="37" source="standard:chain-method-continuation" />
+        <error line="385" column="40" source="standard:argument-list-wrapping" />
         <error line="386" column="1" source="standard:indent" />
         <error line="387" column="1" source="standard:indent" />
         <error line="387" column="40" source="standard:argument-list-wrapping" />
@@ -565,10 +599,12 @@
         <error line="391" column="1" source="standard:indent" />
         <error line="392" column="1" source="standard:indent" />
         <error line="393" column="1" source="standard:indent" />
+        <error line="393" column="34" source="standard:multiline-expression-wrapping" />
         <error line="394" column="1" source="standard:indent" />
         <error line="395" column="1" source="standard:indent" />
         <error line="395" column="34" source="standard:multiline-expression-wrapping" />
         <error line="396" column="1" source="standard:indent" />
+        <error line="396" column="40" source="standard:argument-list-wrapping" />
         <error line="397" column="1" source="standard:indent" />
         <error line="397" column="40" source="standard:argument-list-wrapping" />
         <error line="398" column="1" source="standard:indent" />
@@ -588,6 +624,7 @@
         <error line="406" column="64" source="standard:chain-method-continuation" />
         <error line="407" column="1" source="standard:indent" />
         <error line="408" column="1" source="standard:indent" />
+        <error line="408" column="40" source="standard:argument-list-wrapping" />
         <error line="409" column="1" source="standard:indent" />
         <error line="410" column="1" source="standard:indent" />
         <error line="410" column="40" source="standard:argument-list-wrapping" />
@@ -625,7 +662,12 @@
         <error line="411" column="309" source="standard:binary-expression-wrapping" />
         <error line="412" column="1" source="standard:indent" />
         <error line="413" column="1" source="standard:indent" />
+        <error line="413" column="29" source="standard:multiline-expression-wrapping" />
+        <error line="413" column="44" source="standard:chain-method-continuation" />
+        <error line="413" column="56" source="standard:chain-method-continuation" />
+        <error line="413" column="75" source="standard:chain-method-continuation" />
         <error line="414" column="1" source="standard:indent" />
+        <error line="414" column="30" source="standard:chain-method-continuation" />
         <error line="414" column="40" source="standard:argument-list-wrapping" />
         <error line="415" column="1" source="standard:indent" />
         <error line="415" column="29" source="standard:multiline-expression-wrapping" />
@@ -642,6 +684,8 @@
         <error line="420" column="35" source="standard:chain-method-continuation" />
         <error line="421" column="1" source="standard:indent" />
         <error line="422" column="1" source="standard:indent" />
+        <error line="422" column="29" source="standard:multiline-expression-wrapping" />
+        <error line="422" column="37" source="standard:chain-method-continuation" />
         <error line="423" column="1" source="standard:indent" />
         <error line="424" column="1" source="standard:indent" />
         <error line="424" column="29" source="standard:multiline-expression-wrapping" />
@@ -681,6 +725,7 @@
         <error line="433" column="1" source="standard:indent" />
         <error line="434" column="1" source="standard:indent" />
         <error line="434" column="34" source="standard:multiline-expression-wrapping" />
+        <error line="434" column="40" source="standard:argument-list-wrapping" />
         <error line="435" column="1" source="standard:indent" />
         <error line="436" column="1" source="standard:indent" />
         <error line="436" column="36" source="standard:argument-list-wrapping" />
@@ -690,11 +735,16 @@
         <error line="438" column="35" source="standard:multiline-expression-wrapping" />
         <error line="439" column="1" source="standard:indent" />
         <error line="440" column="1" source="standard:indent" />
+        <error line="440" column="30" source="standard:multiline-expression-wrapping" />
         <error line="440" column="36" source="standard:argument-list-wrapping" />
         <error line="441" column="1" source="standard:indent" />
         <error line="442" column="1" source="standard:indent" />
         <error line="442" column="30" source="standard:multiline-expression-wrapping" />
+        <error line="442" column="35" source="standard:multiline-expression-wrapping" />
         <error line="443" column="1" source="standard:indent" />
+        <error line="443" column="39" source="standard:chain-method-continuation" />
+        <error line="443" column="57" source="standard:chain-method-continuation" />
+        <error line="443" column="64" source="standard:chain-method-continuation" />
         <error line="444" column="1" source="standard:indent" />
         <error line="444" column="35" source="standard:multiline-expression-wrapping" />
         <error line="445" column="1" source="standard:indent" />
@@ -702,10 +752,17 @@
         <error line="445" column="57" source="standard:chain-method-continuation" />
         <error line="445" column="64" source="standard:chain-method-continuation" />
         <error line="446" column="1" source="standard:indent" />
+        <error line="446" column="34" source="standard:multiline-expression-wrapping" />
+        <error line="446" column="51" source="standard:chain-method-continuation" />
+        <error line="446" column="63" source="standard:chain-method-continuation" />
         <error line="447" column="1" source="standard:indent" />
         <error line="448" column="1" source="standard:indent" />
+        <error line="448" column="31" source="standard:multiline-expression-wrapping" />
         <error line="448" column="40" source="standard:argument-list-wrapping" />
         <error line="449" column="1" source="standard:indent" />
+        <error line="449" column="39" source="standard:chain-method-continuation" />
+        <error line="449" column="57" source="standard:chain-method-continuation" />
+        <error line="449" column="64" source="standard:chain-method-continuation" />
         <error line="450" column="1" source="standard:indent" />
         <error line="450" column="31" source="standard:max-line-length" />
         <error line="450" column="31" source="standard:multiline-expression-wrapping" />
@@ -782,6 +839,7 @@
         <error line="450" column="309" source="standard:max-line-length" />
         <error line="451" column="1" source="standard:indent" />
         <error line="452" column="1" source="standard:indent" />
+        <error line="452" column="31" source="standard:multiline-expression-wrapping" />
         <error line="453" column="1" source="standard:indent" />
         <error line="453" column="40" source="standard:argument-list-wrapping" />
         <error line="454" column="1" source="standard:indent" />
@@ -796,14 +854,21 @@
         <error line="459" column="30" source="standard:multiline-expression-wrapping" />
         <error line="459" column="35" source="standard:chain-method-continuation" />
         <error line="460" column="1" source="standard:indent" />
+        <error line="460" column="30" source="standard:multiline-expression-wrapping" />
         <error line="460" column="34" source="standard:multiline-expression-wrapping" />
+        <error line="460" column="35" source="standard:chain-method-continuation" />
         <error line="461" column="1" source="standard:indent" />
         <error line="462" column="1" source="standard:indent" />
         <error line="462" column="36" source="standard:argument-list-wrapping" />
         <error line="463" column="1" source="standard:indent" />
         <error line="464" column="1" source="standard:indent" />
         <error line="465" column="1" source="standard:indent" />
+        <error line="465" column="34" source="standard:multiline-expression-wrapping" />
+        <error line="465" column="51" source="standard:chain-method-continuation" />
+        <error line="465" column="63" source="standard:chain-method-continuation" />
+        <error line="465" column="82" source="standard:chain-method-continuation" />
         <error line="466" column="1" source="standard:indent" />
+        <error line="466" column="30" source="standard:chain-method-continuation" />
         <error line="466" column="31" source="standard:max-line-length" />
         <error line="466" column="31" source="standard:multiline-expression-wrapping" />
         <error line="466" column="48" source="standard:chain-method-continuation" />
@@ -862,6 +927,7 @@
         <error line="466" column="145" source="standard:max-line-length" />
         <error line="467" column="1" source="standard:indent" />
         <error line="467" column="29" source="standard:multiline-expression-wrapping" />
+        <error line="467" column="31" source="standard:multiline-expression-wrapping" />
         <error line="468" column="1" source="standard:indent" />
         <error line="469" column="1" source="standard:indent" />
         <error line="470" column="1" source="standard:indent" />
@@ -871,10 +937,12 @@
         <error line="473" column="1" source="standard:indent" />
         <error line="473" column="34" source="standard:multiline-expression-wrapping" />
         <error line="474" column="1" source="standard:indent" />
+        <error line="474" column="40" source="standard:argument-list-wrapping" />
         <error line="475" column="1" source="standard:indent" />
         <error line="475" column="36" source="standard:argument-list-wrapping" />
         <error line="476" column="1" source="standard:indent" />
         <error line="477" column="1" source="standard:indent" />
+        <error line="477" column="34" source="standard:multiline-expression-wrapping" />
         <error line="477" column="35" source="standard:multiline-expression-wrapping" />
         <error line="478" column="1" source="standard:indent" />
         <error line="479" column="1" source="standard:indent" />
@@ -882,8 +950,10 @@
         <error line="479" column="36" source="standard:argument-list-wrapping" />
         <error line="480" column="1" source="standard:indent" />
         <error line="481" column="1" source="standard:indent" />
+        <error line="481" column="35" source="standard:multiline-expression-wrapping" />
         <error line="482" column="1" source="standard:indent" />
         <error line="483" column="1" source="standard:indent" />
+        <error line="483" column="36" source="standard:argument-list-wrapping" />
         <error line="484" column="1" source="standard:indent" />
         <error line="485" column="1" source="standard:indent" />
         <error line="486" column="1" source="standard:indent" />
@@ -894,6 +964,7 @@
         <error line="489" column="1" source="standard:indent" />
         <error line="490" column="1" source="standard:indent" />
         <error line="491" column="1" source="standard:indent" />
+        <error line="491" column="40" source="standard:argument-list-wrapping" />
         <error line="492" column="1" source="standard:indent" />
         <error line="493" column="1" source="standard:indent" />
         <error line="493" column="29" source="standard:multiline-expression-wrapping" />
@@ -903,24 +974,30 @@
         <error line="496" column="1" source="standard:indent" />
         <error line="496" column="40" source="standard:argument-list-wrapping" />
         <error line="497" column="1" source="standard:indent" />
+        <error line="497" column="29" source="standard:multiline-expression-wrapping" />
+        <error line="497" column="34" source="standard:chain-method-continuation" />
         <error line="498" column="1" source="standard:indent" />
         <error line="499" column="1" source="standard:indent" />
         <error line="499" column="34" source="standard:multiline-expression-wrapping" />
         <error line="500" column="1" source="standard:indent" />
+        <error line="500" column="40" source="standard:argument-list-wrapping" />
         <error line="501" column="1" source="standard:indent" />
         <error line="501" column="36" source="standard:argument-list-wrapping" />
         <error line="502" column="1" source="standard:indent" />
         <error line="502" column="52" source="standard:function-signature" />
         <error line="502" column="52" source="standard:multiline-expression-wrapping" />
         <error line="503" column="1" source="standard:indent" />
+        <error line="503" column="34" source="standard:multiline-expression-wrapping" />
         <error line="504" column="1" source="standard:indent" />
         <error line="505" column="1" source="standard:indent" />
+        <error line="505" column="36" source="standard:argument-list-wrapping" />
         <error line="506" column="1" source="standard:indent" />
         <error line="506" column="29" source="standard:multiline-expression-wrapping" />
         <error line="507" column="1" source="standard:indent" />
         <error line="508" column="1" source="standard:indent" />
         <error line="509" column="1" source="standard:indent" />
         <error line="510" column="1" source="standard:indent" />
+        <error line="510" column="29" source="standard:multiline-expression-wrapping" />
         <error line="511" column="1" source="standard:indent" />
         <error line="512" column="1" source="standard:indent" />
         <error line="513" column="1" source="standard:indent" />
@@ -934,6 +1011,7 @@
         <error line="520" column="1" source="standard:indent" />
         <error line="521" column="1" source="standard:indent" />
         <error line="522" column="1" source="standard:indent" />
+        <error line="522" column="29" source="standard:multiline-expression-wrapping" />
         <error line="523" column="1" source="standard:indent" />
         <error line="524" column="1" source="standard:indent" />
         <error line="525" column="1" source="standard:indent" />
@@ -942,10 +1020,12 @@
         <error line="527" column="1" source="standard:indent" />
         <error line="528" column="1" source="standard:indent" />
         <error line="529" column="1" source="standard:indent" />
+        <error line="529" column="40" source="standard:argument-list-wrapping" />
         <error line="530" column="1" source="standard:indent" />
         <error line="531" column="1" source="standard:indent" />
         <error line="532" column="1" source="standard:indent" />
         <error line="533" column="1" source="standard:indent" />
+        <error line="534" column="1" source="standard:indent" />
         <error line="535" column="1" source="standard:indent" />
         <error line="536" column="1" source="standard:indent" />
         <error line="537" column="1" source="standard:indent" />
@@ -973,6 +1053,7 @@
         <error line="558" column="1" source="standard:indent" />
         <error line="559" column="1" source="standard:indent" />
         <error line="560" column="1" source="standard:indent" />
+        <error line="560" column="40" source="standard:argument-list-wrapping" />
         <error line="561" column="1" source="standard:indent" />
         <error line="562" column="1" source="standard:indent" />
         <error line="563" column="1" source="standard:indent" />
@@ -982,6 +1063,7 @@
         <error line="566" column="1" source="standard:indent" />
         <error line="567" column="1" source="standard:indent" />
         <error line="568" column="1" source="standard:indent" />
+        <error line="568" column="40" source="standard:argument-list-wrapping" />
         <error line="569" column="1" source="standard:indent" />
         <error line="570" column="1" source="standard:indent" />
         <error line="571" column="1" source="standard:indent" />
@@ -993,11 +1075,13 @@
         <error line="576" column="1" source="standard:indent" />
         <error line="577" column="1" source="standard:indent" />
         <error line="578" column="1" source="standard:indent" />
+        <error line="578" column="29" source="standard:multiline-expression-wrapping" />
         <error line="578" column="40" source="standard:argument-list-wrapping" />
         <error line="579" column="1" source="standard:indent" />
         <error line="580" column="1" source="standard:indent" />
         <error line="581" column="1" source="standard:indent" />
         <error line="582" column="1" source="standard:indent" />
+        <error line="582" column="40" source="standard:argument-list-wrapping" />
         <error line="583" column="1" source="standard:indent" />
         <error line="584" column="1" source="standard:indent" />
         <error line="585" column="1" source="standard:indent" />
@@ -1023,12 +1107,14 @@
         <error line="604" column="1" source="standard:indent" />
         <error line="605" column="1" source="standard:indent" />
         <error line="606" column="1" source="standard:indent" />
+        <error line="606" column="29" source="standard:multiline-expression-wrapping" />
         <error line="607" column="1" source="standard:indent" />
         <error line="607" column="30" source="standard:multiline-expression-wrapping" />
         <error line="608" column="1" source="standard:indent" />
         <error line="609" column="1" source="standard:indent" />
         <error line="610" column="1" source="standard:indent" />
         <error line="611" column="1" source="standard:indent" />
+        <error line="611" column="30" source="standard:multiline-expression-wrapping" />
         <error line="612" column="1" source="standard:indent" />
         <error line="613" column="1" source="standard:indent" />
         <error line="614" column="1" source="standard:indent" />
@@ -1040,12 +1126,16 @@
         <error line="618" column="41" source="standard:chain-method-continuation" />
         <error line="618" column="53" source="standard:chain-method-continuation" />
         <error line="619" column="1" source="standard:indent" />
+        <error line="619" column="54" source="standard:chain-method-continuation" />
         <error line="620" column="1" source="standard:indent" />
         <error line="620" column="40" source="standard:argument-list-wrapping" />
         <error line="621" column="1" source="standard:indent" />
         <error line="622" column="1" source="standard:indent" />
+        <error line="622" column="41" source="standard:chain-method-continuation" />
+        <error line="622" column="53" source="standard:chain-method-continuation" />
         <error line="623" column="1" source="standard:indent" />
         <error line="624" column="1" source="standard:indent" />
+        <error line="624" column="40" source="standard:argument-list-wrapping" />
         <error line="625" column="1" source="standard:indent" />
         <error line="626" column="1" source="standard:indent" />
         <error line="627" column="1" source="standard:indent" />
@@ -1059,8 +1149,11 @@
         <error line="632" column="51" source="standard:argument-list-wrapping" />
         <error line="633" column="1" source="standard:indent" />
         <error line="634" column="1" source="standard:indent" />
+        <error line="634" column="42" source="standard:multiline-expression-wrapping" />
         <error line="635" column="1" source="standard:indent" />
         <error line="636" column="1" source="standard:indent" />
+        <error line="636" column="36" source="standard:argument-list-wrapping" />
+        <error line="636" column="51" source="standard:argument-list-wrapping" />
         <error line="637" column="1" source="standard:indent" />
         <error line="638" column="1" source="standard:indent" />
         <error line="639" column="1" source="standard:indent" />
@@ -1069,6 +1162,7 @@
         <error line="641" column="1" source="standard:indent" />
         <error line="642" column="1" source="standard:indent" />
         <error line="643" column="1" source="standard:indent" />
+        <error line="643" column="33" source="standard:multiline-expression-wrapping" />
         <error line="644" column="1" source="standard:indent" />
         <error line="644" column="44" source="standard:argument-list-wrapping" />
         <error line="644" column="59" source="standard:argument-list-wrapping" />
@@ -1077,10 +1171,13 @@
         <error line="647" column="1" source="standard:indent" />
         <error line="648" column="1" source="standard:indent" />
         <error line="648" column="33" source="standard:multiline-expression-wrapping" />
+        <error line="648" column="44" source="standard:argument-list-wrapping" />
+        <error line="648" column="59" source="standard:argument-list-wrapping" />
         <error line="649" column="1" source="standard:indent" />
         <error line="650" column="1" source="standard:indent" />
         <error line="651" column="1" source="standard:indent" />
         <error line="652" column="1" source="standard:indent" />
+        <error line="652" column="33" source="standard:multiline-expression-wrapping" />
         <error line="653" column="1" source="standard:indent" />
         <error line="653" column="44" source="standard:argument-list-wrapping" />
         <error line="653" column="59" source="standard:argument-list-wrapping" />
@@ -1089,14 +1186,19 @@
         <error line="656" column="1" source="standard:indent" />
         <error line="657" column="1" source="standard:indent" />
         <error line="657" column="41" source="standard:multiline-expression-wrapping" />
+        <error line="657" column="44" source="standard:argument-list-wrapping" />
+        <error line="657" column="59" source="standard:argument-list-wrapping" />
         <error line="658" column="1" source="standard:indent" />
         <error line="659" column="1" source="standard:indent" />
         <error line="659" column="36" source="standard:argument-list-wrapping" />
         <error line="659" column="51" source="standard:argument-list-wrapping" />
         <error line="660" column="1" source="standard:indent" />
         <error line="661" column="1" source="standard:indent" />
+        <error line="661" column="41" source="standard:multiline-expression-wrapping" />
         <error line="662" column="1" source="standard:indent" />
         <error line="663" column="1" source="standard:indent" />
+        <error line="663" column="36" source="standard:argument-list-wrapping" />
+        <error line="663" column="51" source="standard:argument-list-wrapping" />
         <error line="664" column="1" source="standard:indent" />
         <error line="665" column="1" source="standard:indent" />
         <error line="666" column="1" source="standard:indent" />
@@ -1106,6 +1208,7 @@
         <error line="669" column="1" source="standard:indent" />
         <error line="670" column="1" source="standard:indent" />
         <error line="671" column="1" source="standard:indent" />
+        <error line="671" column="29" source="standard:multiline-expression-wrapping" />
         <error line="671" column="40" source="standard:argument-list-wrapping" />
         <error line="671" column="55" source="standard:argument-list-wrapping" />
         <error line="672" column="1" source="standard:indent" />
@@ -1113,18 +1216,23 @@
         <error line="674" column="1" source="standard:indent" />
         <error line="674" column="34" source="standard:multiline-expression-wrapping" />
         <error line="675" column="1" source="standard:indent" />
+        <error line="675" column="40" source="standard:argument-list-wrapping" />
+        <error line="675" column="55" source="standard:argument-list-wrapping" />
         <error line="676" column="1" source="standard:indent" />
         <error line="676" column="36" source="standard:argument-list-wrapping" />
         <error line="677" column="1" source="standard:indent" />
         <error line="678" column="1" source="standard:indent" />
+        <error line="678" column="34" source="standard:multiline-expression-wrapping" />
         <error line="678" column="36" source="standard:multiline-expression-wrapping" />
         <error line="679" column="1" source="standard:indent" />
         <error line="680" column="1" source="standard:indent" />
         <error line="680" column="36" source="standard:argument-list-wrapping" />
         <error line="681" column="1" source="standard:indent" />
         <error line="682" column="1" source="standard:indent" />
+        <error line="682" column="36" source="standard:multiline-expression-wrapping" />
         <error line="683" column="1" source="standard:indent" />
         <error line="684" column="1" source="standard:indent" />
+        <error line="684" column="36" source="standard:argument-list-wrapping" />
         <error line="684" column="39" source="standard:multiline-expression-wrapping" />
         <error line="684" column="44" source="standard:chain-method-continuation" />
         <error line="684" column="66" source="standard:chain-method-continuation" />
@@ -1135,7 +1243,13 @@
         <error line="686" column="1" source="standard:indent" />
         <error line="687" column="1" source="standard:indent" />
         <error line="688" column="1" source="standard:indent" />
+        <error line="688" column="39" source="standard:multiline-expression-wrapping" />
+        <error line="688" column="44" source="standard:chain-method-continuation" />
+        <error line="688" column="66" source="standard:chain-method-continuation" />
         <error line="689" column="1" source="standard:indent" />
+        <error line="689" column="53" source="standard:chain-method-continuation" />
+        <error line="689" column="70" source="standard:chain-method-continuation" />
+        <error line="689" column="78" source="standard:chain-method-continuation" />
         <error line="690" column="1" source="standard:indent" />
         <error line="691" column="1" source="standard:indent" />
         <error line="691" column="40" source="standard:argument-list-wrapping" />
@@ -1144,10 +1258,12 @@
         <error line="694" column="1" source="standard:indent" />
         <error line="694" column="32" source="standard:multiline-expression-wrapping" />
         <error line="695" column="1" source="standard:indent" />
+        <error line="695" column="40" source="standard:argument-list-wrapping" />
         <error line="696" column="1" source="standard:indent" />
         <error line="697" column="1" source="standard:indent" />
         <error line="697" column="36" source="standard:argument-list-wrapping" />
         <error line="698" column="1" source="standard:indent" />
+        <error line="698" column="32" source="standard:multiline-expression-wrapping" />
         <error line="699" column="1" source="standard:indent" />
         <error line="699" column="35" source="standard:multiline-expression-wrapping" />
         <error line="700" column="1" source="standard:indent" />
@@ -1155,8 +1271,10 @@
         <error line="701" column="36" source="standard:argument-list-wrapping" />
         <error line="702" column="1" source="standard:indent" />
         <error line="703" column="1" source="standard:indent" />
+        <error line="703" column="35" source="standard:multiline-expression-wrapping" />
         <error line="704" column="1" source="standard:indent" />
         <error line="705" column="1" source="standard:indent" />
+        <error line="705" column="36" source="standard:argument-list-wrapping" />
         <error line="706" column="1" source="standard:indent" />
         <error line="707" column="1" source="standard:indent" />
         <error line="708" column="1" source="standard:indent" />
@@ -1167,10 +1285,12 @@
         <error line="712" column="1" source="standard:indent" />
         <error line="713" column="1" source="standard:indent" />
         <error line="713" column="29" source="standard:multiline-expression-wrapping" />
+        <error line="713" column="40" source="standard:argument-list-wrapping" />
         <error line="714" column="1" source="standard:indent" />
         <error line="715" column="1" source="standard:indent" />
         <error line="716" column="1" source="standard:indent" />
         <error line="717" column="1" source="standard:indent" />
+        <error line="717" column="29" source="standard:multiline-expression-wrapping" />
         <error line="718" column="1" source="standard:indent" />
         <error line="719" column="1" source="standard:indent" />
         <error line="719" column="30" source="standard:multiline-expression-wrapping" />
@@ -1178,6 +1298,7 @@
         <error line="721" column="1" source="standard:indent" />
         <error line="722" column="1" source="standard:indent" />
         <error line="723" column="1" source="standard:indent" />
+        <error line="723" column="30" source="standard:multiline-expression-wrapping" />
         <error line="724" column="1" source="standard:indent" />
         <error line="724" column="41" source="standard:multiline-expression-wrapping" />
         <error line="725" column="1" source="standard:indent" />
@@ -1185,12 +1306,15 @@
         <error line="726" column="36" source="standard:argument-list-wrapping" />
         <error line="727" column="1" source="standard:indent" />
         <error line="728" column="1" source="standard:indent" />
+        <error line="728" column="41" source="standard:multiline-expression-wrapping" />
         <error line="729" column="1" source="standard:indent" />
         <error line="729" column="29" source="standard:multiline-expression-wrapping" />
         <error line="730" column="1" source="standard:indent" />
+        <error line="730" column="36" source="standard:argument-list-wrapping" />
         <error line="731" column="1" source="standard:indent" />
         <error line="732" column="1" source="standard:indent" />
         <error line="733" column="1" source="standard:indent" />
+        <error line="733" column="29" source="standard:multiline-expression-wrapping" />
         <error line="734" column="1" source="standard:indent" />
         <error line="735" column="1" source="standard:indent" />
         <error line="735" column="29" source="standard:multiline-expression-wrapping" />
@@ -1198,37 +1322,48 @@
         <error line="737" column="1" source="standard:indent" />
         <error line="738" column="1" source="standard:indent" />
         <error line="739" column="1" source="standard:indent" />
+        <error line="739" column="29" source="standard:multiline-expression-wrapping" />
         <error line="739" column="40" source="standard:argument-list-wrapping" />
         <error line="740" column="1" source="standard:indent" />
         <error line="741" column="1" source="standard:indent" />
         <error line="742" column="1" source="standard:indent" />
         <error line="742" column="39" source="standard:multiline-expression-wrapping" />
         <error line="743" column="1" source="standard:indent" />
+        <error line="743" column="40" source="standard:argument-list-wrapping" />
         <error line="744" column="1" source="standard:indent" />
         <error line="744" column="36" source="standard:argument-list-wrapping" />
         <error line="745" column="1" source="standard:indent" />
         <error line="746" column="1" source="standard:indent" />
         <error line="746" column="35" source="standard:multiline-expression-wrapping" />
+        <error line="746" column="39" source="standard:multiline-expression-wrapping" />
         <error line="747" column="1" source="standard:indent" />
         <error line="748" column="1" source="standard:indent" />
         <error line="748" column="36" source="standard:argument-list-wrapping" />
         <error line="749" column="1" source="standard:indent" />
         <error line="750" column="1" source="standard:indent" />
+        <error line="750" column="35" source="standard:multiline-expression-wrapping" />
         <error line="750" column="37" source="standard:multiline-expression-wrapping" />
         <error line="751" column="1" source="standard:indent" />
         <error line="752" column="1" source="standard:indent" />
         <error line="752" column="36" source="standard:argument-list-wrapping" />
         <error line="753" column="1" source="standard:indent" />
         <error line="754" column="1" source="standard:indent" />
+        <error line="754" column="37" source="standard:multiline-expression-wrapping" />
         <error line="755" column="1" source="standard:indent" />
         <error line="756" column="1" source="standard:indent" />
+        <error line="756" column="36" source="standard:argument-list-wrapping" />
         <error line="757" column="1" source="standard:indent" />
         <error line="758" column="1" source="standard:indent" />
         <error line="759" column="1" source="standard:indent" />
         <error line="760" column="1" source="standard:indent" />
         <error line="761" column="1" source="standard:indent" />
         <error line="762" column="1" source="standard:indent" />
+        <error line="763" column="1" source="standard:indent" />
+        <error line="764" column="1" source="standard:indent" />
+        <error line="765" column="1" source="standard:indent" />
+        <error line="766" column="1" source="standard:indent" />
         <error line="766" column="52" source="standard:multiline-expression-wrapping" />
+        <error line="770" column="52" source="standard:multiline-expression-wrapping" />
     </file>
     <file name="src/commonMain/kotlin/com/rotalex/videostudio/render/CardText.kt">
         <error line="10" column="1" source="standard:no-empty-first-line-in-class-body" />
