@@ -214,50 +214,6 @@ fun ArrowDropCard(
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun DroppingArrowCanvas(draw: Float, palette: CardPalette, modifier: Modifier = Modifier) {
-    Canvas(modifier = modifier.fillMaxWidth().height(110.dp)) {
-        val start = Offset(size.width * 0.24f, 8.dp.toPx())
-        val control = Offset(size.width * 0.62f, size.height * 0.35f)
-        val end = Offset(size.width * 0.5f, size.height * 0.92f)
-        val steps = 24
-        val reached = (draw * steps).toInt().coerceAtLeast(1)
-        var previous = start
-        for (step in 1..reached) {
-            val t = step / steps.toFloat()
-            val inverse = 1f - t
-            val point = Offset(
-                x = inverse * inverse * start.x + 2f * inverse * t * control.x + t * t * end.x,
-                y = inverse * inverse * start.y + 2f * inverse * t * control.y + t * t * end.y,
-            )
-            drawLine(
-                color = palette.accent,
-                start = previous,
-                end = point,
-                strokeWidth = 4.dp.toPx(),
-                cap = StrokeCap.Round,
-            )
-            previous = point
-        }
-        if (draw > 0.92f) {
-            drawLine(
-                color = palette.accent,
-                start = end,
-                end = Offset(end.x - 16.dp.toPx(), end.y - 20.dp.toPx()),
-                strokeWidth = 4.dp.toPx(),
-                cap = StrokeCap.Round,
-            )
-            drawLine(
-                color = palette.accent,
-                start = end,
-                end = Offset(end.x + 16.dp.toPx(), end.y - 20.dp.toPx()),
-                strokeWidth = 4.dp.toPx(),
-                cap = StrokeCap.Round,
-            )
-        }
-    }
-}
-
-@Composable
 fun MagnetWordsCard(
     words: List<String>,
     phase: Float = 1f,

@@ -309,5 +309,6 @@
     <ID>MagicNumber:MoreTextTransitionCards.kt$0.8f</ID>
     <ID>MagicNumber:MoreTextTransitionCards.kt$0.55f</ID>
     <ID>MagicNumber:MoreTextTransitionCards.kt$0.65f</ID>
+    <ID>LongParameterList:EmphasisHostCards.kt$(before: String, slashWord: String, after: String, phase: Float, palette: CardPalette, overlay: Boolean)</ID>
   </CurrentIssues>
 </SmellBaseline>
