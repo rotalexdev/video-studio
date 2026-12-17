@@ -316,8 +316,10 @@ fun StampInCard(text: String, phase: Float = 1f, palette: CardPalette = CardPale
             Text(
                 text = text.uppercase(),
                 color = palette.accent,
-                fontSize = 30.sp,
-                lineHeight = 36.sp,
+                fontSize = 20.sp,
+                lineHeight = 26.sp,
+                maxLines = 1,
+                softWrap = false,
                 fontWeight = FontWeight.ExtraBold,
                 textAlign = TextAlign.Center,
             )
@@ -374,4 +376,3 @@ private fun SpotlightDimPreview() {
 private fun StrikeSwapPreview() {
     StrikeSwapCard(oldText = "falta ingreso", newText = "falta registro")
 }
-

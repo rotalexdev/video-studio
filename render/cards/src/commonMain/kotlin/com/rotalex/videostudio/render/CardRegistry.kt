@@ -375,7 +375,7 @@ object CardRegistry {
                 val piped = CardText.pipeParts(text)
                 val lines = params["lines"]?.split(",")?.map { it.trim() }?.filter { it.isNotEmpty() }
                     ?.take(4)?.takeIf { it.isNotEmpty() }
-                    ?: piped.take(4).ifEmpty { listOf("No es falta", "de ingreso.", "Es fuga sin registro.") }
+                    ?: piped.take(4).ifEmpty { listOf("No es falta", "de ingreso.", "Es fuga.") }
                 LineRevealCard(lines = lines, palette = palette, phase = phase)
             }
             "narrative/list-pop" -> {

@@ -125,7 +125,9 @@ fun RotatingWordCard(
     val options = words.ifEmpty { listOf("evapora") }
     val count = options.size
     val slot = (phase * count).toInt().coerceIn(0, count - 1)
-    val local = Anim.easeOutCubic(Anim.segment(phase, slot / count.toFloat(), (slot + 1) / count.toFloat()))
+    val isLastSlot = slot == count - 1
+    val localRaw = Anim.segment(phase, slot / count.toFloat(), (slot + 1) / count.toFloat())
+    val local = if (isLastSlot) 0f else Anim.easeOutCubic(localRaw)
     Box(
         modifier = Modifier.fillMaxSize().background(palette.bg).padding(32.dp),
         contentAlignment = Alignment.Center,
@@ -142,24 +144,21 @@ fun RotatingWordCard(
                 )
                 Spacer(modifier = Modifier.height(18.dp))
             }
-            Box(modifier = Modifier.height(52.dp).clipToBounds(), contentAlignment = Alignment.Center) {
-                Column(
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    modifier = Modifier.graphicsLayer {
-                        translationY = -(slot + (1f - local)) * 52.dp.toPx()
-                    },
-                ) {
-                    options.forEach { word ->
-                        Text(
-                            text = word.uppercase(),
-                            color = palette.accent,
-                            fontSize = 34.sp,
-                            lineHeight = 52.sp,
-                            fontWeight = FontWeight.ExtraBold,
-                            textAlign = TextAlign.Center,
-                            maxLines = 1,
-                        )
-                    }
+            Box(
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .height(52.dp)
+                        .clipToBounds(),
+                contentAlignment = Alignment.TopCenter,
+            ) {
+                RollingSlotWord(word = options[slot], translationFraction = -local, palette = palette)
+                if (!isLastSlot) {
+                    RollingSlotWord(
+                        word = options[slot + 1],
+                        translationFraction = 1f - local,
+                        palette = palette,
+                    )
                 }
             }
             if (after.isNotBlank()) {
@@ -175,6 +174,24 @@ fun RotatingWordCard(
             }
         }
     }
+}
+
+@Composable
+private fun RollingSlotWord(
+    word: String,
+    translationFraction: Float,
+    palette: CardPalette,
+) {
+    Text(
+        text = word.uppercase(),
+        color = palette.accent,
+        fontSize = 26.sp,
+        lineHeight = 52.sp,
+        fontWeight = FontWeight.ExtraBold,
+        textAlign = TextAlign.Center,
+        maxLines = 1,
+        modifier = Modifier.graphicsLayer { this.translationY = translationFraction * 52.dp.toPx() },
+    )
 }
 
 @Preview(widthDp = 270, heightDp = 480, showBackground = true)
