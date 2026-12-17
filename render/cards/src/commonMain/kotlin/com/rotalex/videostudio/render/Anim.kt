@@ -31,8 +31,11 @@ internal object Anim {
      * square-on, 180 the back face square-on. Pure phase math; the
      * caller counter-rotates the back face by 180 degrees.
      */
-    fun flipAngle(phase: Float, start: Float, end: Float): Float =
-        FLIP_HALF_TURN_DEGREES * eased(phase, start, end)
+    fun flipAngle(
+        phase: Float,
+        start: Float,
+        end: Float,
+    ): Float = FLIP_HALF_TURN_DEGREES * eased(phase, start, end)
 
     /**
      * True while [angleDeg] presents the front face to the viewer

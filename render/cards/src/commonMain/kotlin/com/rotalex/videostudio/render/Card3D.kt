@@ -37,7 +37,10 @@ private const val STACK_SHRINK_PER_LAYER: Float = 0.045f
  * whole registry (see skills/card-3d-motion). Draw-only transform:
  * layout measure never sees rotation or perspective.
  */
-internal fun Modifier.cardPerspective(tiltX: Float = 0f, tiltY: Float = 0f): Modifier =
+internal fun Modifier.cardPerspective(
+    tiltX: Float = 0f,
+    tiltY: Float = 0f,
+): Modifier =
     graphicsLayer {
         rotationX = tiltX
         rotationY = tiltY
