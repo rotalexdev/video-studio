@@ -767,9 +767,10 @@ object CardRegistry {
         }
     }
 
-    private fun numberValue(token: String): Int? = token
-        .removeSuffix("%")
-        .replace(".", "")
-        .replace(",", "")
-        .toIntOrNull()
+    private fun numberValue(token: String): Int? =
+        token
+            .removeSuffix("%")
+            .replace(".", "")
+            .replace(",", "")
+            .toIntOrNull()
 }
