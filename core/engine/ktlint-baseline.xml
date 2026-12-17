@@ -1012,6 +1012,7 @@
         <error line="50" column="65" source="standard:argument-list-wrapping" />
         <error line="50" column="65" source="standard:function-signature" />
         <error line="50" column="65" source="standard:parameter-list-wrapping" />
+        <error line="50" column="79" source="standard:function-signature" />
         <error line="50" column="79" source="standard:multiline-expression-wrapping" />
         <error line="55" column="33" source="standard:multiline-expression-wrapping" />
         <error line="56" column="33" source="standard:multiline-expression-wrapping" />
