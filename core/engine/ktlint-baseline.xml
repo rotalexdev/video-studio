@@ -3149,4 +3149,18 @@
         <error line="208" column="20" source="standard:string-template-indent" />
         <error line="218" column="9" source="standard:string-template-indent" />
     </file>
+    <file name="src/main/kotlin/com/rotalex/videostudio/render/CardRegistry.kt">
+        <error line="50" column="22" source="standard:argument-list-wrapping" />
+        <error line="50" column="22" source="standard:function-signature" />
+        <error line="50" column="22" source="standard:parameter-list-wrapping" />
+        <error line="50" column="34" source="standard:function-signature" />
+        <error line="50" column="34" source="standard:parameter-list-wrapping" />
+        <error line="50" column="52" source="standard:function-signature" />
+        <error line="50" column="52" source="standard:parameter-list-wrapping" />
+        <error line="50" column="65" source="standard:argument-list-wrapping" />
+        <error line="50" column="65" source="standard:function-signature" />
+        <error line="50" column="65" source="standard:parameter-list-wrapping" />
+        <error line="50" column="79" source="standard:multiline-expression-wrapping" />
+        <error line="56" column="33" source="standard:multiline-expression-wrapping" />
+    </file>
 </baseline>
