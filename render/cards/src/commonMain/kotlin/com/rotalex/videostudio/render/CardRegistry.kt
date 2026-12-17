@@ -636,16 +636,20 @@ object CardRegistry {
                 val index = if (slashWord.isBlank()) -1 else text.indexOf(slashWord)
                 if (index >= 0) {
                     SlashRevealCard(
-                        before = text.substring(0, index),
-                        slashWord = slashWord,
-                        after = text.substring(index + slashWord.length),
+                        parts = SlashParts(
+                            before = text.substring(0, index),
+                            slashWord = slashWord,
+                            after = text.substring(index + slashWord.length),
+                        ),
                         palette = palette, phase = phase, overlay = overlay,
                     )
                 } else {
                     SlashRevealCard(
-                        before = "El problema no es el ingreso: es la ",
-                        slashWord = "fuga",
-                        after = " diaria.",
+                        parts = SlashParts(
+                            before = "El problema no es el ingreso: es la ",
+                            slashWord = "fuga",
+                            after = " diaria.",
+                        ),
                         palette = palette, phase = phase, overlay = overlay,
                     )
                 }

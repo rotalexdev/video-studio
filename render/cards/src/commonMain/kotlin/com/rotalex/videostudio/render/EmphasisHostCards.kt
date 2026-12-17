@@ -73,9 +73,7 @@ fun SpotlightRingCard(
 
 @Composable
 fun SlashRevealCard(
-    before: String,
-    slashWord: String,
-    after: String,
+    parts: SlashParts,
     phase: Float = 1f,
     palette: CardPalette = CardPalette.Default,
     overlay: Boolean = false,
@@ -88,7 +86,7 @@ fun SlashRevealCard(
         contentAlignment = Alignment.Center,
     ) {
         Text(
-            text = before + slashWord + after,
+            text = parts.before + parts.slashWord + parts.after,
             color = palette.onBg,
             fontSize = 26.sp,
             lineHeight = 34.sp,
@@ -415,30 +413,6 @@ fun QrFrameCard(label: String, seed: Int = 7, phase: Float = 1f, palette: CardPa
                 fontWeight = FontWeight.Bold,
                 textAlign = TextAlign.Center,
                 modifier = Modifier.graphicsLayer { alpha = Anim.segment(phase, 0.3f, 0.8f) },
-            )
-        }
-    }
-}
-
-@Composable
-fun ChapterTagCard(label: String, phase: Float = 1f, palette: CardPalette = CardPalette.Default) {
-    val enter = Anim.eased(phase, 0f, 0.7f)
-    Box(modifier = Modifier.fillMaxSize().background(palette.bg)) {
-        Box(
-            modifier = Modifier.align(Alignment.TopEnd).padding(20.dp)
-                .background(palette.accent, RoundedCornerShape(50))
-                .padding(horizontal = 18.dp, vertical = 10.dp)
-                .graphicsLayer {
-                    translationX = (1f - enter) * 56.dp.toPx()
-                    alpha = enter
-                },
-        ) {
-            Text(
-                text = label.uppercase(),
-                color = palette.onAccent,
-                fontSize = 15.sp,
-                lineHeight = 19.sp,
-                fontWeight = FontWeight.ExtraBold,
             )
         }
     }

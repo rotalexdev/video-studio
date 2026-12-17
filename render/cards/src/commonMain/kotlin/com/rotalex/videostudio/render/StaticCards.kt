@@ -357,3 +357,27 @@ fun DroppingArrowCanvas(draw: Float, palette: CardPalette, modifier: Modifier = 
         }
     }
 }
+
+@Composable
+fun ChapterTagCard(label: String, phase: Float = 1f, palette: CardPalette = CardPalette.Default) {
+    val enter = Anim.eased(phase, 0f, 0.7f)
+    Box(modifier = Modifier.fillMaxSize().background(palette.bg)) {
+        Box(
+            modifier = Modifier.align(Alignment.TopEnd).padding(20.dp)
+                .background(palette.accent, RoundedCornerShape(50))
+                .padding(horizontal = 18.dp, vertical = 10.dp)
+                .graphicsLayer {
+                    translationX = (1f - enter) * 56.dp.toPx()
+                    alpha = enter
+                },
+        ) {
+            Text(
+                text = label.uppercase(),
+                color = palette.onAccent,
+                fontSize = 15.sp,
+                lineHeight = 19.sp,
+                fontWeight = FontWeight.ExtraBold,
+            )
+        }
+    }
+}
