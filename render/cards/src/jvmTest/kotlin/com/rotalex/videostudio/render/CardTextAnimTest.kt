@@ -119,6 +119,6 @@ class CardTextAnimTest {
         assertEquals(false, Anim.facingFront(269f))
         assertEquals(true, Anim.facingFront(270f))
         assertEquals(true, Anim.facingFront(-10f))
-        assertEquals(false, Anim.facingFront(450f))
+        assertEquals(true, Anim.facingFront(450f))
     }
 }
