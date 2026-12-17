@@ -376,4 +376,3 @@ private fun SpotlightDimPreview() {
 private fun StrikeSwapPreview() {
     StrikeSwapCard(oldText = "falta ingreso", newText = "falta registro")
 }
-

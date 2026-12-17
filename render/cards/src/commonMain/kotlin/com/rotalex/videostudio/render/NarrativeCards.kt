@@ -569,4 +569,3 @@ private fun QuizChipsPreview() {
         correctIndex = 0,
     )
 }
-
