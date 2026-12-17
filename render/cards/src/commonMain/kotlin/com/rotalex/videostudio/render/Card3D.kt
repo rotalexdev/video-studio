@@ -20,6 +20,15 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
+private const val FLIP_START_PHASE: Float = 0.15f
+private const val FLIP_END_PHASE: Float = 0.9f
+private const val EXTRUDE_START_PHASE: Float = 0.1f
+private const val EXTRUDE_END_PHASE: Float = 0.85f
+private const val EXTRUDE_DEPTHS: Int = 5
+private const val STACK_MAX_CARDS: Int = 3
+private const val STACK_STAGGER: Float = 0.18f
+private const val STACK_FAN_SPAN: Float = 0.55f
+
 /**
  * Shared 2.5D camera for card layers: one camera distance for the
  * whole registry (see skills/card-3d-motion). Draw-only transform:
@@ -40,7 +49,7 @@ fun FlipRevealCard(
     phase: Float = 1f,
     palette: CardPalette = CardPalette.Default,
 ) {
-    val angle = Anim.flipAngle(phase, 0.15f, 0.9f)
+    val angle = Anim.flipAngle(phase, FLIP_START_PHASE, FLIP_END_PHASE)
     Box(
         modifier = Modifier.fillMaxSize().background(palette.bg).padding(32.dp),
         contentAlignment = Alignment.Center,
@@ -101,13 +110,13 @@ fun FlipRevealCard(
 
 @Composable
 fun DepthExtrudeCard(word: String, phase: Float = 1f, palette: CardPalette = CardPalette.Default) {
-    val grow = Anim.eased(phase, 0.1f, 0.85f)
+    val grow = Anim.eased(phase, EXTRUDE_START_PHASE, EXTRUDE_END_PHASE)
     Box(
         modifier = Modifier.fillMaxSize().background(palette.bg).padding(32.dp),
         contentAlignment = Alignment.Center,
     ) {
         Box(contentAlignment = Alignment.Center) {
-            for (depth in 5 downTo 1) {
+            for (depth in EXTRUDE_DEPTHS downTo 1) {
                 Text(
                     text = word.uppercase(),
                     color = palette.muted.copy(alpha = 0.62f - depth * 0.09f),
@@ -134,14 +143,14 @@ fun DepthExtrudeCard(word: String, phase: Float = 1f, palette: CardPalette = Car
 
 @Composable
 fun DepthStackCard(lines: List<String>, phase: Float = 1f, palette: CardPalette = CardPalette.Default) {
-    val entries = lines.ifEmpty { listOf("Registro", "Análisis", "Acción") }.take(3)
+    val entries = lines.ifEmpty { listOf("Registro", "Análisis", "Acción") }.take(STACK_MAX_CARDS)
     Box(
         modifier = Modifier.fillMaxSize().background(palette.bg).padding(32.dp),
         contentAlignment = Alignment.Center,
     ) {
         Box(modifier = Modifier.size(210.dp, 170.dp), contentAlignment = Alignment.Center) {
             for (index in entries.lastIndex downTo 0) {
-                val fan = Anim.eased(phase, index * 0.18f, index * 0.18f + 0.55f)
+                val fan = Anim.eased(phase, index * STACK_STAGGER, index * STACK_STAGGER + STACK_FAN_SPAN)
                 val isTop = index == 0
                 Box(
                     modifier = Modifier.size(200.dp, 120.dp)
