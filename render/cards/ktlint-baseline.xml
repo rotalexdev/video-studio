@@ -1503,8 +1503,11 @@
         <error line="423" column="162" source="standard:function-signature" />
         <error line="427" column="33" source="standard:chain-method-continuation" />
         <error line="428" column="33" source="standard:chain-method-continuation" />
+        <error line="430" column="33" source="standard:chain-method-continuation" />
         <error line="432" column="33" source="standard:chain-method-continuation" />
         <error line="433" column="33" source="standard:chain-method-continuation" />
+        <error line="434" column="33" source="standard:chain-method-continuation" />
+        <error line="439" column="33" source="standard:chain-method-continuation" />
         <error line="459" column="5" source="standard:function-naming" />
         <error line="459" column="13" source="standard:function-naming" />
         <error line="459" column="20" source="standard:function-literal" />
@@ -1515,24 +1518,47 @@
         <error line="459" column="60" source="standard:function-signature" />
         <error line="459" column="102" source="standard:function-literal" />
         <error line="459" column="102" source="standard:function-signature" />
+        <error line="465" column="5" source="standard:function-naming" />
+        <error line="465" column="20" source="standard:argument-list-wrapping" />
+        <error line="465" column="20" source="standard:function-signature" />
+        <error line="465" column="20" source="standard:parameter-list-wrapping" />
+        <error line="465" column="41" source="standard:function-signature" />
+        <error line="465" column="41" source="standard:parameter-list-wrapping" />
+        <error line="465" column="60" source="standard:function-signature" />
+        <error line="465" column="60" source="standard:parameter-list-wrapping" />
+        <error line="465" column="102" source="standard:argument-list-wrapping" />
+        <error line="465" column="102" source="standard:function-signature" />
+        <error line="465" column="102" source="standard:parameter-list-wrapping" />
         <error line="468" column="13" source="standard:function-naming" />
         <error line="470" column="36" source="standard:multiline-expression-wrapping" />
         <error line="470" column="44" source="standard:chain-method-continuation" />
         <error line="470" column="57" source="standard:chain-method-continuation" />
+        <error line="476" column="36" source="standard:multiline-expression-wrapping" />
+        <error line="476" column="44" source="standard:chain-method-continuation" />
+        <error line="476" column="57" source="standard:chain-method-continuation" />
         <error line="477" column="13" source="standard:function-naming" />
         <error line="484" column="40" source="standard:multiline-expression-wrapping" />
         <error line="488" column="13" source="standard:function-naming" />
+        <error line="490" column="40" source="standard:multiline-expression-wrapping" />
         <error line="497" column="13" source="standard:function-naming" />
         <error line="501" column="13" source="standard:function-naming" />
         <error line="506" column="13" source="standard:function-naming" />
+        <error line="507" column="13" source="standard:function-naming" />
         <error line="510" column="13" source="standard:function-naming" />
         <error line="515" column="13" source="standard:function-naming" />
+        <error line="516" column="13" source="standard:function-naming" />
         <error line="519" column="13" source="standard:function-naming" />
+        <error line="525" column="13" source="standard:function-naming" />
         <error line="530" column="13" source="standard:function-naming" />
+        <error line="536" column="13" source="standard:function-naming" />
         <error line="539" column="13" source="standard:function-naming" />
+        <error line="545" column="13" source="standard:function-naming" />
         <error line="548" column="13" source="standard:function-naming" />
+        <error line="554" column="13" source="standard:function-naming" />
         <error line="557" column="13" source="standard:function-naming" />
+        <error line="563" column="13" source="standard:function-naming" />
         <error line="565" column="1" source="standard:no-consecutive-blank-lines" />
+        <error line="571" column="1" source="standard:no-consecutive-blank-lines" />
     </file>
     <file name="src/commonMain/kotlin/com/rotalex/videostudio/render/SceneRenderer.kt">
         <error line="3" column="1" source="standard:import-ordering" />
@@ -1828,15 +1854,21 @@
         <error line="187" column="166" source="standard:parameter-list-wrapping" />
         <error line="201" column="13" source="standard:function-naming" />
         <error line="203" column="13" source="standard:function-naming" />
+        <error line="205" column="13" source="standard:function-naming" />
         <error line="207" column="13" source="standard:function-naming" />
         <error line="209" column="13" source="standard:function-naming" />
+        <error line="211" column="13" source="standard:function-naming" />
         <error line="213" column="13" source="standard:function-naming" />
         <error line="215" column="13" source="standard:function-naming" />
+        <error line="217" column="13" source="standard:function-naming" />
         <error line="222" column="13" source="standard:function-naming" />
         <error line="224" column="13" source="standard:function-naming" />
+        <error line="226" column="13" source="standard:function-naming" />
         <error line="228" column="13" source="standard:function-naming" />
         <error line="230" column="13" source="standard:function-naming" />
+        <error line="232" column="13" source="standard:function-naming" />
         <error line="234" column="1" source="standard:no-consecutive-blank-lines" />
+        <error line="236" column="1" source="standard:no-consecutive-blank-lines" />
     </file>
     <file name="src/commonMain/kotlin/com/rotalex/videostudio/render/posters/PosterTemplates.kt">
         <error line="47" column="5" source="standard:function-naming" />
