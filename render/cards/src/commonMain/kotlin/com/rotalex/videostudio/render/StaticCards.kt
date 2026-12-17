@@ -315,7 +315,7 @@ private fun ThemeFlipPreview() {
 }
 
 @Composable
-private fun DroppingArrowCanvas(draw: Float, palette: CardPalette, modifier: Modifier = Modifier) {
+fun DroppingArrowCanvas(draw: Float, palette: CardPalette, modifier: Modifier = Modifier) {
     Canvas(modifier = modifier.fillMaxWidth().height(110.dp)) {
         val start = Offset(size.width * 0.24f, 8.dp.toPx())
         val control = Offset(size.width * 0.62f, size.height * 0.35f)
