@@ -48,11 +48,16 @@ object SimpleSceneRenderer : SceneRenderer {
  * porting each cuelib card.
  */
 object CardRegistry {
-    private fun spec(id: String, category: String, text: Boolean): CardSpec = CardSpec(
-        id = id,
-        category = category,
-        textSlots = if (text) listOf("text") else emptyList(),
-    )
+    private fun spec(
+        id: String,
+        category: String,
+        text: Boolean,
+    ): CardSpec =
+        CardSpec(
+            id = id,
+            category = category,
+            textSlots = if (text) listOf("text") else emptyList(),
+        )
 
     val specs: List<CardSpec> = listOf(
         spec("bg/quiet-stage", "bg", text = false),
