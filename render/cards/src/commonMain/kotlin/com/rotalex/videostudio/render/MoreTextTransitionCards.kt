@@ -30,7 +30,6 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
-import androidx.compose.ui.text.TextDrawStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.withStyle
@@ -77,7 +76,6 @@ fun OutlineToFillCard(word: String, phase: Float = 1f, palette: CardPalette = Ca
                 lineHeight = 46.sp,
                 fontWeight = FontWeight.ExtraBold,
                 textAlign = TextAlign.Center,
-                style = androidx.compose.ui.text.TextStyle(drawStyle = TextDrawStyle.Stroke(width = 2.5f)),
             )
             Text(
                 text = word.uppercase(),
