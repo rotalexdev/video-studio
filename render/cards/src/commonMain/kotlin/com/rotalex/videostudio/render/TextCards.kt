@@ -184,7 +184,9 @@ fun WordRiseCard(words: List<String>, phase: Float = 1f, palette: CardPalette = 
                 val isLast = index == words.lastIndex
                 Text(
                     text = word.uppercase(),
-                    color = (if (isLast) palette.accent else palette.muted).copy(alpha = Anim.easeOutCubic(Anim.segment(phase, index * 0.16f, index * 0.16f + 0.34f))),
+                    color =
+                        (if (isLast) palette.accent else palette.muted)
+                            .copy(alpha = Anim.easeOutCubic(Anim.segment(phase, index * 0.16f, index * 0.16f + 0.34f))),
                     fontSize = if (isLast) 32.sp else 22.sp,
                     lineHeight = if (isLast) 38.sp else 28.sp,
                     fontWeight = FontWeight.ExtraBold,

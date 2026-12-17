@@ -420,7 +420,13 @@ fun QuizChipsCard(question: String, options: List<String>, correctIndex: Int, ph
                         Box(
                             modifier = Modifier
                                 .weight(1f)
-                                .graphicsLayer { if (isCorrect) { val sPulse = 1f + 0.05f * kotlin.math.sin(phase * 12.566f); scaleX = sPulse; scaleY = sPulse } }
+                                .graphicsLayer {
+                                    if (isCorrect) {
+                                        val sPulse = 1f + 0.05f * kotlin.math.sin(phase * 12.566f)
+                                        scaleX = sPulse
+                                        scaleY = sPulse
+                                    }
+                                }
                                 .background(
                                     if (isCorrect) palette.accent else palette.panel,
                                     RoundedCornerShape(14.dp),
