@@ -53,10 +53,47 @@ class CardModuleTest {
         "narrative/line-reveal",
         "text/rotating-word",
         "transition/diagonal-wipe",
+        "bg/radial-pulse",
+        "bg/diagonal-stripes",
+        "bg/dot-wave",
+        "bg/vignette-breathe",
+        "camera/pan-right",
+        "camera/tilt-rise",
+        "camera/focus-in",
+        "camera/orbit-drift",
+        "data/donut-split",
+        "data/thermometer",
+        "data/ring-ticks",
+        "data/area-fill",
+        "data/waveform-bars",
+        "emphasis/spotlight-ring",
+        "emphasis/slash-reveal",
+        "emphasis/bracket-focus",
+        "emphasis/arrow-drop",
+        "emphasis/magnet-words",
+        "host/live-badge",
+        "host/ticker-strip",
+        "host/avatar-intro",
+        "host/qr-frame",
+        "host/chapter-tag",
+        "narrative/timeline-date",
+        "narrative/card-stack",
+        "narrative/number-sequence",
+        "narrative/big-question",
+        "narrative/checklist",
+        "text/karaoke-fill",
+        "text/outline-to-fill",
+        "text/slide-words",
+        "text/word-scramble",
+        "text/center-out",
+        "transition/blinds",
+        "transition/circle-wipe",
+        "transition/split-flip",
+        "transition/fade-veil",
     )
 
     @Test
-    fun registryCoversExactlyThe43Cards() {
+    fun registryCoversExactlyThe80Cards() {
         assertEquals(expectedIds, CardRegistry.ids)
     }
 

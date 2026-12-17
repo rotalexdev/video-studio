@@ -1,0 +1,264 @@
+package com.rotalex.videostudio.render
+
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import kotlin.math.cos
+import kotlin.math.sin
+
+@Composable
+fun RadialPulseCard(phase: Float = 1f, palette: CardPalette = CardPalette.Default) {
+    Box(modifier = Modifier.fillMaxSize().background(palette.bg)) {
+        Canvas(modifier = Modifier.fillMaxSize()) {
+            val center = Offset(size.width / 2f, size.height / 2f)
+            val maxRadius = size.width * 0.46f
+            for (index in 0..2) {
+                val progress = Anim.segment(phase, index * 0.22f, index * 0.22f + 0.78f)
+                drawCircle(
+                    color = palette.accent.copy(alpha = (1f - progress) * 0.55f),
+                    radius = maxRadius * progress,
+                    center = center,
+                    style = Stroke(width = 3.dp.toPx()),
+                )
+            }
+            drawCircle(color = palette.accent, radius = 7.dp.toPx(), center = center)
+        }
+    }
+}
+
+@Composable
+fun DiagonalStripesCard(phase: Float = 1f, palette: CardPalette = CardPalette.Default) {
+    Box(modifier = Modifier.fillMaxSize().background(palette.bg)) {
+        Canvas(modifier = Modifier.fillMaxSize()) {
+            val spacing = 38.dp.toPx()
+            val slant = size.height * 0.32f
+            val offset = (Anim.clamp01(phase) * spacing) % spacing
+            var x = -size.height * 0.4f + offset - spacing
+            while (x < size.width + spacing) {
+                drawLine(
+                    color = palette.muted.copy(alpha = 0.16f),
+                    start = Offset(x, size.height),
+                    end = Offset(x + slant, 0f),
+                    strokeWidth = 11.dp.toPx(),
+                )
+                x += spacing
+            }
+        }
+    }
+}
+
+@Composable
+fun DotWaveCard(phase: Float = 1f, palette: CardPalette = CardPalette.Default) {
+    Box(modifier = Modifier.fillMaxSize().background(palette.bg)) {
+        Canvas(modifier = Modifier.fillMaxSize()) {
+            val cols = 6
+            val rows = 10
+            val cellW = size.width / cols
+            val cellH = size.height / rows
+            for (row in 0 until rows) {
+                for (col in 0 until cols) {
+                    val wave = 0.5f + 0.5f * sin(phase * 6.283f - (col + row) * 0.55f).toFloat()
+                    val radius = (3f + 5f * wave).dp.toPx()
+                    val center = Offset(cellW * (col + 0.5f), cellH * (row + 0.5f))
+                    val color = if (row == rows / 2) palette.accent else palette.muted
+                    drawCircle(color = color.copy(alpha = 0.35f + 0.5f * wave), radius = radius, center = center)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun VignetteBreatheCard(phase: Float = 1f, palette: CardPalette = CardPalette.Default) {
+    val breathe = Anim.eased(phase, 0f, 1f)
+    Box(modifier = Modifier.fillMaxSize().background(palette.bg)) {
+        Canvas(modifier = Modifier.fillMaxSize()) {
+            val radius = size.width * (0.38f + 0.16f * breathe)
+            val brush = Brush.radialGradient(
+                colors =
+                    listOf(
+                        palette.accent.copy(alpha = 0f),
+                        palette.bg.copy(alpha = 0.92f),
+                    ),
+                center = Offset(size.width / 2f, size.height / 2f),
+                radius = radius * 1.9f,
+            )
+            drawRect(brush = brush)
+            drawCircle(
+                color = palette.accent.copy(alpha = 0.25f + 0.3f * breathe),
+                radius = radius * 0.3f,
+                center = Offset(size.width / 2f, size.height / 2f),
+            )
+        }
+    }
+}
+
+@Composable
+fun PanRightCard(value: String, label: String, phase: Float = 1f, palette: CardPalette = CardPalette.Default) {
+    val enter = Anim.eased(phase, 0f, 0.8f)
+    Box(modifier = Modifier.fillMaxSize().background(palette.bg).padding(24.dp)) {
+        Box(
+            modifier = Modifier.fillMaxSize().border(3.dp, palette.accent, RoundedCornerShape(24.dp)).padding(24.dp),
+            contentAlignment = Alignment.Center,
+        ) {
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                modifier = Modifier.graphicsLayer {
+                    translationX = (1f - enter) * -56.dp.toPx()
+                    alpha = enter
+                },
+            ) {
+                Text(
+                    text = value,
+                    color = palette.accent,
+                    fontSize = 54.sp,
+                    lineHeight = 60.sp,
+                    fontWeight = FontWeight.ExtraBold,
+                    textAlign = TextAlign.Center,
+                )
+                Spacer(modifier = Modifier.height(14.dp))
+                Text(
+                    text = label.uppercase(),
+                    color = palette.muted,
+                    fontSize = 16.sp,
+                    lineHeight = 21.sp,
+                    fontWeight = FontWeight.Bold,
+                    textAlign = TextAlign.Center,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+fun TiltRiseCard(value: String, label: String, phase: Float = 1f, palette: CardPalette = CardPalette.Default) {
+    val settle = Anim.eased(phase, 0f, 0.85f)
+    Box(modifier = Modifier.fillMaxSize().background(palette.bg).padding(24.dp)) {
+        Box(
+            modifier = Modifier.fillMaxSize().border(3.dp, palette.accent, RoundedCornerShape(24.dp)).padding(24.dp),
+            contentAlignment = Alignment.Center,
+        ) {
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                modifier = Modifier.graphicsLayer {
+                    rotationZ = -2.5f * (1f - settle)
+                    translationY = (1f - settle) * 26.dp.toPx()
+                    alpha = Anim.segment(phase, 0f, 0.5f)
+                },
+            ) {
+                Text(
+                    text = value,
+                    color = palette.accent,
+                    fontSize = 54.sp,
+                    lineHeight = 60.sp,
+                    fontWeight = FontWeight.ExtraBold,
+                    textAlign = TextAlign.Center,
+                )
+                Spacer(modifier = Modifier.height(14.dp))
+                Text(
+                    text = label.uppercase(),
+                    color = palette.muted,
+                    fontSize = 16.sp,
+                    lineHeight = 21.sp,
+                    fontWeight = FontWeight.Bold,
+                    textAlign = TextAlign.Center,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+fun FocusInCard(value: String, label: String, phase: Float = 1f, palette: CardPalette = CardPalette.Default) {
+    val focus = Anim.eased(phase, 0f, 0.75f)
+    Box(modifier = Modifier.fillMaxSize().background(palette.bg).padding(24.dp)) {
+        Box(
+            modifier = Modifier.fillMaxSize().border(3.dp, palette.accent, RoundedCornerShape(24.dp)).padding(24.dp),
+            contentAlignment = Alignment.Center,
+        ) {
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                modifier = Modifier.graphicsLayer {
+                    scaleX = 0.9f + 0.1f * focus
+                    scaleY = 0.9f + 0.1f * focus
+                    alpha = 0.35f + 0.65f * focus
+                },
+            ) {
+                Text(
+                    text = value,
+                    color = palette.accent,
+                    fontSize = 54.sp,
+                    lineHeight = 60.sp,
+                    fontWeight = FontWeight.ExtraBold,
+                    textAlign = TextAlign.Center,
+                )
+                Spacer(modifier = Modifier.height(14.dp))
+                Text(
+                    text = label.uppercase(),
+                    color = palette.muted,
+                    fontSize = 16.sp,
+                    lineHeight = 21.sp,
+                    fontWeight = FontWeight.Bold,
+                    textAlign = TextAlign.Center,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+fun OrbitDriftCard(value: String, label: String, phase: Float = 1f, palette: CardPalette = CardPalette.Default) {
+    val angle = Anim.clamp01(phase) * 3.14159f
+    Box(modifier = Modifier.fillMaxSize().background(palette.bg).padding(24.dp)) {
+        Box(
+            modifier = Modifier.fillMaxSize().border(3.dp, palette.accent, RoundedCornerShape(24.dp)).padding(24.dp),
+            contentAlignment = Alignment.Center,
+        ) {
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                modifier = Modifier.graphicsLayer {
+                    translationX = sin(angle).toFloat() * 18.dp.toPx()
+                    translationY = (1f - cos(angle).toFloat()) * -10.dp.toPx()
+                },
+            ) {
+                Text(
+                    text = value,
+                    color = palette.accent,
+                    fontSize = 54.sp,
+                    lineHeight = 60.sp,
+                    fontWeight = FontWeight.ExtraBold,
+                    textAlign = TextAlign.Center,
+                )
+                Spacer(modifier = Modifier.height(14.dp))
+                Text(
+                    text = label.uppercase(),
+                    color = palette.muted,
+                    fontSize = 16.sp,
+                    lineHeight = 21.sp,
+                    fontWeight = FontWeight.Bold,
+                    textAlign = TextAlign.Center,
+                )
+            }
+        }
+    }
+}

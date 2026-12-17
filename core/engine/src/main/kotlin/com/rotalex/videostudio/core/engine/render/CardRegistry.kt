@@ -37,9 +37,10 @@ object SimpleSceneRenderer : SceneRenderer {
 }
 
 /**
- * The 43-card registry (PLAN §13.9 categories and ids plus the
+ * The 80-card registry (PLAN §13.9 categories and ids plus the
  * clean-motion additions: gradient drift/pull, gauge, race, stamp,
- * rotating word, line reveal and diagonal wipe).
+ * rotating word, line reveal and diagonal wipe, and the 37-card
+ * expansion across every category).
  *
  * `textSlots` marks which cards consume on-screen text today; detailed
  * per-card parameters are refined by the card implementation units
@@ -96,6 +97,43 @@ object CardRegistry {
         spec("transition/shape-wipe", "transition", text = false),
         spec("transition/theme-flip", "transition", text = false),
         spec("transition/diagonal-wipe", "transition", text = false),
+        spec("bg/radial-pulse", "bg", text = false),
+        spec("bg/diagonal-stripes", "bg", text = false),
+        spec("bg/dot-wave", "bg", text = false),
+        spec("bg/vignette-breathe", "bg", text = false),
+        spec("camera/pan-right", "camera", text = false),
+        spec("camera/tilt-rise", "camera", text = false),
+        spec("camera/focus-in", "camera", text = false),
+        spec("camera/orbit-drift", "camera", text = false),
+        spec("data/donut-split", "data", text = true),
+        spec("data/thermometer", "data", text = true),
+        spec("data/ring-ticks", "data", text = true),
+        spec("data/area-fill", "data", text = true),
+        spec("data/waveform-bars", "data", text = true),
+        spec("emphasis/spotlight-ring", "emphasis", text = true),
+        spec("emphasis/slash-reveal", "emphasis", text = true),
+        spec("emphasis/bracket-focus", "emphasis", text = true),
+        spec("emphasis/arrow-drop", "emphasis", text = true),
+        spec("emphasis/magnet-words", "emphasis", text = true),
+        spec("host/live-badge", "host", text = true),
+        spec("host/ticker-strip", "host", text = true),
+        spec("host/avatar-intro", "host", text = true),
+        spec("host/qr-frame", "host", text = true),
+        spec("host/chapter-tag", "host", text = true),
+        spec("narrative/timeline-date", "narrative", text = true),
+        spec("narrative/card-stack", "narrative", text = true),
+        spec("narrative/number-sequence", "narrative", text = true),
+        spec("narrative/big-question", "narrative", text = true),
+        spec("narrative/checklist", "narrative", text = true),
+        spec("text/karaoke-fill", "text", text = true),
+        spec("text/outline-to-fill", "text", text = true),
+        spec("text/slide-words", "text", text = true),
+        spec("text/word-scramble", "text", text = true),
+        spec("text/center-out", "text", text = true),
+        spec("transition/blinds", "transition", text = false),
+        spec("transition/circle-wipe", "transition", text = false),
+        spec("transition/split-flip", "transition", text = false),
+        spec("transition/fade-veil", "transition", text = false),
     )
 
     private val byId: Map<String, CardSpec> = specs.associateBy { it.id }
