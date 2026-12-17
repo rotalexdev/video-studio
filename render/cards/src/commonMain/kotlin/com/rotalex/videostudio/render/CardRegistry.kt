@@ -150,10 +150,10 @@ object CardRegistry {
                     .mapNotNull { numberValue(it) }
                     .map { it.coerceIn(12, 180) }
                     .take(5)
-                BarRiseCard(
-                    values = params["values"]?.split(",")?.mapNotNull { it.trim().toIntOrNull() }?.takeIf { it.size >= 2 } ?: if (parsed.size >= 2) parsed else listOf(48, 92, 64, 128, 84),
-                    palette = palette, phase = phase,
-                )
+                val fromParams = params["values"]?.split(",")?.mapNotNull { it.trim().toIntOrNull() }
+                val values = fromParams?.takeIf { it.size >= 2 }
+                    ?: if (parsed.size >= 2) parsed else listOf(48, 92, 64, 128, 84)
+                BarRiseCard(values = values, palette = palette, phase = phase)
             }
             "data/counter-roll" -> {
                 val token = CardText.numberTokens(text).firstOrNull() ?: "1.024"
@@ -260,11 +260,9 @@ object CardRegistry {
                     fromCommas.size > 1 -> fromCommas
                     else -> listOf("Alta", "Plan", "Fondo", "Meta")
                 }.take(4)
-                StepLineCard(
-                    steps = steps,
-                    currentIndex = params["current"]?.toIntOrNull()?.coerceIn(0, steps.lastIndex) ?: (steps.size / 2).coerceIn(0, steps.lastIndex),
-                    palette = palette, phase = phase,
-                )
+                val currentParam = params["current"]?.toIntOrNull()
+                val currentIndex = (currentParam ?: steps.size / 2).coerceIn(0, steps.lastIndex)
+                StepLineCard(steps = steps, currentIndex = currentIndex, palette = palette, phase = phase)
             }
             "data/unit-grid" -> {
                 val fraction = Regex("""(\d+)\s*/\s*(\d+)""").find(text)
@@ -445,13 +443,16 @@ object CardRegistry {
                         ?: pair.second.removeSuffix("%").trim().toIntOrNull()
                     if (pair.first.isBlank() || percent == null) null else pair.first to percent
                 }
-                PollChipsCard(
-                    question = question,
-                    options = params["options"]?.split(",")?.mapNotNull { val pair = CardText.splitPair(it); val pct = CardText.firstPercent(pair.second) ?: pair.second.removeSuffix("%").trim().toIntOrNull(); if (pair.first.isBlank() || pct == null) null else pair.first to pct }?.takeIf { it.isNotEmpty() } ?: parsed.ifEmpty {
-                        listOf("Delivery" to 38, "Comida" to 27, "Varios" to 35)
-                    },
-                    palette = palette, phase = phase,
-                )
+                val fromParams = params["options"]?.split(",")?.mapNotNull { segment ->
+                    val pair = CardText.splitPair(segment)
+                    val pct = CardText.firstPercent(pair.second)
+                        ?: pair.second.removeSuffix("%").trim().toIntOrNull()
+                    if (pair.first.isBlank() || pct == null) null else pair.first to pct
+                }?.takeIf { it.isNotEmpty() }
+                val options = fromParams ?: parsed.ifEmpty {
+                    listOf("Delivery" to 38, "Comida" to 27, "Varios" to 35)
+                }
+                PollChipsCard(question = question, options = options, palette = palette, phase = phase)
             }
             "narrative/quiz-chips" -> {
                 val parts = CardText.pipeParts(text)
@@ -461,11 +462,14 @@ object CardRegistry {
                     .map { it.trim() }
                     .filter { it.isNotEmpty() }
                     .take(4)
+                val fromParams = params["options"]?.split(",")?.map { it.trim() }?.filter { it.isNotEmpty() }
+                    ?.take(4)?.takeIf { it.isNotEmpty() }
+                val options = fromParams ?: parsed.ifEmpty {
+                    listOf("Gasto hormiga", "Sueldo bajo", "La tarjeta", "La suerte")
+                }
                 QuizChipsCard(
                     question = question,
-                    options = params["options"]?.split(",")?.map { it.trim() }?.filter { it.isNotEmpty() }?.take(4)?.takeIf { it.isNotEmpty() } ?: parsed.ifEmpty {
-                        listOf("Gasto hormiga", "Sueldo bajo", "La tarjeta", "La suerte")
-                    },
+                    options = options,
                     correctIndex = params["correct"]?.toIntOrNull() ?: 0,
                     palette = palette, phase = phase,
                 )
