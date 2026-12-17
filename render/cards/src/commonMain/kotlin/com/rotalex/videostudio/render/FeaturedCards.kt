@@ -151,11 +151,11 @@ fun RotatingWordCard(
                     .clipToBounds(),
                 contentAlignment = Alignment.TopCenter,
             ) {
-                RollingSlotWord(word = options[slot], translationY = -local * 52.dp.toPx(), palette = palette)
+                RollingSlotWord(word = options[slot], translationFraction = -local, palette = palette)
                 if (!isLastSlot) {
                     RollingSlotWord(
                         word = options[slot + 1],
-                        translationY = (1f - local) * 52.dp.toPx(),
+                        translationFraction = 1f - local,
                         palette = palette,
                     )
                 }
@@ -176,7 +176,7 @@ fun RotatingWordCard(
 }
 
 @Composable
-private fun RollingSlotWord(word: String, translationY: Float, palette: CardPalette) {
+private fun RollingSlotWord(word: String, translationFraction: Float, palette: CardPalette) {
     Text(
         text = word.uppercase(),
         color = palette.accent,
@@ -185,7 +185,7 @@ private fun RollingSlotWord(word: String, translationY: Float, palette: CardPale
         fontWeight = FontWeight.ExtraBold,
         textAlign = TextAlign.Center,
         maxLines = 1,
-        modifier = Modifier.graphicsLayer { this.translationY = translationY },
+        modifier = Modifier.graphicsLayer { this.translationY = translationFraction * 52.dp.toPx() },
     )
 }
 
