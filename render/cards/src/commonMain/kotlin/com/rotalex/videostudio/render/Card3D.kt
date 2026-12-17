@@ -28,6 +28,9 @@ private const val EXTRUDE_DEPTHS: Int = 5
 private const val STACK_MAX_CARDS: Int = 3
 private const val STACK_STAGGER: Float = 0.18f
 private const val STACK_FAN_SPAN: Float = 0.55f
+private const val STACK_TILT_DEGREES: Float = 14f
+private const val STACK_RISE_PX_PER_LAYER: Float = 20f
+private const val STACK_SHRINK_PER_LAYER: Float = 0.045f
 
 /**
  * Shared 2.5D camera for card layers: one camera distance for the
@@ -155,11 +158,11 @@ fun DepthStackCard(lines: List<String>, phase: Float = 1f, palette: CardPalette 
                 Box(
                     modifier = Modifier.size(200.dp, 120.dp)
                         .graphicsLayer {
-                            rotationX = 14f * (1f - fan)
+                            rotationX = STACK_TILT_DEGREES * (1f - fan)
                             cameraDistance = 12.dp.toPx()
-                            translationY = -index * 20f * fan
-                            scaleX = 1f - index * 0.045f * fan
-                            scaleY = 1f - index * 0.045f * fan
+                            translationY = -index * STACK_RISE_PX_PER_LAYER * fan
+                            scaleX = 1f - index * STACK_SHRINK_PER_LAYER * fan
+                            scaleY = 1f - index * STACK_SHRINK_PER_LAYER * fan
                         }
                         .background(if (isTop) palette.accent else palette.panel, RoundedCornerShape(16.dp))
                         .border(2.dp, if (isTop) palette.accent else palette.muted, RoundedCornerShape(16.dp))
