@@ -130,6 +130,7 @@ fun BracketFocusCard(
                 val arm = 24.dp.toPx()
                 val stroke = 4.dp.toPx()
                 val cap = StrokeCap.Round
+
                 fun corner(origin: Offset, dx: Float, dy: Float) {
                     drawLine(
                         color = palette.accent,
@@ -250,7 +251,7 @@ fun MagnetWordsCard(
 
 @Composable
 fun LiveBadgeCard(label: String, phase: Float = 1f, palette: CardPalette = CardPalette.Default) {
-    val pulse = 0.55f + 0.45f * sin(Anim.clamp01(phase) * 6.283f).toFloat()
+    val pulse = 0.55f + 0.45f * sin(Anim.clamp01(phase) * 6.283f)
     Box(modifier = Modifier.fillMaxSize().background(palette.bg)) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
@@ -362,7 +363,10 @@ private fun qrCellFilled(row: Int, col: Int, cells: Int, seed: Int): Boolean {
     val localRow = if (row > cells - 4) row - (cells - 3) else row
     val localCol = if (col > cells - 4) col - (cells - 3) else col
     return if (inFinder) {
-        localRow == 0 || localRow == 2 || localCol == 0 || localCol == 2 ||
+        localRow == 0 ||
+            localRow == 2 ||
+            localCol == 0 ||
+            localCol == 2 ||
             (localRow == 1 && localCol == 1)
     } else {
         ((row * 31 + col * 17 + seed * 13) % 3) != 1

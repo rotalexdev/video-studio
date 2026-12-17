@@ -77,7 +77,7 @@ fun DotWaveCard(phase: Float = 1f, palette: CardPalette = CardPalette.Default) {
             val cellH = size.height / rows
             for (row in 0 until rows) {
                 for (col in 0 until cols) {
-                    val wave = 0.5f + 0.5f * sin(phase * 6.283f - (col + row) * 0.55f).toFloat()
+                    val wave = 0.5f + 0.5f * sin(phase * 6.283f - (col + row) * 0.55f)
                     val radius = (3f + 5f * wave).dp.toPx()
                     val center = Offset(cellW * (col + 0.5f), cellH * (row + 0.5f))
                     val color = if (row == rows / 2) palette.accent else palette.muted
@@ -237,8 +237,8 @@ fun OrbitDriftCard(value: String, label: String, phase: Float = 1f, palette: Car
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 modifier = Modifier.graphicsLayer {
-                    translationX = sin(angle).toFloat() * 18.dp.toPx()
-                    translationY = (1f - cos(angle).toFloat()) * -10.dp.toPx()
+                    translationX = sin(angle) * 18.dp.toPx()
+                    translationY = (1f - cos(angle)) * -10.dp.toPx()
                 },
             ) {
                 Text(
