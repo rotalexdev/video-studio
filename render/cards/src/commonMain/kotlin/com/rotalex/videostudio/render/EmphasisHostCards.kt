@@ -182,46 +182,7 @@ fun ArrowDropCard(
         contentAlignment = Alignment.Center,
     ) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Canvas(modifier = Modifier.fillMaxWidth().height(110.dp)) {
-                val start = Offset(size.width * 0.24f, 8.dp.toPx())
-                val control = Offset(size.width * 0.62f, size.height * 0.35f)
-                val end = Offset(size.width * 0.5f, size.height * 0.92f)
-                val steps = 24
-                val reached = (draw * steps).toInt().coerceAtLeast(1)
-                var previous = start
-                for (step in 1..reached) {
-                    val t = step / steps.toFloat()
-                    val inverse = 1f - t
-                    val point = Offset(
-                        x = inverse * inverse * start.x + 2f * inverse * t * control.x + t * t * end.x,
-                        y = inverse * inverse * start.y + 2f * inverse * t * control.y + t * t * end.y,
-                    )
-                    drawLine(
-                        color = palette.accent,
-                        start = previous,
-                        end = point,
-                        strokeWidth = 4.dp.toPx(),
-                        cap = StrokeCap.Round,
-                    )
-                    previous = point
-                }
-                if (draw > 0.92f) {
-                    drawLine(
-                        color = palette.accent,
-                        start = end,
-                        end = Offset(end.x - 16.dp.toPx(), end.y - 20.dp.toPx()),
-                        strokeWidth = 4.dp.toPx(),
-                        cap = StrokeCap.Round,
-                    )
-                    drawLine(
-                        color = palette.accent,
-                        start = end,
-                        end = Offset(end.x + 16.dp.toPx(), end.y - 20.dp.toPx()),
-                        strokeWidth = 4.dp.toPx(),
-                        cap = StrokeCap.Round,
-                    )
-                }
-            }
+            DroppingArrowCanvas(draw = draw, palette = palette)
             Spacer(modifier = Modifier.height(10.dp))
             Text(
                 text = context,
@@ -252,6 +213,50 @@ fun ArrowDropCard(
 }
 
 @OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun DroppingArrowCanvas(draw: Float, palette: CardPalette, modifier: Modifier = Modifier) {
+    Canvas(modifier = modifier.fillMaxWidth().height(110.dp)) {
+        val start = Offset(size.width * 0.24f, 8.dp.toPx())
+        val control = Offset(size.width * 0.62f, size.height * 0.35f)
+        val end = Offset(size.width * 0.5f, size.height * 0.92f)
+        val steps = 24
+        val reached = (draw * steps).toInt().coerceAtLeast(1)
+        var previous = start
+        for (step in 1..reached) {
+            val t = step / steps.toFloat()
+            val inverse = 1f - t
+            val point = Offset(
+                x = inverse * inverse * start.x + 2f * inverse * t * control.x + t * t * end.x,
+                y = inverse * inverse * start.y + 2f * inverse * t * control.y + t * t * end.y,
+            )
+            drawLine(
+                color = palette.accent,
+                start = previous,
+                end = point,
+                strokeWidth = 4.dp.toPx(),
+                cap = StrokeCap.Round,
+            )
+            previous = point
+        }
+        if (draw > 0.92f) {
+            drawLine(
+                color = palette.accent,
+                start = end,
+                end = Offset(end.x - 16.dp.toPx(), end.y - 20.dp.toPx()),
+                strokeWidth = 4.dp.toPx(),
+                cap = StrokeCap.Round,
+            )
+            drawLine(
+                color = palette.accent,
+                start = end,
+                end = Offset(end.x + 16.dp.toPx(), end.y - 20.dp.toPx()),
+                strokeWidth = 4.dp.toPx(),
+                cap = StrokeCap.Round,
+            )
+        }
+    }
+}
+
 @Composable
 fun MagnetWordsCard(
     words: List<String>,
@@ -397,6 +402,19 @@ fun AvatarIntroCard(
     }
 }
 
+private fun qrCellFilled(row: Int, col: Int, cells: Int, seed: Int): Boolean {
+    val inFinder =
+        (row < 3 && col < 3) || (row < 3 && col > cells - 4) || (row > cells - 4 && col < 3)
+    val localRow = if (row > cells - 4) row - (cells - 3) else row
+    val localCol = if (col > cells - 4) col - (cells - 3) else col
+    return if (inFinder) {
+        localRow == 0 || localRow == 2 || localCol == 0 || localCol == 2 ||
+            (localRow == 1 && localCol == 1)
+    } else {
+        ((row * 31 + col * 17 + seed * 13) % 3) != 1
+    }
+}
+
 @Composable
 fun QrFrameCard(label: String, seed: Int = 7, phase: Float = 1f, palette: CardPalette = CardPalette.Default) {
     val grow = Anim.eased(phase, 0f, 0.7f)
@@ -420,16 +438,7 @@ fun QrFrameCard(label: String, seed: Int = 7, phase: Float = 1f, palette: CardPa
                     val cell = size.width / cells
                     for (row in 0 until cells) {
                         for (col in 0 until cells) {
-                            val inFinder =
-                                (row < 3 && col < 3) || (row < 3 && col > cells - 4) || (row > cells - 4 && col < 3)
-                            val localRow = if (row > cells - 4) row - (cells - 3) else row
-                            val localCol = if (col > cells - 4) col - (cells - 3) else col
-                            val filled = if (inFinder) {
-                                localRow == 0 || localRow == 2 || localCol == 0 || localCol == 2 ||
-                                    (localRow == 1 && localCol == 1)
-                            } else {
-                                ((row * 31 + col * 17 + seed * 13) % 3) != 1
-                            }
+                            val filled = qrCellFilled(row = row, col = col, cells = cells, seed = seed)
                             if (filled) {
                                 drawRect(
                                     color = palette.bg,

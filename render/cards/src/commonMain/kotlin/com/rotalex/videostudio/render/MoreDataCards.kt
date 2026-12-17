@@ -31,8 +31,6 @@ import androidx.compose.ui.unit.sp
 import kotlin.math.cos
 import kotlin.math.sin
 
-data class DonutPart(val label: String, val share: Int)
-
 @Composable
 fun DonutSplitCard(parts: List<DonutPart>, phase: Float = 1f, palette: CardPalette = CardPalette.Default) {
     val colors = listOf(palette.accent, palette.onBg, palette.muted)
@@ -76,28 +74,7 @@ fun DonutSplitCard(parts: List<DonutPart>, phase: Float = 1f, palette: CardPalet
             }
             Spacer(modifier = Modifier.height(22.dp))
             parts.forEachIndexed { index, part ->
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Box(
-                        modifier = Modifier.size(12.dp)
-                            .background(colors[index % colors.size], CircleShape),
-                    )
-                    Spacer(modifier = Modifier.width(10.dp))
-                    Text(
-                        text = part.label.uppercase(),
-                        color = palette.muted,
-                        fontSize = 15.sp,
-                        lineHeight = 19.sp,
-                        fontWeight = FontWeight.Bold,
-                    )
-                    Spacer(modifier = Modifier.width(10.dp))
-                    Text(
-                        text = "${part.share}%",
-                        color = palette.onBg,
-                        fontSize = 17.sp,
-                        lineHeight = 21.sp,
-                        fontWeight = FontWeight.ExtraBold,
-                    )
-                }
+                DonutLegendRow(part = part, color = colors[index % colors.size], palette = palette)
                 if (index < parts.lastIndex) {
                     Spacer(modifier = Modifier.height(8.dp))
                 }
@@ -286,5 +263,28 @@ fun WaveformBarsCard(values: List<Int>, phase: Float = 1f, palette: CardPalette 
                 )
             }
         }
+    }
+}
+
+@Composable
+private fun DonutLegendRow(part: DonutPart, color: androidx.compose.ui.graphics.Color, palette: CardPalette) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Box(modifier = Modifier.size(12.dp).background(color, CircleShape))
+        Spacer(modifier = Modifier.width(10.dp))
+        Text(
+            text = part.label.uppercase(),
+            color = palette.muted,
+            fontSize = 15.sp,
+            lineHeight = 19.sp,
+            fontWeight = FontWeight.Bold,
+        )
+        Spacer(modifier = Modifier.width(10.dp))
+        Text(
+            text = "${part.share}%",
+            color = palette.onBg,
+            fontSize = 17.sp,
+            lineHeight = 21.sp,
+            fontWeight = FontWeight.ExtraBold,
+        )
     }
 }

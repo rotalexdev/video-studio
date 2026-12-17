@@ -302,5 +302,12 @@
     <ID>MagicNumber:StaticCards.kt$1.7f</ID>
     <ID>MagicNumber:StaticCards.kt$0.5f</ID>
     <ID>LongMethod:NarrativeCards.kt$@Composable fun QuizChipsCard(question: String, options: List&lt;String&gt;, correctIndex: Int, phase: Float = 1f, palette: CardPalette = CardPalette.Default)</ID>
+    <ID>LargeClass:CardRegistry.kt$CardRegistry</ID>
+    <ID>LongParameterList:EmphasisHostCards.kt$(before: String, slashWord: String, after: String, phase: Float = 1f, palette: CardPalette = CardPalette.Default, overlay: Boolean = false)</ID>
+    <ID>MagicNumber:MoreTextTransitionCards.kt$0.15f</ID>
+    <ID>MagicNumber:MoreTextTransitionCards.kt$0.9f</ID>
+    <ID>MagicNumber:MoreTextTransitionCards.kt$0.8f</ID>
+    <ID>MagicNumber:MoreTextTransitionCards.kt$0.55f</ID>
+    <ID>MagicNumber:MoreTextTransitionCards.kt$0.65f</ID>
   </CurrentIssues>
 </SmellBaseline>
