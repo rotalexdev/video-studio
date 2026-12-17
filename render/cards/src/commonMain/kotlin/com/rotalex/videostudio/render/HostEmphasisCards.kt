@@ -19,6 +19,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
@@ -29,7 +30,6 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-
 
 @Composable
 fun CornerBubbleCard(content: String, bubble: String, overlay: Boolean = false, phase: Float = 1f, palette: CardPalette = CardPalette.Default) {
@@ -289,6 +289,42 @@ fun StrikeSwapCard(oldText: String, newText: String, overlay: Boolean = false, p
     }
 }
 
+private const val STAMP_FADE_END_PHASE: Float = 0.25f
+
+@Composable
+fun StampInCard(text: String, phase: Float = 1f, palette: CardPalette = CardPalette.Default, overlay: Boolean = false) {
+    val slam = Anim.eased(phase, 0f, 0.35f)
+    val settle = Anim.eased(phase, 0.1f, 0.75f)
+    Box(
+        modifier = Modifier.fillMaxSize()
+            .background(if (overlay) Color.Transparent else palette.bg)
+            .padding(28.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Box(
+            modifier = Modifier
+                .border(4.dp, palette.accent, RoundedCornerShape(14.dp))
+                .padding(horizontal = 26.dp, vertical = 18.dp)
+                .graphicsLayer {
+                    rotationZ = -9f * (1f - settle)
+                    scaleX = 1.7f - 0.7f * slam
+                    scaleY = 1.7f - 0.7f * slam
+                    alpha = Anim.segment(phase, 0f, STAMP_FADE_END_PHASE)
+                },
+            contentAlignment = Alignment.Center,
+        ) {
+            Text(
+                text = text.uppercase(),
+                color = palette.accent,
+                fontSize = 30.sp,
+                lineHeight = 36.sp,
+                fontWeight = FontWeight.ExtraBold,
+                textAlign = TextAlign.Center,
+            )
+        }
+    }
+}
+
 @Preview(widthDp = 270, heightDp = 480, showBackground = true)
 @Composable
 private fun CornerBubblePreview() {
@@ -338,3 +374,4 @@ private fun SpotlightDimPreview() {
 private fun StrikeSwapPreview() {
     StrikeSwapCard(oldText = "falta ingreso", newText = "falta registro")
 }
+

@@ -275,5 +275,32 @@
     <ID>UnusedPrivateMember:TextCards.kt$@Preview(widthDp = 270, heightDp = 480, showBackground = true) @Composable private fun TypewriterPreview()</ID>
     <ID>UnusedPrivateMember:TextCards.kt$@Preview(widthDp = 270, heightDp = 480, showBackground = true) @Composable private fun WordRisePreview()</ID>
     <ID>UseCheckOrError:CardRegistry.kt$CardRegistry$throw IllegalStateException( "Unknown card '${cue.onScreen}' for beat ${cue.beatId}", )</ID>
+    <ID>MagicNumber:DataCards.kt$100</ID>
+    <ID>MagicNumber:HostEmphasisCards.kt$0.35f</ID>
+    <ID>MagicNumber:HostEmphasisCards.kt$0.1f</ID>
+    <ID>MagicNumber:HostEmphasisCards.kt$0.75f</ID>
+    <ID>MagicNumber:HostEmphasisCards.kt$1.7f</ID>
+    <ID>MagicNumber:NarrativeCards.kt$0.18f</ID>
+    <ID>MagicNumber:NarrativeCards.kt$0.42f</ID>
+    <ID>MagicNumber:HostEmphasisCards.kt$9f</ID>
+    <ID>MagicNumber:DataCards.kt$0.5f</ID>
+    <ID>MagicNumber:DataCards.kt$0.3f</ID>
+    <ID>MagicNumber:DataCards.kt$0.8f</ID>
+    <ID>MagicNumber:StaticCards.kt$0.22f</ID>
+    <ID>MagicNumber:StaticCards.kt$0.38f</ID>
+    <ID>MagicNumber:StaticCards.kt$0.30f</ID>
+    <ID>MagicNumber:StaticCards.kt$0.18f</ID>
+    <ID>MagicNumber:StaticCards.kt$0.82f</ID>
+    <ID>MagicNumber:StaticCards.kt$0.34f</ID>
+    <ID>MagicNumber:StaticCards.kt$0.78f</ID>
+    <ID>MagicNumber:StaticCards.kt$0.16f</ID>
+    <ID>MagicNumber:StaticCards.kt$0.85f</ID>
+    <ID>MagicNumber:StaticCards.kt$16f</ID>
+    <ID>MagicNumber:StaticCards.kt$1.18f</ID>
+    <ID>MagicNumber:StaticCards.kt$0.14f</ID>
+    <ID>MagicNumber:StaticCards.kt$0.35f</ID>
+    <ID>MagicNumber:StaticCards.kt$1.7f</ID>
+    <ID>MagicNumber:StaticCards.kt$0.5f</ID>
+    <ID>LongMethod:NarrativeCards.kt$@Composable fun QuizChipsCard(question: String, options: List&lt;String&gt;, correctIndex: Int, phase: Float = 1f, palette: CardPalette = CardPalette.Default)</ID>
   </CurrentIssues>
 </SmellBaseline>

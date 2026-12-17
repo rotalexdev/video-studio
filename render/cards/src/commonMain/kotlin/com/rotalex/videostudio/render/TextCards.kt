@@ -15,7 +15,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -182,7 +184,9 @@ fun WordRiseCard(words: List<String>, phase: Float = 1f, palette: CardPalette = 
                 val isLast = index == words.lastIndex
                 Text(
                     text = word.uppercase(),
-                    color = (if (isLast) palette.accent else palette.muted).copy(alpha = Anim.easeOutCubic(Anim.segment(phase, index * 0.16f, index * 0.16f + 0.34f))),
+                    color =
+                        (if (isLast) palette.accent else palette.muted)
+                            .copy(alpha = Anim.easeOutCubic(Anim.segment(phase, index * 0.16f, index * 0.16f + 0.34f))),
                     fontSize = if (isLast) 32.sp else 22.sp,
                     lineHeight = if (isLast) 38.sp else 28.sp,
                     fontWeight = FontWeight.ExtraBold,
@@ -228,3 +232,4 @@ private fun TypewriterPreview() {
 private fun WordRisePreview() {
     WordRiseCard(words = listOf("El dinero", "no falta", "se escapa"))
 }
+

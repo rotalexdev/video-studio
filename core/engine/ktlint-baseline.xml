@@ -996,13 +996,13 @@
         <error line="20" column="44" source="standard:function-signature" />
         <error line="20" column="59" source="standard:function-signature" />
         <error line="21" column="19" source="standard:multiline-expression-wrapping" />
-        <error line="47" column="22" source="standard:function-signature" />
-        <error line="47" column="34" source="standard:function-signature" />
-        <error line="47" column="52" source="standard:function-signature" />
-        <error line="47" column="65" source="standard:function-signature" />
-        <error line="47" column="79" source="standard:multiline-expression-wrapping" />
-        <error line="47" column="79" source="standard:function-signature" />
-        <error line="53" column="33" source="standard:multiline-expression-wrapping" />
+        <error line="49" column="22" source="standard:function-signature" />
+        <error line="49" column="34" source="standard:function-signature" />
+        <error line="49" column="52" source="standard:function-signature" />
+        <error line="49" column="65" source="standard:function-signature" />
+        <error line="49" column="79" source="standard:function-signature" />
+        <error line="49" column="79" source="standard:multiline-expression-wrapping" />
+        <error line="55" column="33" source="standard:multiline-expression-wrapping" />
     </file>
     <file name="src/main/kotlin/com/rotalex/videostudio/core/engine/render/CardSources.kt">
         <error line="19" column="1" source="standard:no-empty-first-line-in-class-body" />

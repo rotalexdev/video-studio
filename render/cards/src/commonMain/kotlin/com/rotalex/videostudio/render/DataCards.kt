@@ -421,6 +421,123 @@ fun UnitGridCard(filled: Int, total: Int, label: String, phase: Float = 1f, pale
     }
 }
 
+@Composable
+fun GaugeArcCard(percent: Int, label: String, phase: Float = 1f, palette: CardPalette = CardPalette.Default) {
+    val clamped = percent.coerceIn(0, 100)
+    val eased = Anim.easeOutCubic(phase)
+    Box(
+        modifier = Modifier.fillMaxSize().background(palette.bg).padding(32.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Box(modifier = Modifier.size(230.dp, 150.dp), contentAlignment = Alignment.BottomCenter) {
+                Canvas(modifier = Modifier.fillMaxSize()) {
+                    val stroke = 20.dp.toPx()
+                    drawArc(
+                        color = palette.muted.copy(alpha = 0.35f),
+                        startAngle = 180f,
+                        sweepAngle = 180f,
+                        useCenter = false,
+                        style = Stroke(width = stroke),
+                    )
+                    drawArc(
+                        color = palette.accent,
+                        startAngle = 180f,
+                        sweepAngle = 180f * (clamped / 100f) * eased,
+                        useCenter = false,
+                        style = Stroke(width = stroke, cap = StrokeCap.Round),
+                    )
+                }
+                Text(
+                    text = Anim.animateCount("$clamped%", phase),
+                    color = palette.onBg,
+                    fontSize = 44.sp,
+                    lineHeight = 48.sp,
+                    fontWeight = FontWeight.ExtraBold,
+                    modifier = Modifier.padding(bottom = 6.dp),
+                )
+            }
+            Spacer(modifier = Modifier.height(20.dp))
+            Text(
+                text = label.uppercase(),
+                color = palette.muted,
+                fontSize = 16.sp,
+                lineHeight = 20.sp,
+                fontWeight = FontWeight.Bold,
+                textAlign = TextAlign.Center,
+            )
+        }
+    }
+}
+
+data class RaceSide(
+    val label: String,
+    val value: Int,
+)
+
+@Composable
+fun CompareRaceCard(sideA: RaceSide, sideB: RaceSide, phase: Float = 1f, palette: CardPalette = CardPalette.Default) {
+    Box(
+        modifier = Modifier.fillMaxSize().background(palette.bg).padding(32.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Column(modifier = Modifier.fillMaxWidth()) {
+            RaceRow(
+                label = sideA.label,
+                value = sideA.value,
+                grow = Anim.eased(phase, 0f, 0.5f),
+                barColor = palette.accent,
+                palette = palette,
+            )
+            Spacer(modifier = Modifier.height(44.dp))
+            RaceRow(
+                label = sideB.label,
+                value = sideB.value,
+                grow = Anim.eased(phase, 0.3f, 0.8f),
+                barColor = palette.onBg,
+                palette = palette,
+            )
+        }
+    }
+}
+
+@Composable
+private fun RaceRow(label: String, value: Int, grow: Float, barColor: Color, palette: CardPalette) {
+    val clamped = value.coerceIn(0, 100)
+    Column(modifier = Modifier.fillMaxWidth()) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                text = label.uppercase(),
+                color = palette.muted,
+                fontSize = 16.sp,
+                lineHeight = 20.sp,
+                fontWeight = FontWeight.Bold,
+                modifier = Modifier.weight(1f),
+            )
+            Text(
+                text = "$clamped%",
+                color = barColor,
+                fontSize = 24.sp,
+                lineHeight = 28.sp,
+                fontWeight = FontWeight.ExtraBold,
+            )
+        }
+        Spacer(modifier = Modifier.height(12.dp))
+        Box(
+            modifier = Modifier.fillMaxWidth().height(18.dp)
+                .background(palette.panel, RoundedCornerShape(9.dp)),
+        ) {
+            Box(
+                modifier = Modifier.fillMaxWidth((clamped / 100f * grow).coerceIn(0f, 1f)).height(18.dp)
+                    .background(barColor, RoundedCornerShape(9.dp)),
+            )
+        }
+    }
+}
+
 @Preview(widthDp = 270, heightDp = 480, showBackground = true)
 @Composable
 private fun BarRisePreview() {

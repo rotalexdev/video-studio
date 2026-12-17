@@ -37,7 +37,9 @@ object SimpleSceneRenderer : SceneRenderer {
 }
 
 /**
- * The 35-card registry (PLAN §13.9 categories and ids).
+ * The 43-card registry (PLAN §13.9 categories and ids plus the
+ * clean-motion additions: gradient drift/pull, gauge, race, stamp,
+ * rotating word, line reveal and diagonal wipe).
  *
  * `textSlots` marks which cards consume on-screen text today; detailed
  * per-card parameters are refined by the card implementation units
@@ -52,11 +54,15 @@ object CardRegistry {
 
     val specs: List<CardSpec> = listOf(
         spec("bg/quiet-stage", "bg", text = false),
+        spec("bg/gradient-drift", "bg", text = false),
         spec("camera/slow-push", "camera", text = false),
+        spec("camera/slow-pull", "camera", text = false),
         spec("data/bar-rise", "data", text = true),
         spec("data/counter-roll", "data", text = true),
         spec("data/progress-ring", "data", text = true),
+        spec("data/gauge-arc", "data", text = true),
         spec("data/slider-stat", "data", text = true),
+        spec("data/compare-race", "data", text = true),
         spec("data/sparkline-metric", "data", text = true),
         spec("data/stat-card", "data", text = true),
         spec("data/step-line", "data", text = true),
@@ -64,6 +70,7 @@ object CardRegistry {
         spec("emphasis/hand-circle", "emphasis", text = true),
         spec("emphasis/highlight-sweep", "emphasis", text = true),
         spec("emphasis/spotlight-dim", "emphasis", text = false),
+        spec("emphasis/stamp-in", "emphasis", text = true),
         spec("emphasis/strike-swap", "emphasis", text = true),
         spec("host/corner-bubble", "host", text = true),
         spec("host/follow-cta", "host", text = true),
@@ -73,6 +80,7 @@ object CardRegistry {
         spec("narrative/definition-card", "narrative", text = true),
         spec("narrative/duel-split", "narrative", text = true),
         spec("narrative/list-pop", "narrative", text = true),
+        spec("narrative/line-reveal", "narrative", text = true),
         spec("narrative/myth-switch", "narrative", text = true),
         spec("narrative/poll-chips", "narrative", text = true),
         spec("narrative/quiz-chips", "narrative", text = true),
@@ -82,10 +90,12 @@ object CardRegistry {
         spec("text/quote-card", "text", text = true),
         spec("text/typewriter", "text", text = true),
         spec("text/word-rise", "text", text = true),
+        spec("text/rotating-word", "text", text = true),
         spec("transition/black-slam", "transition", text = false),
         spec("transition/color-slam", "transition", text = false),
         spec("transition/shape-wipe", "transition", text = false),
         spec("transition/theme-flip", "transition", text = false),
+        spec("transition/diagonal-wipe", "transition", text = false),
     )
 
     private val byId: Map<String, CardSpec> = specs.associateBy { it.id }

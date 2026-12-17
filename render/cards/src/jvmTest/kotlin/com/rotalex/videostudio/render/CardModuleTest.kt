@@ -45,10 +45,18 @@ class CardModuleTest {
         "transition/color-slam",
         "transition/shape-wipe",
         "transition/theme-flip",
+        "bg/gradient-drift",
+        "camera/slow-pull",
+        "data/gauge-arc",
+        "data/compare-race",
+        "emphasis/stamp-in",
+        "narrative/line-reveal",
+        "text/rotating-word",
+        "transition/diagonal-wipe",
     )
 
     @Test
-    fun registryCoversExactlyThe35LegacyCards() {
+    fun registryCoversExactlyThe43Cards() {
         assertEquals(expectedIds, CardRegistry.ids)
     }
 

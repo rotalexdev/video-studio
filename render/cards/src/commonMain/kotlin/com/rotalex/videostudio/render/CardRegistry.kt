@@ -8,7 +8,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.dp
 
 /**
- * Maps each of the 35 legacy card ids (§13.9) to its `@Composable`.
+ * Maps each of the 43 card ids (§13.9) to its `@Composable`.
  *
  * Dispatch reads parameters from the cue's `onText`: structured text
  * uses `|` segments (and `:` inside a segment); plain text falls back
@@ -23,11 +23,15 @@ object CardRegistry {
 
     val ids: Set<String> = setOf(
         "bg/quiet-stage",
+        "bg/gradient-drift",
         "camera/slow-push",
+        "camera/slow-pull",
         "data/bar-rise",
         "data/counter-roll",
         "data/progress-ring",
+        "data/gauge-arc",
         "data/slider-stat",
+        "data/compare-race",
         "data/sparkline-metric",
         "data/stat-card",
         "data/step-line",
@@ -35,6 +39,7 @@ object CardRegistry {
         "emphasis/hand-circle",
         "emphasis/highlight-sweep",
         "emphasis/spotlight-dim",
+        "emphasis/stamp-in",
         "emphasis/strike-swap",
         "host/corner-bubble",
         "host/follow-cta",
@@ -44,6 +49,7 @@ object CardRegistry {
         "narrative/definition-card",
         "narrative/duel-split",
         "narrative/list-pop",
+        "narrative/line-reveal",
         "narrative/myth-switch",
         "narrative/poll-chips",
         "narrative/quiz-chips",
@@ -53,10 +59,12 @@ object CardRegistry {
         "text/quote-card",
         "text/typewriter",
         "text/word-rise",
+        "text/rotating-word",
         "transition/black-slam",
         "transition/color-slam",
         "transition/shape-wipe",
         "transition/theme-flip",
+        "transition/diagonal-wipe",
     )
 
     @Composable
@@ -83,6 +91,7 @@ object CardRegistry {
         ) {
         when (cue.onScreen) {
             "bg/quiet-stage" -> QuietStageCard(palette = palette, phase = phase)
+            "bg/gradient-drift" -> GradientDriftCard(palette = palette, phase = phase)
             "camera/slow-push" -> {
                 val token = CardText.numberTokens(text).firstOrNull()
                 SlowPushCard(
@@ -92,6 +101,12 @@ object CardRegistry {
                         ?: text.ifBlank { "zoom lento" },
                     palette = palette, phase = phase,
                 )
+            }
+            "camera/slow-pull" -> {
+                val token = CardText.numberTokens(text).firstOrNull()
+                val stripped = token?.let { CardText.stripToken(text, it) }
+                val labelText = params["label"] ?: stripped?.ifBlank { "zoom lento" } ?: text.ifBlank { "zoom lento" }
+                SlowPullCard(value = token ?: "92%", label = labelText, palette = palette, phase = phase)
             }
             "data/bar-rise" -> {
                 val parsed = CardText.numberTokens(text)
@@ -123,6 +138,15 @@ object CardRegistry {
                     palette = palette, phase = phase,
                 )
             }
+            "data/gauge-arc" -> {
+                val percent = params["percent"]?.toIntOrNull() ?: CardText.firstPercent(text) ?: 68
+                val percentToken = CardText.firstPercentToken(text)
+                val stripped = percentToken?.let { CardText.stripToken(text, it) }
+                val labelText =
+                    params["label"] ?: stripped?.ifBlank { "del sueldo registrado" }
+                        ?: text.ifBlank { "del sueldo registrado" }
+                GaugeArcCard(percent = percent, label = labelText, palette = palette, phase = phase)
+            }
             "data/slider-stat" -> {
                 val percent = params["percent"]?.toIntOrNull() ?: CardText.firstPercent(text) ?: 32
                 val percentToken = CardText.firstPercentToken(text)
@@ -132,6 +156,22 @@ object CardRegistry {
                         ?: text.ifBlank { "Ahorro real" },
                     value = "$percent%",
                     filledFraction = percent / 100f,
+                    palette = palette, phase = phase,
+                )
+            }
+            "data/compare-race" -> {
+                val percentMatches = Regex("""(\d{1,3})\s*%""").findAll(text)
+                val percents = percentMatches.mapNotNull { it.groupValues[1].toIntOrNull() }.toList()
+                val parts = CardText.pipeParts(text)
+                CompareRaceCard(
+                    sideA = RaceSide(
+                        label = params["aLabel"] ?: parts.getOrElse(0) { "Antes" },
+                        value = params["a"]?.toIntOrNull() ?: percents.getOrElse(0) { 72 },
+                    ),
+                    sideB = RaceSide(
+                        label = params["bLabel"] ?: parts.getOrElse(1) { "Después" },
+                        value = params["b"]?.toIntOrNull() ?: percents.getOrElse(1) { 38 },
+                    ),
                     palette = palette, phase = phase,
                 )
             }
@@ -244,6 +284,10 @@ object CardRegistry {
                     )
                 }
             }
+            "emphasis/stamp-in" -> StampInCard(
+                text = text.ifBlank { "sin registro" },
+                palette = palette, phase = phase, overlay = overlay,
+            )
             "emphasis/spotlight-dim" -> SpotlightDimCard(
                 text = text.ifBlank { "esto es lo que se escapa" },
                 palette = palette, phase = phase, overlay = overlay,
@@ -326,6 +370,13 @@ object CardRegistry {
                     rightValue = params["rightValue"] ?: right.second.ifBlank { "elegir" },
                     palette = palette, phase = phase,
                 )
+            }
+            "narrative/line-reveal" -> {
+                val piped = CardText.pipeParts(text)
+                val lines = params["lines"]?.split(",")?.map { it.trim() }?.filter { it.isNotEmpty() }
+                    ?.take(4)?.takeIf { it.isNotEmpty() }
+                    ?: piped.take(4).ifEmpty { listOf("No es falta", "de ingreso.", "Es fuga sin registro.") }
+                LineRevealCard(lines = lines, palette = palette, phase = phase)
             }
             "narrative/list-pop" -> {
                 val parts = CardText.pipeParts(text)
@@ -421,10 +472,25 @@ object CardRegistry {
                 }.take(4)
                 WordRiseCard(words = words, palette = palette, phase = phase)
             }
+            "text/rotating-word" -> {
+                val parts = CardText.pipeParts(text)
+                RotatingWordCard(
+                    before = params["before"] ?: parts.firstOrNull().orEmpty(),
+                    words = params["words"]?.split(",")?.map { it.trim() }?.filter { it.isNotEmpty() }
+                        ?: if (parts.size > 2) {
+                            parts.subList(1, parts.size - 1)
+                        } else {
+                            listOf("evapora", "desaparece", "se esfuma")
+                        },
+                    after = params["after"] ?: if (parts.size > 2) parts.last() else "",
+                    palette = palette, phase = phase,
+                )
+            }
             "transition/black-slam" -> BlackSlamCard(palette = palette, phase = phase)
             "transition/color-slam" -> ColorSlamCard(palette = palette, phase = phase)
             "transition/shape-wipe" -> ShapeWipeCard(palette = palette, phase = phase)
             "transition/theme-flip" -> ThemeFlipCard(palette = palette, phase = phase)
+            "transition/diagonal-wipe" -> DiagonalWipeCard(palette = palette, phase = phase)
             null -> QuietStageCard(palette = palette, phase = phase)
             else -> throw IllegalStateException(
                 "Unknown card '${cue.onScreen}' for beat ${cue.beatId}",
