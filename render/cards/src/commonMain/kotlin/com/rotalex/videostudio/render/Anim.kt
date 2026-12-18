@@ -93,6 +93,9 @@ internal object Anim {
     private const val FULL_TURN_DEGREES: Float = 360f
     private const val EDGE_ON_DEGREES: Float = 90f
 
+}
+
+internal object CountAnimator {
     /**
      * Counts a numeric token up over the cue: strips `%`/thousands
      * separators, interpolates 0 → value with ease-out over the first
@@ -103,7 +106,7 @@ internal object Anim {
         val suffix = if (raw.endsWith("%")) "%" else ""
         val value = raw.removeSuffix("%").replace(".", "").replace(",", ".").toDoubleOrNull()
             ?: return raw
-        val shown = (value * easeOutCubic(segment(phase, 0f, 0.8f))).toInt()
+        val shown = (value * Anim.easeOutCubic(Anim.segment(phase, 0f, 0.8f))).toInt()
         return groupThousands(shown) + suffix
     }
 

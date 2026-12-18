@@ -231,33 +231,31 @@ fun DepthStackCard(
  */
 internal fun partialPath(points: List<Offset>, progress: Float): Path {
     val path = Path()
-    if (points.isEmpty()) {
-        return path
-    }
-    if (points.size == 1 || progress <= 0f) {
+    if (points.isNotEmpty()) {
         path.moveTo(points.first().x, points.first().y)
-        return path
     }
-    val total = (1 until points.size).sumOf { segment ->
-        val lengthX = points[segment].x - points[segment - 1].x
-        val lengthY = points[segment].y - points[segment - 1].y
-        kotlin.math.sqrt(lengthX * lengthX + lengthY * lengthY).toDouble()
-    }.toFloat()
-    path.moveTo(points.first().x, points.first().y)
-    var remaining = total * progress.coerceIn(0f, 1f)
-    for (segment in 1 until points.size) {
-        val from = points[segment - 1]
-        val to = points[segment]
-        val lengthX = to.x - from.x
-        val lengthY = to.y - from.y
-        val length = kotlin.math.sqrt(lengthX * lengthX + lengthY * lengthY)
-        if (remaining >= length) {
-            path.lineTo(to.x, to.y)
-            remaining -= length
-        } else {
-            val fraction = if (length > 0f) remaining / length else 0f
-            path.lineTo(from.x + lengthX * fraction, from.y + lengthY * fraction)
-            break
+    if (points.size > 1 && progress > 0f) {
+        val total = (1 until points.size).sumOf { segment ->
+            val lengthX = points[segment].x - points[segment - 1].x
+            val lengthY = points[segment].y - points[segment - 1].y
+            kotlin.math.sqrt(lengthX * lengthX + lengthY * lengthY).toDouble()
+        }.toFloat()
+        path.moveTo(points.first().x, points.first().y)
+        var remaining = total * progress.coerceIn(0f, 1f)
+        for (segment in 1 until points.size) {
+            val from = points[segment - 1]
+            val to = points[segment]
+            val lengthX = to.x - from.x
+            val lengthY = to.y - from.y
+            val length = kotlin.math.sqrt(lengthX * lengthX + lengthY * lengthY)
+            if (remaining >= length) {
+                path.lineTo(to.x, to.y)
+                remaining -= length
+            } else {
+                val fraction = if (length > 0f) remaining / length else 0f
+                path.lineTo(from.x + lengthX * fraction, from.y + lengthY * fraction)
+                break
+            }
         }
     }
     return path
