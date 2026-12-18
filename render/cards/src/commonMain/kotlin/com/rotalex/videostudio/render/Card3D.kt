@@ -96,7 +96,11 @@ private fun FlipFrontFace(label: String, palette: CardPalette) {
 }
 
 @Composable
-private fun FlipBackFace(value: String, label: String, palette: CardPalette) {
+private fun FlipBackFace(
+    value: String,
+    label: String,
+    palette: CardPalette,
+) {
     Box(
         modifier =
             Modifier
