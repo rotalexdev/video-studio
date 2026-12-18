@@ -3719,4 +3719,14 @@
         <error line="3" column="83" source="standard:function-signature" />
         <error line="3" column="83" source="standard:parameter-list-wrapping" />
     </file>
+    <file name="src/commonMain/kotlin/com/rotalex/videostudio/render/Card3D.kt">
+        <error line="51" column="5" source="standard:function-naming" />
+        <error line="77" column="13" source="standard:function-naming" />
+        <error line="102" column="13" source="standard:function-naming" />
+        <error line="139" column="5" source="standard:function-naming" />
+        <error line="176" column="5" source="standard:function-naming" />
+        <error line="191" column="32" source="standard:multiline-expression-wrapping" />
+        <error line="191" column="40" source="standard:chain-method-continuation" />
+        <error line="199" column="25" source="standard:chain-method-continuation" />
+    </file>
 </baseline>
