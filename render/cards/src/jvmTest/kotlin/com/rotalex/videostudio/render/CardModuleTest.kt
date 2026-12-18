@@ -93,10 +93,12 @@ class CardModuleTest {
         "transition/flip-reveal",
         "text/depth-extrude",
         "narrative/depth-stack",
+        "narrative/route-draw",
+        "emphasis/back-pop",
     )
 
     @Test
-    fun registryCoversExactlyThe83Cards() {
+    fun registryCoversExactlyThe85Cards() {
         assertEquals(expectedIds, CardRegistry.ids)
     }
 

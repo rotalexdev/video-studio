@@ -264,3 +264,57 @@ fun ChecklistCard(items: List<String>, phase: Float = 1f, palette: CardPalette =
         }
     }
 }
+
+@Composable
+fun RouteDrawCard(
+    label: String,
+    phase: Float = 1f,
+    palette: CardPalette = CardPalette.Default,
+) {
+    val progress = Anim.eased(phase, 0.05f, 0.9f)
+    val pinIn = Anim.eased(phase, 0.78f, 1f)
+    val routePoints = listOf(
+        Offset(0.10f, 0.80f),
+        Offset(0.34f, 0.46f),
+        Offset(0.54f, 0.64f),
+        Offset(0.76f, 0.32f),
+        Offset(0.90f, 0.44f),
+    )
+    Box(
+        modifier = Modifier.fillMaxSize().background(palette.bg).padding(32.dp),
+    ) {
+        DrawPathProgress(
+            points = routePoints,
+            progress = progress,
+            color = palette.accent,
+            strokeWidth = 5.dp,
+            modifier = Modifier.fillMaxSize(),
+        )
+        Canvas(modifier = Modifier.fillMaxSize()) {
+            val start = Offset(size.width * 0.10f, size.height * 0.80f)
+            drawCircle(color = palette.muted, radius = 7.dp.toPx(), center = start)
+            val end = Offset(size.width * 0.90f, size.height * 0.44f)
+            if (pinIn > 0f) {
+                drawCircle(
+                    color = palette.accent,
+                    radius = 13.dp.toPx() * pinIn,
+                    center = Offset(end.x, end.y - 14.dp.toPx() * pinIn),
+                )
+                drawCircle(
+                    color = palette.onAccent,
+                    radius = 5.dp.toPx() * pinIn,
+                    center = Offset(end.x, end.y - 14.dp.toPx() * pinIn),
+                )
+            }
+        }
+        Text(
+            text = label.uppercase(),
+            color = palette.onBg,
+            fontSize = 20.sp,
+            lineHeight = 25.sp,
+            fontWeight = FontWeight.ExtraBold,
+            modifier = Modifier.align(Alignment.TopStart)
+                .graphicsLayer { alpha = Anim.segment(phase, 0f, 0.4f) },
+        )
+    }
+}

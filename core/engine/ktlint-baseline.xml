@@ -1029,6 +1029,7 @@
         <error line="56" column="33" source="standard:multiline-expression-wrapping" />
         <error line="57" column="33" source="standard:multiline-expression-wrapping" />
         <error line="62" column="33" source="standard:multiline-expression-wrapping" />
+        <error line="63" column="33" source="standard:multiline-expression-wrapping" />
     </file>
     <file name="src/main/kotlin/com/rotalex/videostudio/core/engine/render/CardSources.kt">
         <error line="19" column="1" source="standard:no-empty-first-line-in-class-body" />

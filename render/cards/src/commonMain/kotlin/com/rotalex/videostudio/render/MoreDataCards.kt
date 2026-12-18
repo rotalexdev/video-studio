@@ -109,7 +109,7 @@ fun ThermometerCard(percent: Int, label: String, phase: Float = 1f, palette: Car
                 contentAlignment = Alignment.Center,
             ) {
                 Text(
-                    text = Anim.animateCount("$clamped%", phase),
+                    text = CountAnimator.animateCount("$clamped%", phase),
                     color = palette.onAccent,
                     fontSize = 19.sp,
                     lineHeight = 23.sp,
@@ -156,7 +156,7 @@ fun RingTicksCard(percent: Int, label: String, phase: Float = 1f, palette: CardP
                     }
                 }
                 Text(
-                    text = Anim.animateCount("$clamped%", phase),
+                    text = CountAnimator.animateCount("$clamped%", phase),
                     color = palette.onBg,
                     fontSize = 42.sp,
                     lineHeight = 46.sp,

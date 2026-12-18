@@ -95,7 +95,7 @@ fun CounterRollCard(value: String, label: String, delta: String, phase: Float = 
     ) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Text(
-                text = Anim.animateCount(value, phase),
+                text = CountAnimator.animateCount(value, phase),
                 color = palette.accent,
                 fontSize = 54.sp,
                 lineHeight = 60.sp,
@@ -449,7 +449,7 @@ fun GaugeArcCard(percent: Int, label: String, phase: Float = 1f, palette: CardPa
                     )
                 }
                 Text(
-                    text = Anim.animateCount("$clamped%", phase),
+                    text = CountAnimator.animateCount("$clamped%", phase),
                     color = palette.onBg,
                     fontSize = 44.sp,
                     lineHeight = 48.sp,
