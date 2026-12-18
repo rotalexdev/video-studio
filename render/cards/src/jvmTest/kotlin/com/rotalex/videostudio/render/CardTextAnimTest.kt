@@ -95,11 +95,11 @@ class CardTextAnimTest {
 
     @Test
     fun animateCountCountsGroupsAndKeepsSuffix() {
-        assertEquals("100%", Anim.animateCount("100%", 1f))
-        assertEquals("0%", Anim.animateCount("100%", 0f))
-        assertEquals("1.200", Anim.animateCount("1.200", 1f))
-        assertEquals("43", Anim.animateCount("50", 0.4f))
-        assertEquals("abc", Anim.animateCount("abc", 0.5f))
+        assertEquals("100%", CountAnimator.animateCount("100%", 1f))
+        assertEquals("0%", CountAnimator.animateCount("100%", 0f))
+        assertEquals("1.200", CountAnimator.animateCount("1.200", 1f))
+        assertEquals("43", CountAnimator.animateCount("50", 0.4f))
+        assertEquals("abc", CountAnimator.animateCount("abc", 0.5f))
     }
 
     @Test

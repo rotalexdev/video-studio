@@ -235,30 +235,41 @@ internal fun partialPath(points: List<Offset>, progress: Float): Path {
         path.moveTo(points.first().x, points.first().y)
     }
     if (points.size > 1 && progress > 0f) {
-        val total = (1 until points.size).sumOf { segment ->
-            val lengthX = points[segment].x - points[segment - 1].x
-            val lengthY = points[segment].y - points[segment - 1].y
-            kotlin.math.sqrt(lengthX * lengthX + lengthY * lengthY).toDouble()
-        }.toFloat()
-        path.moveTo(points.first().x, points.first().y)
-        var remaining = total * progress.coerceIn(0f, 1f)
-        for (segment in 1 until points.size) {
-            val from = points[segment - 1]
-            val to = points[segment]
-            val lengthX = to.x - from.x
-            val lengthY = to.y - from.y
-            val length = kotlin.math.sqrt(lengthX * lengthX + lengthY * lengthY)
-            if (remaining >= length) {
-                path.lineTo(to.x, to.y)
-                remaining -= length
-            } else {
-                val fraction = if (length > 0f) remaining / length else 0f
-                path.lineTo(from.x + lengthX * fraction, from.y + lengthY * fraction)
-                break
-            }
-        }
+        val total = pathLength(points)
+        appendPartialSegments(path, points, total * progress.coerceIn(0f, 1f))
     }
     return path
+}
+
+private fun pathLength(points: List<Offset>): Float {
+    var total = 0f
+    for (segment in 1 until points.size) {
+        total += segmentLength(points[segment - 1], points[segment])
+    }
+    return total
+}
+
+private fun segmentLength(from: Offset, to: Offset): Float {
+    val lengthX = to.x - from.x
+    val lengthY = to.y - from.y
+    return kotlin.math.sqrt(lengthX * lengthX + lengthY * lengthY)
+}
+
+private fun appendPartialSegments(path: Path, points: List<Offset>, budget: Float) {
+    var remaining = budget
+    for (segment in 1 until points.size) {
+        val from = points[segment - 1]
+        val to = points[segment]
+        val length = segmentLength(from, to)
+        if (remaining >= length) {
+            path.lineTo(to.x, to.y)
+            remaining -= length
+        } else {
+            val fraction = if (length > 0f) remaining / length else 0f
+            path.lineTo(from.x + (to.x - from.x) * fraction, from.y + (to.y - from.y) * fraction)
+            break
+        }
+    }
 }
 
 /**
