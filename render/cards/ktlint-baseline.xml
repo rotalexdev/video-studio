@@ -3956,13 +3956,22 @@
     </file>
     <file name="src/commonMain/kotlin/com/rotalex/videostudio/render/Card3D.kt">
         <error line="51" column="5" source="standard:function-naming" />
+        <error line="56" column="5" source="standard:function-naming" />
         <error line="77" column="13" source="standard:function-naming" />
+        <error line="82" column="13" source="standard:function-naming" />
         <error line="102" column="13" source="standard:function-naming" />
+        <error line="107" column="13" source="standard:function-naming" />
         <error line="139" column="5" source="standard:function-naming" />
+        <error line="144" column="5" source="standard:function-naming" />
         <error line="176" column="5" source="standard:function-naming" />
+        <error line="181" column="5" source="standard:function-naming" />
         <error line="191" column="32" source="standard:multiline-expression-wrapping" />
         <error line="191" column="40" source="standard:chain-method-continuation" />
+        <error line="196" column="32" source="standard:multiline-expression-wrapping" />
+        <error line="196" column="40" source="standard:chain-method-continuation" />
         <error line="199" column="25" source="standard:chain-method-continuation" />
+        <error line="204" column="25" source="standard:chain-method-continuation" />
+        <error line="230" column="5" source="standard:function-naming" />
     </file>
     <file name="src/commonMain/kotlin/com/rotalex/videostudio/render/PathProgress.kt">
         <error line="13" column="26" source="standard:argument-list-wrapping" />
