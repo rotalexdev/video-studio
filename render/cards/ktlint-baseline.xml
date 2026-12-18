@@ -3145,38 +3145,51 @@
         <error line="102" column="25" source="standard:multiline-expression-wrapping" />
         <error line="103" column="22" source="standard:multiline-expression-wrapping" />
         <error line="105" column="25" source="standard:multiline-expression-wrapping" />
+        <error line="107" column="25" source="standard:multiline-expression-wrapping" />
         <error line="110" column="22" source="standard:multiline-expression-wrapping" />
         <error line="112" column="21" source="standard:multiline-expression-wrapping" />
         <error line="113" column="22" source="standard:multiline-expression-wrapping" />
         <error line="115" column="21" source="standard:multiline-expression-wrapping" />
+        <error line="115" column="22" source="standard:multiline-expression-wrapping" />
+        <error line="117" column="21" source="standard:multiline-expression-wrapping" />
         <error line="118" column="20" source="standard:multiline-expression-wrapping" />
         <error line="121" column="20" source="standard:multiline-expression-wrapping" />
+        <error line="123" column="20" source="standard:multiline-expression-wrapping" />
         <error line="126" column="19" source="standard:multiline-expression-wrapping" />
         <error line="134" column="21" source="standard:multiline-expression-wrapping" />
         <error line="140" column="22" source="standard:multiline-expression-wrapping" />
         <error line="143" column="22" source="standard:multiline-expression-wrapping" />
+        <error line="145" column="22" source="standard:multiline-expression-wrapping" />
         <error line="153" column="21" source="standard:multiline-expression-wrapping" />
         <error line="157" column="20" source="standard:multiline-expression-wrapping" />
         <error line="163" column="19" source="standard:multiline-expression-wrapping" />
         <error line="166" column="19" source="standard:multiline-expression-wrapping" />
+        <error line="168" column="19" source="standard:multiline-expression-wrapping" />
         <error line="171" column="21" source="standard:multiline-expression-wrapping" />
         <error line="174" column="21" source="standard:multiline-expression-wrapping" />
         <error line="175" column="23" source="standard:multiline-expression-wrapping" />
+        <error line="176" column="21" source="standard:multiline-expression-wrapping" />
         <error line="190" column="21" source="standard:multiline-expression-wrapping" />
         <error line="191" column="23" source="standard:multiline-expression-wrapping" />
         <error line="193" column="21" source="standard:multiline-expression-wrapping" />
         <error line="194" column="20" source="standard:multiline-expression-wrapping" />
+        <error line="195" column="21" source="standard:multiline-expression-wrapping" />
         <error line="197" column="20" source="standard:multiline-expression-wrapping" />
+        <error line="199" column="20" source="standard:multiline-expression-wrapping" />
         <error line="212" column="23" source="standard:multiline-expression-wrapping" />
         <error line="215" column="23" source="standard:multiline-expression-wrapping" />
+        <error line="217" column="23" source="standard:multiline-expression-wrapping" />
         <error line="228" column="23" source="standard:multiline-expression-wrapping" />
         <error line="231" column="23" source="standard:multiline-expression-wrapping" />
+        <error line="233" column="23" source="standard:multiline-expression-wrapping" />
         <error line="236" column="21" source="standard:multiline-expression-wrapping" />
         <error line="240" column="20" source="standard:multiline-expression-wrapping" />
         <error line="273" column="21" source="standard:multiline-expression-wrapping" />
         <error line="276" column="21" source="standard:multiline-expression-wrapping" />
         <error line="277" column="20" source="standard:multiline-expression-wrapping" />
+        <error line="278" column="21" source="standard:multiline-expression-wrapping" />
         <error line="280" column="20" source="standard:multiline-expression-wrapping" />
+        <error line="282" column="20" source="standard:multiline-expression-wrapping" />
     </file>
     <file name="src/commonMain/kotlin/com/rotalex/videostudio/render/BgCameraCards.kt">
         <error line="12" column="1" source="standard:no-unused-imports" />
