@@ -74,7 +74,10 @@ fun FlipRevealCard(
 }
 
 @Composable
-private fun FlipFrontFace(label: String, palette: CardPalette) {
+private fun FlipFrontFace(
+    label: String,
+    palette: CardPalette,
+) {
     Box(
         modifier =
             Modifier
