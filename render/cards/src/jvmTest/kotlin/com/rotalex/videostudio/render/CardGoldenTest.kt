@@ -173,12 +173,11 @@ class CardGoldenTest {
     private fun renderedFile(
         outDir: File,
         entry: ExpectedGolden,
-    ): File {
-        return File(
+    ): File =
+        File(
             outDir,
             "p${entry.phaseTag}/GoldenFrames-p${entry.phaseTag}-${entry.previewName}.png",
         )
-    }
 
     private fun comparePngs(
         golden: File,
