@@ -121,4 +121,29 @@ class CardTextAnimTest {
         assertEquals(true, Anim.facingFront(-10f))
         assertEquals(true, Anim.facingFront(450f))
     }
+
+    @Test
+    fun easingRolesMatchTheirContracts() {
+        assertEquals(0f, Anim.easeInCubic(0f), 1e-6f)
+        assertEquals(1f, Anim.easeInCubic(1f), 1e-6f)
+        assertEquals(0.125f, Anim.easeInCubic(0.5f), 1e-6f)
+        assertEquals(0.0625f, Anim.easeInOutCubic(0.25f), 1e-6f)
+        assertEquals(0.5f, Anim.easeInOutCubic(0.5f), 1e-6f)
+        assertEquals(0.9375f, Anim.easeInOutCubic(0.75f), 1e-6f)
+        assertEquals(0f, Anim.easeOutBack(0f), 1e-6f)
+        assertEquals(1f, Anim.easeOutBack(1f), 1e-6f)
+        assertEquals(1.0877f, Anim.easeOutBack(0.5f), 1e-3f)
+        assertTrue(Anim.easeOutBack(0.7f) < 1.1f)
+        assertTrue(Anim.easeOutBack(0.5f) > 1f)
+    }
+
+    @Test
+    fun staggeredGroupStartsTogetherAndEndsTogether() {
+        assertEquals(0f, Anim.staggered(0f, 0, 4), 1e-6f)
+        assertEquals(0f, Anim.staggered(0f, 3, 4), 1e-6f)
+        assertEquals(1f, Anim.staggered(1f, 0, 4), 1e-6f)
+        assertEquals(1f, Anim.staggered(1f, 3, 4), 1e-6f)
+        assertTrue(Anim.staggered(0.5f, 0, 4) > Anim.staggered(0.5f, 3, 4))
+        assertEquals(1f, Anim.staggered(1f, 0, 1), 1e-6f)
+    }
 }

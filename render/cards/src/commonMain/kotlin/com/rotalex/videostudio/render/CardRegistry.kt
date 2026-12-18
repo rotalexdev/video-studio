@@ -8,7 +8,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.dp
 
 /**
- * Maps each of the 83 card ids (§13.9) to its `@Composable`.
+ * Maps each of the 85 card ids (§13.9) to its `@Composable`.
  *
  * Dispatch reads parameters from the cue's `onText`: structured text
  * uses `|` segments (and `:` inside a segment); plain text falls back
@@ -105,6 +105,8 @@ object CardRegistry {
         "transition/flip-reveal",
         "text/depth-extrude",
         "narrative/depth-stack",
+        "narrative/route-draw",
+        "emphasis/back-pop",
     )
 
     @Composable
@@ -786,6 +788,15 @@ object CardRegistry {
                     ?: listOf("Registro", "Análisis", "Acción")
                 DepthStackCard(lines = lines, palette = palette, phase = phase)
             }
+            "narrative/route-draw" -> RouteDrawCard(
+                label = params["label"] ?: text.ifBlank { "El recorrido del gasto" },
+                palette = palette, phase = phase,
+            )
+            "emphasis/back-pop" -> BackPopCard(
+                word = params["word"] ?: text.ifBlank { "evapora" },
+                sublabel = params["sublabel"] ?: "sin registro",
+                palette = palette, phase = phase, overlay = overlay,
+            )
             else -> throw IllegalStateException(
                 "Unknown card '${cue.onScreen}' for beat ${cue.beatId}",
             )

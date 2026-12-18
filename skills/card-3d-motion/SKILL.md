@@ -51,4 +51,5 @@ Return: card ids added, primitive used per card, phases rendered and inspected, 
 ## References
 
 - `references/architecture.md` — depth model, facing math, ranges, anti-patterns.
+- `references/motion-system.md` — easing roles, stagger, path-draw, cheap-tells crit.
 - `assets/card-template.kt` — minimal strict card skeleton.

@@ -15,6 +15,49 @@ internal object Anim {
         return 1f - inverse * inverse * inverse
     }
 
+    /** Exit curve: slow start, accelerating away. */
+    fun easeInCubic(x: Float): Float {
+        val c = clamp01(x)
+        return c * c * c
+    }
+
+    /** Move curve: slow at both anchored ends, fast in the middle. */
+    fun easeInOutCubic(x: Float): Float {
+        val c = clamp01(x)
+        return if (c < 0.5f) {
+            4f * c * c * c
+        } else {
+            val inverse = -2f * c + 2f
+            1f - inverse * inverse * inverse / 2f
+        }
+    }
+
+    /**
+     * Overshoot curve for hero arrivals only: rises past 1.0 by at
+     * most ~10% and settles (the deterministic stand-in for a
+     * spring in a frame-exact renderer). Never for exits or fades.
+     */
+    fun easeOutBack(x: Float): Float {
+        val c = clamp01(x)
+        val shifted = c - 1f
+        return 1f + (BACK_OVERSHOOT + 1f) * shifted * shifted * shifted + BACK_OVERSHOOT * shifted * shifted
+    }
+
+    /**
+     * Eased local progress of item [index] of [count] in a staggered
+     * group: each item gets a [span]-wide window, windows spread so
+     * the last item finishes exactly at phase 1.
+     */
+    fun staggered(phase: Float, index: Int, count: Int, span: Float = 0.55f): Float {
+        if (count <= 1) {
+            return eased(phase, 0f, span.coerceIn(0f, 1f))
+        }
+        val start = index * (1f - span) / (count - 1)
+        return eased(phase, start, start + span)
+    }
+
+    private const val BACK_OVERSHOOT: Float = 1.70158f
+
     fun segment(phase: Float, start: Float, end: Float): Float =
         if (end <= start) {
             if (phase >= end) 1f else 0f

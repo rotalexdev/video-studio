@@ -1,5 +1,6 @@
 package com.rotalex.videostudio.render
 
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
@@ -14,6 +15,11 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -151,7 +157,7 @@ fun DepthExtrudeCard(
                 Text(
                     text = word.uppercase(),
                     color = palette.muted.copy(alpha = 0.62f - depth * 0.09f),
-                    fontSize = 40.sp,
+                    fontSize = 34.sp,
                     lineHeight = 46.sp,
                     fontWeight = FontWeight.ExtraBold,
                     textAlign = TextAlign.Center,
@@ -162,7 +168,7 @@ fun DepthExtrudeCard(
             Text(
                 text = word.uppercase(),
                 color = palette.accent,
-                fontSize = 40.sp,
+                fontSize = 34.sp,
                 lineHeight = 46.sp,
                 fontWeight = FontWeight.ExtraBold,
                 textAlign = TextAlign.Center,
@@ -214,5 +220,67 @@ fun DepthStackCard(
                 }
             }
         }
+    }
+}
+
+/**
+ * The sub-path of [points] covered by [progress] (clamped 0..1):
+ * whole segments plus the partial final segment. Pure geometry —
+ * the deterministic stand-in for path-draw animations, so route
+ * and underline reveals stay frame-exact without PathMeasure.
+ */
+internal fun partialPath(points: List<Offset>, progress: Float): Path {
+    val path = Path()
+    if (points.isEmpty()) {
+        return path
+    }
+    if (points.size == 1 || progress <= 0f) {
+        path.moveTo(points.first().x, points.first().y)
+        return path
+    }
+    val total = (1 until points.size).sumOf { segment ->
+        val lengthX = points[segment].x - points[segment - 1].x
+        val lengthY = points[segment].y - points[segment - 1].y
+        kotlin.math.sqrt(lengthX * lengthX + lengthY * lengthY).toDouble()
+    }.toFloat()
+    path.moveTo(points.first().x, points.first().y)
+    var remaining = total * progress.coerceIn(0f, 1f)
+    for (segment in 1 until points.size) {
+        val from = points[segment - 1]
+        val to = points[segment]
+        val lengthX = to.x - from.x
+        val lengthY = to.y - from.y
+        val length = kotlin.math.sqrt(lengthX * lengthX + lengthY * lengthY)
+        if (remaining >= length) {
+            path.lineTo(to.x, to.y)
+            remaining -= length
+        } else {
+            val fraction = if (length > 0f) remaining / length else 0f
+            path.lineTo(from.x + lengthX * fraction, from.y + lengthY * fraction)
+            break
+        }
+    }
+    return path
+}
+
+/**
+ * Draws the first [progress] fraction of the polyline [points]
+ * (normalized 0..1 coordinates scaled to the canvas size).
+ */
+@Composable
+fun DrawPathProgress(
+    points: List<Offset>,
+    progress: Float,
+    color: Color,
+    strokeWidth: androidx.compose.ui.unit.Dp,
+    modifier: Modifier = Modifier,
+) {
+    Canvas(modifier = modifier) {
+        val scaled = points.map { Offset(it.x * size.width, it.y * size.height) }
+        drawPath(
+            path = partialPath(scaled, progress),
+            color = color,
+            style = Stroke(width = strokeWidth.toPx(), cap = StrokeCap.Round),
+        )
     }
 }

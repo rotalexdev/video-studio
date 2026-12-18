@@ -41,7 +41,8 @@ object SimpleSceneRenderer : SceneRenderer {
  * clean-motion additions: gradient drift/pull, gauge, race, stamp,
  * rotating word, line reveal and diagonal wipe, the 37-card
  * expansion across every category, and the 2.5D proof cards:
- * flip reveal, depth extrude and depth stack).
+ * flip reveal, depth extrude and depth stack, plus route-draw
+ * and back-pop from the motion-system primitives).
  *
  * `textSlots` marks which cards consume on-screen text today; detailed
  * per-card parameters are refined by the card implementation units
@@ -143,6 +144,8 @@ object CardRegistry {
         spec("transition/flip-reveal", "transition", text = true),
         spec("text/depth-extrude", "text", text = true),
         spec("narrative/depth-stack", "narrative", text = true),
+        spec("narrative/route-draw", "narrative", text = true),
+        spec("emphasis/back-pop", "emphasis", text = true),
     )
 
     private val byId: Map<String, CardSpec> = specs.associateBy { it.id }
