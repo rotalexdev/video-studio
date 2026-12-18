@@ -48,7 +48,12 @@ internal object Anim {
      * group: each item gets a [span]-wide window, windows spread so
      * the last item finishes exactly at phase 1.
      */
-    fun staggered(phase: Float, index: Int, count: Int, span: Float = 0.55f): Float {
+    fun staggered(
+        phase: Float,
+        index: Int,
+        count: Int,
+        span: Float = 0.55f,
+    ): Float {
         if (count <= 1) {
             return eased(phase, 0f, span.coerceIn(0f, 1f))
         }
@@ -92,7 +97,6 @@ internal object Anim {
     private const val FLIP_HALF_TURN_DEGREES: Float = 180f
     private const val FULL_TURN_DEGREES: Float = 360f
     private const val EDGE_ON_DEGREES: Float = 90f
-
 }
 
 internal object CountAnimator {
