@@ -1,5 +1,7 @@
 package com.rotalex.videostudio.render
 
+import org.junit.jupiter.api.Assumptions.assumeTrue
+import org.junit.jupiter.api.Test
 import java.awt.image.BufferedImage
 import java.io.File
 import java.nio.file.Files
@@ -7,8 +9,6 @@ import javax.imageio.ImageIO
 import kotlin.math.abs
 import kotlin.math.roundToInt
 import kotlin.test.assertTrue
-import org.junit.jupiter.api.Assumptions.assumeTrue
-import org.junit.jupiter.api.Test
 
 /**
  * Visual golden gate for all registry cards at fixed phases.
@@ -40,7 +40,6 @@ import org.junit.jupiter.api.Test
  * under the repo root. CI acceptance installs the pinned binary.
  */
 class CardGoldenTest {
-
     @Test
     fun `all cards match their goldens at fixed phases`() {
         val binary = findBinary()
@@ -71,7 +70,11 @@ class CardGoldenTest {
         }
     }
 
-    private fun renderAllPhases(binary: File, moduleDir: File, workDir: File): File {
+    private fun renderAllPhases(
+        binary: File,
+        moduleDir: File,
+        workDir: File,
+    ): File {
         val outDir = File(workDir, "out")
         outDir.mkdirs()
         val cardSources = moduleDir.resolve("src/commonMain/kotlin").absolutePath
@@ -84,14 +87,26 @@ class CardGoldenTest {
             sourceFile.writeText(goldenSource(phase))
             val phaseOutDir = File(outDir, "p${phase.tag}")
             phaseOutDir.mkdirs()
-            val command = listOf(
-                binary.absolutePath, "render", sourceFile.absolutePath,
-                "-o", phaseOutDir.absolutePath,
-                "--density", "1", "--size", "270x480", "--wait", "0", "--no-progress",
-                "--source-root", cardSources,
-                "--source-root", domainSources,
-                "--json",
-            )
+            val command =
+                listOf(
+                    binary.absolutePath,
+                    "render",
+                    sourceFile.absolutePath,
+                    "-o",
+                    phaseOutDir.absolutePath,
+                    "--density",
+                    "1",
+                    "--size",
+                    "270x480",
+                    "--wait",
+                    "0",
+                    "--no-progress",
+                    "--source-root",
+                    cardSources,
+                    "--source-root",
+                    domainSources,
+                    "--json",
+                )
             val process = ProcessBuilder(command).redirectErrorStream(true).start()
             val output = process.inputStream.readBytes().decodeToString()
             val exitCode = process.waitFor()
@@ -115,20 +130,21 @@ class CardGoldenTest {
             val goldenName = entry.goldenName
             val golden = File(goldenDir, "$goldenName.png")
             val actual = renderedFile(outDir, entry)
-            val failure = when {
-                !golden.isFile -> "$goldenName: golden missing"
-                !actual.isFile -> "$goldenName: rendered PNG missing"
-                else -> {
-                    val report = comparePngs(golden, actual)
-                    if (report != null) {
-                        actualDir.mkdirs()
-                        actual.copyTo(File(actualDir, "$goldenName.png"), overwrite = true)
-                        "$goldenName: $report"
-                    } else {
-                        null
+            val failure =
+                when {
+                    !golden.isFile -> "$goldenName: golden missing"
+                    !actual.isFile -> "$goldenName: rendered PNG missing"
+                    else -> {
+                        val report = comparePngs(golden, actual)
+                        if (report != null) {
+                            actualDir.mkdirs()
+                            actual.copyTo(File(actualDir, "$goldenName.png"), overwrite = true)
+                            "$goldenName: $report"
+                        } else {
+                            null
+                        }
                     }
                 }
-            }
             if (failure != null) {
                 failures += failure
             }
@@ -154,12 +170,20 @@ class CardGoldenTest {
         return result
     }
 
-    private fun renderedFile(outDir: File, entry: ExpectedGolden): File = File(
-        outDir,
-        "p${entry.phaseTag}/GoldenFrames-p${entry.phaseTag}-${entry.previewName}.png",
-    )
+    private fun renderedFile(
+        outDir: File,
+        entry: ExpectedGolden,
+    ): File {
+        return File(
+            outDir,
+            "p${entry.phaseTag}/GoldenFrames-p${entry.phaseTag}-${entry.previewName}.png",
+        )
+    }
 
-    private fun comparePngs(golden: File, actual: File): String? {
+    private fun comparePngs(
+        golden: File,
+        actual: File,
+    ): String? {
         val expectedImg = ImageIO.read(golden)
         val actualImg = ImageIO.read(actual)
         return when {
@@ -171,7 +195,10 @@ class CardGoldenTest {
         }
     }
 
-    private fun diffReport(expectedImg: BufferedImage, actualImg: BufferedImage): String? {
+    private fun diffReport(
+        expectedImg: BufferedImage,
+        actualImg: BufferedImage,
+    ): String? {
         var totalDiff = 0.0
         var diffPixels = 0
         val pixels = expectedImg.width * expectedImg.height
@@ -199,9 +226,10 @@ class CardGoldenTest {
 
     private fun findBinary(): File? {
         val fromEnv = System.getenv("FAST_COMPOSE_BIN")?.let { File(it) }?.takeIf { it.isFile }
-        val fromTools = findRepoRoot()
-            ?.resolve("tools/fast-compose/bin/fast-compose")
-            ?.takeIf { it.isFile }
+        val fromTools =
+            findRepoRoot()
+                ?.resolve("tools/fast-compose/bin/fast-compose")
+                ?.takeIf { it.isFile }
         return fromEnv ?: fromTools
     }
 
@@ -223,7 +251,10 @@ class CardGoldenTest {
         return File(System.getProperty("user.dir"))
     }
 
-    private data class GoldenPhase(val tag: String, val frame: Int)
+    private data class GoldenPhase(
+        val tag: String,
+        val frame: Int,
+    )
 
     private fun goldenSource(phase: GoldenPhase): String {
         val sb = StringBuilder()
@@ -244,11 +275,12 @@ class CardGoldenTest {
         const val MAX_MEAN_DIFF: Double = 2.0
         const val MAX_DIFF_PIXEL_PERCENT: Double = 0.5
 
-        val GOLDEN_PHASES: List<GoldenPhase> = listOf(
-            GoldenPhase("25", (0.25f * 29f).roundToInt()),
-            GoldenPhase("60", (0.6f * 29f).roundToInt()),
-            GoldenPhase("100", 29),
-        )
+        val GOLDEN_PHASES: List<GoldenPhase> =
+            listOf(
+                GoldenPhase("25", (0.25f * 29f).roundToInt()),
+                GoldenPhase("60", (0.6f * 29f).roundToInt()),
+                GoldenPhase("100", 29),
+            )
 
         // GOLDEN-TEMPLATE-BEGIN
         const val GOLDEN_SOURCE_HEADER: String = """package com.rotalex.videostudio.render
