@@ -170,7 +170,11 @@ fun DepthExtrudeCard(
 }
 
 @Composable
-fun DepthStackCard(lines: List<String>, phase: Float = 1f, palette: CardPalette = CardPalette.Default) {
+fun DepthStackCard(
+    lines: List<String>,
+    phase: Float = 1f,
+    palette: CardPalette = CardPalette.Default,
+) {
     val entries = lines.ifEmpty { listOf("Registro", "Análisis", "Acción") }.take(STACK_MAX_CARDS)
     Box(
         modifier = Modifier.fillMaxSize().background(palette.bg).padding(32.dp),
