@@ -65,55 +65,65 @@ fun FlipRevealCard(
             contentAlignment = Alignment.Center,
         ) {
             if (Anim.facingFront(angle)) {
-                Box(
-                    modifier =
-                        Modifier
-                            .fillMaxSize()
-                            .border(3.dp, palette.accent, RoundedCornerShape(18.dp))
-                            .background(palette.panel, RoundedCornerShape(18.dp))
-                            .padding(24.dp),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Text(
-                        text = frontLabel.uppercase(),
-                        color = palette.muted,
-                        fontSize = 21.sp,
-                        lineHeight = 27.sp,
-                        fontWeight = FontWeight.ExtraBold,
-                        textAlign = TextAlign.Center,
-                    )
-                }
+                FlipFrontFace(label = frontLabel, palette = palette)
             } else {
-                Box(
-                    modifier =
-                        Modifier
-                            .fillMaxSize()
-                            .cardPerspective(tiltY = 180f)
-                            .background(palette.accent, RoundedCornerShape(18.dp))
-                            .padding(24.dp),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text(
-                            text = backValue,
-                            color = palette.onAccent,
-                            fontSize = 52.sp,
-                            lineHeight = 56.sp,
-                            fontWeight = FontWeight.ExtraBold,
-                            textAlign = TextAlign.Center,
-                        )
-                        Spacer(modifier = Modifier.height(12.dp))
-                        Text(
-                            text = backLabel.uppercase(),
-                            color = palette.onAccent.copy(alpha = 0.75f),
-                            fontSize = 15.sp,
-                            lineHeight = 19.sp,
-                            fontWeight = FontWeight.Bold,
-                            textAlign = TextAlign.Center,
-                        )
-                    }
-                }
+                FlipBackFace(value = backValue, label = backLabel, palette = palette)
             }
+        }
+    }
+}
+
+@Composable
+private fun FlipFrontFace(label: String, palette: CardPalette) {
+    Box(
+        modifier =
+            Modifier
+                .fillMaxSize()
+                .border(3.dp, palette.accent, RoundedCornerShape(18.dp))
+                .background(palette.panel, RoundedCornerShape(18.dp))
+                .padding(24.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(
+            text = label.uppercase(),
+            color = palette.muted,
+            fontSize = 21.sp,
+            lineHeight = 27.sp,
+            fontWeight = FontWeight.ExtraBold,
+            textAlign = TextAlign.Center,
+        )
+    }
+}
+
+@Composable
+private fun FlipBackFace(value: String, label: String, palette: CardPalette) {
+    Box(
+        modifier =
+            Modifier
+                .fillMaxSize()
+                .cardPerspective(tiltY = 180f)
+                .background(palette.accent, RoundedCornerShape(18.dp))
+                .padding(24.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Text(
+                text = value,
+                color = palette.onAccent,
+                fontSize = 52.sp,
+                lineHeight = 56.sp,
+                fontWeight = FontWeight.ExtraBold,
+                textAlign = TextAlign.Center,
+            )
+            Spacer(modifier = Modifier.height(12.dp))
+            Text(
+                text = label.uppercase(),
+                color = palette.onAccent.copy(alpha = 0.75f),
+                fontSize = 15.sp,
+                lineHeight = 19.sp,
+                fontWeight = FontWeight.Bold,
+                textAlign = TextAlign.Center,
+            )
         }
     }
 }
