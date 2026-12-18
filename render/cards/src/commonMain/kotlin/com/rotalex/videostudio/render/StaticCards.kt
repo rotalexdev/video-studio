@@ -36,7 +36,7 @@ import androidx.compose.ui.unit.sp
 @Composable
 fun QuietStageCard(phase: Float = 1f, palette: CardPalette = CardPalette.Default) {
     Box(
-        modifier = Modifier.fillMaxSize().background(palette.bg),
+        modifier = Modifier.fillMaxSize().background(palette.accent),
         contentAlignment = Alignment.Center,
     ) {
         Box(
