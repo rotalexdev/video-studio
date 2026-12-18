@@ -8,7 +8,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.dp
 
 /**
- * Maps each of the 80 card ids (§13.9) to its `@Composable`.
+ * Maps each of the 83 card ids (§13.9) to its `@Composable`.
  *
  * Dispatch reads parameters from the cue's `onText`: structured text
  * uses `|` segments (and `:` inside a segment); plain text falls back
@@ -102,6 +102,9 @@ object CardRegistry {
         "transition/circle-wipe",
         "transition/split-flip",
         "transition/fade-veil",
+        "transition/flip-reveal",
+        "text/depth-extrude",
+        "narrative/depth-stack",
     )
 
     @Composable
@@ -760,6 +763,29 @@ object CardRegistry {
             "transition/circle-wipe" -> CircleWipeCard(palette = palette, phase = phase)
             "transition/split-flip" -> SplitFlipCard(palette = palette, phase = phase)
             "transition/fade-veil" -> FadeVeilCard(palette = palette, phase = phase)
+            "transition/flip-reveal" -> {
+                val parts = CardText.pipeParts(text)
+                val valueToken = CardText.firstPercentToken(text) ?: CardText.numberTokens(text).firstOrNull()
+                FlipRevealCard(
+                    frontLabel = params["front"] ?: parts.getOrElse(0) { "¿La respuesta?" },
+                    backValue = params["value"] ?: valueToken ?: "92%",
+                    backLabel = params["label"] ?: parts.getOrElse(1) { "del sueldo registrado" },
+                    palette = palette, phase = phase,
+                )
+            }
+            "text/depth-extrude" -> {
+                val firstWord = text.trim().split(Regex("""\s+""")).firstOrNull()
+                DepthExtrudeCard(
+                    word = params["word"] ?: firstWord?.ifBlank { "evapora" } ?: "evapora",
+                    palette = palette, phase = phase,
+                )
+            }
+            "narrative/depth-stack" -> {
+                val lines = params["lines"]?.split(",")?.map { it.trim() }?.filter { it.isNotEmpty() }
+                    ?: CardText.pipeParts(text).takeIf { it.isNotEmpty() }
+                    ?: listOf("Registro", "Análisis", "Acción")
+                DepthStackCard(lines = lines, palette = palette, phase = phase)
+            }
             else -> throw IllegalStateException(
                 "Unknown card '${cue.onScreen}' for beat ${cue.beatId}",
             )
