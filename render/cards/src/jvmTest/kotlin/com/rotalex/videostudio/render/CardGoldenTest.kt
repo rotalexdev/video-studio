@@ -1,5 +1,6 @@
 package com.rotalex.videostudio.render
 
+import java.awt.image.BufferedImage
 import java.io.File
 import java.nio.file.Files
 import javax.imageio.ImageIO
@@ -114,19 +115,22 @@ class CardGoldenTest {
             val goldenName = entry.goldenName
             val golden = File(goldenDir, "$goldenName.png")
             val actual = renderedFile(outDir, entry)
-            if (!golden.isFile) {
-                failures += "$goldenName: golden missing"
-                continue
+            val failure = when {
+                !golden.isFile -> "$goldenName: golden missing"
+                !actual.isFile -> "$goldenName: rendered PNG missing"
+                else -> {
+                    val report = comparePngs(golden, actual)
+                    if (report != null) {
+                        actualDir.mkdirs()
+                        actual.copyTo(File(actualDir, "$goldenName.png"), overwrite = true)
+                        "$goldenName: $report"
+                    } else {
+                        null
+                    }
+                }
             }
-            if (!actual.isFile) {
-                failures += "$goldenName: rendered PNG missing"
-                continue
-            }
-            val report = comparePngs(golden, actual)
-            if (report != null) {
-                actualDir.mkdirs()
-                actual.copyTo(File(actualDir, "$goldenName.png"), overwrite = true)
-                failures += "$goldenName: $report"
+            if (failure != null) {
+                failures += failure
             }
         }
         return failures
@@ -156,11 +160,18 @@ class CardGoldenTest {
     )
 
     private fun comparePngs(golden: File, actual: File): String? {
-        val expectedImg = ImageIO.read(golden) ?: return "golden unreadable"
-        val actualImg = ImageIO.read(actual) ?: return "actual unreadable"
-        if (expectedImg.width != actualImg.width || expectedImg.height != actualImg.height) {
-            return "dimensions ${expectedImg.width}x${expectedImg.height} vs ${actualImg.width}x${actualImg.height}"
+        val expectedImg = ImageIO.read(golden)
+        val actualImg = ImageIO.read(actual)
+        return when {
+            expectedImg == null -> "golden unreadable"
+            actualImg == null -> "actual unreadable"
+            expectedImg.width != actualImg.width || expectedImg.height != actualImg.height ->
+                "dimensions ${expectedImg.width}x${expectedImg.height} vs ${actualImg.width}x${actualImg.height}"
+            else -> diffReport(expectedImg, actualImg)
         }
+    }
+
+    private fun diffReport(expectedImg: BufferedImage, actualImg: BufferedImage): String? {
         var totalDiff = 0.0
         var diffPixels = 0
         val pixels = expectedImg.width * expectedImg.height
@@ -187,13 +198,11 @@ class CardGoldenTest {
     }
 
     private fun findBinary(): File? {
-        System.getenv("FAST_COMPOSE_BIN")?.let { envPath ->
-            val f = File(envPath)
-            if (f.isFile) return f
-        }
-        val root = findRepoRoot() ?: return null
-        val candidate = root.resolve("tools/fast-compose/bin/fast-compose")
-        return candidate.takeIf { it.isFile }
+        val fromEnv = System.getenv("FAST_COMPOSE_BIN")?.let { File(it) }?.takeIf { it.isFile }
+        val fromTools = findRepoRoot()
+            ?.resolve("tools/fast-compose/bin/fast-compose")
+            ?.takeIf { it.isFile }
+        return fromEnv ?: fromTools
     }
 
     private fun findRepoRoot(): File? {
