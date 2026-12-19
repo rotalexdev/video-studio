@@ -843,18 +843,35 @@ object CardRegistry {
             .replace(",", "")
             .toIntOrNull()
 
-    /** Typed-first precedence helpers (§4.3): present typed value or null. */
-    private fun SceneCue.typedText(name: String): String? =
-        (params[name] as? CardParamValue.Text)?.value
+    /**
+     * Typed-first precedence helpers (§4.3): present typed value or
+     * null. Plain functions with `when` over the sealed hierarchy —
+     * member extension functions resolve to stand-ins in the pinned
+     * interpreter (silent garbage in goldens, diagnosed via actuals).
+     */
+    private fun typedText(cue: SceneCue, name: String): String? =
+        when (val value = cue.params[name]) {
+            is CardParamValue.Text -> value.value
+            else -> null
+        }
 
-    private fun SceneCue.typedInt(name: String): Int? =
-        (params[name] as? CardParamValue.IntValue)?.value
+    private fun typedInt(cue: SceneCue, name: String): Int? =
+        when (val value = cue.params[name]) {
+            is CardParamValue.IntValue -> value.value
+            else -> null
+        }
 
-    private fun SceneCue.typedIntList(name: String): List<Int>? =
-        (params[name] as? CardParamValue.IntList)?.value
+    private fun typedIntList(cue: SceneCue, name: String): List<Int>? =
+        when (val value = cue.params[name]) {
+            is CardParamValue.IntList -> value.value
+            else -> null
+        }
 
-    private fun SceneCue.typedPairs(name: String): List<Pair<String, Int>>? =
-        (params[name] as? CardParamValue.Pairs)?.value?.map { it.label to it.value }
+    private fun typedPairs(cue: SceneCue, name: String): List<Pair<String, Int>>? =
+        when (val value = cue.params[name]) {
+            is CardParamValue.Pairs -> value.value.map { it.label to it.value }
+            else -> null
+        }
 
     /**
      * Pure per-card parameter resolution (§4.3 precedence: typed →
@@ -872,10 +889,10 @@ object CardRegistry {
             .map { it.coerceIn(12, 180) }
             .take(5)
         val fromParams = params["values"]?.split(",")?.mapNotNull { it.trim().toIntOrNull() }
-        val values = cue.typedIntList("values")?.takeIf { it.size >= 2 }
+        val values = typedIntList(cue, "values")?.takeIf { it.size >= 2 }
             ?: fromParams?.takeIf { it.size >= 2 }
             ?: if (parsed.size >= 2) parsed else listOf(48, 92, 64, 128, 84)
-        return values to (cue.typedText("label") ?: "")
+        return values to (typedText(cue, "label") ?: "")
     }
 
     internal fun resolveProgressRing(
@@ -883,10 +900,10 @@ object CardRegistry {
         text: String,
         params: Map<String, String>,
     ): Pair<Int, String> {
-        val percent = cue.typedInt("percent")
+        val percent = typedInt(cue, "percent")
             ?: params["percent"]?.toIntOrNull() ?: CardText.firstPercent(text) ?: 68
         val percentToken = CardText.firstPercentToken(text)
-        val label = cue.typedText("label")
+        val label = typedText(cue, "label")
             ?: percentToken?.let { CardText.stripToken(text, it) }
                 ?.ifBlank { "del sueldo registrado" }
                 ?: text.ifBlank { "del sueldo registrado" }
@@ -899,7 +916,7 @@ object CardRegistry {
         params: Map<String, String>,
     ): Pair<String, List<Pair<String, Int>>> {
         val parts = CardText.pipeParts(text)
-        val question = cue.typedText("title")
+        val question = typedText(cue, "title")
             ?: parts.getOrElse(0) { text }.ifBlank { "¿A dónde se va tu plata?" }
         val parsed = parts.drop(1).mapNotNull { segment ->
             val pair = CardText.splitPair(segment)
@@ -913,7 +930,7 @@ object CardRegistry {
                 ?: pair.second.removeSuffix("%").trim().toIntOrNull()
             if (pair.first.isBlank() || pct == null) null else pair.first to pct
         }?.takeIf { it.isNotEmpty() }
-        val options = cue.typedPairs("options")?.takeIf { it.isNotEmpty() }
+        val options = typedPairs(cue, "options")?.takeIf { it.isNotEmpty() }
             ?: fromParams ?: parsed.ifEmpty {
                 listOf("Delivery" to 38, "Comida" to 27, "Varios" to 35)
             }
@@ -925,9 +942,9 @@ object CardRegistry {
         text: String,
         params: Map<String, String>,
     ): Triple<String, String, String> {
-        val keyword = cue.typedText("keyword")
+        val keyword = typedText(cue, "keyword")
             ?: CardText.longestWord(text).ifBlank { "evapora" }
-        val context = cue.typedText("context")
+        val context = typedText(cue, "context")
             ?: CardText.stripToken(text, keyword).ifBlank { "El 92% se" }
         val footer = params["footer"] ?: "en 48 horas"
         return Triple(keyword, context, footer)
@@ -940,9 +957,9 @@ object CardRegistry {
     ): Triple<String, String, String> {
         val parts = CardText.pipeParts(text)
         val valueToken = CardText.firstPercentToken(text) ?: CardText.numberTokens(text).firstOrNull()
-        val frontLabel = cue.typedText("front")
+        val frontLabel = typedText(cue, "front")
             ?: params["front"] ?: parts.getOrElse(0) { "¿La respuesta?" }
-        val backValue = cue.typedText("back") ?: params["value"] ?: valueToken ?: "92%"
+        val backValue = typedText(cue, "back") ?: params["value"] ?: valueToken ?: "92%"
         val backLabel = params["label"] ?: parts.getOrElse(1) { "del sueldo registrado" }
         return Triple(frontLabel, backValue, backLabel)
     }
