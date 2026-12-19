@@ -176,4 +176,36 @@ class FramesGeneratorTest {
             )
         }
     }
+
+    @Test
+    fun `split beat emits original cue bounds in later chunk`() {
+        val splitScript = Script(
+            style = "concept-drop",
+            account = "riqueza_mental",
+            duration = 8.0,
+            topic = "Atención",
+            beats = listOf(
+                Beat(
+                    id = "definicion",
+                    role = "Definición",
+                    tIn = 0.0,
+                    tOut = 8.0,
+                    onScreen = "narrative/definition-card",
+                    onText = "El precio",
+                    voice = "texto",
+                ),
+            ),
+        )
+        val splitPlan = FramePlanner().plan(splitScript, slug = "split-beat")
+        val content = generator.generate(
+            plan = splitPlan,
+            chunk = FrameChunk(index = 1, startFrame = 120, frameCount = 120),
+            account = "riqueza_mental",
+            themeAccount = "riqueza_mental",
+        )
+
+        // Original bounds, not the chunk slice (120..239): phase must not renormalize.
+        assertTrue(content.contains("startFrame=0,"), content)
+        assertTrue(content.contains("endFrame=239,"), content)
+    }
 }
