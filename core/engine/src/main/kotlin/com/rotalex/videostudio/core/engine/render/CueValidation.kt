@@ -163,24 +163,9 @@ internal object CueValidator {
                 )
             is CardParamValue.BoolValue -> emptyList()
             is CardParamValue.TextList ->
-                listOfNotNull(
-                    boundIssue(
-                        cue,
-                        where,
-                        value.value.size.toDouble(),
-                        (paramSpec.min to paramSpec.max),
-                        "has ${value.value.size} items",
-                    ),
-                )
+                listOfNotNull(countIssue(cue, where, paramSpec, value.value.size))
             is CardParamValue.IntList -> {
-                val countIssue =
-                    boundIssue(
-                        cue,
-                        where,
-                        value.value.size.toDouble(),
-                        (paramSpec.min to paramSpec.max),
-                        "has ${value.value.size} items",
-                    )
+                val countIssue = countIssue(cue, where, paramSpec, value.value.size)
                 val itemIssues = value.value.mapNotNull { item ->
                     boundIssue(
                         cue,
@@ -193,30 +178,11 @@ internal object CueValidator {
                 listOfNotNull(countIssue) + itemIssues
             }
             is CardParamValue.Pairs ->
-                listOfNotNull(
-                    boundIssue(
-                        cue,
-                        where,
-                        value.value.size.toDouble(),
-                        (paramSpec.min to paramSpec.max),
-                        "has ${value.value.size} items",
-                    ),
-                )
+                listOfNotNull(countIssue(cue, where, paramSpec, value.value.size))
         }
     }
 
-    private fun paramTypeOf(value: CardParamValue): ParamType =
-        when (value) {
-            is CardParamValue.Text -> ParamType.TEXT
-            is CardParamValue.IntValue -> ParamType.INT
-            is CardParamValue.FloatValue -> ParamType.FLOAT
-            is CardParamValue.BoolValue -> ParamType.BOOL
-            is CardParamValue.TextList -> ParamType.TEXT_LIST
-            is CardParamValue.IntList -> ParamType.INT_LIST
-            is CardParamValue.Pairs -> ParamType.PAIRS
-        }
-
-        private fun textIssue(
+    private fun textIssue(
             cue: SceneCue,
             spec: CardSpec,
             paramSpec: ParamSpec,
@@ -255,6 +221,19 @@ internal object CueValidator {
             null
         }
     }
+
+    private fun countIssue(
+        cue: SceneCue,
+        where: String,
+        paramSpec: ParamSpec,
+        count: Int,
+    ): ValidationIssue? = boundIssue(
+        cue,
+        where,
+        count.toDouble(),
+        (paramSpec.min to paramSpec.max),
+        "has $count items",
+    )
 
     /**
      * Unknown legacy `|params:` keys are warnings, never errors
@@ -378,3 +357,15 @@ internal object CueValidator {
             "words",
     )
 }
+
+private fun paramTypeOf(value: CardParamValue): ParamType =
+    when (value) {
+        is CardParamValue.Text -> ParamType.TEXT
+        is CardParamValue.IntValue -> ParamType.INT
+        is CardParamValue.FloatValue -> ParamType.FLOAT
+        is CardParamValue.BoolValue -> ParamType.BOOL
+        is CardParamValue.TextList -> ParamType.TEXT_LIST
+        is CardParamValue.IntList -> ParamType.INT_LIST
+        is CardParamValue.Pairs -> ParamType.PAIRS
+    }
+
