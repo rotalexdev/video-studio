@@ -550,7 +550,6 @@ internal val CARD_SPECS: List<CardSpec> =
                             ),
                         ),
                     ),
-                ),
             ),
         params =
             listOf(
