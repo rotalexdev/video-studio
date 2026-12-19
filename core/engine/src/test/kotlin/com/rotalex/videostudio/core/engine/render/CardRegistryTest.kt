@@ -65,18 +65,18 @@ class CardRegistryTest {
     fun `unknown cards and stack entries are reported per beat`() {
         val errors =
             CardRegistry.validateScene(
-
                 scene(
-                    cues = listOf(
-                        SceneCue(
-                            beatId = "porque",
-                            onScreen = "text/bogus-card",
-                            onText = "X",
-                            stack = listOf("emphasis/bogus-stack"),
-                            startFrame = 75,
-                            endFrame = 119,
+                    cues =
+                        listOf(
+                            SceneCue(
+                                beatId = "porque",
+                                onScreen = "text/bogus-card",
+                                onText = "X",
+                                stack = listOf("emphasis/bogus-stack"),
+                                startFrame = 75,
+                                endFrame = 119,
+                            ),
                         ),
-                    ),
                 ),
             )
 
@@ -89,16 +89,16 @@ class CardRegistryTest {
     fun `missing on-screen and required text are reported`() {
         val errors =
             CardRegistry.validateScene(
-
                 scene(
-                    cues = listOf(
-                        SceneCue(
-                            beatId = "hook",
-                            onScreen = null,
-                            onText = "",
-                            startFrame = 0,
-                            endFrame = 10,
-                        ),
+                    cues =
+                        listOf(
+                            SceneCue(
+                                beatId = "hook",
+                                onScreen = null,
+                                onText = "",
+                                startFrame = 0,
+                                endFrame = 10,
+                            ),
                         SceneCue(
                             beatId = "cta",
                             onScreen = "host/follow-cta",
@@ -187,7 +187,6 @@ class CardRegistryTest {
     fun `unknown typed param on schema card is an error`() {
         val found =
             errorsOf(
-
                 cue("data/progress-ring", cardParams = mapOf("bogus" to CardParamValue.IntValue(1))),
             )
         assertTrue(found.any { it.message.contains("bogus") }, "$found")
@@ -197,7 +196,6 @@ class CardRegistryTest {
     fun `wrong typed param type is an error`() {
         val found =
             errorsOf(
-
                 cue("data/progress-ring", cardParams = mapOf("percent" to CardParamValue.Text("x"))),
             )
         assertTrue(found.any { it.message.contains("percent") && it.message.contains("expected INT") }, "$found")
@@ -207,14 +205,12 @@ class CardRegistryTest {
     fun `out of range typed values are errors`() {
         val percent =
             errorsOf(
-
                 cue("data/progress-ring", cardParams = mapOf("percent" to CardParamValue.IntValue(101))),
             )
         assertTrue(percent.any { it.message.contains("percent") }, "$percent")
 
         val count =
             errorsOf(
-
                 cue(
                     "data/bar-rise",
                     cardParams = mapOf("values" to CardParamValue.IntList(listOf(1, 2, 3, 4, 5, 6))),
@@ -224,7 +220,6 @@ class CardRegistryTest {
 
         val item =
             errorsOf(
-
                 cue(
                     "data/bar-rise",
                     cardParams = mapOf("values" to CardParamValue.IntList(listOf(10, 2000))),
@@ -237,7 +232,6 @@ class CardRegistryTest {
     fun `missing required typed param fails only when typed params are used`() {
         val withTypedOnly =
             errorsOf(
-
                 cue(
                     "text/keyword-pop",
                     onText = "",
@@ -254,7 +248,6 @@ class CardRegistryTest {
     fun `unknown legacy param key warns but never errors`() {
         val schemaCardWarned =
             warningsOf(
-
                 cue("text/keyword-pop", onText = "hola mundo|params:boguskey=1"),
             )
         assertTrue(schemaCardWarned.any { it.message.contains("boguskey") }, "$schemaCardWarned")
@@ -262,7 +255,6 @@ class CardRegistryTest {
 
         val schemaLessWarned =
             warningsOf(
-
                 cue("bg/quiet-stage", onText = "x|params:zzz=1"),
             )
         assertTrue(schemaLessWarned.any { it.message.contains("zzz") }, "$schemaLessWarned")
@@ -272,7 +264,6 @@ class CardRegistryTest {
     fun `typed params on schema-less card warn as ignored`() {
         val warned =
             warningsOf(
-
                 cue("bg/quiet-stage", onText = "", cardParams = mapOf("x" to CardParamValue.IntValue(1))),
             )
         assertTrue(warned.any { it.message.contains("schema-less") }, "$warned")
@@ -282,7 +273,6 @@ class CardRegistryTest {
     fun `duration bounds error and suggestion distance warns`() {
         val shortScene =
             Scene(
-
                 slug = "short",
                 account = "demo",
                 themeAccount = "demo",
@@ -296,7 +286,6 @@ class CardRegistryTest {
 
         val tinyScene =
             Scene(
-
                 slug = "tiny",
                 account = "demo",
                 themeAccount = "demo",
@@ -314,13 +303,11 @@ class CardRegistryTest {
     fun `non overlay-safe stack entry warns instead of failing`() {
         val warned =
             warningsOf(
-
                 cue("narrative/definition-card").copy(stack = listOf("data/bar-rise")),
             )
         assertTrue(warned.any { it.message.contains("not overlay-safe") }, "$warned")
         val quietStack =
             warningsOf(
-
                 cue("narrative/definition-card").copy(stack = listOf("emphasis/hand-circle")),
             )
         assertTrue(quietStack.none { it.message.contains("overlay-safe") }, "$quietStack")
