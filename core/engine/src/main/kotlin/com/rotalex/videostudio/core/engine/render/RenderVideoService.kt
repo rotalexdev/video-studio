@@ -127,15 +127,16 @@ class RenderVideoService(
             val encode = encoder.encode(framesDir, req.narrationWav, output)
             val (sizeWidth, sizeHeight) = parseSize(req.size)
             val report =
-                qa.verify(
-                    mp4 = output,
-                    narrationWav = req.narrationWav,
-                    expectedFrames = plan.totalFrames,
-                    slug = req.slug,
-                    expectedWidth = sizeWidth * req.density,
-                    expectedHeight = sizeHeight * req.density,
-                )
-                .copy(warnings = validationWarnings)
+                qa
+                    .verify(
+                        mp4 = output,
+                        narrationWav = req.narrationWav,
+                        expectedFrames = plan.totalFrames,
+                        slug = req.slug,
+                        expectedWidth = sizeWidth * req.density,
+                        expectedHeight = sizeHeight * req.density,
+                    )
+                    .copy(warnings = validationWarnings)
             val reportJson =
                 Json {
                     prettyPrint = true
