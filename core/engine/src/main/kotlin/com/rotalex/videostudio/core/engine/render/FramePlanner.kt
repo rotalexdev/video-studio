@@ -42,6 +42,23 @@ class FramePlanner {
         }
         boundaries[boundaries.lastIndex] = totalFrames
 
+        val frames = buildFrames(script, boundaries, totalFrames)
+
+        return FramePlan(
+            slug = slug,
+            durationS = duration,
+            fps = FPS,
+            totalFrames = totalFrames,
+            hookFrames = boundaries.firstOrNull() ?: 0,
+            frames = frames,
+        )
+    }
+
+    private fun buildFrames(
+        script: Script,
+        boundaries: List<Int>,
+        totalFrames: Int,
+    ): List<FrameSpec> {
         val frames = mutableListOf<FrameSpec>()
         var beatIndex = 0
         for (index in 0 until totalFrames) {
@@ -69,15 +86,7 @@ class FramePlanner {
                 continuityKey = beat.continuityKey,
             )
         }
-
-        return FramePlan(
-            slug = slug,
-            durationS = duration,
-            fps = FPS,
-            totalFrames = totalFrames,
-            hookFrames = boundaries.firstOrNull() ?: 0,
-            frames = frames,
-        )
+        return frames
     }
 
     private companion object {
