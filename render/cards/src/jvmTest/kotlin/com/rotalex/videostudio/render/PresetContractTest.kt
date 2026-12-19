@@ -2,6 +2,7 @@ package com.rotalex.videostudio.render
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 
 class PresetContractTest {
@@ -212,13 +213,12 @@ class PresetContractTest {
         val engineSpecs = com.rotalex.videostudio.core.engine.render.CardRegistry.specs
         assertEquals(85, engineSpecs.size)
         for (spec in engineSpecs) {
-            val meta = CardRegistry.metadata[spec.id]
-            assertTrue(meta != null, "missing render metadata for ${spec.id}")
-            assertEquals(spec.enterWindowS.toFloat(), meta?.enterWindowS ?: -1f, 0f, spec.id)
-            assertEquals(spec.exitWindowS.toFloat(), meta?.exitWindowS ?: -1f, 0f, spec.id)
-            assertEquals(spec.overlaySafe, meta?.overlaySafe ?: false, spec.id)
+            val meta = assertNotNull(CardRegistry.metadata[spec.id], "missing render metadata")
+            assertEquals(spec.enterWindowS.toFloat(), meta.enterWindowS, 0f, spec.id)
+            assertEquals(spec.exitWindowS.toFloat(), meta.exitWindowS, 0f, spec.id)
+            assertEquals(spec.overlaySafe, meta.overlaySafe, spec.id)
         }
-        assertEquals(0.3f, CardRegistry.metadata["transition/fade-veil"]?.exitWindowS)
+        assertEquals(0.3f, assertNotNull(CardRegistry.metadata["transition/fade-veil"]).exitWindowS)
     }
 
     @Test

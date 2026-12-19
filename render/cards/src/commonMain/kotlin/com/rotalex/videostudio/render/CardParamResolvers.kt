@@ -67,7 +67,11 @@ internal object CardParamResolvers {
         val fromParams = params["values"]?.split(",")?.mapNotNull { it.trim().toIntOrNull() }
         val values = typedIntList(cue, "values")?.takeIf { it.size >= 2 }
             ?: fromParams?.takeIf { it.size >= 2 }
-            ?: if (parsed.size >= 2) parsed else listOf(BAR_DEFAULT_1, BAR_DEFAULT_2, BAR_DEFAULT_3, BAR_DEFAULT_4, BAR_DEFAULT_5)
+            ?: if (parsed.size >= 2) {
+                parsed
+            } else {
+                listOf(BAR_DEFAULT_1, BAR_DEFAULT_2, BAR_DEFAULT_3, BAR_DEFAULT_4, BAR_DEFAULT_5)
+            }
         return values to (typedText(cue, "label") ?: "")
     }
 
