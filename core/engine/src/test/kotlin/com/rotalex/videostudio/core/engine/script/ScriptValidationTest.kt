@@ -191,7 +191,7 @@ class ScriptValidationTest {
                 on_text: ATENCIÓN
                 voz: "La atención hoy."
                 broll_cue: archivo
-        """.trimIndent(),
+            """.trimIndent(),
         )
 
         assertEquals("concept-drop", script.style)
@@ -330,11 +330,17 @@ class ScriptValidationTest {
         val parsedBeat = LegacyScriptReader().readText(yaml).beats.single()
 
         assertEquals(
-            com.rotalex.videostudio.core.domain.CardParamValue.IntValue(68),
+            com.rotalex.videostudio.core
+                .domain
+                .CardParamValue
+                .IntValue(68),
             parsedBeat.cardParams["percent"],
         )
         assertEquals(
-            com.rotalex.videostudio.core.domain.CardParamValue.Text("del sueldo registrado"),
+            com.rotalex.videostudio.core
+                .domain
+                .CardParamValue
+                .Text("del sueldo registrado"),
             parsedBeat.cardParams["label"],
         )
         assertEquals("run", parsedBeat.continuityKey)
