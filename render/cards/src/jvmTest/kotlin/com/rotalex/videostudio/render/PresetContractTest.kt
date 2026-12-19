@@ -114,17 +114,17 @@ class PresetContractTest {
             ),
         )
         val (text, params) = CardText.parseParams(typedRing.onText)
-        val (percent, label) = CardRegistry.resolveProgressRing(typedRing, text, params)
+        val (percent, label) = CardParamResolvers.resolveProgressRing(typedRing, text, params)
         assertEquals(68, percent)
         assertEquals("typed label", label)
 
         val legacyRing = cue("data/progress-ring", onText = "42% sueldo|params:percent=55")
         val (legacyText, legacyParams) = CardText.parseParams(legacyRing.onText)
-        val (legacyPercent, _) = CardRegistry.resolveProgressRing(legacyRing, legacyText, legacyParams)
+        val (legacyPercent, _) = CardParamResolvers.resolveProgressRing(legacyRing, legacyText, legacyParams)
         assertEquals(55, legacyPercent)
 
         val emptyRing = cue("data/progress-ring")
-        val (emptyPercent, emptyLabel) = CardRegistry.resolveProgressRing(emptyRing, "", emptyMap())
+        val (emptyPercent, emptyLabel) = CardParamResolvers.resolveProgressRing(emptyRing, "", emptyMap())
         assertEquals(68, emptyPercent)
         assertEquals("del sueldo registrado", emptyLabel)
     }
@@ -140,21 +140,21 @@ class PresetContractTest {
             ),
         )
         val (typedText, typedParams) = CardText.parseParams(typed.onText)
-        val (typedValues, typedLabel) = CardRegistry.resolveBarRise(typed, typedText, typedParams)
+        val (typedValues, typedLabel) = CardParamResolvers.resolveBarRise(typed, typedText, typedParams)
         assertEquals(listOf(10, 20, 30), typedValues)
         assertEquals("Gasto", typedLabel)
 
         val legacy = cue("data/bar-rise", onText = "1, 2|params:values=7,8,9")
         val (legacyText, legacyParams) = CardText.parseParams(legacy.onText)
-        val (legacyValues, _) = CardRegistry.resolveBarRise(legacy, legacyText, legacyParams)
+        val (legacyValues, _) = CardParamResolvers.resolveBarRise(legacy, legacyText, legacyParams)
         assertEquals(listOf(7, 8, 9), legacyValues)
 
         val heuristic = cue("data/bar-rise", onText = "20, 40, 60")
-        val (heuristicValues, _) = CardRegistry.resolveBarRise(heuristic, heuristic.onText, emptyMap())
+        val (heuristicValues, _) = CardParamResolvers.resolveBarRise(heuristic, heuristic.onText, emptyMap())
         assertEquals(listOf(20, 40, 60), heuristicValues)
 
         val empty = cue("data/bar-rise")
-        val (emptyValues, emptyLabel) = CardRegistry.resolveBarRise(empty, "", emptyMap())
+        val (emptyValues, emptyLabel) = CardParamResolvers.resolveBarRise(empty, "", emptyMap())
         assertEquals(listOf(48, 92, 64, 128, 84), emptyValues)
         assertEquals("", emptyLabel)
     }
@@ -174,7 +174,7 @@ class PresetContractTest {
             ),
         )
         val (pollText, pollParams) = CardText.parseParams(typedPoll.onText)
-        val (question, options) = CardRegistry.resolvePollChips(typedPoll, pollText, pollParams)
+        val (question, options) = CardParamResolvers.resolvePollChips(typedPoll, pollText, pollParams)
         assertEquals("typed?", question)
         assertEquals(listOf("A" to 10, "B" to 90), options)
 
@@ -188,7 +188,7 @@ class PresetContractTest {
         )
         val (keywordText, keywordParams) = CardText.parseParams(typedKeyword.onText)
         val (keyword, context, footer) =
-            CardRegistry.resolveKeywordPop(typedKeyword, keywordText, keywordParams)
+            CardParamResolvers.resolveKeywordPop(typedKeyword, keywordText, keywordParams)
         assertEquals("fuga", keyword)
         assertEquals("typed context", context)
         assertEquals("en 48 horas", footer)
@@ -202,7 +202,7 @@ class PresetContractTest {
             ),
         )
         val (flipText, flipParams) = CardText.parseParams(typedFlip.onText)
-        val (front, back, _) = CardRegistry.resolveFlipReveal(typedFlip, flipText, flipParams)
+        val (front, back, _) = CardParamResolvers.resolveFlipReveal(typedFlip, flipText, flipParams)
         assertEquals("typed front", front)
         assertEquals("77%", back)
     }
