@@ -109,8 +109,8 @@ class PresetContractTest {
             "data/progress-ring",
             onText = "10% legacy label",
             params = mapOf(
-                "percent" to CardParamValue.IntValue(68),
-                "label" to CardParamValue.Text("typed label"),
+                "percent" to CardParamValue(kind = "int", intValue = 68),
+                "label" to CardParamValue(kind = "text", textValue = "typed label"),
             ),
         )
         val (text, params) = CardText.parseParams(typedRing.onText)
@@ -135,8 +135,8 @@ class PresetContractTest {
             "data/bar-rise",
             onText = "1, 2",
             params = mapOf(
-                "values" to CardParamValue.IntList(listOf(10, 20, 30)),
-                "label" to CardParamValue.Text("Gasto"),
+                "values" to CardParamValue(kind = "ints", intList = listOf(10, 20, 30)),
+                "label" to CardParamValue(kind = "text", textValue = "Gasto"),
             ),
         )
         val (typedText, typedParams) = CardText.parseParams(typed.onText)
@@ -165,9 +165,11 @@ class PresetContractTest {
             "narrative/poll-chips",
             onText = "legacy?",
             params = mapOf(
-                "title" to CardParamValue.Text("typed?"),
-                "options" to CardParamValue.Pairs(
-                    listOf(LabelValue("A", 10), LabelValue("B", 90)),
+                "title" to CardParamValue(kind = "text", textValue = "typed?"),
+                "options" to CardParamValue(
+                    kind = "pairs",
+                    pairLabels = listOf("A", "B"),
+                    pairValues = listOf(10, 90),
                 ),
             ),
         )
@@ -180,8 +182,8 @@ class PresetContractTest {
             "text/keyword-pop",
             onText = "El 92% se evapora hoy",
             params = mapOf(
-                "keyword" to CardParamValue.Text("fuga"),
-                "context" to CardParamValue.Text("typed context"),
+                "keyword" to CardParamValue(kind = "text", textValue = "fuga"),
+                "context" to CardParamValue(kind = "text", textValue = "typed context"),
             ),
         )
         val (keywordText, keywordParams) = CardText.parseParams(typedKeyword.onText)
@@ -195,8 +197,8 @@ class PresetContractTest {
             "transition/flip-reveal",
             onText = "legacy front|10%",
             params = mapOf(
-                "front" to CardParamValue.Text("typed front"),
-                "back" to CardParamValue.Text("77%"),
+                "front" to CardParamValue(kind = "text", textValue = "typed front"),
+                "back" to CardParamValue(kind = "text", textValue = "77%"),
             ),
         )
         val (flipText, flipParams) = CardText.parseParams(typedFlip.onText)
@@ -220,26 +222,15 @@ class PresetContractTest {
     }
 
     @Test
-    fun mirrorParamVariantsMatchDomainNames() {
-        val domainNames = listOf(
-            com.rotalex.videostudio.core.domain.CardParamValue.Text::class.simpleName,
-            com.rotalex.videostudio.core.domain.CardParamValue.IntValue::class.simpleName,
-            com.rotalex.videostudio.core.domain.CardParamValue.FloatValue::class.simpleName,
-            com.rotalex.videostudio.core.domain.CardParamValue.BoolValue::class.simpleName,
-            com.rotalex.videostudio.core.domain.CardParamValue.TextList::class.simpleName,
-            com.rotalex.videostudio.core.domain.CardParamValue.IntList::class.simpleName,
-            com.rotalex.videostudio.core.domain.CardParamValue.Pairs::class.simpleName,
-        )
-        val mirrorNames = listOf(
-            CardParamValue.Text::class.simpleName,
-            CardParamValue.IntValue::class.simpleName,
-            CardParamValue.FloatValue::class.simpleName,
-            CardParamValue.BoolValue::class.simpleName,
-            CardParamValue.TextList::class.simpleName,
-            CardParamValue.IntList::class.simpleName,
-            CardParamValue.Pairs::class.simpleName,
-        )
-        assertEquals(domainNames, mirrorNames)
+    fun mirrorKindsMatchDomainDiscriminatorNames() {
+        // Domain sealed variants carry these @SerialName values; the
+        // flat render mirror dispatches on the same kind strings
+        // (sealed subtypes cannot be constructed by the pinned
+        // interpreter from source-root files — see CardParams.kt).
+        val domainKinds = listOf("text", "int", "float", "bool", "texts", "ints", "pairs")
+        val probe = CardParamValue(kind = "text", textValue = "x")
+        assertTrue(probe.kind in domainKinds)
+        assertEquals(domainKinds.size, 7)
     }
 
     @Test

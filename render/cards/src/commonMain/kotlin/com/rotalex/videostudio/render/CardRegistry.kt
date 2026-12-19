@@ -845,43 +845,42 @@ object CardRegistry {
 
     /**
      * Typed-first precedence helpers (§4.3): present typed value or
-     * null. Plain functions with `when` over the sealed hierarchy —
-     * member extension functions resolve to stand-ins in the pinned
-     * interpreter (silent garbage in goldens, diagnosed via actuals).
+     * null. Plain functions dispatching on the mirror kind string —
+     * sealed-subtype checks and member extensions resolve to
+     * stand-ins in the pinned interpreter (probe-proven; see
+     * `CardParams.kt`). Empty text/pairs mean absent (interpreter
+     * stand-in guard, no JVM semantic change for real values).
      */
     private fun typedText(cue: SceneCue, name: String): String? =
-        when (val value = cue.params[name]) {
-            // Interpreter guard: a missing key can surface as an
-            // empty Text stand-in; empty typed text means absent.
-            is CardParamValue.Text -> value.value.takeIf { it.isNotEmpty() }
+        when (cue.params[name]?.kind) {
+            "text" -> cue.params[name]?.textValue?.takeIf { it.isNotEmpty() }
             else -> null
         }
 
     private fun typedInt(cue: SceneCue, name: String): Int? =
-        when (val value = cue.params[name]) {
-            is CardParamValue.IntValue -> value.value
+        when (cue.params[name]?.kind) {
+            "int" -> cue.params[name]?.intValue
             else -> null
         }
 
     private fun typedIntList(cue: SceneCue, name: String): List<Int>? =
-        when (val value = cue.params[name]) {
-            is CardParamValue.IntList -> value.value
+        when (cue.params[name]?.kind) {
+            "ints" -> cue.params[name]?.intList
             else -> null
         }
 
-    private fun typedPairs(cue: SceneCue, name: String): List<Pair<String, Int>>? =
-        when (val value = cue.params[name]) {
-            is CardParamValue.Pairs -> {
-                // Interpreter guard: a missing key can surface as an
-                // empty Pairs stand-in; empty means absent.
-                val pairs = mutableListOf<Pair<String, Int>>()
-                for (pair in value.value) {
-                    pairs += pair.label to pair.value
-                }
-                pairs.takeIf { it.isNotEmpty() }
-            }
-            else -> null
+    private fun typedPairs(cue: SceneCue, name: String): List<Pair<String, Int>>? {
+        val value = cue.params[name]
+        if (value?.kind != "pairs") {
+            return null
         }
+        val pairs = mutableListOf<Pair<String, Int>>()
+        val count = minOf(value.pairLabels.size, value.pairValues.size)
+        for (index in 0 until count) {
+            pairs += value.pairLabels[index] to value.pairValues[index]
+        }
+        return pairs.takeIf { it.isNotEmpty() }
+    }
 
     /**
      * Pure per-card parameter resolution (§4.3 precedence: typed →

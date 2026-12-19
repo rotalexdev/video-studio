@@ -242,8 +242,8 @@ class FramesGeneratorTest {
         )
 
         assertTrue(content.contains("import com.rotalex.videostudio.render.CardParamValue"), content)
-        assertTrue(content.contains("CardParamValue.IntValue(68)"), content)
-        assertTrue(content.contains("CardParamValue.Text(\"del sueldo registrado\")"), content)
+        assertTrue(content.contains("CardParamValue(kind = \"int\", intValue = 68)"), content)
+        assertTrue(content.contains("CardParamValue(kind = \"text\", textValue = \"del sueldo registrado\")"), content)
         assertTrue(content.contains("continuityKey = \"run\""), content)
     }
 
