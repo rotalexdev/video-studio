@@ -161,22 +161,35 @@ class FramesGenerator {
 
     private fun paramValueLiteral(value: CardParamValue): String =
         when (value) {
-            is CardParamValue.Text ->
+            is CardParamValue.Text -> {
                 "CardParamValue(kind = \"text\", textValue = ${literal(value.value)})"
-            is CardParamValue.IntValue ->
+            }
+
+            is CardParamValue.IntValue -> {
                 "CardParamValue(kind = \"int\", intValue = ${value.value})"
-            is CardParamValue.FloatValue ->
+            }
+
+            is CardParamValue.FloatValue -> {
                 "CardParamValue(kind = \"float\", floatValue = ${value.value}f)"
-            is CardParamValue.BoolValue ->
+            }
+
+            is CardParamValue.BoolValue -> {
                 "CardParamValue(kind = \"bool\", boolValue = ${value.value})"
-            is CardParamValue.TextList ->
+            }
+
+            is CardParamValue.TextList -> {
                 "CardParamValue(kind = \"texts\", textList = listOf(${value.value.joinToString(", ") { literal(it) }}))"
-            is CardParamValue.IntList ->
+            }
+
+            is CardParamValue.IntList -> {
                 "CardParamValue(kind = \"ints\", intList = listOf(${value.value.joinToString(", ")}))"
-            is CardParamValue.Pairs ->
+            }
+
+            is CardParamValue.Pairs -> {
                 "CardParamValue(kind = \"pairs\", " +
                     "pairLabels = listOf(${value.value.joinToString(", ") { literal(it.label) }}), " +
                     "pairValues = listOf(${value.value.joinToString(", ") { it.value.toString() }}))"
+            }
         }
 
     companion object {
@@ -198,12 +211,30 @@ class FramesGenerator {
         out.append('"')
         for (char in raw) {
             when (char) {
-                '"' -> out.append("\\\"")
-                '\\' -> out.append("\\\\")
-                '$' -> out.append("\\$")
-                '\n' -> out.append("\\n")
-                '\r' -> out.append("\\r")
-                '\t' -> out.append("\\t")
+                '"' -> {
+                    out.append("\\\"")
+                }
+
+                '\\' -> {
+                    out.append("\\\\")
+                }
+
+                '$' -> {
+                    out.append("\\$")
+                }
+
+                '\n' -> {
+                    out.append("\\n")
+                }
+
+                '\r' -> {
+                    out.append("\\r")
+                }
+
+                '\t' -> {
+                    out.append("\\t")
+                }
+
                 else -> {
                     if (char.code < 0x20) {
                         out.append(String.format(Locale.ROOT, "\\u%04x", char.code))

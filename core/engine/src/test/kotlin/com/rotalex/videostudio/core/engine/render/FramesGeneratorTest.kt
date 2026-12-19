@@ -3,43 +3,44 @@ package com.rotalex.videostudio.core.engine.render
 import com.rotalex.videostudio.core.domain.Beat
 import com.rotalex.videostudio.core.domain.FrameChunk
 import com.rotalex.videostudio.core.domain.Script
+import org.junit.jupiter.api.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertTrue
-import org.junit.jupiter.api.Test
 
 class FramesGeneratorTest {
     private val generator = FramesGenerator()
 
-    private fun script(): Script = Script(
-        style = "concept-drop",
-        account = "riqueza_mental",
-        duration = 4.0,
-        voiceWpm = 155,
-        topic = "Atención",
-        beats =
-            listOf(
-                Beat(
-                    id = "definicion",
-                    role = "Definición",
-                    tIn = 0.0,
-                    tOut = 2.5,
-                    onScreen = "narrative/definition-card",
-                    onText = "El \"92%\" cuesta $5\\hoy",
-                    voice = "El noventa y dos por ciento abandona antes temprano",
+    private fun script(): Script =
+        Script(
+            style = "concept-drop",
+            account = "riqueza_mental",
+            duration = 4.0,
+            voiceWpm = 155,
+            topic = "Atención",
+            beats =
+                listOf(
+                    Beat(
+                        id = "definicion",
+                        role = "Definición",
+                        tIn = 0.0,
+                        tOut = 2.5,
+                        onScreen = "narrative/definition-card",
+                        onText = "El \"92%\" cuesta $5\\hoy",
+                        voice = "El noventa y dos por ciento abandona antes temprano",
+                    ),
+                    Beat(
+                        id = "porque",
+                        role = "Por qué",
+                        tIn = 2.5,
+                        tOut = 4.0,
+                        onScreen = "text/keyword-pop",
+                        stack = listOf("emphasis/hand-circle"),
+                        onText = "NO ES CAPACIDAD",
+                        voice = "Solo tres de diez",
+                    ),
                 ),
-                Beat(
-                    id = "porque",
-                    role = "Por qué",
-                    tIn = 2.5,
-                    tOut = 4.0,
-                    onScreen = "text/keyword-pop",
-                    stack = listOf("emphasis/hand-circle"),
-                    onText = "NO ES CAPACIDAD",
-                    voice = "Solo tres de diez",
-                ),
-            ),
-    )
+        )
 
     private fun plan() = FramePlanner().plan(script(), slug = "concept-drop-mental")
 

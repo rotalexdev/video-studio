@@ -15,10 +15,14 @@ import kotlin.math.round
  * per-beat counts always sum to `totalFrames`.
  */
 class FramePlanner {
-    fun plan(script: Script, slug: String): FramePlan {
-        val duration = script.duration?.takeIf { it != 0.0 }
-            ?: script.beats.lastOrNull()?.tOut
-            ?: 0.0
+    fun plan(
+        script: Script,
+        slug: String,
+    ): FramePlan {
+        val duration =
+            script.duration?.takeIf { it != 0.0 }
+                ?: script.beats.lastOrNull()?.tOut
+                ?: 0.0
         if (script.beats.isEmpty()) {
             return FramePlan(
                 slug = slug,
@@ -34,9 +38,11 @@ class FramePlanner {
         val boundaries = mutableListOf<Int>()
         var previous = 0
         for (beat in script.beats) {
-            val boundary = round(beat.tOut * FPS).toInt()
-                .coerceAtLeast(previous)
-                .coerceAtMost(totalFrames)
+            val boundary =
+                round(beat.tOut * FPS)
+                    .toInt()
+                    .coerceAtLeast(previous)
+                    .coerceAtMost(totalFrames)
             boundaries += boundary
             previous = boundary
         }

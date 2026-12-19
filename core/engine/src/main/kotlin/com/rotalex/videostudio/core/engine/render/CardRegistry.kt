@@ -9,7 +9,10 @@ import com.rotalex.videostudio.core.domain.SceneCue
  * Resolves one frame index of a [Scene] to what is on screen.
  */
 fun interface SceneRenderer {
-    fun renderFrame(scene: Scene, frameIndex: Int): RenderedFrame
+    fun renderFrame(
+        scene: Scene,
+        frameIndex: Int,
+    ): RenderedFrame
 }
 
 /**
@@ -17,15 +20,19 @@ fun interface SceneRenderer {
  * index wins; frames outside every cue resolve to no beat/card.
  */
 object SimpleSceneRenderer : SceneRenderer {
-    override fun renderFrame(scene: Scene, frameIndex: Int): RenderedFrame {
-        val cue = scene.cues.firstOrNull { frameIndex in it.startFrame..it.endFrame }
-            ?: return RenderedFrame(
-                frameIndex = frameIndex,
-                beatId = null,
-                cardId = null,
-                onText = "",
-                stack = emptyList(),
-            )
+    override fun renderFrame(
+        scene: Scene,
+        frameIndex: Int,
+    ): RenderedFrame {
+        val cue =
+            scene.cues.firstOrNull { frameIndex in it.startFrame..it.endFrame }
+                ?: return RenderedFrame(
+                    frameIndex = frameIndex,
+                    beatId = null,
+                    cardId = null,
+                    onText = "",
+                    stack = emptyList(),
+                )
         return RenderedFrame(
             frameIndex = frameIndex,
             beatId = cue.beatId,

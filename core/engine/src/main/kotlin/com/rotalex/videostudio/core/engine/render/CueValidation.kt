@@ -140,7 +140,7 @@ internal object CueValidator {
         }
         val where = "'${paramSpec.name}' for card ${spec.id}"
         return when (value) {
-            is CardParamValue.Text ->
+            is CardParamValue.Text -> {
                 if (paramSpec.allowedValues.isNotEmpty() && value.value !in paramSpec.allowedValues) {
                     listOf(
                         issue(
@@ -153,7 +153,9 @@ internal object CueValidator {
                 } else {
                     emptyList()
                 }
-            is CardParamValue.IntValue ->
+            }
+
+            is CardParamValue.IntValue -> {
                 listOfNotNull(
                     boundIssue(
                         cue,
@@ -163,7 +165,9 @@ internal object CueValidator {
                         "is ${value.value}",
                     ),
                 )
-            is CardParamValue.FloatValue ->
+            }
+
+            is CardParamValue.FloatValue -> {
                 listOfNotNull(
                     boundIssue(
                         cue,
@@ -173,12 +177,23 @@ internal object CueValidator {
                         "is ${value.value}",
                     ),
                 )
-            is CardParamValue.BoolValue -> emptyList()
-            is CardParamValue.TextList ->
+            }
+
+            is CardParamValue.BoolValue -> {
+                emptyList()
+            }
+
+            is CardParamValue.TextList -> {
                 listOfNotNull(countIssue(cue, where, paramSpec, value.value.size))
-            is CardParamValue.IntList -> intListIssues(cue, where, paramSpec, value.value)
-            is CardParamValue.Pairs ->
+            }
+
+            is CardParamValue.IntList -> {
+                intListIssues(cue, where, paramSpec, value.value)
+            }
+
+            is CardParamValue.Pairs -> {
                 listOfNotNull(countIssue(cue, where, paramSpec, value.value.size))
+            }
         }
     }
 

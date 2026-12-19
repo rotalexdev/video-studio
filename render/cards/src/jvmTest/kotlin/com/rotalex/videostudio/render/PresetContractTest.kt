@@ -6,7 +6,6 @@ import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 
 class PresetContractTest {
-
     private fun cue(
         onScreen: String,
         onText: String = "",
@@ -14,25 +13,27 @@ class PresetContractTest {
         endFrame: Int = 29,
         params: Map<String, CardParamValue> = emptyMap(),
         continuityKey: String? = null,
-    ): SceneCue = SceneCue(
-        beatId = "beat",
-        onScreen = onScreen,
-        onText = onText,
-        startFrame = startFrame,
-        endFrame = endFrame,
-        params = params,
-        continuityKey = continuityKey,
-    )
+    ): SceneCue =
+        SceneCue(
+            beatId = "beat",
+            onScreen = onScreen,
+            onText = onText,
+            startFrame = startFrame,
+            endFrame = endFrame,
+            params = params,
+            continuityKey = continuityKey,
+        )
 
     @Test
     fun timingPhaseMatchesLegacyFormulaForAllCueLengths() {
         for (frames in 1..300) {
-            val scene = Scene(
-                slug = "sweep",
-                account = "demo",
-                themeAccount = "demo",
-                cues = listOf(cue("data/bar-rise", endFrame = frames - 1)),
-            )
+            val scene =
+                Scene(
+                    slug = "sweep",
+                    account = "demo",
+                    themeAccount = "demo",
+                    cues = listOf(cue("data/bar-rise", endFrame = frames - 1)),
+                )
             for (frame in 0 until frames) {
                 val timing = SceneRenderer.timingAt(scene, frame)
                 assertEquals(SceneRenderer.phaseAt(scene, frame), timing.phase, 0f)
@@ -48,16 +49,18 @@ class PresetContractTest {
 
     @Test
     fun timingEnterExitWindowsFollowSpecFormulas() {
-        val scene = Scene(
-            slug = "windows",
-            account = "demo",
-            themeAccount = "demo",
-            cues = listOf(
-                cue("transition/fade-veil", startFrame = 0, endFrame = 59),
-                cue("data/bar-rise", startFrame = 60, endFrame = 119, continuityKey = "run"),
-                cue("data/bar-rise", startFrame = 120, endFrame = 179, continuityKey = "run"),
-            ),
-        )
+        val scene =
+            Scene(
+                slug = "windows",
+                account = "demo",
+                themeAccount = "demo",
+                cues =
+                    listOf(
+                        cue("transition/fade-veil", startFrame = 0, endFrame = 59),
+                        cue("data/bar-rise", startFrame = 60, endFrame = 119, continuityKey = "run"),
+                        cue("data/bar-rise", startFrame = 120, endFrame = 179, continuityKey = "run"),
+                    ),
+            )
         // Legacy enter fallback (window 0): segment(phase, 0, 0.25).
         assertEquals(0.0666667f, SceneRenderer.timingAt(scene, 0).enterProgress, 0.0001f)
         assertEquals(1f, SceneRenderer.timingAt(scene, 14).enterProgress, 0.000001f)
@@ -76,12 +79,13 @@ class PresetContractTest {
 
     @Test
     fun timingAbsoluteValuesAreConsistent() {
-        val scene = Scene(
-            slug = "abs",
-            account = "demo",
-            themeAccount = "demo",
-            cues = listOf(cue("data/bar-rise", startFrame = 100, endFrame = 199)),
-        )
+        val scene =
+            Scene(
+                slug = "abs",
+                account = "demo",
+                themeAccount = "demo",
+                cues = listOf(cue("data/bar-rise", startFrame = 100, endFrame = 199)),
+            )
         val timing = SceneRenderer.timingAt(scene, 130)
         assertEquals(100, timing.durationFrames)
         assertEquals(100f / 30f, timing.durationS, 0.000001f)
@@ -106,14 +110,16 @@ class PresetContractTest {
 
     @Test
     fun typedParamsWinOverLegacyAndDefaults() {
-        val typedRing = cue(
-            "data/progress-ring",
-            onText = "10% legacy label",
-            params = mapOf(
-                "percent" to CardParamValue(kind = "int", intValue = 68),
-                "label" to CardParamValue(kind = "text", textValue = "typed label"),
-            ),
-        )
+        val typedRing =
+            cue(
+                "data/progress-ring",
+                onText = "10% legacy label",
+                params =
+                    mapOf(
+                        "percent" to CardParamValue(kind = "int", intValue = 68),
+                        "label" to CardParamValue(kind = "text", textValue = "typed label"),
+                    ),
+            )
         val (text, params) = CardText.parseParams(typedRing.onText)
         val (percent, label) = CardParamResolvers.resolveProgressRing(typedRing, text, params)
         assertEquals(68, percent)
@@ -132,14 +138,16 @@ class PresetContractTest {
 
     @Test
     fun barRisePrecedenceTypedLegacyHeuristicDefault() {
-        val typed = cue(
-            "data/bar-rise",
-            onText = "1, 2",
-            params = mapOf(
-                "values" to CardParamValue(kind = "ints", intList = listOf(10, 20, 30)),
-                "label" to CardParamValue(kind = "text", textValue = "Gasto"),
-            ),
-        )
+        val typed =
+            cue(
+                "data/bar-rise",
+                onText = "1, 2",
+                params =
+                    mapOf(
+                        "values" to CardParamValue(kind = "ints", intList = listOf(10, 20, 30)),
+                        "label" to CardParamValue(kind = "text", textValue = "Gasto"),
+                    ),
+            )
         val (typedText, typedParams) = CardText.parseParams(typed.onText)
         val (typedValues, typedLabel) = CardParamResolvers.resolveBarRise(typed, typedText, typedParams)
         assertEquals(listOf(10, 20, 30), typedValues)
@@ -162,31 +170,36 @@ class PresetContractTest {
 
     @Test
     fun pollAndKeywordAndFlipPrecedence() {
-        val typedPoll = cue(
-            "narrative/poll-chips",
-            onText = "legacy?",
-            params = mapOf(
-                "title" to CardParamValue(kind = "text", textValue = "typed?"),
-                "options" to CardParamValue(
-                    kind = "pairs",
-                    pairLabels = listOf("A", "B"),
-                    pairValues = listOf(10, 90),
-                ),
-            ),
-        )
+        val typedPoll =
+            cue(
+                "narrative/poll-chips",
+                onText = "legacy?",
+                params =
+                    mapOf(
+                        "title" to CardParamValue(kind = "text", textValue = "typed?"),
+                        "options" to
+                            CardParamValue(
+                                kind = "pairs",
+                                pairLabels = listOf("A", "B"),
+                                pairValues = listOf(10, 90),
+                            ),
+                    ),
+            )
         val (pollText, pollParams) = CardText.parseParams(typedPoll.onText)
         val (question, options) = CardParamResolvers.resolvePollChips(typedPoll, pollText, pollParams)
         assertEquals("typed?", question)
         assertEquals(listOf("A" to 10, "B" to 90), options)
 
-        val typedKeyword = cue(
-            "text/keyword-pop",
-            onText = "El 92% se evapora hoy",
-            params = mapOf(
-                "keyword" to CardParamValue(kind = "text", textValue = "fuga"),
-                "context" to CardParamValue(kind = "text", textValue = "typed context"),
-            ),
-        )
+        val typedKeyword =
+            cue(
+                "text/keyword-pop",
+                onText = "El 92% se evapora hoy",
+                params =
+                    mapOf(
+                        "keyword" to CardParamValue(kind = "text", textValue = "fuga"),
+                        "context" to CardParamValue(kind = "text", textValue = "typed context"),
+                    ),
+            )
         val (keywordText, keywordParams) = CardText.parseParams(typedKeyword.onText)
         val (keyword, context, footer) =
             CardParamResolvers.resolveKeywordPop(typedKeyword, keywordText, keywordParams)
@@ -194,14 +207,16 @@ class PresetContractTest {
         assertEquals("typed context", context)
         assertEquals("en 48 horas", footer)
 
-        val typedFlip = cue(
-            "transition/flip-reveal",
-            onText = "legacy front|10%",
-            params = mapOf(
-                "front" to CardParamValue(kind = "text", textValue = "typed front"),
-                "back" to CardParamValue(kind = "text", textValue = "77%"),
-            ),
-        )
+        val typedFlip =
+            cue(
+                "transition/flip-reveal",
+                onText = "legacy front|10%",
+                params =
+                    mapOf(
+                        "front" to CardParamValue(kind = "text", textValue = "typed front"),
+                        "back" to CardParamValue(kind = "text", textValue = "77%"),
+                    ),
+            )
         val (flipText, flipParams) = CardText.parseParams(typedFlip.onText)
         val (front, back, _) = CardParamResolvers.resolveFlipReveal(typedFlip, flipText, flipParams)
         assertEquals("typed front", front)

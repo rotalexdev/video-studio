@@ -1,14 +1,14 @@
 package com.rotalex.videostudio.core.engine.script
 
-import com.charleskorn.kaml.Yaml
 import com.charleskorn.kaml.PolymorphismStyle
+import com.charleskorn.kaml.Yaml
 import com.charleskorn.kaml.YamlConfiguration
 import com.rotalex.videostudio.core.domain.Beat
 import com.rotalex.videostudio.core.domain.Script
-import java.nio.file.Files
-import java.nio.file.Path
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.decodeFromString
+import java.nio.file.Files
+import java.nio.file.Path
 
 /**
  * Reads a legacy script file in the §9.4 shape and maps it to the canonical

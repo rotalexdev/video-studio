@@ -3,6 +3,7 @@ package com.rotalex.videostudio.core.engine.script
 import com.rotalex.videostudio.core.domain.Beat
 import com.rotalex.videostudio.core.domain.Script
 import com.rotalex.videostudio.core.domain.ScriptValidation
+import org.junit.jupiter.api.Test
 import java.nio.file.Files
 import java.nio.file.Path
 import kotlin.test.assertEquals
@@ -10,7 +11,6 @@ import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
-import org.junit.jupiter.api.Test
 
 class ScriptValidationTest {
     private val validator = ScriptValidator()
@@ -36,11 +36,13 @@ class ScriptValidationTest {
 
     @Test
     fun `gap between beats fails cobertura`() {
-        val script = validScript().copy(
-            beats = validScript().beats.mapIndexed { index, beat ->
-                if (index == 1) beat.copy(tIn = 3.5) else beat
-            },
-        )
+        val script =
+            validScript().copy(
+                beats =
+                    validScript().beats.mapIndexed { index, beat ->
+                        if (index == 1) beat.copy(tIn = 3.5) else beat
+                    },
+            )
 
         val result = validator.validate(script)
 
@@ -50,13 +52,14 @@ class ScriptValidationTest {
 
     @Test
     fun `hook longer than three seconds fails hook-ventana`() {
-        val beats = validScript().beats.mapIndexed { index, beat ->
-            when (index) {
-                0 -> beat.copy(tOut = 4.0)
-                1 -> beat.copy(tIn = 4.0)
-                else -> beat
+        val beats =
+            validScript().beats.mapIndexed { index, beat ->
+                when (index) {
+                    0 -> beat.copy(tOut = 4.0)
+                    1 -> beat.copy(tIn = 4.0)
+                    else -> beat
+                }
             }
-        }
 
         val result = validator.validate(validScript().copy(beats = beats))
 
@@ -65,9 +68,10 @@ class ScriptValidationTest {
 
     @Test
     fun `hook first sentence over twelve words fails hook-punch`() {
-        val script = withBeat(0) {
-            it.copy(voice = "Carga cognitiva es todo lo que tu cabeza procesa cada día sin parar.")
-        }
+        val script =
+            withBeat(0) {
+                it.copy(voice = "Carga cognitiva es todo lo que tu cabeza procesa cada día sin parar.")
+            }
 
         val result = validator.validate(script)
 
@@ -83,13 +87,14 @@ class ScriptValidationTest {
 
     @Test
     fun `required cta missing in the last beat fails cta`() {
-        val beats = validScript().beats.mapIndexed { index, beat ->
-            when (index) {
-                2 -> beat.copy(brollCue = "archive")
-                4 -> beat.copy(voice = "Una oración para cerrar el concepto de hoy con calma.")
-                else -> beat
+        val beats =
+            validScript().beats.mapIndexed { index, beat ->
+                when (index) {
+                    2 -> beat.copy(brollCue = "archive")
+                    4 -> beat.copy(voice = "Una oración para cerrar el concepto de hoy con calma.")
+                    else -> beat
+                }
             }
-        }
         val script = validScript().copy(style = "myth-tear", beats = beats)
 
         val result = validator.validate(script)
@@ -109,13 +114,15 @@ class ScriptValidationTest {
 
     @Test
     fun `voice over the density band fails voz-densa`() {
-        val script = withBeat(1) {
-            it.copy(
-                voice = "La industria vende capacidad sin parar un segundo cada día. " +
-                    "Pero tu problema casi nunca es capacidad: es carga diaria y constante. " +
-                    "La salida no es sumar más hábitos ni más sistemas nuevos hoy.",
-            )
-        }
+        val script =
+            withBeat(1) {
+                it.copy(
+                    voice =
+                        "La industria vende capacidad sin parar un segundo cada día. " +
+                            "Pero tu problema casi nunca es capacidad: es carga diaria y constante. " +
+                            "La salida no es sumar más hábitos ni más sistemas nuevos hoy.",
+                )
+            }
 
         val result = validator.validate(script)
 
@@ -133,12 +140,14 @@ class ScriptValidationTest {
 
     @Test
     fun `sentence over sixteen words fails oraciones`() {
-        val script = withBeat(2) {
-            it.copy(
-                voice = "Antes de sumar un hábito nuevo restale una decisión importante " +
-                    "a tu mañana y fijá una hora para sentarse.",
-            )
-        }
+        val script =
+            withBeat(2) {
+                it.copy(
+                    voice =
+                        "Antes de sumar un hábito nuevo restale una decisión importante " +
+                            "a tu mañana y fijá una hora para sentarse.",
+                )
+            }
 
         val result = validator.validate(script)
 
@@ -175,24 +184,25 @@ class ScriptValidationTest {
 
     @Test
     fun `reader maps the legacy yaml shape`() {
-        val script = LegacyScriptReader().readText(
-            """
-            estilo: concept-drop
-            cuenta: riqueza_mental
-            duracion: 30
-            voz_wpm: 155
-            tema: Atención
-            beats:
-              - id: definicion
-                rol: Definición
-                t_in: 0
-                t_out: 2.5
-                on_screen: narrative/definition-card
-                on_text: ATENCIÓN
-                voz: "La atención hoy."
-                broll_cue: archivo
-            """.trimIndent(),
-        )
+        val script =
+            LegacyScriptReader().readText(
+                """
+                estilo: concept-drop
+                cuenta: riqueza_mental
+                duracion: 30
+                voz_wpm: 155
+                tema: Atención
+                beats:
+                  - id: definicion
+                    rol: Definición
+                    t_in: 0
+                    t_out: 2.5
+                    on_screen: narrative/definition-card
+                    on_text: ATENCIÓN
+                    voz: "La atención hoy."
+                    broll_cue: archivo
+                """.trimIndent(),
+            )
 
         assertEquals("concept-drop", script.style)
         assertEquals("riqueza_mental", script.account)
@@ -211,9 +221,10 @@ class ScriptValidationTest {
     @Test
     fun `the six official scripts match the legacy outcome`() {
         val dir = Path.of(assertNotNull(javaClass.getResource("/scripts")).toURI())
-        val files = Files.list(dir).use { stream ->
-            stream.filter { it.fileName.toString().endsWith(".yaml") }.sorted().toList()
-        }
+        val files =
+            Files.list(dir).use { stream ->
+                stream.filter { it.fileName.toString().endsWith(".yaml") }.sorted().toList()
+            }
         assertEquals(6, files.size)
 
         val reader = LegacyScriptReader()
@@ -230,62 +241,69 @@ class ScriptValidationTest {
         )
     }
 
-    private fun ScriptValidation.check(id: String) =
-        assertNotNull(checks.firstOrNull { it.id == id }, "missing check $id")
+    private fun ScriptValidation.check(id: String) = assertNotNull(checks.firstOrNull { it.id == id }, "missing check $id")
 
-    private fun withBeat(index: Int, transform: (Beat) -> Beat): Script {
+    private fun withBeat(
+        index: Int,
+        transform: (Beat) -> Beat,
+    ): Script {
         val base = validScript()
         return base.copy(beats = base.beats.mapIndexed { i, beat -> if (i == index) transform(beat) else beat })
     }
 
-    private fun validScript(): Script = Script(
-        style = "concept-drop",
-        account = "riqueza_mental",
-        duration = 30.0,
-        voiceWpm = 155,
-        topic = "Atención",
-        beats = listOf(
-            beat(
-                id = "definicion",
-                tIn = 0.0,
-                tOut = 3.0,
-                voice = "Carga cognitiva: lo que procesa tu cabeza hoy.",
-                onScreen = "narrative/definition-card",
-                brollCue = "archive",
-            ),
-            beat(
-                id = "porque",
-                tIn = 3.0,
-                tOut = 12.0,
-                voice = "La industria vende capacidad sin parar un segundo. " +
-                    "Pero tu problema casi nunca es capacidad: es carga diaria.",
-                onScreen = "text/keyword-pop",
-            ),
-            beat(
-                id = "aplicacion",
-                tIn = 12.0,
-                tOut = 20.0,
-                voice = "Antes de sumar un hábito, restale una decisión. " +
-                    "Elegí hoy a qué hora te sentás mañana temprano.",
-                onScreen = "text/typewriter",
-            ),
-            beat(
-                id = "eco",
-                tIn = 20.0,
-                tOut = 25.0,
-                voice = "No necesitás más disciplina para sostener un cambio. " +
-                    "Necesitás menos carga mental cada día.",
-                onScreen = "text/quote-card",
-            ),
-            beat(
-                id = "cta",
-                tIn = 25.0,
-                tOut = 30.0,
-                voice = "Si esto te sirvió, seguí la cuenta: un concepto por día.",
-                onScreen = "host/follow-cta",
-            ),
-        ),
-    )
+    private fun validScript(): Script =
+        Script(
+            style = "concept-drop",
+            account = "riqueza_mental",
+            duration = 30.0,
+            voiceWpm = 155,
+            topic = "Atención",
+            beats =
+                listOf(
+                    beat(
+                        id = "definicion",
+                        tIn = 0.0,
+                        tOut = 3.0,
+                        voice = "Carga cognitiva: lo que procesa tu cabeza hoy.",
+                        onScreen = "narrative/definition-card",
+                        brollCue = "archive",
+                    ),
+                    beat(
+                        id = "porque",
+                        tIn = 3.0,
+                        tOut = 12.0,
+                        voice =
+                            "La industria vende capacidad sin parar un segundo. " +
+                                "Pero tu problema casi nunca es capacidad: es carga diaria.",
+                        onScreen = "text/keyword-pop",
+                    ),
+                    beat(
+                        id = "aplicacion",
+                        tIn = 12.0,
+                        tOut = 20.0,
+                        voice =
+                            "Antes de sumar un hábito, restale una decisión. " +
+                                "Elegí hoy a qué hora te sentás mañana temprano.",
+                        onScreen = "text/typewriter",
+                    ),
+                    beat(
+                        id = "eco",
+                        tIn = 20.0,
+                        tOut = 25.0,
+                        voice =
+                            "No necesitás más disciplina para sostener un cambio. " +
+                                "Necesitás menos carga mental cada día.",
+                        onScreen = "text/quote-card",
+                    ),
+                    beat(
+                        id = "cta",
+                        tIn = 25.0,
+                        tOut = 30.0,
+                        voice = "Si esto te sirvió, seguí la cuenta: un concepto por día.",
+                        onScreen = "host/follow-cta",
+                    ),
+                ),
+        )
 
     private fun beat(
         id: String,
@@ -294,16 +312,17 @@ class ScriptValidationTest {
         voice: String,
         onScreen: String?,
         brollCue: String? = null,
-    ): Beat = Beat(
-        id = id,
-        role = id,
-        tIn = tIn,
-        tOut = tOut,
-        onScreen = onScreen,
-        onText = "",
-        voice = voice,
-        brollCue = brollCue,
-    )
+    ): Beat =
+        Beat(
+            id = id,
+            role = id,
+            tIn = tIn,
+            tOut = tOut,
+            onScreen = onScreen,
+            onText = "",
+            voice = voice,
+            brollCue = brollCue,
+        )
 
     @Test
     fun `legacy reader maps canonical card params and continuity key`() {

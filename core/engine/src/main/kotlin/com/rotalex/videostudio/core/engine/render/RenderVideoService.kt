@@ -6,11 +6,11 @@ import com.rotalex.videostudio.core.domain.RenderVideoOutcome
 import com.rotalex.videostudio.core.domain.Scene
 import com.rotalex.videostudio.core.domain.SceneCue
 import com.rotalex.videostudio.core.domain.Script
+import kotlinx.serialization.encodeToString
+import kotlinx.serialization.json.Json
 import java.nio.file.Files
 import java.nio.file.Path
 import java.util.Locale
-import kotlinx.serialization.encodeToString
-import kotlinx.serialization.json.Json
 
 /**
  * One end-to-end render request.

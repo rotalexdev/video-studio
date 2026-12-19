@@ -46,6 +46,7 @@ internal fun flipWindowFractions(durationS: Float): Pair<Float, Float> {
     val end = (FLIP_END_S / durationS).coerceIn(0f, 1f)
     return if (end > start) start to end else FLIP_START_PHASE to FLIP_END_PHASE
 }
+
 private const val EXTRUDE_START_PHASE: Float = 0.1f
 private const val EXTRUDE_END_PHASE: Float = 0.85f
 private const val EXTRUDE_DEPTHS: Int = 5
@@ -215,17 +216,18 @@ fun DepthStackCard(
                 val fan = Anim.eased(phase, index * STACK_STAGGER, index * STACK_STAGGER + STACK_FAN_SPAN)
                 val isTop = index == 0
                 Box(
-                    modifier = Modifier.size(200.dp, 120.dp)
-                        .graphicsLayer {
-                            rotationX = STACK_TILT_DEGREES * (1f - fan)
-                            cameraDistance = 12.dp.toPx()
-                            translationY = -index * STACK_RISE_PX_PER_LAYER * fan
-                            scaleX = 1f - index * STACK_SHRINK_PER_LAYER * fan
-                            scaleY = 1f - index * STACK_SHRINK_PER_LAYER * fan
-                        }
-                        .background(if (isTop) palette.accent else palette.panel, RoundedCornerShape(16.dp))
-                        .border(2.dp, if (isTop) palette.accent else palette.muted, RoundedCornerShape(16.dp))
-                        .padding(18.dp),
+                    modifier =
+                        Modifier
+                            .size(200.dp, 120.dp)
+                            .graphicsLayer {
+                                rotationX = STACK_TILT_DEGREES * (1f - fan)
+                                cameraDistance = 12.dp.toPx()
+                                translationY = -index * STACK_RISE_PX_PER_LAYER * fan
+                                scaleX = 1f - index * STACK_SHRINK_PER_LAYER * fan
+                                scaleY = 1f - index * STACK_SHRINK_PER_LAYER * fan
+                            }.background(if (isTop) palette.accent else palette.panel, RoundedCornerShape(16.dp))
+                            .border(2.dp, if (isTop) palette.accent else palette.muted, RoundedCornerShape(16.dp))
+                            .padding(18.dp),
                     contentAlignment = Alignment.Center,
                 ) {
                     if (isTop) {

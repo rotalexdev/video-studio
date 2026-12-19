@@ -36,17 +36,18 @@ data class CueTiming(
 
     companion object {
         /** Preview/default timing: 1s cue at 30fps, final frame. */
-        val Preview: CueTiming = CueTiming(
-            phase = 1f,
-            frameIndex = 29,
-            cueStartFrame = 0,
-            cueEndFrame = 29,
-            fps = 30,
-            enterProgress = 1f,
-            exitProgress = 0f,
-            continuityPhase = 1f,
-            previousCardId = null,
-            nextCardId = null,
-        )
+        val Preview: CueTiming =
+            CueTiming(
+                phase = 1f,
+                frameIndex = 29,
+                cueStartFrame = 0,
+                cueEndFrame = 29,
+                fps = 30,
+                enterProgress = 1f,
+                exitProgress = 0f,
+                continuityPhase = 1f,
+                previousCardId = null,
+                nextCardId = null,
+            )
     }
 }

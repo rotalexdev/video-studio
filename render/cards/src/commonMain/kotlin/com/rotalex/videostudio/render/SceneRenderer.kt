@@ -24,20 +24,24 @@ import androidx.compose.ui.unit.dp
  * one. Stack layers never exit-render.
  */
 object SceneRenderer {
-
     /**
      * The ordered layers for [frameIndex]: the cue's main card first,
      * then one copied cue per stacked card (same beat/text, empty
      * nested stack). Empty outside every cue or when the cue has no
      * main card.
      */
-    fun layers(scene: Scene, frameIndex: Int): List<SceneCue> {
-        val cue = scene.cues.firstOrNull { frameIndex in it.startFrame..it.endFrame }
-            ?: return emptyList()
+    fun layers(
+        scene: Scene,
+        frameIndex: Int,
+    ): List<SceneCue> {
+        val cue =
+            scene.cues.firstOrNull { frameIndex in it.startFrame..it.endFrame }
+                ?: return emptyList()
         if (cue.onScreen == null) return emptyList()
-        return listOf(cue) + cue.stack.map { stacked ->
-            cue.copy(onScreen = stacked, stack = emptyList())
-        }
+        return listOf(cue) +
+            cue.stack.map { stacked ->
+                cue.copy(onScreen = stacked, stack = emptyList())
+            }
     }
 
     /**
@@ -46,9 +50,13 @@ object SceneRenderer {
      * 0 outside every cue or without a main card. Cards animate as
      * pure functions of this phase (§13.4 golden rule).
      */
-    fun phaseAt(scene: Scene, frameIndex: Int): Float {
-        val cue = scene.cues.firstOrNull { frameIndex in it.startFrame..it.endFrame }
-            ?: return 0f
+    fun phaseAt(
+        scene: Scene,
+        frameIndex: Int,
+    ): Float {
+        val cue =
+            scene.cues.firstOrNull { frameIndex in it.startFrame..it.endFrame }
+                ?: return 0f
         if (cue.onScreen == null) return 0f
         val total = (cue.endFrame - cue.startFrame + 1).toFloat()
         if (total <= 0f) return 1f
@@ -64,7 +72,10 @@ object SceneRenderer {
      * every cue this returns [CueTiming.Preview] at phase 0 — the
      * render path never reads timing there (quiet stage draws).
      */
-    fun timingAt(scene: Scene, frameIndex: Int): CueTiming {
+    fun timingAt(
+        scene: Scene,
+        frameIndex: Int,
+    ): CueTiming {
         val cueIndex = scene.cues.indexOfFirst { frameIndex in it.startFrame..it.endFrame }
         if (cueIndex < 0) {
             return CueTiming.Preview.copy(phase = 0f, frameIndex = frameIndex)
@@ -75,18 +86,21 @@ object SceneRenderer {
         val durationS = (cue.endFrame - cue.startFrame + 1).toFloat() / fps.toFloat()
         val timeInCueS = (frameIndex - cue.startFrame + 1).toFloat() / fps.toFloat()
         val meta = CardRegistry.metadata[cue.onScreen] ?: CardMeta()
-        val enterProgress = if (meta.enterWindowS > 0f) {
-            Anim.clamp01(timeInCueS / meta.enterWindowS)
-        } else {
-            Anim.segment(phase, 0f, LEGACY_ENTER_END_PHASE)
-        }
-        val exitProgress = if (meta.exitWindowS > 0f) {
-            Anim.clamp01((timeInCueS - (durationS - meta.exitWindowS)) / meta.exitWindowS)
-        } else {
-            0f
-        }
-        val continuityPhase = continuityPhaseAt(scene, cueIndex, frameIndex)
-            ?: phase
+        val enterProgress =
+            if (meta.enterWindowS > 0f) {
+                Anim.clamp01(timeInCueS / meta.enterWindowS)
+            } else {
+                Anim.segment(phase, 0f, LEGACY_ENTER_END_PHASE)
+            }
+        val exitProgress =
+            if (meta.exitWindowS > 0f) {
+                Anim.clamp01((timeInCueS - (durationS - meta.exitWindowS)) / meta.exitWindowS)
+            } else {
+                0f
+            }
+        val continuityPhase =
+            continuityPhaseAt(scene, cueIndex, frameIndex)
+                ?: phase
         return CueTiming(
             phase = phase,
             frameIndex = frameIndex,
