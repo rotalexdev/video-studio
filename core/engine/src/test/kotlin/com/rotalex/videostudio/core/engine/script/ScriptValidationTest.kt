@@ -241,7 +241,11 @@ class ScriptValidationTest {
         )
     }
 
-    private fun ScriptValidation.check(id: String) = assertNotNull(checks.firstOrNull { it.id == id }, "missing check $id")
+    private fun ScriptValidation.check(id: String) =
+        assertNotNull(
+            checks.firstOrNull { it.id == id },
+            "missing check $id",
+        )
 
     private fun withBeat(
         index: Int,

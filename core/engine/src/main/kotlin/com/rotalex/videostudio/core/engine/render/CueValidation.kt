@@ -74,54 +74,6 @@ internal object CueValidator {
         return issues
     }
 
-    private fun issue(
-        cue: SceneCue,
-        severity: Severity,
-        detail: String,
-    ): ValidationIssue = ValidationIssue(cue.beatId, "cue ${cue.beatId}: $detail", severity)
-
-    private fun typedParamIssues(
-        cue: SceneCue,
-        spec: CardSpec,
-    ): List<ValidationIssue> {
-        if (spec.params.isEmpty()) {
-            return if (cue.cardParams.isEmpty()) {
-                emptyList()
-            } else {
-                listOf(
-                    issue(
-                        cue,
-                        Severity.WARNING,
-                        "typed params ${cue.cardParams.keys} on schema-less card ${spec.id} are ignored by dispatch",
-                    ),
-                )
-            }
-        }
-        val issues = mutableListOf<ValidationIssue>()
-        val declared = spec.params.associateBy { it.name }
-        for ((name, value) in cue.cardParams) {
-            val paramSpec = declared[name]
-            if (paramSpec == null) {
-                issues += issue(cue, Severity.ERROR, "unknown typed param '$name' for card ${spec.id}")
-            } else {
-                issues += typedValueIssues(cue, spec, paramSpec, value)
-            }
-        }
-        if (cue.cardParams.isNotEmpty()) {
-            for (paramSpec in spec.params) {
-                if (paramSpec.required && paramSpec.name !in cue.cardParams) {
-                    issues +=
-                        issue(
-                            cue,
-                            Severity.ERROR,
-                            "missing required typed param '${paramSpec.name}' for card ${spec.id}",
-                        )
-                }
-            }
-        }
-        return issues
-    }
-
     private fun typedValueIssues(
         cue: SceneCue,
         spec: CardSpec,
@@ -141,18 +93,7 @@ internal object CueValidator {
         val where = "'${paramSpec.name}' for card ${spec.id}"
         return when (value) {
             is CardParamValue.Text -> {
-                if (paramSpec.allowedValues.isNotEmpty() && value.value !in paramSpec.allowedValues) {
-                    listOf(
-                        issue(
-                            cue,
-                            Severity.ERROR,
-                            "param '${paramSpec.name}' for card ${spec.id} is '${value.value}', " +
-                                "not in ${paramSpec.allowedValues}",
-                        ),
-                    )
-                } else {
-                    emptyList()
-                }
+                textValueIssues(cue, spec, paramSpec, value.value)
             }
 
             is CardParamValue.IntValue -> {
@@ -196,6 +137,25 @@ internal object CueValidator {
             }
         }
     }
+
+    private fun textValueIssues(
+        cue: SceneCue,
+        spec: CardSpec,
+        paramSpec: ParamSpec,
+        text: String,
+    ): List<ValidationIssue> =
+        if (paramSpec.allowedValues.isNotEmpty() && text !in paramSpec.allowedValues) {
+            listOf(
+                issue(
+                    cue,
+                    Severity.ERROR,
+                    "param '${paramSpec.name}' for card ${spec.id} is '$text', " +
+                        "not in ${paramSpec.allowedValues}",
+                ),
+            )
+        } else {
+            emptyList()
+        }
 
     private fun boundIssue(
         cue: SceneCue,
@@ -384,3 +344,51 @@ private fun paramTypeOf(value: CardParamValue): ParamType =
         is CardParamValue.IntList -> ParamType.INT_LIST
         is CardParamValue.Pairs -> ParamType.PAIRS
     }
+
+private fun issue(
+    cue: SceneCue,
+    severity: Severity,
+    detail: String,
+): ValidationIssue = ValidationIssue(cue.beatId, "cue ${cue.beatId}: $detail", severity)
+
+private fun typedParamIssues(
+    cue: SceneCue,
+    spec: CardSpec,
+): List<ValidationIssue> {
+    if (spec.params.isEmpty()) {
+        return if (cue.cardParams.isEmpty()) {
+            emptyList()
+        } else {
+            listOf(
+                issue(
+                    cue,
+                    Severity.WARNING,
+                    "typed params ${cue.cardParams.keys} on schema-less card ${spec.id} are ignored by dispatch",
+                ),
+            )
+        }
+    }
+    val issues = mutableListOf<ValidationIssue>()
+    val declared = spec.params.associateBy { it.name }
+    for ((name, value) in cue.cardParams) {
+        val paramSpec = declared[name]
+        if (paramSpec == null) {
+            issues += issue(cue, Severity.ERROR, "unknown typed param '$name' for card ${spec.id}")
+        } else {
+            issues += typedValueIssues(cue, spec, paramSpec, value)
+        }
+    }
+    if (cue.cardParams.isNotEmpty()) {
+        for (paramSpec in spec.params) {
+            if (paramSpec.required && paramSpec.name !in cue.cardParams) {
+                issues +=
+                    issue(
+                        cue,
+                        Severity.ERROR,
+                        "missing required typed param '${paramSpec.name}' for card ${spec.id}",
+                    )
+            }
+        }
+    }
+    return issues
+}

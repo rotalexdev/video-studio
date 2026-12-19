@@ -7,7 +7,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.dp
 
-
 /**
  * Render-side metadata (§4.4): only what frame-time rendering
  * needs — opt-in enter/exit windows and stack safety. Descriptions
