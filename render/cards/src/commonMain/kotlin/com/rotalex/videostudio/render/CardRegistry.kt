@@ -197,12 +197,29 @@ object CardRegistry {
                 SlowPullCard(value = token ?: "92%", label = labelText, palette = palette, phase = phase)
             }
             "data/bar-rise" -> {
-                val (values, label) = CardParamResolvers.resolveBarRise(cue, text, params)
+                // Typed-first resolution inlined: plain-function String
+                // returns degrade in the pinned interpreter (probe13).
+                val typedValues = when (cue.params["values"]?.kind) {
+                    "ints" -> cue.params["values"]?.intList
+                    else -> null
+                }
+                val typedLabel = when (cue.params["label"]?.kind) {
+                    "text" -> cue.params["label"]?.textValue?.takeIf { it.isNotEmpty() }
+                    else -> null
+                }
+                val parsed = CardText.numberTokens(text)
+                    .mapNotNull { numberValue(it) }
+                    .map { it.coerceIn(12, 180) }
+                    .take(5)
+                val fromParams = params["values"]?.split(",")?.mapNotNull { it.trim().toIntOrNull() }
+                val values = typedValues?.takeIf { it.size >= 2 }
+                    ?: fromParams?.takeIf { it.size >= 2 }
+                    ?: if (parsed.size >= 2) parsed else listOf(48, 92, 64, 128, 84)
                 BarRiseCard(
                     values = values,
                     palette = palette,
                     phase = phase,
-                    label = label,
+                    label = typedLabel ?: "",
                     timing = timing,
                 )
             }
@@ -216,10 +233,23 @@ object CardRegistry {
                 )
             }
             "data/progress-ring" -> {
-                val (percent, label) = CardParamResolvers.resolveProgressRing(cue, text, params)
+                val typedPercent = when (cue.params["percent"]?.kind) {
+                    "int" -> cue.params["percent"]?.intValue
+                    else -> null
+                }
+                val typedLabel = when (cue.params["label"]?.kind) {
+                    "text" -> cue.params["label"]?.textValue?.takeIf { it.isNotEmpty() }
+                    else -> null
+                }
+                val percent = typedPercent
+                    ?: params["percent"]?.toIntOrNull() ?: CardText.firstPercent(text) ?: 68
+                val percentToken = CardText.firstPercentToken(text)
                 ProgressRingCard(
                     percent = percent,
-                    label = label,
+                    label = typedLabel
+                        ?: percentToken?.let { CardText.stripToken(text, it) }
+                            ?.ifBlank { "del sueldo registrado" }
+                            ?: text.ifBlank { "del sueldo registrado" },
                     palette = palette, phase = phase, timing = timing,
                 )
             }
@@ -483,13 +513,45 @@ object CardRegistry {
                 )
             }
             "narrative/poll-chips" -> {
-                val (question, options) = CardParamResolvers.resolvePollChips(cue, text, params)
+                val typedTitle = when (cue.params["title"]?.kind) {
+                    "text" -> cue.params["title"]?.textValue?.takeIf { it.isNotEmpty() }
+                    else -> null
+                }
+                val typedOptions = when (cue.params["options"]?.kind) {
+                    "pairs" -> {
+                        val pairs = mutableListOf<Pair<String, Int>>()
+                        val labels = cue.params["options"]?.pairLabels ?: emptyList()
+                        val values = cue.params["options"]?.pairValues ?: emptyList()
+                        for (index in 0 until minOf(labels.size, values.size)) {
+                            pairs += labels[index] to values[index]
+                        }
+                        pairs.takeIf { it.isNotEmpty() }
+                    }
+                    else -> null
+                }
+                val parts = CardText.pipeParts(text)
+                val question = typedTitle
+                    ?: parts.getOrElse(0) { text }.ifBlank { "¿A dónde se va tu plata?" }
+                val parsed = parts.drop(1).mapNotNull { segment ->
+                    val pair = CardText.splitPair(segment)
+                    val percent = CardText.firstPercent(pair.second)
+                        ?: pair.second.removeSuffix("%").trim().toIntOrNull()
+                    if (pair.first.isBlank() || percent == null) null else pair.first to percent
+                }
+                val fromParams = params["options"]?.split(",")?.mapNotNull { segment ->
+                    val pair = CardText.splitPair(segment)
+                    val pct = CardText.firstPercent(pair.second)
+                        ?: pair.second.removeSuffix("%").trim().toIntOrNull()
+                    if (pair.first.isBlank() || pct == null) null else pair.first to pct
+                }?.takeIf { it.isNotEmpty() }
+                val options = typedOptions
+                    ?: fromParams ?: parsed.ifEmpty {
+                        listOf("Delivery" to 38, "Comida" to 27, "Varios" to 35)
+                    }
                 PollChipsCard(
                     question = question,
                     options = options,
-                    palette = palette,
-                    phase = phase,
-                    timing = timing,
+                    palette = palette, phase = phase, timing = timing,
                 )
             }
             "narrative/quiz-chips" -> {
@@ -521,11 +583,20 @@ object CardRegistry {
                 palette = palette, phase = phase,
             )
             "text/keyword-pop" -> {
-                val (keyword, context, footer) = CardParamResolvers.resolveKeywordPop(cue, text, params)
+                val typedKeyword = when (cue.params["keyword"]?.kind) {
+                    "text" -> cue.params["keyword"]?.textValue?.takeIf { it.isNotEmpty() }
+                    else -> null
+                }
+                val typedContext = when (cue.params["context"]?.kind) {
+                    "text" -> cue.params["context"]?.textValue?.takeIf { it.isNotEmpty() }
+                    else -> null
+                }
+                val keyword = typedKeyword ?: CardText.longestWord(text).ifBlank { "evapora" }
                 KeywordPopCard(
                     keyword = keyword,
-                    context = context,
-                    footer = footer,
+                    context = typedContext
+                        ?: CardText.stripToken(text, keyword).ifBlank { "El 92% se" },
+                    footer = params["footer"] ?: "en 48 horas",
                     palette = palette, phase = phase, timing = timing,
                 )
             }
@@ -799,11 +870,21 @@ object CardRegistry {
             "transition/split-flip" -> SplitFlipCard(palette = palette, phase = phase)
             "transition/fade-veil" -> FadeVeilCard(palette = palette, phase = phase)
             "transition/flip-reveal" -> {
-                val (frontLabel, backValue, backLabel) = CardParamResolvers.resolveFlipReveal(cue, text, params)
+                val typedFront = when (cue.params["front"]?.kind) {
+                    "text" -> cue.params["front"]?.textValue?.takeIf { it.isNotEmpty() }
+                    else -> null
+                }
+                val typedBack = when (cue.params["back"]?.kind) {
+                    "text" -> cue.params["back"]?.textValue?.takeIf { it.isNotEmpty() }
+                    else -> null
+                }
+                val parts = CardText.pipeParts(text)
+                val valueToken = CardText.firstPercentToken(text) ?: CardText.numberTokens(text).firstOrNull()
                 FlipRevealCard(
-                    frontLabel = frontLabel,
-                    backValue = backValue,
-                    backLabel = backLabel,
+                    frontLabel = typedFront
+                        ?: params["front"] ?: parts.getOrElse(0) { "¿La respuesta?" },
+                    backValue = typedBack ?: params["value"] ?: valueToken ?: "92%",
+                    backLabel = params["label"] ?: parts.getOrElse(1) { "del sueldo registrado" },
                     palette = palette, phase = phase, timing = timing,
                 )
             }
