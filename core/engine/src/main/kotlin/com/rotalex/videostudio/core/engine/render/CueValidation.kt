@@ -155,14 +155,14 @@ internal object CueValidator {
                 listOfNotNull(
                     boundIssue(
                         cue, spec, paramSpec, value.value.toDouble(),
-                        paramSpec.min, paramSpec.max, "is ${value.value}",
+                        (paramSpec.min to paramSpec.max), "is ${value.value}",
                     ),
                 )
             is CardParamValue.FloatValue ->
                 listOfNotNull(
                     boundIssue(
                         cue, spec, paramSpec, value.value.toDouble(),
-                        paramSpec.min, paramSpec.max, "is ${value.value}",
+                        (paramSpec.min to paramSpec.max), "is ${value.value}",
                     ),
                 )
             is CardParamValue.BoolValue -> emptyList()
@@ -170,18 +170,18 @@ internal object CueValidator {
                 listOfNotNull(
                     boundIssue(
                         cue, spec, paramSpec, value.value.size.toDouble(),
-                        paramSpec.min, paramSpec.max, "has ${value.value.size} items",
+                        (paramSpec.min to paramSpec.max), "has ${value.value.size} items",
                     ),
                 )
             is CardParamValue.IntList -> {
                 val countIssue = boundIssue(
                     cue, spec, paramSpec, value.value.size.toDouble(),
-                    paramSpec.min, paramSpec.max, "has ${value.value.size} items",
+                    (paramSpec.min to paramSpec.max), "has ${value.value.size} items",
                 )
                 val itemIssues = value.value.mapNotNull { item ->
                     boundIssue(
                         cue, spec, paramSpec, item.toDouble(),
-                        paramSpec.itemMin, paramSpec.itemMax, "has item $item",
+                        (paramSpec.itemMin to paramSpec.itemMax), "has item $item",
                     )
                 }
                 listOfNotNull(countIssue) + itemIssues
@@ -190,7 +190,7 @@ internal object CueValidator {
                 listOfNotNull(
                     boundIssue(
                         cue, spec, paramSpec, value.value.size.toDouble(),
-                        paramSpec.min, paramSpec.max, "has ${value.value.size} items",
+                        (paramSpec.min to paramSpec.max), "has ${value.value.size} items",
                     ),
                 )
         }
@@ -228,10 +228,11 @@ internal object CueValidator {
         spec: CardSpec,
         paramSpec: ParamSpec,
         value: Double,
-        minBound: Double?,
-        maxBound: Double?,
+        bounds: Pair<Double?, Double?>,
         subject: String,
     ): ValidationIssue? {
+        val minBound = bounds.first
+        val maxBound = bounds.second
         val belowMin = minBound != null && value < minBound
         val aboveMax = maxBound != null && value > maxBound
         return if (belowMin || aboveMax) {
@@ -256,23 +257,20 @@ internal object CueValidator {
         spec: CardSpec,
     ): List<ValidationIssue> {
         val declared = spec.params.map { it.name }.toSet()
-        return legacyParamKeys(cue.onText)
+        val markerIndex = cue.onText.lastIndexOf("|params:")
+        if (markerIndex < 0) {
+            return emptyList()
+        }
+        val tail = cue.onText.substring(markerIndex + "|params:".length)
+        val keys = tail.split(';').mapNotNull { part ->
+            val equals = part.indexOf('=')
+            if (equals <= 0) null else part.substring(0, equals).trim().ifEmpty { null }
+        }
+        return keys
             .filter { it !in LEGACY_PARAM_KEYS && it !in declared }
             .map { key ->
                 issue(cue, Severity.WARNING, "unknown legacy param '$key' for card ${spec.id} (tolerated)")
             }
-    }
-
-    private fun legacyParamKeys(text: String): List<String> {
-        val markerIndex = text.lastIndexOf("|params:")
-        if (markerIndex < 0) {
-            return emptyList()
-        }
-        val tail = text.substring(markerIndex + "|params:".length)
-        return tail.split(';').mapNotNull { part ->
-            val equals = part.indexOf('=')
-            if (equals <= 0) null else part.substring(0, equals).trim().ifEmpty { null }
-        }
     }
 
     private fun durationIssues(

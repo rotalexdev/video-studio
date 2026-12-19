@@ -110,7 +110,7 @@ class FramesGenerator {
         }
         val continuityPart = first.continuityKey?.let {
             ", continuityKey = ${literal(it)}"
-        } ?: ""
+        }.orEmpty()
         "        SceneCue(beatId = ${literal(first.beatId)}, onScreen = $onScreen, " +
             "onText = ${literal(first.onText)}, stack = listOf($stack), " +
             "startFrame = $cueStart, endFrame = $cueEnd$paramsPart$continuityPart),"
