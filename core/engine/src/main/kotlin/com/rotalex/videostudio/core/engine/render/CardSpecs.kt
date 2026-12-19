@@ -16,6 +16,7 @@ import com.rotalex.videostudio.core.domain.ParamType
  * MagicNumber suppression — logic constants live in code, not here.
  */
 
+@Suppress("LongParameterList")
 private fun spec(
     id: String,
     category: String,

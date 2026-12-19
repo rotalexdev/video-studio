@@ -29,16 +29,14 @@ class CardRegistryTest {
                 beatId = "definicion",
                 onScreen = "narrative/definition-card",
                 onText = "EL 92",
-                startFrame = 0,
-                endFrame = 74,
+                frames = 0..74,
             ),
             SceneCue(
                 beatId = "porque",
                 onScreen = "text/keyword-pop",
                 onText = "NO ES CAPACIDAD",
                 stack = listOf("emphasis/hand-circle"),
-                startFrame = 75,
-                endFrame = 119,
+                frames = 75..119,
             ),
         ),
     ): Scene = Scene(
@@ -63,8 +61,7 @@ class CardRegistryTest {
                         onScreen = "text/bogus-card",
                         onText = "X",
                         stack = listOf("emphasis/bogus-stack"),
-                        startFrame = 75,
-                        endFrame = 119,
+                        frames = 75..119,
                     ),
                 ),
             ),
@@ -84,15 +81,13 @@ class CardRegistryTest {
                         beatId = "hook",
                         onScreen = null,
                         onText = "",
-                        startFrame = 0,
-                        endFrame = 10,
+                        frames = 0..10,
                     ),
                     SceneCue(
                         beatId = "cta",
                         onScreen = "host/follow-cta",
                         onText = " ",
-                        startFrame = 11,
-                        endFrame = 20,
+                        frames = 11..20,
                     ),
                 ),
             ),
@@ -127,17 +122,15 @@ class CardRegistryTest {
     private fun cue(
         onScreen: String,
         onText: String = "92% del sueldo",
-        startFrame: Int = 0,
-        endFrame: Int = 74,
-        stack: List<String> = emptyList(),
+        frames: IntRange = 0..74,
         cardParams: Map<String, CardParamValue> = emptyMap(),
     ): SceneCue = SceneCue(
         beatId = "beat",
         onScreen = onScreen,
         onText = onText,
-        stack = stack,
-        startFrame = startFrame,
-        endFrame = endFrame,
+        stack = emptyList(),
+        startFrame = frames.first,
+        endFrame = frames.last,
         cardParams = cardParams,
     )
 
@@ -256,7 +249,7 @@ class CardRegistryTest {
             slug = "short",
             account = "demo",
             themeAccount = "demo",
-            cues = listOf(cue("data/progress-ring", startFrame = 0, endFrame = 14)),
+            cues = listOf(cue("data/progress-ring", frames = 0..14)),
         )
         val shortIssues = CardRegistry.validateSceneStructured(shortScene)
         assertTrue(
@@ -268,7 +261,7 @@ class CardRegistryTest {
             slug = "tiny",
             account = "demo",
             themeAccount = "demo",
-            cues = listOf(cue("narrative/definition-card", onText = "X", startFrame = 0, endFrame = 2)),
+            cues = listOf(cue("narrative/definition-card", onText = "X", frames = 0..2)),
         )
         val tinyIssues = CardRegistry.validateSceneStructured(tinyScene)
         assertTrue(
@@ -281,11 +274,11 @@ class CardRegistryTest {
     @Test
     fun `non overlay-safe stack entry warns instead of failing`() {
         val warned = warningsOf(
-            cue("narrative/definition-card", stack = listOf("data/bar-rise")),
+            cue("narrative/definition-card").copy(stack = listOf("data/bar-rise")),
         )
         assertTrue(warned.any { it.message.contains("not overlay-safe") }, "$warned")
         val quietStack = warningsOf(
-            cue("narrative/definition-card", stack = listOf("emphasis/hand-circle")),
+            cue("narrative/definition-card").copy(stack = listOf("emphasis/hand-circle")),
         )
         assertTrue(quietStack.none { it.message.contains("overlay-safe") }, "$quietStack")
     }
