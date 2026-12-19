@@ -207,7 +207,6 @@ class RenderVideoService(
                     .toInt()
             }
         }
-    }
 
     /**
      * Domain scene view of a plan for validation: consecutive frame
