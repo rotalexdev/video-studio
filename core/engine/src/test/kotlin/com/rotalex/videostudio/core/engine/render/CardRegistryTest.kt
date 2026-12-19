@@ -99,14 +99,14 @@ class CardRegistryTest {
                                 startFrame = 0,
                                 endFrame = 10,
                             ),
-                        SceneCue(
-                            beatId = "cta",
-                            onScreen = "host/follow-cta",
-                            onText = " ",
-                            startFrame = 11,
-                            endFrame = 20,
+                            SceneCue(
+                                beatId = "cta",
+                                onScreen = "host/follow-cta",
+                                onText = " ",
+                                startFrame = 11,
+                                endFrame = 20,
+                            ),
                         ),
-                    ),
                 ),
             )
 
