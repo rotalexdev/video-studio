@@ -15,7 +15,7 @@ Load when adding or modifying any render card that uses perspective, rotationX/Y
 
 ## Hard Rules
 
-- Phase only: every transform is a pure function of cue-local phase via `Anim.segment`/`eased`/`clamp01`. Never use clocks, infinite animations, `animateFloatAsState`, or springs.
+- Phase only: every transform is a pure function of cue-local phase via `Anim.segment`/`eased`/`clamp01`. Never use clocks, infinite animations, or runtime springs (`animate*AsState` spring specs, physics integration); closed-form phase springs from `Motion.springPhase`/`springAt` are the approved simulation.
 - Measure fixed: card root stays 270x480dp. 3D is draw-only via `graphicsLayer`. Never scale or rotate via layout size, `BoxWithConstraints`, or `fillMaxSize` inside scroll parents.
 - Camera: set `cameraDistance = 12.dp.toPx()` inside the `graphicsLayer` lambda. Never hardcode px. Tilt stays within ±12°; flip progresses 0→180° with the back face counter-rotated 180°.
 - Facing: swap faces at 90° (`Anim.facingFront`). Mirrored text on any frame is a defect.

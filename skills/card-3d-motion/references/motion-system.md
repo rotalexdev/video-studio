@@ -39,8 +39,11 @@ never ship linear for a discrete event.
 ## Spring decision (adapted)
 
 - Springs exist to be interruptible; our frames are rendered offline, so we
-  never integrate physics. Simulate overshoot with `easeOutBack`, capped:
-  scale overshoot ≤ 10% on hero arrivals, 0% on utilities and text.
+  never integrate physics. `easeOutBack` remains the capped-overshoot
+  utility curve (scale overshoot ≤ 10% on hero arrivals, 0% on utilities
+  and text); `Motion` springs (`springPhase` presets / `springAt`) are the
+  simulated-spring option — a closed-form step response sampled by phase
+  under the same hero-only discipline (never alpha/color, exits, or text).
 - Damping character maps to overshoot amount, not a spring constant: more
   overshoot = more playful; corporate = easeOutCubic only.
 

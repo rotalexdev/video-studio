@@ -27,6 +27,7 @@ import kotlin.math.sqrt
  * *seconds family* (`springAt`) is for engine/editor code that
  * knows real durations.
  */
+@Suppress("TooManyFunctions")
 internal object Motion {
 
     // ---- springs (seconds family) ----
@@ -54,16 +55,12 @@ internal object Motion {
         omega: Float,
         zeta: Float,
     ): Float {
-        if (tSeconds <= 0f) {
-            return 0f
-        }
-        if (omega <= 0f) {
-            return 1f
-        }
         val z = zeta.coerceAtLeast(0f).toDouble()
         val w = omega.toDouble()
         val t = tSeconds.toDouble()
         return when {
+            tSeconds <= 0f -> 0f
+            omega <= 0f -> 1f
             abs(z - 1.0) < CRITICAL_EPSILON -> {
                 val wt = w * t
                 (1.0 - exp(-wt) * (1.0 + wt)).toFloat()
@@ -157,7 +154,7 @@ internal object Motion {
         return if (c < HALF) {
             2f * c * c
         } else {
-            val inverse = -2f * c + 2f
+            val inverse = 2f * (1f - c)
             1f - inverse * inverse / 2f
         }
     }
@@ -193,7 +190,7 @@ internal object Motion {
             val squared = c * c
             EIGHT * squared * squared
         } else {
-            val inverse = -2f * c + 2f
+            val inverse = 2f * (1f - c)
             val squared = inverse * inverse
             1f - squared * squared / 2f
         }
@@ -221,7 +218,7 @@ internal object Motion {
             val squared = c * c
             SIXTEEN * squared * squared * c
         } else {
-            val inverse = -2f * c + 2f
+            val inverse = 2f * (1f - c)
             val squared = inverse * inverse
             1f - squared * squared * inverse / 2f
         }
@@ -230,13 +227,13 @@ internal object Motion {
     /** Sine ease-in. Pure function of clamped `x`. */
     fun easeInSine(x: Float): Float {
         val c = Anim.clamp01(x)
-        return 1f - cos(c * HALF_PI).toFloat()
+        return 1f - cos(c * HALF_PI)
     }
 
     /** Sine ease-out. Pure function of clamped `x`. */
     fun easeOutSine(x: Float): Float {
         val c = Anim.clamp01(x)
-        return sin(c * HALF_PI).toFloat()
+        return sin(c * HALF_PI)
     }
 
     /** Sine ease-in-out. Pure function of clamped `x`. */
@@ -296,7 +293,7 @@ internal object Motion {
             val doubled = 2f * c
             (1f - sqrt(1f - doubled * doubled)) / 2f
         } else {
-            val inverse = -2f * c + 2f
+            val inverse = 2f * (1f - c)
             (sqrt(1f - inverse * inverse) + 1f) / 2f
         }
     }
@@ -374,7 +371,7 @@ internal object Motion {
         return when {
             c == 0f -> 0f
             c == 1f -> 1f
-            else -> TWO.pow(-TEN * c) * sin((TEN * c - ELASTIC_OUT_OFFSET) * TWO_PI_OVER_3).toFloat() + 1f
+            else -> TWO.pow(-TEN * c) * sin((TEN * c - ELASTIC_OUT_OFFSET) * TWO_PI_OVER_3) + 1f
         }
     }
 
@@ -384,7 +381,7 @@ internal object Motion {
         return when {
             c == 0f -> 0f
             c == 1f -> 1f
-            else -> -TWO.pow(TEN * c - TEN) * sin((TEN * c - ELASTIC_IN_OFFSET) * TWO_PI_OVER_3).toFloat()
+            else -> -TWO.pow(TEN * c - TEN) * sin((TEN * c - ELASTIC_IN_OFFSET) * TWO_PI_OVER_3)
         }
     }
 
@@ -395,11 +392,11 @@ internal object Motion {
             c == 0f -> 0f
             c == 1f -> 1f
             c < HALF -> {
-                val sine = sin((TWENTY * c - ELASTIC_INOUT_OFFSET) * TWO_PI_OVER_4_5).toFloat()
+                val sine = sin((TWENTY * c - ELASTIC_INOUT_OFFSET) * TWO_PI_OVER_4_5)
                 -(TWO.pow(TWENTY * c - TEN) * sine) / 2f
             }
             else -> {
-                val sine = sin((TWENTY * c - ELASTIC_INOUT_OFFSET) * TWO_PI_OVER_4_5).toFloat()
+                val sine = sin((TWENTY * c - ELASTIC_INOUT_OFFSET) * TWO_PI_OVER_4_5)
                 (TWO.pow(-TWENTY * c + TEN) * sine) / 2f + 1f
             }
         }
@@ -421,12 +418,22 @@ internal object Motion {
         y2: Float,
     ): Float {
         val clampedX = Anim.clamp01(x)
-        if (clampedX == 0f) {
-            return 0f
+        return if (clampedX == 0f) {
+            0f
+        } else if (clampedX == 1f) {
+            1f
+        } else {
+            solveCubicBezier(clampedX, x1, y1, x2, y2)
         }
-        if (clampedX == 1f) {
-            return 1f
-        }
+    }
+
+    private fun solveCubicBezier(
+        clampedX: Float,
+        x1: Float,
+        y1: Float,
+        x2: Float,
+        y2: Float,
+    ): Float {
         val cx = clampedX.toDouble()
         val cx1 = x1.coerceIn(0f, 1f).toDouble()
         val cx2 = x2.coerceIn(0f, 1f).toDouble()
@@ -484,8 +491,8 @@ internal object Motion {
         x2: Double,
     ): Double {
         val inverse = 1.0 - t
-        return 3.0 * inverse * inverse * t * x1 +
-            3.0 * inverse * t * t * x2 +
+        return THREE_D * inverse * inverse * t * x1 +
+            THREE_D * inverse * t * t * x2 +
             t * t * t
     }
 
@@ -495,8 +502,8 @@ internal object Motion {
         y2: Double,
     ): Double {
         val inverse = 1.0 - t
-        return 3.0 * inverse * inverse * t * y1 +
-            3.0 * inverse * t * t * y2 +
+        return THREE_D * inverse * inverse * t * y1 +
+            THREE_D * inverse * t * t * y2 +
             t * t * t
     }
 
@@ -506,9 +513,9 @@ internal object Motion {
         x2: Double,
     ): Double {
         val inverse = 1.0 - t
-        return 3.0 * inverse * inverse * x1 +
-            6.0 * inverse * t * (x2 - x1) +
-            3.0 * t * t * (1.0 - x2)
+        return THREE_D * inverse * inverse * x1 +
+            SIX_D * inverse * t * (x2 - x1) +
+            THREE_D * t * t * (1.0 - x2)
     }
 
     // ---- segment / stagger / misc ----
@@ -637,17 +644,19 @@ internal object Motion {
         phase: Float,
         steps: Int,
     ): Float {
-        if (steps < 1) {
-            return phase
+        return when {
+            steps < 1 -> phase
+            phase >= 1f -> 1f
+            else -> {
+                val clamped = Anim.clamp01(phase)
+                val stepped = (clamped * steps.toFloat()).toInt()
+                stepped.toFloat() / steps.toFloat()
+            }
         }
-        if (phase >= 1f) {
-            return 1f
-        }
-        val clamped = Anim.clamp01(phase)
-        val stepped = (clamped * steps.toFloat()).toInt()
-        return stepped.toFloat() / steps.toFloat()
     }
 
+    private const val THREE_D: Double = 3.0
+    private const val SIX_D: Double = 6.0
     private const val CRITICAL_EPSILON: Double = 0.000001
     private const val BEZIER_EPSILON: Double = 0.000001
     private const val NEWTON_MAX_ITERATIONS: Int = 8
