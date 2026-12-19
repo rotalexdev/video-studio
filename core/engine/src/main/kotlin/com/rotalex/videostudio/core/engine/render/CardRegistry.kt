@@ -1059,8 +1059,10 @@ object CardRegistry {
         paramSpec: ParamSpec,
         number: Double,
     ): ValidationIssue? {
-        val belowMin = paramSpec.min != null && number < paramSpec.min
-        val aboveMax = paramSpec.max != null && number > paramSpec.max
+        val minBound = paramSpec.min
+        val maxBound = paramSpec.max
+        val belowMin = minBound != null && number < minBound
+        val aboveMax = maxBound != null && number > maxBound
         return if (belowMin || aboveMax) {
             issue(
                 cue,
@@ -1078,8 +1080,10 @@ object CardRegistry {
         paramSpec: ParamSpec,
         count: Int,
     ): ValidationIssue? {
-        val belowMin = paramSpec.min != null && count.toDouble() < paramSpec.min
-        val aboveMax = paramSpec.max != null && count.toDouble() > paramSpec.max
+        val minBound = paramSpec.min
+        val maxBound = paramSpec.max
+        val belowMin = minBound != null && count.toDouble() < minBound
+        val aboveMax = maxBound != null && count.toDouble() > maxBound
         return if (belowMin || aboveMax) {
             issue(
                 cue,
@@ -1097,8 +1101,10 @@ object CardRegistry {
         paramSpec: ParamSpec,
         item: Double,
     ): ValidationIssue? {
-        val belowMin = paramSpec.itemMin != null && item < paramSpec.itemMin
-        val aboveMax = paramSpec.itemMax != null && item > paramSpec.itemMax
+        val minBound = paramSpec.itemMin
+        val maxBound = paramSpec.itemMax
+        val belowMin = minBound != null && item < minBound
+        val aboveMax = maxBound != null && item > maxBound
         return if (belowMin || aboveMax) {
             issue(
                 cue,
@@ -1155,7 +1161,8 @@ object CardRegistry {
                 "card ${spec.id} duration ${durationS}s below minimum ${spec.minDurationS}s",
             )
         }
-        if (spec.maxDurationS != null && durationS > spec.maxDurationS) {
+        val maxDuration = spec.maxDurationS
+        if (maxDuration != null && durationS > maxDuration) {
             issues += issue(
                 cue,
                 Severity.ERROR,
