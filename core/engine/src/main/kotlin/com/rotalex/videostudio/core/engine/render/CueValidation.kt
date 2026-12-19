@@ -59,7 +59,7 @@ internal object CueValidator {
         if (onScreen == null) {
             issues += issue(cue, Severity.ERROR, "no onScreen card")
         } else {
-            val spec = find(onScreen)
+            val spec = CardRegistry.find(onScreen)
             if (spec == null) {
                 issues += issue(cue, Severity.ERROR, "unknown card $onScreen")
             } else {
@@ -72,7 +72,7 @@ internal object CueValidator {
             }
         }
         for (entry in cue.stack) {
-            val stackSpec = find(entry)
+            val stackSpec = CardRegistry.find(entry)
             if (stackSpec == null) {
                 issues += issue(cue, Severity.ERROR, "unknown stack card $entry")
             } else if (!stackSpec.overlaySafe) {
