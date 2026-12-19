@@ -134,13 +134,13 @@ class RenderVideoService(
                     slug = req.slug,
                     expectedWidth = sizeWidth * req.density,
                     expectedHeight = sizeHeight * req.density,
-                ).copy(warnings = validationWarnings)
+                )
+                .copy(warnings = validationWarnings)
             val reportJson =
                 Json {
                     prettyPrint = true
                     encodeDefaults = true
-                }
-                    .encodeToString(report)
+                }.encodeToString(report)
             Files.writeString(req.packageDir.resolve("render_report.json"), reportJson + "\n")
 
             return RenderVideoOutcome(
@@ -205,6 +205,7 @@ class RenderVideoService(
                     .filter { Files.isRegularFile(it) && it.fileName.toString().endsWith(".png") }
                     .count()
                     .toInt()
+            }
         }
     }
 
