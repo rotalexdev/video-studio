@@ -52,7 +52,10 @@ data class ParamSpec(
 
 /** One label/value pair (poll options, compare sides). */
 @Serializable
-data class LabelValue(val label: String, val value: Int)
+data class LabelValue(
+    val label: String,
+    val value: Int,
+)
 
 /**
  * One typed card parameter value from a script's `card_params`.
@@ -63,31 +66,45 @@ data class LabelValue(val label: String, val value: Int)
 sealed interface CardParamValue {
     @Serializable
     @SerialName("text")
-    data class Text(val value: String) : CardParamValue
+    data class Text(
+        val value: String,
+    ) : CardParamValue
 
     @Serializable
     @SerialName("int")
-    data class IntValue(val value: Int) : CardParamValue
+    data class IntValue(
+        val value: Int,
+    ) : CardParamValue
 
     @Serializable
     @SerialName("float")
-    data class FloatValue(val value: Float) : CardParamValue
+    data class FloatValue(
+        val value: Float,
+    ) : CardParamValue
 
     @Serializable
     @SerialName("bool")
-    data class BoolValue(val value: Boolean) : CardParamValue
+    data class BoolValue(
+        val value: Boolean,
+    ) : CardParamValue
 
     @Serializable
     @SerialName("texts")
-    data class TextList(val value: List<String>) : CardParamValue
+    data class TextList(
+        val value: List<String>,
+    ) : CardParamValue
 
     @Serializable
     @SerialName("ints")
-    data class IntList(val value: List<Int>) : CardParamValue
+    data class IntList(
+        val value: List<Int>,
+    ) : CardParamValue
 
     @Serializable
     @SerialName("pairs")
-    data class Pairs(val value: List<LabelValue>) : CardParamValue
+    data class Pairs(
+        val value: List<LabelValue>,
+    ) : CardParamValue
 }
 
 /**

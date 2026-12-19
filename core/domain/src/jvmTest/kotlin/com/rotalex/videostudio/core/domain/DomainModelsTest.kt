@@ -145,7 +145,8 @@ class DomainModelsTest {
         val decoded = json.decodeFromString<Beat>(json.encodeToString(beat))
         assertEquals(beat, decoded)
 
-        val literal = """{"id":"hook","on_screen":"data/progress-ring","card_params":{"percent":{"type":"int","value":68}}}"""
+        val literal =
+            """{"id":"hook","card_params":{"percent":{"type":"int","value":68}}}"""
         val literalBeat = json.decodeFromString<Beat>(literal)
         assertEquals(CardParamValue.IntValue(68), literalBeat.cardParams["percent"])
     }

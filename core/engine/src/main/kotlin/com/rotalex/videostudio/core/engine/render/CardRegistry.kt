@@ -1067,7 +1067,8 @@ object CardRegistry {
             issue(
                 cue,
                 Severity.ERROR,
-                "param '${paramSpec.name}' for card ${spec.id} is $number, outside [${paramSpec.min}, ${paramSpec.max}]",
+                "param '${paramSpec.name}' for card ${spec.id} is $number, " +
+                    "outside [${paramSpec.min}, ${paramSpec.max}]",
             )
         } else {
             null
@@ -1088,7 +1089,8 @@ object CardRegistry {
             issue(
                 cue,
                 Severity.ERROR,
-                "param '${paramSpec.name}' for card ${spec.id} has $count items, outside [${paramSpec.min}, ${paramSpec.max}]",
+                "param '${paramSpec.name}' for card ${spec.id} has $count items, " +
+                    "outside [${paramSpec.min}, ${paramSpec.max}]",
             )
         } else {
             null
@@ -1109,7 +1111,8 @@ object CardRegistry {
             issue(
                 cue,
                 Severity.ERROR,
-                "param '${paramSpec.name}' for card ${spec.id} has item $item, outside [${paramSpec.itemMin}, ${paramSpec.itemMax}]",
+                "param '${paramSpec.name}' for card ${spec.id} has item $item, " +
+                    "outside [${paramSpec.itemMin}, ${paramSpec.itemMax}]",
             )
         } else {
             null

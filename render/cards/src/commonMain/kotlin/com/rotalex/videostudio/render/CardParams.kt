@@ -13,20 +13,37 @@ package com.rotalex.videostudio.render
  * heuristics → hardcoded default.
  */
 sealed interface CardParamValue {
-    data class Text(val value: String) : CardParamValue
+    data class Text(
+        val value: String,
+    ) : CardParamValue
 
-    data class IntValue(val value: Int) : CardParamValue
+    data class IntValue(
+        val value: Int,
+    ) : CardParamValue
 
-    data class FloatValue(val value: Float) : CardParamValue
+    data class FloatValue(
+        val value: Float,
+    ) : CardParamValue
 
-    data class BoolValue(val value: Boolean) : CardParamValue
+    data class BoolValue(
+        val value: Boolean,
+    ) : CardParamValue
 
-    data class TextList(val value: List<String>) : CardParamValue
+    data class TextList(
+        val value: List<String>,
+    ) : CardParamValue
 
-    data class IntList(val value: List<Int>) : CardParamValue
+    data class IntList(
+        val value: List<Int>,
+    ) : CardParamValue
 
-    data class Pairs(val value: List<LabelValue>) : CardParamValue
+    data class Pairs(
+        val value: List<LabelValue>,
+    ) : CardParamValue
 }
 
 /** One label/value pair (poll options, compare sides). */
-data class LabelValue(val label: String, val value: Int)
+data class LabelValue(
+    val label: String,
+    val value: Int,
+)
