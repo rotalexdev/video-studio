@@ -32,7 +32,13 @@ import androidx.compose.ui.unit.sp
 
 
 @Composable
-fun BarRiseCard(values: List<Int>, phase: Float = 1f, palette: CardPalette = CardPalette.Default) {
+fun BarRiseCard(
+    values: List<Int>,
+    phase: Float = 1f,
+    palette: CardPalette = CardPalette.Default,
+    label: String = "",
+    timing: CueTiming = CueTiming.Preview,
+) {
     Box(
         modifier = Modifier.fillMaxSize().background(palette.bg).padding(32.dp),
         contentAlignment = Alignment.Center,
@@ -46,6 +52,16 @@ fun BarRiseCard(values: List<Int>, phase: Float = 1f, palette: CardPalette = Car
                 fontWeight = FontWeight.Bold,
                 textAlign = TextAlign.Center,
             )
+            if (label.isNotBlank()) {
+                Text(
+                    text = label,
+                    color = palette.onBg,
+                    fontSize = 15.sp,
+                    lineHeight = 19.sp,
+                    fontWeight = FontWeight.Bold,
+                    textAlign = TextAlign.Center,
+                )
+            }
             Spacer(modifier = Modifier.height(28.dp))
             Row(
                 modifier = Modifier.height(230.dp),
@@ -132,7 +148,13 @@ fun CounterRollCard(value: String, label: String, delta: String, phase: Float = 
 }
 
 @Composable
-fun ProgressRingCard(percent: Int, label: String, phase: Float = 1f, palette: CardPalette = CardPalette.Default) {
+fun ProgressRingCard(
+    percent: Int,
+    label: String,
+    phase: Float = 1f,
+    palette: CardPalette = CardPalette.Default,
+    timing: CueTiming = CueTiming.Preview,
+) {
     Box(
         modifier = Modifier.fillMaxSize().background(palette.bg).padding(32.dp),
         contentAlignment = Alignment.Center,

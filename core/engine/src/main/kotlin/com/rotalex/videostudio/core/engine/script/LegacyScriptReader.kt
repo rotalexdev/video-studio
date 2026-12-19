@@ -46,6 +46,8 @@ class LegacyScriptReader(
                     voice = beat.voz,
                     brollCue = beat.brollCue,
                     broll = beat.broll,
+                    cardParams = beat.cardParams,
+                    continuityKey = beat.continuityKey,
                 )
             },
         )
@@ -74,4 +76,7 @@ private data class LegacyBeatFile(
     val voz: String = "",
     @kotlinx.serialization.SerialName("broll_cue") val brollCue: String? = null,
     val broll: Boolean? = null,
+    @kotlinx.serialization.SerialName("card_params")
+    val cardParams: Map<String, com.rotalex.videostudio.core.domain.CardParamValue> = emptyMap(),
+    @kotlinx.serialization.SerialName("continuity_key") val continuityKey: String? = null,
 )

@@ -19,6 +19,18 @@ import androidx.compose.ui.unit.dp
  * Stacked cards are drawn by `SceneRenderer` as layers above the
  * main card, in cue order.
  */
+/**
+ * Render-side metadata (§4.4): only what frame-time rendering
+ * needs — opt-in enter/exit windows and stack safety. Descriptions
+ * and parameter schemas live engine-side; a parity test pins render
+ * metadata windows to the engine specs.
+ */
+data class CardMeta(
+    val enterWindowS: Float = 0f,
+    val exitWindowS: Float = 0f,
+    val overlaySafe: Boolean = false,
+)
+
 object CardRegistry {
 
     val ids: Set<String> = setOf(
@@ -109,6 +121,35 @@ object CardRegistry {
         "emphasis/back-pop",
     )
 
+    val metadata: Map<String, CardMeta> = ids.associateWith { id ->
+        CardMeta(
+            enterWindowS = 0f,
+            exitWindowS = if (id == EXIT_PROOF_CARD_ID) PROOF_EXIT_WINDOW_S else 0f,
+            overlaySafe = id in OVERLAY_SAFE_IDS,
+        )
+    }
+
+    private const val EXIT_PROOF_CARD_ID: String = "transition/fade-veil"
+    private const val PROOF_EXIT_WINDOW_S: Float = 0.3f
+
+    /** Cards whose dispatch honors the `overlay` layer flag today. */
+    private val OVERLAY_SAFE_IDS: Set<String> = setOf(
+        "emphasis/hand-circle",
+        "emphasis/highlight-sweep",
+        "emphasis/stamp-in",
+        "emphasis/spotlight-dim",
+        "emphasis/strike-swap",
+        "host/corner-bubble",
+        "host/lower-third",
+        "host/side-panel",
+        "emphasis/spotlight-ring",
+        "emphasis/slash-reveal",
+        "emphasis/bracket-focus",
+        "emphasis/arrow-drop",
+        "emphasis/magnet-words",
+        "emphasis/back-pop",
+    )
+
     @Composable
     fun Card(
         cue: SceneCue,
@@ -116,6 +157,7 @@ object CardRegistry {
         account: String = "",
         phase: Float = 1f,
         overlay: Boolean = false,
+        timing: CueTiming = CueTiming.Preview,
     ) {
         val (text, params) = CardText.parseParams(cue.onText)
         // Fixed design size (270x480dp): fillMaxSize here
@@ -126,7 +168,11 @@ object CardRegistry {
             modifier = Modifier
                 .size(270.dp, 480.dp)
                 .graphicsLayer {
-                    val enter = Anim.easeOutCubic(Anim.segment(phase, 0f, 0.25f))
+                    val enter = if ((metadata[cue.onScreen]?.enterWindowS ?: 0f) > 0f) {
+                        Anim.easeOutCubic(timing.enterProgress)
+                    } else {
+                        Anim.easeOutCubic(Anim.segment(phase, 0f, 0.25f))
+                    }
                     alpha = enter
                     translationY = (1f - enter) * 24.dp.toPx()
                 },
@@ -151,14 +197,14 @@ object CardRegistry {
                 SlowPullCard(value = token ?: "92%", label = labelText, palette = palette, phase = phase)
             }
             "data/bar-rise" -> {
-                val parsed = CardText.numberTokens(text)
-                    .mapNotNull { numberValue(it) }
-                    .map { it.coerceIn(12, 180) }
-                    .take(5)
-                val fromParams = params["values"]?.split(",")?.mapNotNull { it.trim().toIntOrNull() }
-                val values = fromParams?.takeIf { it.size >= 2 }
-                    ?: if (parsed.size >= 2) parsed else listOf(48, 92, 64, 128, 84)
-                BarRiseCard(values = values, palette = palette, phase = phase)
+                val (values, label) = resolveBarRise(cue, text, params)
+                BarRiseCard(
+                    values = values,
+                    palette = palette,
+                    phase = phase,
+                    label = label,
+                    timing = timing,
+                )
             }
             "data/counter-roll" -> {
                 val token = CardText.numberTokens(text).firstOrNull() ?: "1.024"
@@ -170,14 +216,11 @@ object CardRegistry {
                 )
             }
             "data/progress-ring" -> {
-                val percent = params["percent"]?.toIntOrNull() ?: CardText.firstPercent(text) ?: 68
-                val percentToken = CardText.firstPercentToken(text)
+                val (percent, label) = resolveProgressRing(cue, text, params)
                 ProgressRingCard(
                     percent = percent,
-                    label = percentToken?.let { CardText.stripToken(text, it) }
-                        ?.ifBlank { "del sueldo registrado" }
-                        ?: text.ifBlank { "del sueldo registrado" },
-                    palette = palette, phase = phase,
+                    label = label,
+                    palette = palette, phase = phase, timing = timing,
                 )
             }
             "data/gauge-arc" -> {
@@ -440,24 +483,14 @@ object CardRegistry {
                 )
             }
             "narrative/poll-chips" -> {
-                val parts = CardText.pipeParts(text)
-                val question = parts.getOrElse(0) { text }.ifBlank { "¿A dónde se va tu plata?" }
-                val parsed = parts.drop(1).mapNotNull { segment ->
-                    val pair = CardText.splitPair(segment)
-                    val percent = CardText.firstPercent(pair.second)
-                        ?: pair.second.removeSuffix("%").trim().toIntOrNull()
-                    if (pair.first.isBlank() || percent == null) null else pair.first to percent
-                }
-                val fromParams = params["options"]?.split(",")?.mapNotNull { segment ->
-                    val pair = CardText.splitPair(segment)
-                    val pct = CardText.firstPercent(pair.second)
-                        ?: pair.second.removeSuffix("%").trim().toIntOrNull()
-                    if (pair.first.isBlank() || pct == null) null else pair.first to pct
-                }?.takeIf { it.isNotEmpty() }
-                val options = fromParams ?: parsed.ifEmpty {
-                    listOf("Delivery" to 38, "Comida" to 27, "Varios" to 35)
-                }
-                PollChipsCard(question = question, options = options, palette = palette, phase = phase)
+                val (question, options) = resolvePollChips(cue, text, params)
+                PollChipsCard(
+                    question = question,
+                    options = options,
+                    palette = palette,
+                    phase = phase,
+                    timing = timing,
+                )
             }
             "narrative/quiz-chips" -> {
                 val parts = CardText.pipeParts(text)
@@ -488,12 +521,12 @@ object CardRegistry {
                 palette = palette, phase = phase,
             )
             "text/keyword-pop" -> {
-                val keyword = CardText.longestWord(text).ifBlank { "evapora" }
+                val (keyword, context, footer) = resolveKeywordPop(cue, text, params)
                 KeywordPopCard(
                     keyword = keyword,
-                    context = CardText.stripToken(text, keyword).ifBlank { "El 92% se" },
-                    footer = params["footer"] ?: "en 48 horas",
-                    palette = palette, phase = phase,
+                    context = context,
+                    footer = footer,
+                    palette = palette, phase = phase, timing = timing,
                 )
             }
             "text/quote-card" -> {
@@ -766,13 +799,12 @@ object CardRegistry {
             "transition/split-flip" -> SplitFlipCard(palette = palette, phase = phase)
             "transition/fade-veil" -> FadeVeilCard(palette = palette, phase = phase)
             "transition/flip-reveal" -> {
-                val parts = CardText.pipeParts(text)
-                val valueToken = CardText.firstPercentToken(text) ?: CardText.numberTokens(text).firstOrNull()
+                val (frontLabel, backValue, backLabel) = resolveFlipReveal(cue, text, params)
                 FlipRevealCard(
-                    frontLabel = params["front"] ?: parts.getOrElse(0) { "¿La respuesta?" },
-                    backValue = params["value"] ?: valueToken ?: "92%",
-                    backLabel = params["label"] ?: parts.getOrElse(1) { "del sueldo registrado" },
-                    palette = palette, phase = phase,
+                    frontLabel = frontLabel,
+                    backValue = backValue,
+                    backLabel = backLabel,
+                    palette = palette, phase = phase, timing = timing,
                 )
             }
             "text/depth-extrude" -> {
@@ -810,4 +842,108 @@ object CardRegistry {
             .replace(".", "")
             .replace(",", "")
             .toIntOrNull()
+
+    /** Typed-first precedence helpers (§4.3): present typed value or null. */
+    private fun SceneCue.typedText(name: String): String? =
+        (params[name] as? CardParamValue.Text)?.value
+
+    private fun SceneCue.typedInt(name: String): Int? =
+        (params[name] as? CardParamValue.IntValue)?.value
+
+    private fun SceneCue.typedIntList(name: String): List<Int>? =
+        (params[name] as? CardParamValue.IntList)?.value
+
+    private fun SceneCue.typedPairs(name: String): List<Pair<String, Int>>? =
+        (params[name] as? CardParamValue.Pairs)?.value?.map { it.label to it.value }
+
+    /**
+     * Pure per-card parameter resolution (§4.3 precedence: typed →
+     * legacy `|params:` → `onText` heuristics → hardcoded default).
+     * Extracted from dispatch so precedence is unit-testable; the
+     * legacy expressions are preserved verbatim.
+     */
+    internal fun resolveBarRise(
+        cue: SceneCue,
+        text: String,
+        params: Map<String, String>,
+    ): Pair<List<Int>, String> {
+        val parsed = CardText.numberTokens(text)
+            .mapNotNull { numberValue(it) }
+            .map { it.coerceIn(12, 180) }
+            .take(5)
+        val fromParams = params["values"]?.split(",")?.mapNotNull { it.trim().toIntOrNull() }
+        val values = cue.typedIntList("values")?.takeIf { it.size >= 2 }
+            ?: fromParams?.takeIf { it.size >= 2 }
+            ?: if (parsed.size >= 2) parsed else listOf(48, 92, 64, 128, 84)
+        return values to (cue.typedText("label") ?: "")
+    }
+
+    internal fun resolveProgressRing(
+        cue: SceneCue,
+        text: String,
+        params: Map<String, String>,
+    ): Pair<Int, String> {
+        val percent = cue.typedInt("percent")
+            ?: params["percent"]?.toIntOrNull() ?: CardText.firstPercent(text) ?: 68
+        val percentToken = CardText.firstPercentToken(text)
+        val label = cue.typedText("label")
+            ?: percentToken?.let { CardText.stripToken(text, it) }
+                ?.ifBlank { "del sueldo registrado" }
+                ?: text.ifBlank { "del sueldo registrado" }
+        return percent to label
+    }
+
+    internal fun resolvePollChips(
+        cue: SceneCue,
+        text: String,
+        params: Map<String, String>,
+    ): Pair<String, List<Pair<String, Int>>> {
+        val parts = CardText.pipeParts(text)
+        val question = cue.typedText("title")
+            ?: parts.getOrElse(0) { text }.ifBlank { "¿A dónde se va tu plata?" }
+        val parsed = parts.drop(1).mapNotNull { segment ->
+            val pair = CardText.splitPair(segment)
+            val percent = CardText.firstPercent(pair.second)
+                ?: pair.second.removeSuffix("%").trim().toIntOrNull()
+            if (pair.first.isBlank() || percent == null) null else pair.first to percent
+        }
+        val fromParams = params["options"]?.split(",")?.mapNotNull { segment ->
+            val pair = CardText.splitPair(segment)
+            val pct = CardText.firstPercent(pair.second)
+                ?: pair.second.removeSuffix("%").trim().toIntOrNull()
+            if (pair.first.isBlank() || pct == null) null else pair.first to pct
+        }?.takeIf { it.isNotEmpty() }
+        val options = cue.typedPairs("options")?.takeIf { it.isNotEmpty() }
+            ?: fromParams ?: parsed.ifEmpty {
+                listOf("Delivery" to 38, "Comida" to 27, "Varios" to 35)
+            }
+        return question to options
+    }
+
+    internal fun resolveKeywordPop(
+        cue: SceneCue,
+        text: String,
+        params: Map<String, String>,
+    ): Triple<String, String, String> {
+        val keyword = cue.typedText("keyword")
+            ?: CardText.longestWord(text).ifBlank { "evapora" }
+        val context = cue.typedText("context")
+            ?: CardText.stripToken(text, keyword).ifBlank { "El 92% se" }
+        val footer = params["footer"] ?: "en 48 horas"
+        return Triple(keyword, context, footer)
+    }
+
+    internal fun resolveFlipReveal(
+        cue: SceneCue,
+        text: String,
+        params: Map<String, String>,
+    ): Triple<String, String, String> {
+        val parts = CardText.pipeParts(text)
+        val valueToken = CardText.firstPercentToken(text) ?: CardText.numberTokens(text).firstOrNull()
+        val frontLabel = cue.typedText("front")
+            ?: params["front"] ?: parts.getOrElse(0) { "¿La respuesta?" }
+        val backValue = cue.typedText("back") ?: params["value"] ?: valueToken ?: "92%"
+        val backLabel = params["label"] ?: parts.getOrElse(1) { "del sueldo registrado" }
+        return Triple(frontLabel, backValue, backLabel)
+    }
 }

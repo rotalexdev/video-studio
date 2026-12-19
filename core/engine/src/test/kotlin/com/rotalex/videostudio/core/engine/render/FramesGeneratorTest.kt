@@ -1,6 +1,9 @@
 package com.rotalex.videostudio.core.engine.render
 
 import com.rotalex.videostudio.core.domain.Beat
+import com.rotalex.videostudio.core.domain.CardParamValue
+import com.rotalex.videostudio.core.domain.FramePlan
+import com.rotalex.videostudio.core.domain.FrameSpec
 import com.rotalex.videostudio.core.domain.FrameChunk
 import com.rotalex.videostudio.core.domain.Script
 import kotlin.test.assertEquals
@@ -205,7 +208,99 @@ class FramesGeneratorTest {
         )
 
         // Original bounds, not the chunk slice (120..239): phase must not renormalize.
-        assertTrue(content.contains("startFrame=0,"), content)
-        assertTrue(content.contains("endFrame=239,"), content)
+        assertTrue(content.contains("startFrame = 0,"), content)
+        assertTrue(content.contains("endFrame = 239,"), content)
+    }
+
+
+    @Test
+    fun `typed params are emitted as mirror literals with imports`() {
+        val typedScript = script().copy(
+            beats = listOf(
+                Beat(
+                    id = "progreso",
+                    role = "Definición",
+                    tIn = 0.0,
+                    tOut = 4.0,
+                    onScreen = "data/progress-ring",
+                    onText = "92% del sueldo",
+                    cardParams = mapOf(
+                        "percent" to CardParamValue.IntValue(68),
+                        "label" to CardParamValue.Text("del sueldo registrado"),
+                    ),
+                    continuityKey = "run",
+                ),
+            ),
+        )
+        val typedPlan = FramePlanner().plan(typedScript, slug = "typed")
+        val content = generator.generate(
+            plan = typedPlan,
+            chunk = FrameChunk(index = 0, startFrame = 0, frameCount = 120),
+            account = "riqueza_mental",
+            themeAccount = "riqueza_mental",
+        )
+
+        assertTrue(content.contains("import com.rotalex.videostudio.render.CardParamValue"), content)
+        assertTrue(content.contains("CardParamValue.IntValue(68)"), content)
+        assertTrue(content.contains("CardParamValue.Text(\"del sueldo registrado\")"), content)
+        assertTrue(content.contains("continuityKey = \"run\""), content)
+    }
+
+    @Test
+    fun `legacy plan without bounds emits no new fields`() {
+        val legacyFrames = List(120) { index ->
+            FrameSpec(
+                index = index,
+                t = index / 30.0,
+                beatId = "uno",
+                onScreen = "narrative/definition-card",
+                onText = "El precio",
+            )
+        }
+        val legacyPlan = FramePlan(
+            slug = "legacy",
+            durationS = 4.0,
+            fps = 30,
+            totalFrames = 120,
+            hookFrames = 120,
+            frames = legacyFrames,
+        )
+        val content = generator.generate(
+            plan = legacyPlan,
+            chunk = FrameChunk(index = 0, startFrame = 0, frameCount = 120),
+            account = "riqueza_mental",
+            themeAccount = "riqueza_mental",
+        )
+
+        assertTrue(content.contains("startFrame = 0,"), content)
+        assertTrue(content.contains("endFrame = 119,"), content)
+        assertFalse(content.contains("params ="), content)
+        assertFalse(content.contains("fps ="), content)
+        assertFalse(content.contains("continuityKey"), content)
+    }
+
+    @Test
+    fun `repeated beat id emits one cue per consecutive run`() {
+        val repeatedScript = Script(
+            style = "concept-drop",
+            account = "riqueza_mental",
+            duration = 3.0,
+            topic = "repeat",
+            beats = listOf(
+                Beat(id = "uno", role = "r", tIn = 0.0, tOut = 1.0, onScreen = "text/keyword-pop", onText = "A"),
+                Beat(id = "dos", role = "r", tIn = 1.0, tOut = 2.0, onScreen = "text/keyword-pop", onText = "B"),
+                Beat(id = "uno", role = "r", tIn = 2.0, tOut = 3.0, onScreen = "text/keyword-pop", onText = "C"),
+            ),
+        )
+        val repeatedPlan = FramePlanner().plan(repeatedScript, slug = "repeat")
+        val content = generator.generate(
+            plan = repeatedPlan,
+            chunk = FrameChunk(index = 0, startFrame = 0, frameCount = 90),
+            account = "riqueza_mental",
+            themeAccount = "riqueza_mental",
+        )
+
+        assertEquals(2, content.split("beatId = \"uno\"").size - 1, content)
+        assertTrue(content.contains("startFrame = 60,"), content)
     }
 }

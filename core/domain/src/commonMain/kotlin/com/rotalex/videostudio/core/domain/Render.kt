@@ -14,6 +14,11 @@ data class FrameSpec(
     val onScreen: String?,
     val onText: String,
     val stack: List<String> = emptyList(),
+    /** Original beat bounds in the whole video; -1 = legacy plan without them. */
+    val cueStartFrame: Int = -1,
+    val cueEndFrame: Int = -1,
+    val cardParams: Map<String, CardParamValue> = emptyMap(),
+    val continuityKey: String? = null,
 )
 
 /**
@@ -118,6 +123,8 @@ data class RenderQaReport(
     val sha256: String,
     val gate: Boolean,
     val items: List<RenderQaItem>,
+    /** Non-fatal script validation warnings (additive, contract v2). */
+    val warnings: List<String> = emptyList(),
 )
 
 /**
@@ -130,6 +137,8 @@ data class RenderVideoOutcome(
     val assembled: List<AssembledFrame>,
     val encode: FfmpegResult,
     val qa: RenderQaReport,
+    /** Non-fatal validation warnings collected before rendering. */
+    val warnings: List<String> = emptyList(),
 )
 
 /**

@@ -60,7 +60,14 @@ fun BannerTipCard(tip: String, phase: Float = 1f, palette: CardPalette = CardPal
 }
 
 @Composable
-fun KeywordPopCard(keyword: String, context: String, footer: String = "", phase: Float = 1f, palette: CardPalette = CardPalette.Default) {
+fun KeywordPopCard(
+    keyword: String,
+    context: String,
+    footer: String = "",
+    phase: Float = 1f,
+    palette: CardPalette = CardPalette.Default,
+    timing: CueTiming = CueTiming.Preview,
+) {
     Box(
         modifier = Modifier.fillMaxSize().background(palette.bg).padding(32.dp),
         contentAlignment = Alignment.Center,
