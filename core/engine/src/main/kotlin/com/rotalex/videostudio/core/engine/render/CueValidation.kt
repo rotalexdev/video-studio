@@ -154,14 +154,14 @@ internal object CueValidator {
             is CardParamValue.IntValue ->
                 listOfNotNull(
                     boundIssue(
-                        cue, spec.id, paramSpec, value.value.toDouble(),
+                        cue, "'${paramSpec.name}' for card ${spec.id}", value.value.toDouble(),
                         (paramSpec.min to paramSpec.max), "is ${value.value}",
                     ),
                 )
             is CardParamValue.FloatValue ->
                 listOfNotNull(
                     boundIssue(
-                        cue, spec.id, paramSpec, value.value.toDouble(),
+                        cue, "'${paramSpec.name}' for card ${spec.id}", value.value.toDouble(),
                         (paramSpec.min to paramSpec.max), "is ${value.value}",
                     ),
                 )
@@ -169,18 +169,18 @@ internal object CueValidator {
             is CardParamValue.TextList ->
                 listOfNotNull(
                     boundIssue(
-                        cue, spec.id, paramSpec, value.value.size.toDouble(),
+                        cue, "'${paramSpec.name}' for card ${spec.id}", value.value.size.toDouble(),
                         (paramSpec.min to paramSpec.max), "has ${value.value.size} items",
                     ),
                 )
             is CardParamValue.IntList -> {
                 val countIssue = boundIssue(
-                    cue, spec.id, paramSpec, value.value.size.toDouble(),
+                    cue, "'${paramSpec.name}' for card ${spec.id}", value.value.size.toDouble(),
                     (paramSpec.min to paramSpec.max), "has ${value.value.size} items",
                 )
                 val itemIssues = value.value.mapNotNull { item ->
                     boundIssue(
-                        cue, spec.id, paramSpec, item.toDouble(),
+                        cue, "'${paramSpec.name}' for card ${spec.id}", item.toDouble(),
                         (paramSpec.itemMin to paramSpec.itemMax), "has item $item",
                     )
                 }
@@ -189,7 +189,7 @@ internal object CueValidator {
             is CardParamValue.Pairs ->
                 listOfNotNull(
                     boundIssue(
-                        cue, spec.id, paramSpec, value.value.size.toDouble(),
+                        cue, "'${paramSpec.name}' for card ${spec.id}", value.value.size.toDouble(),
                         (paramSpec.min to paramSpec.max), "has ${value.value.size} items",
                     ),
                 )
@@ -225,8 +225,7 @@ internal object CueValidator {
 
     private fun boundIssue(
         cue: SceneCue,
-        cardId: String,
-        paramSpec: ParamSpec,
+        where: String,
         value: Double,
         bounds: Pair<Double?, Double?>,
         subject: String,
@@ -239,7 +238,7 @@ internal object CueValidator {
             issue(
                 cue,
                 Severity.ERROR,
-                "param '${paramSpec.name}' for card $cardId $subject, " +
+                "param $where $subject, " +
                     "outside [$minBound, $maxBound]",
             )
         } else {
