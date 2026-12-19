@@ -301,52 +301,51 @@ class FramesGeneratorTest {
         assertTrue(!content.contains("continuityKey"), content)
     }
 
-        @Test
-        fun `repeated beat id emits one cue per consecutive run`() {
-            val repeatedScript =
-                Script(
-                    style = "concept-drop",
-                    account = "riqueza_mental",
-                    duration = 3.0,
-                    topic = "repeat",
-                    beats =
+    @Test
+    fun `repeated beat id emits one cue per consecutive run`() {
+        val repeatedScript =
+            Script(
+                style = "concept-drop",
+                account = "riqueza_mental",
+                duration = 3.0,
+                topic = "repeat",
+                beats =
                     listOf(
-                            Beat(
-                                id = "uno",
-                                role = "r",
-                                tIn = 0.0,
-                                tOut = 1.0,
-                                onScreen = "text/keyword-pop",
-                                onText = "A",
-                            ),
-                            Beat(
-                                id = "dos",
-                                role = "r",
-                                tIn = 1.0,
-                                tOut = 2.0,
-                                onScreen = "text/keyword-pop",
-                                onText = "B",
-                            ),
-                            Beat(
-                                id = "uno",
-                                role = "r",
-                                tIn = 2.0,
-                                tOut = 3.0,
-                                onScreen = "text/keyword-pop",
-                                onText = "C",
-                            ),
+                        Beat(
+                            id = "uno",
+                            role = "r",
+                            tIn = 0.0,
+                            tOut = 1.0,
+                            onScreen = "text/keyword-pop",
+                            onText = "A",
                         ),
-                )
-            val repeatedPlan = FramePlanner().plan(repeatedScript, slug = "repeat")
-            val content =
-                generator.generate(
-                    plan = repeatedPlan,
-                    chunk = FrameChunk(index = 0, startFrame = 0, frameCount = 90),
-                    account = "riqueza_mental",
-                    themeAccount = "riqueza_mental",
-                )
+                        Beat(
+                            id = "dos",
+                            role = "r",
+                            tIn = 1.0,
+                            tOut = 2.0,
+                            onScreen = "text/keyword-pop",
+                            onText = "B",
+                        ),
+                        Beat(
+                            id = "uno",
+                            role = "r",
+                            tIn = 2.0,
+                            tOut = 3.0,
+                            onScreen = "text/keyword-pop",
+                            onText = "C",
+                        ),
+                    ),
+            )
+        val repeatedPlan = FramePlanner().plan(repeatedScript, slug = "repeat")
+        val content =
+            generator.generate(
+                plan = repeatedPlan,
+                chunk = FrameChunk(index = 0, startFrame = 0, frameCount = 90),
+                account = "riqueza_mental",
+                themeAccount = "riqueza_mental",
+            )
 
-            assertEquals(2, content.split("beatId = \"uno\"").size - 1, content)
-            assertTrue(content.contains("startFrame = 60,"), content)
-        }
+        assertEquals(2, content.split("beatId = \"uno\"").size - 1, content)
+        assertTrue(content.contains("startFrame = 60,"), content)
     }
