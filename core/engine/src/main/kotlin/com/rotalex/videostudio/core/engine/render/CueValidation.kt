@@ -116,7 +116,7 @@ internal object CueValidator {
             if (paramSpec == null) {
                 issues += issue(cue, Severity.ERROR, "unknown typed param '$name' for card ${spec.id}")
             } else {
-                issues += typedValueIssues(cue, spec.id, paramSpec, value)
+                issues += typedValueIssues(cue, spec, paramSpec, value)
             }
         }
         if (cue.cardParams.isNotEmpty()) {
@@ -150,7 +150,7 @@ internal object CueValidator {
             )
         }
         return when (value) {
-            is CardParamValue.Text -> listOfNotNull(textIssue(cue, spec.id, paramSpec, value.value))
+            is CardParamValue.Text -> listOfNotNull(textIssue(cue, spec, paramSpec, value.value))
             is CardParamValue.IntValue ->
                 listOfNotNull(
                     boundIssue(
