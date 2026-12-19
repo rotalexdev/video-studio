@@ -17,27 +17,28 @@ class FramesGeneratorTest {
         duration = 4.0,
         voiceWpm = 155,
         topic = "Atención",
-        beats = listOf(
-            Beat(
-                id = "definicion",
-                role = "Definición",
-                tIn = 0.0,
-                tOut = 2.5,
-                onScreen = "narrative/definition-card",
-                onText = "El \"92%\" cuesta $5\\hoy",
-                voice = "El noventa y dos por ciento abandona antes temprano",
+        beats = 
+            listOf(
+                Beat(
+                    id = "definicion",
+                    role = "Definición",
+                    tIn = 0.0,
+                    tOut = 2.5,
+                    onScreen = "narrative/definition-card",
+                    onText = "El \"92%\" cuesta $5\\hoy",
+                    voice = "El noventa y dos por ciento abandona antes temprano",
+                ),
+                Beat(
+                    id = "porque",
+                    role = "Por qué",
+                    tIn = 2.5,
+                    tOut = 4.0,
+                    onScreen = "text/keyword-pop",
+                    stack = listOf("emphasis/hand-circle"),
+                    onText = "NO ES CAPACIDAD",
+                    voice = "Solo tres de diez",
+                ),
             ),
-            Beat(
-                id = "porque",
-                role = "Por qué",
-                tIn = 2.5,
-                tOut = 4.0,
-                onScreen = "text/keyword-pop",
-                stack = listOf("emphasis/hand-circle"),
-                onText = "NO ES CAPACIDAD",
-                voice = "Solo tres de diez",
-            ),
-        ),
     )
 
     private fun plan() = FramePlanner().plan(script(), slug = "concept-drop-mental")
@@ -75,11 +76,12 @@ class FramesGeneratorTest {
                 chunk = FrameChunk(index = 0, startFrame = 0, frameCount = 120),
                 account = "riqueza_mental",
                 themeAccount = "riqueza_mental",
-                themeRoles = linkedMapOf(
-                    "primary" to "#FFB4AC",
-                    "surface" to "#271816",
-                    "unknown-role" to "#000000",
-                ),
+                themeRoles = 
+                    linkedMapOf(
+                        "primary" to "#FFB4AC",
+                        "surface" to "#271816",
+                        "unknown-role" to "#000000",
+                    ),
             )
 
         assertTrue(
@@ -191,17 +193,18 @@ class FramesGeneratorTest {
                 account = "riqueza_mental",
                 duration = 8.0,
                 topic = "Atención",
-                beats = listOf(
-                    Beat(
-                        id = "definicion",
-                        role = "Definición",
-                        tIn = 0.0,
-                        tOut = 8.0,
-                        onScreen = "narrative/definition-card",
-                        onText = "El precio",
-                        voice = "texto",
+                beats = 
+                    listOf(
+                        Beat(
+                            id = "definicion",
+                            role = "Definición",
+                            tIn = 0.0,
+                            tOut = 8.0,
+                            onScreen = "narrative/definition-card",
+                            onText = "El precio",
+                            voice = "texto",
+                        ),
                     ),
-                ),
             )
         val splitPlan = FramePlanner().plan(splitScript, slug = "split-beat")
         val content =
@@ -217,34 +220,35 @@ class FramesGeneratorTest {
         assertTrue(content.contains("endFrame = 239)"), content)
     }
 
-
     @Test
     fun `typed params are emitted as mirror literals with imports`() {
         val typedScript =
             script().copy(
-                beats = listOf(
-                    Beat(
-                        id = "progreso",
-                        role = "Definición",
-                        tIn = 0.0,
-                        tOut = 4.0,
-                        onScreen = "data/progress-ring",
-                        onText = "92% del sueldo",
-                        cardParams = mapOf(
-                            "percent" to
-                            com.rotalex.videostudio.core
-                                .domain
-                                .CardParamValue
-                                .IntValue(68),
-                            "label" to
-                            com.rotalex.videostudio.core
-                                .domain
-                                .CardParamValue
-                                .Text("del sueldo registrado"),
+                beats = 
+                    listOf(
+                        Beat(
+                            id = "progreso",
+                            role = "Definición",
+                            tIn = 0.0,
+                            tOut = 4.0,
+                            onScreen = "data/progress-ring",
+                            onText = "92% del sueldo",
+                            cardParams = 
+                            mapOf(
+                                    "percent" to
+                                    com.rotalex.videostudio.core
+                                        .domain
+                                        .CardParamValue
+                                        .IntValue(68),
+                                    "label" to
+                                    com.rotalex.videostudio.core
+                                        .domain
+                                        .CardParamValue
+                                        .Text("del sueldo registrado"),
+                                ),
+                            continuityKey = "run",
                         ),
-                        continuityKey = "run",
                     ),
-                ),
             )
         val typedPlan = FramePlanner().plan(typedScript, slug = "typed")
         val content =
@@ -263,63 +267,65 @@ class FramesGeneratorTest {
 
     @Test
     fun `legacy plan without bounds emits no new fields`() {
-        val legacyFrames = List(120) { index ->
-            com.rotalex.videostudio.core.domain.FrameSpec(
-                index = index,
-                t = index / 30.0,
-                beatId = "uno",
-                onScreen = "narrative/definition-card",
-                onText = "El precio",
-            )
+        val legacyFrames = 
+            List(120) { index ->
+                com.rotalex.videostudio.core.domain.FrameSpec(
+                    index = index,
+                    t = index / 30.0,
+                    beatId = "uno",
+                    onScreen = "narrative/definition-card",
+                    onText = "El precio",
+                )
+            }
+            val legacyPlan =
+                com.rotalex.videostudio.core.domain.FramePlan(
+                    slug = "legacy",
+                    durationS = 4.0,
+                    fps = 30,
+                    totalFrames = 120,
+                    hookFrames = 120,
+                    frames = legacyFrames,
+                )
+            val content =
+                generator.generate(
+                    plan = legacyPlan,
+                    chunk = FrameChunk(index = 0, startFrame = 0, frameCount = 120),
+                    account = "riqueza_mental",
+                    themeAccount = "riqueza_mental",
+                )
+
+            assertTrue(content.contains("startFrame = 0,"), content)
+            assertTrue(content.contains("endFrame = 119)"), content)
+            assertTrue(!content.contains("params ="), content)
+            assertTrue(!content.contains("fps ="), content)
+            assertTrue(!content.contains("continuityKey"), content)
         }
-        val legacyPlan =
-            com.rotalex.videostudio.core.domain.FramePlan(
-                slug = "legacy",
-                durationS = 4.0,
-                fps = 30,
-                totalFrames = 120,
-                hookFrames = 120,
-                frames = legacyFrames,
-            )
-        val content =
-            generator.generate(
-                plan = legacyPlan,
-                chunk = FrameChunk(index = 0, startFrame = 0, frameCount = 120),
-                account = "riqueza_mental",
-                themeAccount = "riqueza_mental",
-            )
 
-        assertTrue(content.contains("startFrame = 0,"), content)
-        assertTrue(content.contains("endFrame = 119)"), content)
-        assertTrue(!content.contains("params ="), content)
-        assertTrue(!content.contains("fps ="), content)
-        assertTrue(!content.contains("continuityKey"), content)
+        @Test
+        fun `repeated beat id emits one cue per consecutive run`() {
+            val repeatedScript =
+                Script(
+                    style = "concept-drop",
+                    account = "riqueza_mental",
+                    duration = 3.0,
+                    topic = "repeat",
+                    beats = 
+                    listOf(
+                            Beat(id = "uno", role = "r", tIn = 0.0, tOut = 1.0, onScreen = "text/keyword-pop", onText = "A"),
+                            Beat(id = "dos", role = "r", tIn = 1.0, tOut = 2.0, onScreen = "text/keyword-pop", onText = "B"),
+                            Beat(id = "uno", role = "r", tIn = 2.0, tOut = 3.0, onScreen = "text/keyword-pop", onText = "C"),
+                        ),
+                )
+            val repeatedPlan = FramePlanner().plan(repeatedScript, slug = "repeat")
+            val content =
+                generator.generate(
+                    plan = repeatedPlan,
+                    chunk = FrameChunk(index = 0, startFrame = 0, frameCount = 90),
+                    account = "riqueza_mental",
+                    themeAccount = "riqueza_mental",
+                )
+
+            assertEquals(2, content.split("beatId = \"uno\"").size - 1, content)
+            assertTrue(content.contains("startFrame = 60,"), content)
+        }
     }
-
-    @Test
-    fun `repeated beat id emits one cue per consecutive run`() {
-        val repeatedScript =
-            Script(
-                style = "concept-drop",
-                account = "riqueza_mental",
-                duration = 3.0,
-                topic = "repeat",
-                beats = listOf(
-                    Beat(id = "uno", role = "r", tIn = 0.0, tOut = 1.0, onScreen = "text/keyword-pop", onText = "A"),
-                    Beat(id = "dos", role = "r", tIn = 1.0, tOut = 2.0, onScreen = "text/keyword-pop", onText = "B"),
-                    Beat(id = "uno", role = "r", tIn = 2.0, tOut = 3.0, onScreen = "text/keyword-pop", onText = "C"),
-                ),
-            )
-        val repeatedPlan = FramePlanner().plan(repeatedScript, slug = "repeat")
-        val content =
-            generator.generate(
-                plan = repeatedPlan,
-                chunk = FrameChunk(index = 0, startFrame = 0, frameCount = 90),
-                account = "riqueza_mental",
-                themeAccount = "riqueza_mental",
-            )
-
-        assertEquals(2, content.split("beatId = \"uno\"").size - 1, content)
-        assertTrue(content.contains("startFrame = 60,"), content)
-    }
-}
