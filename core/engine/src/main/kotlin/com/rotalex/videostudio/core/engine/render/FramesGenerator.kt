@@ -55,11 +55,11 @@ class FramesGenerator {
             appendLine("    themeAccount = ${literal(themeAccount)},")
             val embeddedRoles =
                 PALETTE_ROLES.mapNotNull { role ->
-                themeRoles[role]?.let { role to it }
+                    themeRoles[role]?.let { role to it }
                 }
             val rolesLiteral =
                 embeddedRoles.joinToString(", ") { (role, hex) ->
-                "${literal(role)} to ${literal(hex)}"
+                    "${literal(role)} to ${literal(hex)}"
                 }
             appendLine("    themeRoles = mapOf($rolesLiteral),")
             if (plan.fps != DEFAULT_FPS) {
@@ -90,33 +90,47 @@ class FramesGenerator {
         val cueRuns = mutableListOf<List<FrameSpec>>()
         for (frame in framesInChunk) {
             val lastRun = cueRuns.lastOrNull()
-            if (lastRun == null || lastRun.last().beatId != frame.beatId ||
+            val startsNewRun = lastRun == null ||
+                lastRun.last().beatId != frame.beatId ||
                 lastRun.last().cueStartFrame != frame.cueStartFrame
-            ) {
+            if (startsNewRun) {
                 cueRuns += listOf(frame)
-            } else {
+            } else if (lastRun != null) {
                 cueRuns[cueRuns.lastIndex] = lastRun + frame
             }
-    }
-    val cueLines = cueRuns.map { beatFrames ->
-        val first = beatFrames.first()
-        val last = beatFrames.last()
-        val onScreen = first.onScreen?.let { literal(it) } ?: "null"
-        val stack = first.stack.joinToString(", ") { literal(it) }
-        val cueStart = if (first.cueStartFrame >= 0) first.cueStartFrame else first.index
-        val cueEnd = if (first.cueEndFrame >= 0) first.cueEndFrame else last.index
-        val paramsPart = if (first.cardParams.isEmpty()) {
-            ""
-        } else {
-            ", params = ${paramsLiteral(first.cardParams)}"
         }
-        val continuityPart = first.continuityKey?.let {
-            ", continuityKey = ${literal(it)}"
-        }.orEmpty()
-        "        SceneCue(beatId = ${literal(first.beatId)}, onScreen = $onScreen, " +
-            "onText = ${literal(first.onText)}, stack = listOf($stack), " +
-            "startFrame = $cueStart, endFrame = $cueEnd$paramsPart$continuityPart),"
-    }
+        val cueLines =
+            cueRuns.map { beatFrames ->
+                val first = beatFrames.first()
+                val last = beatFrames.last()
+                val onScreen = first.onScreen?.let { literal(it) } ?: "null"
+                val stack = first.stack.joinToString(", ") { literal(it) }
+                val cueStart =
+                    if (first.cueStartFrame >= 0) {
+                        first.cueStartFrame
+                    } else {
+                        first.index
+                    }
+                val cueEnd =
+                    if (first.cueEndFrame >= 0) {
+                        first.cueEndFrame
+                    } else {
+                        last.index
+                    }
+                val paramsPart =
+                    if (first.cardParams.isEmpty()) {
+                        ""
+                    } else {
+                        ", params = ${paramsLiteral(first.cardParams)}"
+                    }
+                val continuityPart =
+                    first.continuityKey?.let {
+                        ", continuityKey = ${literal(it)}"
+                    }.orEmpty()
+                "        SceneCue(beatId = ${literal(first.beatId)}, onScreen = $onScreen, " +
+                    "onText = ${literal(first.onText)}, stack = listOf($stack), " +
+                    "startFrame = $cueStart, endFrame = $cueEnd$paramsPart$continuityPart),"
+            }
         return cueLines to framesInChunk.any { it.cardParams.isNotEmpty() }
     }
 

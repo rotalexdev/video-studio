@@ -50,7 +50,11 @@ class FramePlanner {
             }
             val beat = script.beats[beatIndex]
             val cueStart =
-                if (beatIndex == 0) 0 else boundaries[beatIndex - 1]
+                if (beatIndex == 0) {
+                    0
+                } else {
+                    boundaries[beatIndex - 1]
+                }
             val cueEnd = boundaries[beatIndex] - 1
             frames += FrameSpec(
                 index = index,

@@ -165,8 +165,7 @@ internal object CueValidator {
             is CardParamValue.TextList ->
                 listOfNotNull(countIssue(cue, where, paramSpec, value.value.size))
             is CardParamValue.IntList -> {
-                val countProblem =
-                    countIssue(cue, where, paramSpec, value.value.size)
+                val countProblem = countIssue(cue, where, paramSpec, value.value.size)
                 val itemIssues = value.value.mapNotNull { item ->
                     boundIssue(
                         cue,
@@ -230,7 +229,7 @@ internal object CueValidator {
         count: Int,
     ): ValidationIssue? =
         boundIssue(
-                cue,
+            cue,
             where,
             count.toDouble(),
             (paramSpec.min to paramSpec.max),
@@ -370,4 +369,3 @@ private fun paramTypeOf(value: CardParamValue): ParamType =
         is CardParamValue.IntList -> ParamType.INT_LIST
         is CardParamValue.Pairs -> ParamType.PAIRS
     }
-
