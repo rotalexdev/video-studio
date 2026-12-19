@@ -172,6 +172,13 @@ jobs:
           FAST_COMPOSE_BIN: ${{ github.workspace }}/tools/fast-compose/bin/fast-compose
         run: |
           ./gradlew :render:cards:jvmTest --tests "*CardGoldenTest*" || { cat render/cards/build/test-results/jvmTest/*.xml; exit 1; }
+      - name: Upload golden actuals (TEMP-DIAG)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: golden-actuals
+          path: render/cards/build/golden-actual/*.png
+          if-no-files-found: warn
 
   parity:
     runs-on: ubuntu-latest
