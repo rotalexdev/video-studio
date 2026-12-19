@@ -349,3 +349,4 @@ class FramesGeneratorTest {
         assertEquals(2, content.split("beatId = \"uno\"").size - 1, content)
         assertTrue(content.contains("startFrame = 60,"), content)
     }
+}
