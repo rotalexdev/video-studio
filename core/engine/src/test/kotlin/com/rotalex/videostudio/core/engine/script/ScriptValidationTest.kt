@@ -191,7 +191,7 @@ class ScriptValidationTest {
                 on_text: ATENCIÓN
                 voz: "La atención hoy."
                 broll_cue: archivo
-                """.trimIndent(),
+        """.trimIndent(),
         )
 
         assertEquals("concept-drop", script.style)
@@ -304,7 +304,6 @@ class ScriptValidationTest {
         voice = voice,
         brollCue = brollCue,
     )
-
 
     @Test
     fun `legacy reader maps canonical card params and continuity key`() {

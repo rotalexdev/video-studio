@@ -5,7 +5,6 @@ import com.rotalex.videostudio.core.domain.FrameChunk
 import com.rotalex.videostudio.core.domain.Script
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
-import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 import org.junit.jupiter.api.Test
 
@@ -272,9 +271,9 @@ class FramesGeneratorTest {
 
         assertTrue(content.contains("startFrame = 0,"), content)
         assertTrue(content.contains("endFrame = 119)"), content)
-        assertFalse(content.contains("params ="), content)
-        assertFalse(content.contains("fps ="), content)
-        assertFalse(content.contains("continuityKey"), content)
+        assertTrue(!content.contains("params ="), content)
+        assertTrue(!content.contains("fps ="), content)
+        assertTrue(!content.contains("continuityKey"), content)
     }
 
     @Test

@@ -159,7 +159,10 @@ class FramePlannerTest {
                             cardParams =
                                 mapOf(
                                     "percent" to
-                                        com.rotalex.videostudio.core.domain.CardParamValue.IntValue(68),
+                                        com.rotalex.videostudio.core
+                                            .domain
+                                            .CardParamValue
+                                            .IntValue(68),
                                 ),
                             continuityKey = "run",
                         ),
@@ -175,7 +178,13 @@ class FramePlannerTest {
         assertEquals(75, second.cueStartFrame)
         assertEquals(149, second.cueEndFrame)
         assertEquals(
-            mapOf("percent" to com.rotalex.videostudio.core.domain.CardParamValue.IntValue(68)),
+            mapOf(
+                "percent" to
+                    com.rotalex.videostudio.core
+                        .domain
+                        .CardParamValue
+                        .IntValue(68),
+            ),
             second.cardParams,
         )
         assertEquals("run", second.continuityKey)

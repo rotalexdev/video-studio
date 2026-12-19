@@ -352,21 +352,22 @@ class RenderVideoServiceTest {
         val packageDir = temp.resolve("pkg-unknown-card")
         val badScript =
             script().copy(
-                    beats = listOf(
-                    Beat(
-                        id = "mala",
-                        role = "Definición",
-                        tIn = 0.0,
-                        tOut = 4.0,
-                        onScreen = "nope/unknown-card",
-                        onText = "hola",
-                        voice = "hola",
-                ),
-            ),
-        )
+                beats =
+                    listOf(
+                        Beat(
+                            id = "mala",
+                            role = "Definición",
+                            tIn = 0.0,
+                            tOut = 4.0,
+                            onScreen = "nope/unknown-card",
+                            onText = "hola",
+                            voice = "hola",
+                        ),
+                    ),
+            )
 
         val error =
-                assertFailsWith<IllegalArgumentException> {
+            assertFailsWith<IllegalArgumentException> {
                 service(stub).renderVideo(
                     RenderVideoRequest(
                         script = badScript,
