@@ -1,7 +1,6 @@
 package com.rotalex.videostudio.core.engine.render
 
 import com.rotalex.videostudio.core.domain.Beat
-import com.rotalex.videostudio.core.domain.CardParamValue
 import com.rotalex.videostudio.core.domain.Script
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -155,7 +154,7 @@ class FramePlannerTest {
             beats = listOf(
                 beat("uno", 0.0, 2.5),
                 beat("dos", 2.5, 5.0).copy(
-                    cardParams = mapOf("percent" to CardParamValue.IntValue(68)),
+                    cardParams = mapOf("percent" to com.rotalex.videostudio.core.domain.CardParamValue.IntValue(68)),
                     continuityKey = "run",
                 ),
                 beat("uno", 5.0, 6.0),
@@ -169,7 +168,10 @@ class FramePlannerTest {
         val second = boundsPlan.frames[75]
         assertEquals(75, second.cueStartFrame)
         assertEquals(149, second.cueEndFrame)
-        assertEquals(mapOf("percent" to CardParamValue.IntValue(68)), second.cardParams)
+        assertEquals(
+            mapOf("percent" to com.rotalex.videostudio.core.domain.CardParamValue.IntValue(68)),
+            second.cardParams,
+        )
         assertEquals("run", second.continuityKey)
         val repeated = boundsPlan.frames[150]
         assertEquals("uno", repeated.beatId)
@@ -217,6 +219,4 @@ class ChunkPlannerTest {
         assertFailsWith<IllegalArgumentException> { planner.plan(100, chunkSize = 241) }
         assertFailsWith<IllegalArgumentException> { planner.plan(100, chunkSize = 0) }
     }
-
-
 }

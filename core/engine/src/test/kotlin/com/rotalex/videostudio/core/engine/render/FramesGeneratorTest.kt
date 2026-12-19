@@ -1,9 +1,6 @@
 package com.rotalex.videostudio.core.engine.render
 
 import com.rotalex.videostudio.core.domain.Beat
-import com.rotalex.videostudio.core.domain.CardParamValue
-import com.rotalex.videostudio.core.domain.FramePlan
-import com.rotalex.videostudio.core.domain.FrameSpec
 import com.rotalex.videostudio.core.domain.FrameChunk
 import com.rotalex.videostudio.core.domain.Script
 import kotlin.test.assertEquals
@@ -226,8 +223,8 @@ class FramesGeneratorTest {
                     onScreen = "data/progress-ring",
                     onText = "92% del sueldo",
                     cardParams = mapOf(
-                        "percent" to CardParamValue.IntValue(68),
-                        "label" to CardParamValue.Text("del sueldo registrado"),
+                        "percent" to com.rotalex.videostudio.core.domain.CardParamValue.IntValue(68),
+                        "label" to com.rotalex.videostudio.core.domain.CardParamValue.Text("del sueldo registrado"),
                     ),
                     continuityKey = "run",
                 ),
@@ -250,7 +247,7 @@ class FramesGeneratorTest {
     @Test
     fun `legacy plan without bounds emits no new fields`() {
         val legacyFrames = List(120) { index ->
-            FrameSpec(
+            com.rotalex.videostudio.core.domain.FrameSpec(
                 index = index,
                 t = index / 30.0,
                 beatId = "uno",
@@ -258,7 +255,7 @@ class FramesGeneratorTest {
                 onText = "El precio",
             )
         }
-        val legacyPlan = FramePlan(
+        val legacyPlan = com.rotalex.videostudio.core.domain.FramePlan(
             slug = "legacy",
             durationS = 4.0,
             fps = 30,

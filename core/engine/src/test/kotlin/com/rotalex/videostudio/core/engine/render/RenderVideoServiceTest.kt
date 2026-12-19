@@ -350,31 +350,33 @@ class RenderVideoServiceTest {
         val (narrationWav, duration) = narration()
         val stub = ScriptedRunner(pngCount = 120, probeJson = probeJson(duration))
         val packageDir = temp.resolve("pkg-unknown-card")
-        val badScript = script().copy(
-            beats = listOf(
-                Beat(
-                    id = "mala",
-                    role = "Definición",
-                    tIn = 0.0,
-                    tOut = 4.0,
-                    onScreen = "nope/unknown-card",
-                    onText = "hola",
-                    voice = "hola",
+        val badScript =
+            script().copy(
+                    beats = listOf(
+                    Beat(
+                        id = "mala",
+                        role = "Definición",
+                        tIn = 0.0,
+                        tOut = 4.0,
+                        onScreen = "nope/unknown-card",
+                        onText = "hola",
+                        voice = "hola",
                 ),
             ),
         )
 
-        val error = assertFailsWith<IllegalArgumentException> {
-            service(stub).renderVideo(
-                RenderVideoRequest(
-                    script = badScript,
-                    slug = "concept-drop-mental",
-                    narrationWav = narrationWav,
-                    packageDir = packageDir,
-                    chunkSize = 120,
-                ),
-            )
-        }
+        val error =
+                assertFailsWith<IllegalArgumentException> {
+                service(stub).renderVideo(
+                    RenderVideoRequest(
+                        script = badScript,
+                        slug = "concept-drop-mental",
+                        narrationWav = narrationWav,
+                        packageDir = packageDir,
+                        chunkSize = 120,
+                    ),
+                )
+            }
 
         assertTrue(error.message.orEmpty().contains("nope/unknown-card"), error.message)
         assertFalse(Files.exists(packageDir))
