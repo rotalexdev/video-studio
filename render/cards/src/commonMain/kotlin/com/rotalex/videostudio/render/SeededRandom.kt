@@ -27,7 +27,6 @@ private const val HALF_THRESHOLD: Float = 0.5f
 internal class SeededRandom(
     seed: Long,
 ) {
-
     private var state: Long = foldSeed(seed)
 
     /** Next value in [0, 1). Pure function of the generator state. */
