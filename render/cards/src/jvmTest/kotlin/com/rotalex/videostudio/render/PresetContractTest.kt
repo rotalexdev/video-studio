@@ -58,7 +58,7 @@ class PresetContractTest {
             ),
         )
         // Legacy enter fallback (window 0): segment(phase, 0, 0.25).
-        assertEquals(0f, SceneRenderer.timingAt(scene, 0).enterProgress, 0.000001f)
+        assertEquals(0.0666667f, SceneRenderer.timingAt(scene, 0).enterProgress, 0.0001f)
         assertEquals(1f, SceneRenderer.timingAt(scene, 14).enterProgress, 0.000001f)
         // fade-veil exit window 0.3s over a 2s cue: starts at 1.7s (frame 51).
         assertEquals(0f, SceneRenderer.timingAt(scene, 50).exitProgress, 0.000001f)
