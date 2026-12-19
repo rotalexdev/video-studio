@@ -146,20 +146,26 @@ class FramePlannerTest {
 
     @Test
     fun `frames carry original cue bounds params and continuity`() {
-        val script = Script(
-            style = "concept-drop",
-            account = "riqueza_mental",
-            duration = 6.0,
-            topic = "bounds",
-            beats = listOf(
-                beat("uno", 0.0, 2.5),
-                beat("dos", 2.5, 5.0).copy(
-                    cardParams = mapOf("percent" to com.rotalex.videostudio.core.domain.CardParamValue.IntValue(68)),
-                    continuityKey = "run",
-                ),
-                beat("uno", 5.0, 6.0),
-            ),
-        )
+        val script =
+            Script(
+                style = "concept-drop",
+                account = "riqueza_mental",
+                duration = 6.0,
+                topic = "bounds",
+                beats =
+                    listOf(
+                        beat("uno", 0.0, 2.5),
+                        beat("dos", 2.5, 5.0).copy(
+                            cardParams =
+                                mapOf(
+                                    "percent" to
+                                        com.rotalex.videostudio.core.domain.CardParamValue.IntValue(68),
+                                ),
+                            continuityKey = "run",
+                        ),
+                        beat("uno", 5.0, 6.0),
+                    ),
+            )
         val boundsPlan = planner.plan(script, slug = "bounds")
 
         val first = boundsPlan.frames[0]
