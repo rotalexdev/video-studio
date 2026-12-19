@@ -49,7 +49,8 @@ class FramePlanner {
                 beatIndex++
             }
             val beat = script.beats[beatIndex]
-            val cueStart = if (beatIndex == 0) 0 else boundaries[beatIndex - 1]
+            val cueStart =
+                if (beatIndex == 0) 0 else boundaries[beatIndex - 1]
             val cueEnd = boundaries[beatIndex] - 1
             frames += FrameSpec(
                 index = index,
@@ -86,7 +87,10 @@ class FramePlanner {
  * resumability is by chunk identity (index/start/count).
  */
 class ChunkPlanner {
-    fun plan(totalFrames: Int, chunkSize: Int = DEFAULT_CHUNK_SIZE): List<FrameChunk> {
+    fun plan(
+        totalFrames: Int,
+        chunkSize: Int = DEFAULT_CHUNK_SIZE,
+    ): List<FrameChunk> {
         require(chunkSize in MIN_CHUNK_SIZE..MAX_CHUNK_SIZE) {
             "chunk size must be between $MIN_CHUNK_SIZE and $MAX_CHUNK_SIZE"
         }

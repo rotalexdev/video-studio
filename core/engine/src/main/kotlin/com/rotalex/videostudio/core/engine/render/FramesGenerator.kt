@@ -53,12 +53,14 @@ class FramesGenerator {
             appendLine("    slug = ${literal(plan.slug)},")
             appendLine("    account = ${literal(account)},")
             appendLine("    themeAccount = ${literal(themeAccount)},")
-            val embeddedRoles = PALETTE_ROLES.mapNotNull { role ->
+            val embeddedRoles =
+                PALETTE_ROLES.mapNotNull { role ->
                 themeRoles[role]?.let { role to it }
-            }
-            val rolesLiteral = embeddedRoles.joinToString(", ") { (role, hex) ->
+                }
+            val rolesLiteral =
+                embeddedRoles.joinToString(", ") { (role, hex) ->
                 "${literal(role)} to ${literal(hex)}"
-            }
+                }
             appendLine("    themeRoles = mapOf($rolesLiteral),")
             if (plan.fps != DEFAULT_FPS) {
                 appendLine("    fps = ${plan.fps},")
@@ -81,20 +83,20 @@ class FramesGenerator {
     }
 
     private fun buildCueLines(framesInChunk: List<FrameSpec>): Pair<List<String>, Boolean> {
-    // Consecutive runs per beat (never merged across a repeat), bounds
-    // from the plan's original cue bounds so a beat split by this chunk
-    // keeps its unchunked phase. Legacy plans without bounds (-1) fall
-    // back to the chunk slice, byte-identical to the pre-fix output.
-    val cueRuns = mutableListOf<List<FrameSpec>>()
-    for (frame in framesInChunk) {
-        val lastRun = cueRuns.lastOrNull()
-        if (lastRun == null || lastRun.last().beatId != frame.beatId ||
-            lastRun.last().cueStartFrame != frame.cueStartFrame
-        ) {
-            cueRuns += listOf(frame)
-        } else {
-            cueRuns[cueRuns.lastIndex] = lastRun + frame
-        }
+        // Consecutive runs per beat (never merged across a repeat), bounds
+        // from the plan's original cue bounds so a beat split by this chunk
+        // keeps its unchunked phase. Legacy plans without bounds (-1) fall
+        // back to the chunk slice, byte-identical to the pre-fix output.
+        val cueRuns = mutableListOf<List<FrameSpec>>()
+        for (frame in framesInChunk) {
+            val lastRun = cueRuns.lastOrNull()
+            if (lastRun == null || lastRun.last().beatId != frame.beatId ||
+                lastRun.last().cueStartFrame != frame.cueStartFrame
+            ) {
+                cueRuns += listOf(frame)
+            } else {
+                cueRuns[cueRuns.lastIndex] = lastRun + frame
+            }
     }
     val cueLines = cueRuns.map { beatFrames ->
         val first = beatFrames.first()

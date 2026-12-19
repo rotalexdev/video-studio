@@ -165,7 +165,8 @@ internal object CueValidator {
             is CardParamValue.TextList ->
                 listOfNotNull(countIssue(cue, where, paramSpec, value.value.size))
             is CardParamValue.IntList -> {
-                val countIssue = countIssue(cue, where, paramSpec, value.value.size)
+                val countProblem =
+                    countIssue(cue, where, paramSpec, value.value.size)
                 val itemIssues = value.value.mapNotNull { item ->
                     boundIssue(
                         cue,
@@ -175,7 +176,7 @@ internal object CueValidator {
                         "has item $item",
                     )
                 }
-                listOfNotNull(countIssue) + itemIssues
+                listOfNotNull(countProblem) + itemIssues
             }
             is CardParamValue.Pairs ->
                 listOfNotNull(countIssue(cue, where, paramSpec, value.value.size))
@@ -183,18 +184,18 @@ internal object CueValidator {
     }
 
     private fun textIssue(
-            cue: SceneCue,
-            spec: CardSpec,
-            paramSpec: ParamSpec,
-            text: String,
-        ): ValidationIssue? {
-            if (paramSpec.allowedValues.isNotEmpty() && text !in paramSpec.allowedValues) {
-                return issue(
-                    cue,
-                    Severity.ERROR,
-                    "param '${paramSpec.name}' for card ${spec.id} is '$text', " +
-                        "not in ${paramSpec.allowedValues}",
-                )
+        cue: SceneCue,
+        spec: CardSpec,
+        paramSpec: ParamSpec,
+        text: String,
+    ): ValidationIssue? {
+        if (paramSpec.allowedValues.isNotEmpty() && text !in paramSpec.allowedValues) {
+            return issue(
+                cue,
+                Severity.ERROR,
+                "param '${paramSpec.name}' for card ${spec.id} is '$text', " +
+                    "not in ${paramSpec.allowedValues}",
+            )
         }
         return null
     }
@@ -227,13 +228,14 @@ internal object CueValidator {
         where: String,
         paramSpec: ParamSpec,
         count: Int,
-    ): ValidationIssue? = boundIssue(
-        cue,
-        where,
-        count.toDouble(),
-        (paramSpec.min to paramSpec.max),
-        "has $count items",
-    )
+    ): ValidationIssue? =
+        boundIssue(
+                cue,
+            where,
+            count.toDouble(),
+            (paramSpec.min to paramSpec.max),
+            "has $count items",
+        )
 
     /**
      * Unknown legacy `|params:` keys are warnings, never errors
@@ -355,7 +357,7 @@ internal object CueValidator {
             "values",
             "word",
             "words",
-    )
+        )
 }
 
 private fun paramTypeOf(value: CardParamValue): ParamType =
