@@ -21,19 +21,6 @@ data class ValidationIssue(
 )
 
 /**
- * The 85-card registry (PLAN §13.9 categories and ids plus the
- * clean-motion additions: gradient drift/pull, gauge, race, stamp,
- * rotating word, line reveal and diagonal wipe, the 37-card
- * expansion across every category, and the 2.5D proof cards:
- * flip reveal, depth extrude and depth stack, plus route-draw
- * and back-pop from the motion-system primitives).
- *
- * `textSlots` marks which cards consume on-screen text today; detailed
- * per-card parameters are refined by the card implementation units
- * porting each cuelib card.
- */
-
-/**
  * Structured production validation (§4.6): every check names its beat.
  */
 internal object CueValidator {
@@ -76,11 +63,12 @@ internal object CueValidator {
             if (stackSpec == null) {
                 issues += issue(cue, Severity.ERROR, "unknown stack card $entry")
             } else if (!stackSpec.overlaySafe) {
-                issues += issue(
-                    cue,
-                    Severity.WARNING,
-                    "stack card $entry is not overlay-safe (treated as opaque)",
-                )
+                issues +=
+                    issue(
+                        cue,
+                        Severity.WARNING,
+                        "stack card $entry is not overlay-safe (treated as opaque)",
+                    )
             }
         }
         return issues
@@ -122,11 +110,12 @@ internal object CueValidator {
         if (cue.cardParams.isNotEmpty()) {
             for (paramSpec in spec.params) {
                 if (paramSpec.required && paramSpec.name !in cue.cardParams) {
-                    issues += issue(
-                        cue,
-                        Severity.ERROR,
-                        "missing required typed param '${paramSpec.name}' for card ${spec.id}",
-                    )
+                    issues +=
+                        issue(
+                            cue,
+                            Severity.ERROR,
+                            "missing required typed param '${paramSpec.name}' for card ${spec.id}",
+                        )
                 }
             }
         }
@@ -149,39 +138,56 @@ internal object CueValidator {
                 ),
             )
         }
+        val where = "'${paramSpec.name}' for card ${spec.id}"
         return when (value) {
             is CardParamValue.Text -> listOfNotNull(textIssue(cue, spec, paramSpec, value.value))
             is CardParamValue.IntValue ->
                 listOfNotNull(
                     boundIssue(
-                        cue, "'${paramSpec.name}' for card ${spec.id}", value.value.toDouble(),
-                        (paramSpec.min to paramSpec.max), "is ${value.value}",
+                        cue,
+                        where,
+                        value.value.toDouble(),
+                        (paramSpec.min to paramSpec.max),
+                        "is ${value.value}",
                     ),
                 )
             is CardParamValue.FloatValue ->
                 listOfNotNull(
                     boundIssue(
-                        cue, "'${paramSpec.name}' for card ${spec.id}", value.value.toDouble(),
-                        (paramSpec.min to paramSpec.max), "is ${value.value}",
+                        cue,
+                        where,
+                        value.value.toDouble(),
+                        (paramSpec.min to paramSpec.max),
+                        "is ${value.value}",
                     ),
                 )
             is CardParamValue.BoolValue -> emptyList()
             is CardParamValue.TextList ->
                 listOfNotNull(
                     boundIssue(
-                        cue, "'${paramSpec.name}' for card ${spec.id}", value.value.size.toDouble(),
-                        (paramSpec.min to paramSpec.max), "has ${value.value.size} items",
+                        cue,
+                        where,
+                        value.value.size.toDouble(),
+                        (paramSpec.min to paramSpec.max),
+                        "has ${value.value.size} items",
                     ),
                 )
             is CardParamValue.IntList -> {
-                val countIssue = boundIssue(
-                    cue, "'${paramSpec.name}' for card ${spec.id}", value.value.size.toDouble(),
-                    (paramSpec.min to paramSpec.max), "has ${value.value.size} items",
-                )
+                val countIssue =
+                    boundIssue(
+                        cue,
+                        where,
+                        value.value.size.toDouble(),
+                        (paramSpec.min to paramSpec.max),
+                        "has ${value.value.size} items",
+                    )
                 val itemIssues = value.value.mapNotNull { item ->
                     boundIssue(
-                        cue, "'${paramSpec.name}' for card ${spec.id}", item.toDouble(),
-                        (paramSpec.itemMin to paramSpec.itemMax), "has item $item",
+                        cue,
+                        where,
+                        item.toDouble(),
+                        (paramSpec.itemMin to paramSpec.itemMax),
+                        "has item $item",
                     )
                 }
                 listOfNotNull(countIssue) + itemIssues
@@ -189,36 +195,40 @@ internal object CueValidator {
             is CardParamValue.Pairs ->
                 listOfNotNull(
                     boundIssue(
-                        cue, "'${paramSpec.name}' for card ${spec.id}", value.value.size.toDouble(),
-                        (paramSpec.min to paramSpec.max), "has ${value.value.size} items",
+                        cue,
+                        where,
+                        value.value.size.toDouble(),
+                        (paramSpec.min to paramSpec.max),
+                        "has ${value.value.size} items",
                     ),
                 )
         }
     }
 
-    private fun paramTypeOf(value: CardParamValue): ParamType = when (value) {
-        is CardParamValue.Text -> ParamType.TEXT
-        is CardParamValue.IntValue -> ParamType.INT
-        is CardParamValue.FloatValue -> ParamType.FLOAT
-        is CardParamValue.BoolValue -> ParamType.BOOL
-        is CardParamValue.TextList -> ParamType.TEXT_LIST
-        is CardParamValue.IntList -> ParamType.INT_LIST
-        is CardParamValue.Pairs -> ParamType.PAIRS
-    }
+    private fun paramTypeOf(value: CardParamValue): ParamType =
+        when (value) {
+            is CardParamValue.Text -> ParamType.TEXT
+            is CardParamValue.IntValue -> ParamType.INT
+            is CardParamValue.FloatValue -> ParamType.FLOAT
+            is CardParamValue.BoolValue -> ParamType.BOOL
+            is CardParamValue.TextList -> ParamType.TEXT_LIST
+            is CardParamValue.IntList -> ParamType.INT_LIST
+            is CardParamValue.Pairs -> ParamType.PAIRS
+        }
 
-    private fun textIssue(
-        cue: SceneCue,
-        spec: CardSpec,
-        paramSpec: ParamSpec,
-        text: String,
-    ): ValidationIssue? {
-        if (paramSpec.allowedValues.isNotEmpty() && text !in paramSpec.allowedValues) {
-            return issue(
-                cue,
-                Severity.ERROR,
-                "param '${paramSpec.name}' for card ${spec.id} is '$text', " +
-                    "not in ${paramSpec.allowedValues}",
-            )
+        private fun textIssue(
+            cue: SceneCue,
+            spec: CardSpec,
+            paramSpec: ParamSpec,
+            text: String,
+        ): ValidationIssue? {
+            if (paramSpec.allowedValues.isNotEmpty() && text !in paramSpec.allowedValues) {
+                return issue(
+                    cue,
+                    Severity.ERROR,
+                    "param '${paramSpec.name}' for card ${spec.id} is '$text', " +
+                        "not in ${paramSpec.allowedValues}",
+                )
         }
         return null
     }
@@ -261,10 +271,11 @@ internal object CueValidator {
             return emptyList()
         }
         val tail = cue.onText.substring(markerIndex + "|params:".length)
-        val keys = tail.split(';').mapNotNull { part ->
-            val equals = part.indexOf('=')
-            if (equals <= 0) null else part.substring(0, equals).trim().ifEmpty { null }
-        }
+        val keys =
+            tail.split(';').mapNotNull { part ->
+                val equals = part.indexOf('=')
+                if (equals <= 0) null else part.substring(0, equals).trim().ifEmpty { null }
+            }
         return keys
             .filter { it !in LEGACY_PARAM_KEYS && it !in declared }
             .map { key ->
@@ -282,29 +293,32 @@ internal object CueValidator {
         }
         val issues = mutableListOf<ValidationIssue>()
         if (spec.minDurationS > 0.0 && durationS < spec.minDurationS) {
-            issues += issue(
-                cue,
-                Severity.ERROR,
-                "card ${spec.id} duration ${durationS}s below minimum ${spec.minDurationS}s",
-            )
+            issues +=
+                issue(
+                    cue,
+                    Severity.ERROR,
+                    "card ${spec.id} duration ${durationS}s below minimum ${spec.minDurationS}s",
+                )
         }
         val maxDuration = spec.maxDurationS
         if (maxDuration != null && durationS > maxDuration) {
-            issues += issue(
-                cue,
-                Severity.ERROR,
-                "card ${spec.id} duration ${durationS}s above maximum ${spec.maxDurationS}s",
-            )
+            issues +=
+                issue(
+                    cue,
+                    Severity.ERROR,
+                    "card ${spec.id} duration ${durationS}s above maximum ${spec.maxDurationS}s",
+                )
         }
         if (spec.suggestedDurationS > 0.0) {
             val low = spec.suggestedDurationS * SUGGESTED_LOW_FACTOR
             val high = spec.suggestedDurationS * SUGGESTED_HIGH_FACTOR
             if (durationS < low || durationS > high) {
-                issues += issue(
-                    cue,
-                    Severity.WARNING,
-                    "card ${spec.id} duration ${durationS}s far from suggested ${spec.suggestedDurationS}s",
-                )
+                issues +=
+                    issue(
+                        cue,
+                        Severity.WARNING,
+                        "card ${spec.id} duration ${durationS}s far from suggested ${spec.suggestedDurationS}s",
+                    )
             }
         }
         return issues
@@ -315,13 +329,52 @@ internal object CueValidator {
     private const val SUGGESTED_HIGH_FACTOR: Double = 2.0
 
     /** Every legacy `|params:` key the render dispatch reads today. */
-    private val LEGACY_PARAM_KEYS: Set<String> = setOf(
-        "a", "aLabel", "after", "author", "b", "bLabel", "before", "body",
-        "button", "content", "correct", "current", "date", "definition",
-        "delta", "filled", "footer", "front", "initials", "items", "label",
-        "labels", "leftTitle", "leftValue", "lines", "name", "new", "options",
-        "percent", "points", "reply", "rightTitle", "rightValue", "role",
-        "seed", "sublabel", "term", "tip", "title", "total", "truth", "value",
-        "values", "word", "words",
+    private val LEGACY_PARAM_KEYS: Set<String> =
+        setOf(
+            "a",
+            "aLabel",
+            "after",
+            "author",
+            "b",
+            "bLabel",
+            "before",
+            "body",
+            "button",
+            "content",
+            "correct",
+            "current",
+            "date",
+            "definition",
+            "delta",
+            "filled",
+            "footer",
+            "front",
+            "initials",
+            "items",
+            "label",
+            "labels",
+            "leftTitle",
+            "leftValue",
+            "lines",
+            "name",
+            "new",
+            "options",
+            "percent",
+            "points",
+            "reply",
+            "rightTitle",
+            "rightValue",
+            "role",
+            "seed",
+            "sublabel",
+            "term",
+            "tip",
+            "title",
+            "total",
+            "truth",
+            "value",
+            "values",
+            "word",
+            "words",
     )
 }

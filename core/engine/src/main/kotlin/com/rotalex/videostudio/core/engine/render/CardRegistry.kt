@@ -66,8 +66,7 @@ object CardRegistry {
             .map { it.message }
 
     /** Structured validation of a whole scene, with planned cue durations. */
-    fun validateSceneStructured(scene: Scene): List<ValidationIssue> =
-        CueValidator.validateSceneStructured(scene)
+    fun validateSceneStructured(scene: Scene): List<ValidationIssue> = CueValidator.validateSceneStructured(scene)
 
     /** Structured validation of one cue; see [CueValidator]. */
     fun validateCueStructured(

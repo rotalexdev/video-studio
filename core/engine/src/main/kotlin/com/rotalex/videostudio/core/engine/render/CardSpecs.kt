@@ -48,8 +48,8 @@ private fun spec(
         exitWindowS = exitWindowS,
     )
 
-
-internal val CARD_SPECS: List<CardSpec> = listOf(
+internal val CARD_SPECS: List<CardSpec> =
+    listOf(
     spec(
         id = "bg/quiet-stage",
         category = "bg",
@@ -143,26 +143,28 @@ internal val CARD_SPECS: List<CardSpec> = listOf(
         previewText = "48, 92, 64, 128, 84",
         minDurationS = 1.0,
         maxDurationS = 6.0,
-        previewParams = mapOf(
-            "values" to CardParamValue.IntList(listOf(48, 92, 64, 128, 84)),
-            "label" to CardParamValue.Text("Gasto por semana"),
-        ),
-        params = listOf(
-            ParamSpec(
-                name = "values",
-                type = ParamType.INT_LIST,
-                description = "Bar heights, 2..5 values.",
-                min = 2.0,
-                max = 5.0,
-                itemMin = 0.0,
-                itemMax = 1000.0,
+        previewParams =
+            mapOf(
+                "values" to CardParamValue.IntList(listOf(48, 92, 64, 128, 84)),
+                "label" to CardParamValue.Text("Gasto por semana"),
             ),
-            ParamSpec(
-                name = "label",
-                type = ParamType.TEXT,
-                description = "Caption above the bars.",
+        params =
+            listOf(
+                ParamSpec(
+                    name = "values",
+                    type = ParamType.INT_LIST,
+                    description = "Bar heights, 2..5 values.",
+                    min = 2.0,
+                    max = 5.0,
+                    itemMin = 0.0,
+                    itemMax = 1000.0,
+                ),
+                ParamSpec(
+                    name = "label",
+                    type = ParamType.TEXT,
+                    description = "Caption above the bars.",
+                ),
             ),
-        ),
     ),
     spec(
         id = "data/counter-roll",
@@ -181,24 +183,26 @@ internal val CARD_SPECS: List<CardSpec> = listOf(
         previewText = "92% del sueldo registrado",
         minDurationS = 1.0,
         maxDurationS = 6.0,
-        previewParams = mapOf(
-            "percent" to CardParamValue.IntValue(68),
-            "label" to CardParamValue.Text("del sueldo registrado"),
-        ),
-        params = listOf(
-            ParamSpec(
-                name = "percent",
-                type = ParamType.INT,
-                description = "Percentage filled, 0..100.",
-                min = 0.0,
-                max = 100.0,
+        previewParams =
+            mapOf(
+                "percent" to CardParamValue.IntValue(68),
+                "label" to CardParamValue.Text("del sueldo registrado"),
             ),
-            ParamSpec(
-                name = "label",
-                type = ParamType.TEXT,
-                description = "Caption under the ring.",
+        params =
+            listOf(
+                ParamSpec(
+                    name = "percent",
+                    type = ParamType.INT,
+                    description = "Percentage filled, 0..100.",
+                    min = 0.0,
+                    max = 100.0,
+                ),
+                ParamSpec(
+                    name = "label",
+                    type = ParamType.TEXT,
+                    description = "Caption under the ring.",
+                ),
             ),
-        ),
     ),
     spec(
         id = "data/gauge-arc",
@@ -526,30 +530,43 @@ internal val CARD_SPECS: List<CardSpec> = listOf(
         previewText = "¿A dónde se va tu plata?|Delivery 38|Comida 27",
         minDurationS = 1.0,
         maxDurationS = 10.0,
-        previewParams = mapOf(
-            "title" to CardParamValue.Text("¿A dónde se va tu plata?"),
-            "options" to CardParamValue.Pairs(
-                listOf(
-                    LabelValue("Delivery", 38),
-                    LabelValue("Comida", 27),
-                    LabelValue("Varios", 35),
+        previewParams =
+            mapOf(
+                "title" to CardParamValue.Text("¿A dónde se va tu plata?"),
+                "options" to
+                    CardParamValue.Pairs(
+                        listOf(
+                            LabelValue(
+                                "Delivery",
+                                38,
+                            ),
+                            LabelValue(
+                                "Comida",
+                                27,
+                            ),
+                            LabelValue(
+                                "Varios",
+                                35,
+                            ),
+                        ),
+                    ),
                 ),
             ),
-        ),
-        params = listOf(
-            ParamSpec(
-                name = "title",
-                type = ParamType.TEXT,
-                description = "Poll question.",
+        params =
+            listOf(
+                ParamSpec(
+                    name = "title",
+                    type = ParamType.TEXT,
+                    description = "Poll question.",
+                ),
+                ParamSpec(
+                    name = "options",
+                    type = ParamType.PAIRS,
+                    description = "Options with percentage values, 2..4.",
+                    min = 2.0,
+                    max = 4.0,
+                ),
             ),
-            ParamSpec(
-                name = "options",
-                type = ParamType.PAIRS,
-                description = "Options with percentage values, 2..4.",
-                min = 2.0,
-                max = 4.0,
-            ),
-        ),
     ),
     spec(
         id = "narrative/quiz-chips",
@@ -640,23 +657,25 @@ internal val CARD_SPECS: List<CardSpec> = listOf(
         previewText = "El 92% se evapora",
         minDurationS = 0.5,
         maxDurationS = 6.0,
-        previewParams = mapOf(
-            "keyword" to CardParamValue.Text("evapora"),
-            "context" to CardParamValue.Text("El 92% se"),
-        ),
-        params = listOf(
-            ParamSpec(
-                name = "keyword",
-                type = ParamType.TEXT,
-                required = true,
-                description = "Highlighted keyword.",
+        previewParams =
+            mapOf(
+                "keyword" to CardParamValue.Text("evapora"),
+                "context" to CardParamValue.Text("El 92% se"),
             ),
-            ParamSpec(
-                name = "context",
-                type = ParamType.TEXT,
-                description = "Text around the keyword.",
+        params =
+            listOf(
+                ParamSpec(
+                    name = "keyword",
+                    type = ParamType.TEXT,
+                    required = true,
+                    description = "Highlighted keyword.",
+                ),
+                ParamSpec(
+                    name = "context",
+                    type = ParamType.TEXT,
+                    description = "Text around the keyword.",
+                ),
             ),
-        ),
     ),
     spec(
         id = "text/quote-card",
@@ -811,21 +830,23 @@ internal val CARD_SPECS: List<CardSpec> = listOf(
         previewText = "¿La respuesta?|92%|del sueldo registrado",
         minDurationS = 0.8,
         maxDurationS = 6.0,
-        previewParams = mapOf(
-            "front" to CardParamValue.Text("¿La respuesta?"),
-            "back" to CardParamValue.Text("92%"),
-        ),
-        params = listOf(
-            ParamSpec(
-                name = "front",
-                type = ParamType.TEXT,
-                description = "Front face label.",
+        previewParams =
+            mapOf(
+                "front" to CardParamValue.Text("¿La respuesta?"),
+                "back" to CardParamValue.Text("92%"),
             ),
-            ParamSpec(
-                name = "back",
-                type = ParamType.TEXT,
-                description = "Back face value (for example 92%).",
+        params =
+            listOf(
+                ParamSpec(
+                    name = "front",
+                    type = ParamType.TEXT,
+                    description = "Front face label.",
+                ),
+                ParamSpec(
+                    name = "back",
+                    type = ParamType.TEXT,
+                    description = "Back face value (for example 92%).",
+                ),
             ),
-        ),
     ),
 )
