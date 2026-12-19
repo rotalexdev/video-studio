@@ -176,7 +176,7 @@ class FramesGenerator {
             is CardParamValue.Pairs ->
                 "CardParamValue(kind = \"pairs\", " +
                     "pairLabels = listOf(${value.value.joinToString(", ") { literal(it.label) }}), " +
-                    "pairValues = listOf(${value.value.joinToString(", ") { it.value }}))"
+                    "pairValues = listOf(${value.value.joinToString(", ") { it.value.toString() }}))"
         }
 
     companion object {
