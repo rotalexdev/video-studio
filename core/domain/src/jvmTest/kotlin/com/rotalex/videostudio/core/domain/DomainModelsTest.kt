@@ -124,24 +124,25 @@ class DomainModelsTest {
         assertNull(frame.beatId)
     }
 
-
     @Test
     fun `beat card params round trip with type discriminator`() {
-        val beat = Beat(
-            id = "hook",
-            role = "hook",
-            tIn = 0.0,
-            tOut = 3.0,
-            onScreen = "data/progress-ring",
-            onText = "92%",
-            cardParams = mapOf(
-                "percent" to CardParamValue.IntValue(68),
-                "label" to CardParamValue.Text("del sueldo registrado"),
-                "values" to CardParamValue.IntList(listOf(1, 2)),
-                "options" to CardParamValue.Pairs(listOf(LabelValue("A", 10))),
-            ),
-            continuityKey = "run",
-        )
+        val beat =
+            Beat(
+                id = "hook",
+                role = "hook",
+                tIn = 0.0,
+                tOut = 3.0,
+                onScreen = "data/progress-ring",
+                onText = "92%",
+                cardParams =
+                    mapOf(
+                        "percent" to CardParamValue.IntValue(68),
+                        "label" to CardParamValue.Text("del sueldo registrado"),
+                        "values" to CardParamValue.IntList(listOf(1, 2)),
+                        "options" to CardParamValue.Pairs(listOf(LabelValue("A", 10))),
+                    ),
+                continuityKey = "run",
+            )
         val decoded = json.decodeFromString<Beat>(json.encodeToString(beat))
         assertEquals(beat, decoded)
 
