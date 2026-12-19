@@ -851,7 +851,9 @@ object CardRegistry {
      */
     private fun typedText(cue: SceneCue, name: String): String? =
         when (val value = cue.params[name]) {
-            is CardParamValue.Text -> value.value
+            // Interpreter guard: a missing key can surface as an
+            // empty Text stand-in; empty typed text means absent.
+            is CardParamValue.Text -> value.value.takeIf { it.isNotEmpty() }
             else -> null
         }
 
@@ -869,7 +871,15 @@ object CardRegistry {
 
     private fun typedPairs(cue: SceneCue, name: String): List<Pair<String, Int>>? =
         when (val value = cue.params[name]) {
-            is CardParamValue.Pairs -> value.value.map { it.label to it.value }
+            is CardParamValue.Pairs -> {
+                // Interpreter guard: a missing key can surface as an
+                // empty Pairs stand-in; empty means absent.
+                val pairs = mutableListOf<Pair<String, Int>>()
+                for (pair in value.value) {
+                    pairs += pair.label to pair.value
+                }
+                pairs.takeIf { it.isNotEmpty() }
+            }
             else -> null
         }
 
