@@ -135,8 +135,7 @@ class RenderVideoService(
                         slug = req.slug,
                         expectedWidth = sizeWidth * req.density,
                         expectedHeight = sizeHeight * req.density,
-                    )
-                    .copy(warnings = validationWarnings)
+                    ).copy(warnings = validationWarnings)
             val reportJson =
                 Json {
                     prettyPrint = true
