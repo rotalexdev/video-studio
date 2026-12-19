@@ -121,14 +121,6 @@ object CardRegistry {
         "emphasis/back-pop",
     )
 
-    val metadata: Map<String, CardMeta> = ids.associateWith { id ->
-        CardMeta(
-            enterWindowS = 0f,
-            exitWindowS = if (id == EXIT_PROOF_CARD_ID) PROOF_EXIT_WINDOW_S else 0f,
-            overlaySafe = id in OVERLAY_SAFE_IDS,
-        )
-    }
-
     private const val EXIT_PROOF_CARD_ID: String = "transition/fade-veil"
     private const val PROOF_EXIT_WINDOW_S: Float = 0.3f
 
@@ -149,6 +141,14 @@ object CardRegistry {
         "emphasis/magnet-words",
         "emphasis/back-pop",
     )
+
+    val metadata: Map<String, CardMeta> = ids.associateWith { id ->
+        CardMeta(
+            enterWindowS = 0f,
+            exitWindowS = if (id == EXIT_PROOF_CARD_ID) PROOF_EXIT_WINDOW_S else 0f,
+            overlaySafe = id in OVERLAY_SAFE_IDS,
+        )
+    }
 
     @Composable
     fun Card(
