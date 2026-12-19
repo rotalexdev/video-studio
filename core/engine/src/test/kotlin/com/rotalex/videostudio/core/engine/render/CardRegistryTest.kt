@@ -2,7 +2,6 @@ package com.rotalex.videostudio.core.engine.render
 
 import com.rotalex.videostudio.core.domain.CardParamValue
 import com.rotalex.videostudio.core.domain.Scene
-import com.rotalex.videostudio.core.domain.CardParamValue
 import com.rotalex.videostudio.core.domain.SceneCue
 import kotlin.test.assertEquals
 import kotlin.test.assertNull

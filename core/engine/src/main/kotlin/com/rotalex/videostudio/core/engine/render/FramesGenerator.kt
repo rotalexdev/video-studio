@@ -30,41 +30,7 @@ class FramesGenerator {
         val framesInChunk = plan.frames.filter { it.index in chunk.startFrame until endExclusive }
         val indices = (chunk.startFrame until endExclusive).toList()
 
-        // Consecutive runs per beat (never merged across a repeat), bounds
-        // from the plan's original cue bounds so a beat split by this chunk
-        // keeps its unchunked phase. Legacy plans without bounds (-1) fall
-        // back to the chunk slice, byte-identical to the pre-fix output.
-        val cueRuns = mutableListOf<List<FrameSpec>>()
-        for (frame in framesInChunk) {
-            val lastRun = cueRuns.lastOrNull()
-            if (lastRun == null || lastRun.last().beatId != frame.beatId ||
-                lastRun.last().cueStartFrame != frame.cueStartFrame
-            ) {
-                cueRuns += listOf(frame)
-            } else {
-                cueRuns[cueRuns.lastIndex] = lastRun + frame
-            }
-        }
-        val cueLines = cueRuns.map { beatFrames ->
-            val first = beatFrames.first()
-            val last = beatFrames.last()
-            val onScreen = first.onScreen?.let { literal(it) } ?: "null"
-            val stack = first.stack.joinToString(", ") { literal(it) }
-            val cueStart = if (first.cueStartFrame >= 0) first.cueStartFrame else first.index
-            val cueEnd = if (first.cueEndFrame >= 0) first.cueEndFrame else last.index
-            val paramsPart = if (first.cardParams.isEmpty()) {
-                ""
-            } else {
-                ", params = ${paramsLiteral(first.cardParams)}"
-            }
-            val continuityPart = first.continuityKey?.let {
-                ", continuityKey = ${literal(it)}"
-            } ?: ""
-            "        SceneCue(beatId = ${literal(first.beatId)}, onScreen = $onScreen, " +
-                "onText = ${literal(first.onText)}, stack = listOf($stack), " +
-                "startFrame = $cueStart, endFrame = $cueEnd$paramsPart$continuityPart),"
-        }
-        val needsParamImports = framesInChunk.any { it.cardParams.isNotEmpty() }
+        val (cueLines, needsParamImports) = buildCueLines(framesInChunk)
 
         return buildString {
             appendLine("package com.rotalex.videostudio.render.generated")
@@ -112,6 +78,44 @@ class FramesGenerator {
             appendLine("    SceneRenderer.render(scene = chunkScene, frameIndex = frameIndex, registry = CardRegistry)")
             appendLine("}")
         }
+    }
+
+    private fun buildCueLines(framesInChunk: List<FrameSpec>): Pair<List<String>, Boolean> {
+    // Consecutive runs per beat (never merged across a repeat), bounds
+    // from the plan's original cue bounds so a beat split by this chunk
+    // keeps its unchunked phase. Legacy plans without bounds (-1) fall
+    // back to the chunk slice, byte-identical to the pre-fix output.
+    val cueRuns = mutableListOf<List<FrameSpec>>()
+    for (frame in framesInChunk) {
+        val lastRun = cueRuns.lastOrNull()
+        if (lastRun == null || lastRun.last().beatId != frame.beatId ||
+            lastRun.last().cueStartFrame != frame.cueStartFrame
+        ) {
+            cueRuns += listOf(frame)
+        } else {
+            cueRuns[cueRuns.lastIndex] = lastRun + frame
+        }
+    }
+    val cueLines = cueRuns.map { beatFrames ->
+        val first = beatFrames.first()
+        val last = beatFrames.last()
+        val onScreen = first.onScreen?.let { literal(it) } ?: "null"
+        val stack = first.stack.joinToString(", ") { literal(it) }
+        val cueStart = if (first.cueStartFrame >= 0) first.cueStartFrame else first.index
+        val cueEnd = if (first.cueEndFrame >= 0) first.cueEndFrame else last.index
+        val paramsPart = if (first.cardParams.isEmpty()) {
+            ""
+        } else {
+            ", params = ${paramsLiteral(first.cardParams)}"
+        }
+        val continuityPart = first.continuityKey?.let {
+            ", continuityKey = ${literal(it)}"
+        } ?: ""
+        "        SceneCue(beatId = ${literal(first.beatId)}, onScreen = $onScreen, " +
+            "onText = ${literal(first.onText)}, stack = listOf($stack), " +
+            "startFrame = $cueStart, endFrame = $cueEnd$paramsPart$continuityPart),"
+    }
+        return cueLines to framesInChunk.any { it.cardParams.isNotEmpty() }
     }
 
     fun generateAll(
