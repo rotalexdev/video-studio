@@ -1,6 +1,7 @@
 package com.rotalex.videostudio.core.engine.script
 
 import com.charleskorn.kaml.Yaml
+import com.charleskorn.kaml.PolymorphismStyle
 import com.charleskorn.kaml.YamlConfiguration
 import com.rotalex.videostudio.core.domain.Beat
 import com.rotalex.videostudio.core.domain.Script
@@ -19,7 +20,12 @@ import kotlinx.serialization.decodeFromString
  * does not consume stay in the source files.
  */
 class LegacyScriptReader(
-    private val yaml: Yaml = Yaml(configuration = YamlConfiguration(encodeDefaults = true)),
+    private val yaml: Yaml = Yaml(
+        configuration = YamlConfiguration(
+            encodeDefaults = true,
+            polymorphismStyle = PolymorphismStyle.Property,
+        ),
+    ),
 ) {
     fun read(path: Path): Script {
         require(Files.isRegularFile(path)) { "Script file not found: $path" }

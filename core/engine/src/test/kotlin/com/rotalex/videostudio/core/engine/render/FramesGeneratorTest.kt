@@ -210,7 +210,7 @@ class FramesGeneratorTest {
 
         // Original bounds, not the chunk slice (120..239): phase must not renormalize.
         assertTrue(content.contains("startFrame = 0,"), content)
-        assertTrue(content.contains("endFrame = 239,"), content)
+        assertTrue(content.contains("endFrame = 239)"), content)
     }
 
 
@@ -274,7 +274,7 @@ class FramesGeneratorTest {
         )
 
         assertTrue(content.contains("startFrame = 0,"), content)
-        assertTrue(content.contains("endFrame = 119,"), content)
+        assertTrue(content.contains("endFrame = 119)"), content)
         assertFalse(content.contains("params ="), content)
         assertFalse(content.contains("fps ="), content)
         assertFalse(content.contains("continuityKey"), content)
