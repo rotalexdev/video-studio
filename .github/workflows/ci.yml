@@ -121,7 +121,7 @@ jobs:
 
   acceptance:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -167,6 +167,11 @@ jobs:
           chmod +x gradlew
           ./gradlew :core:engine:test --tests "*RealRenderAcceptanceTest*" || { cat core/engine/build/test-results/test/*.xml; exit 1; }
           ./gradlew -PincludeSpike=true :spike:cmp-render:jvmTest --tests "*GeneratedChunkRenderTest*" || { cat spike/cmp-render/build/test-results/jvmTest/*.xml; exit 1; }
+      - name: Run card golden gate
+        env:
+          FAST_COMPOSE_BIN: ${{ github.workspace }}/tools/fast-compose/bin/fast-compose
+        run: |
+          ./gradlew :render:cards:jvmTest --tests "*CardGoldenTest*" || { cat render/cards/build/test-results/jvmTest/*.xml; exit 1; }
 
   parity:
     runs-on: ubuntu-latest
