@@ -65,7 +65,6 @@ fun BarRiseCard(
             }
             Spacer(modifier = Modifier.height(28.dp))
             BarRiseBars(values = values, phase = phase, palette = palette)
-            }
             Spacer(modifier = Modifier.height(16.dp))
             Box(
                 modifier = Modifier
@@ -115,6 +114,7 @@ private fun BarRiseBars(
 }
 
 
+}
 @Composable
 fun CounterRollCard(value: String, label: String, delta: String, phase: Float = 1f, palette: CardPalette = CardPalette.Default) {
     Box(

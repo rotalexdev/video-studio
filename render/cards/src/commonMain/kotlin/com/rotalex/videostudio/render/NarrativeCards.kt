@@ -355,7 +355,6 @@ fun PollChipsCard(
             )
             Spacer(modifier = Modifier.height(28.dp))
             PollOptionsColumn(options = options, phase = phase, palette = palette)
-            }
         }
     }
 }
@@ -412,6 +411,7 @@ private fun PollOptionsColumn(
             if (index != options.lastIndex) {
                 Spacer(modifier = Modifier.height(20.dp))
             }
+        }
     }
 }
 
