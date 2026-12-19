@@ -162,19 +162,19 @@ class FramesGenerator {
 
     private fun paramValueLiteral(value: CardParamValue): String =
         when (value) {
-        is CardParamValue.Text -> "CardParamValue.Text(${literal(value.value)})"
-        is CardParamValue.IntValue -> "CardParamValue.IntValue(${value.value})"
-        is CardParamValue.FloatValue -> "CardParamValue.FloatValue(${value.value}f)"
-        is CardParamValue.BoolValue -> "CardParamValue.BoolValue(${value.value})"
-        is CardParamValue.TextList ->
-            "CardParamValue.TextList(listOf(${value.value.joinToString(", ") { literal(it) }}))"
-        is CardParamValue.IntList ->
-            "CardParamValue.IntList(listOf(${value.value.joinToString(", ")}))"
-        is CardParamValue.Pairs ->
-            "CardParamValue.Pairs(listOf(${value.value.joinToString(", ") { pair ->
-                "LabelValue(${literal(pair.label)}, ${pair.value})"
-            }}))"
-    }
+            is CardParamValue.Text -> "CardParamValue.Text(${literal(value.value)})"
+            is CardParamValue.IntValue -> "CardParamValue.IntValue(${value.value})"
+            is CardParamValue.FloatValue -> "CardParamValue.FloatValue(${value.value}f)"
+            is CardParamValue.BoolValue -> "CardParamValue.BoolValue(${value.value})"
+            is CardParamValue.TextList ->
+                "CardParamValue.TextList(listOf(${value.value.joinToString(", ") { literal(it) }}))"
+            is CardParamValue.IntList ->
+                "CardParamValue.IntList(listOf(${value.value.joinToString(", ")}))"
+            is CardParamValue.Pairs ->
+                "CardParamValue.Pairs(listOf(${value.value.joinToString(", ") { pair ->
+                    "LabelValue(${literal(pair.label)}, ${pair.value})"
+                }}))"
+        }
 
     companion object {
         private const val DEFAULT_FPS: Int = 30
@@ -188,29 +188,29 @@ class FramesGenerator {
                 "on-primary",
                 "surface-container-high",
             )
-        }
+    }
 
-        private fun literal(raw: String): String {
-            val out = StringBuilder()
-            out.append('"')
-            for (char in raw) {
-                when (char) {
-                    '"' -> out.append("\\\"")
-                    '\\' -> out.append("\\\\")
-                    '$' -> out.append("\\$")
-                    '\n' -> out.append("\\n")
-                    '\r' -> out.append("\\r")
-                    '\t' -> out.append("\\t")
-                    else -> {
-                        if (char.code < 0x20) {
-                            out.append(String.format(Locale.ROOT, "\\u%04x", char.code))
-                        } else {
-                            out.append(char)
-                        }
+    private fun literal(raw: String): String {
+        val out = StringBuilder()
+        out.append('"')
+        for (char in raw) {
+            when (char) {
+                '"' -> out.append("\\\"")
+                '\\' -> out.append("\\\\")
+                '$' -> out.append("\\$")
+                '\n' -> out.append("\\n")
+                '\r' -> out.append("\\r")
+                '\t' -> out.append("\\t")
+                else -> {
+                    if (char.code < 0x20) {
+                        out.append(String.format(Locale.ROOT, "\\u%04x", char.code))
+                    } else {
+                        out.append(char)
                     }
                 }
             }
-            out.append('"')
-            return out.toString()
+        }
+        out.append('"')
+        return out.toString()
     }
 }
