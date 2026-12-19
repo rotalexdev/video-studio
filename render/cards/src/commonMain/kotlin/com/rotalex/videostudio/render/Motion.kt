@@ -29,7 +29,6 @@ import kotlin.math.sqrt
  */
 @Suppress("TooManyFunctions")
 internal object Motion {
-
     // ---- springs (seconds family) ----
 
     /**
@@ -474,16 +473,13 @@ internal object Motion {
     }
 
     /** Overshoot preset: `cubicBezier(0.20, 1.40, 0.35, 1.00)`. Pure function of clamped `x`. */
-    fun easeOvershoot(x: Float): Float =
-        cubicBezier(x, OVERSHOOT_X1, OVERSHOOT_Y1, OVERSHOOT_X2, OVERSHOOT_Y2)
+    fun easeOvershoot(x: Float): Float = cubicBezier(x, OVERSHOOT_X1, OVERSHOOT_Y1, OVERSHOOT_X2, OVERSHOOT_Y2)
 
     /** Soft-out preset: `cubicBezier(0.16, 1.00, 0.30, 1.00)`. Pure function of clamped `x`. */
-    fun easeSoftOut(x: Float): Float =
-        cubicBezier(x, SOFT_OUT_X1, SOFT_OUT_Y1, SOFT_OUT_X2, SOFT_OUT_Y2)
+    fun easeSoftOut(x: Float): Float = cubicBezier(x, SOFT_OUT_X1, SOFT_OUT_Y1, SOFT_OUT_X2, SOFT_OUT_Y2)
 
     /** Settle preset: `cubicBezier(0.34, 1.30, 0.64, 1.00)`. Pure function of clamped `x`. */
-    fun easeSettle(x: Float): Float =
-        cubicBezier(x, SETTLE_X1, SETTLE_Y1, SETTLE_X2, SETTLE_Y2)
+    fun easeSettle(x: Float): Float = cubicBezier(x, SETTLE_X1, SETTLE_Y1, SETTLE_X2, SETTLE_Y2)
 
     private fun cubicX(
         t: Double,
@@ -555,11 +551,12 @@ internal object Motion {
         val safeCount = count.coerceAtLeast(1)
         val safeIndex = index.coerceIn(0, safeCount - 1)
         val safeSpan = span.coerceIn(MIN_SPAN, 1f)
-        val start = if (safeCount <= 1) {
-            0f
-        } else {
-            (1f - safeSpan) * safeIndex.toFloat() / (safeCount - 1).toFloat()
-        }
+        val start =
+            if (safeCount <= 1) {
+                0f
+            } else {
+                (1f - safeSpan) * safeIndex.toFloat() / (safeCount - 1).toFloat()
+            }
         return segment(phase, start, start + safeSpan)
     }
 
@@ -643,8 +640,8 @@ internal object Motion {
     fun quantize(
         phase: Float,
         steps: Int,
-    ): Float {
-        return when {
+    ): Float =
+        when {
             steps < 1 -> phase
             phase >= 1f -> 1f
             else -> {
@@ -653,7 +650,6 @@ internal object Motion {
                 stepped.toFloat() / steps.toFloat()
             }
         }
-    }
 
     private const val THREE_D: Double = 3.0
     private const val SIX_D: Double = 6.0

@@ -24,7 +24,9 @@ private const val HALF_THRESHOLD: Float = 0.5f
  * Presets should prefer the stateless [hash01] form (same
  * (seed, index) ⇒ same value in any call order).
  */
-internal class SeededRandom(seed: Long) {
+internal class SeededRandom(
+    seed: Long,
+) {
 
     private var state: Long = foldSeed(seed)
 
