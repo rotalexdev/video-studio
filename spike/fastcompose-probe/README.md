@@ -91,3 +91,5 @@ not commit rendered probe PNGs.
 | ProbePainterResource | fails | 1 | Broken-image X placeholder box; painterResource error | Draw vector shapes in `Canvas` instead of `painterResource` |
 | ProbeCustomFont | fails | 1 | `CustomFont` rendered in default fallback font despite Font error | Stick to built-in `FontFamily` values |
 | ProbeImageFromFile | works | 0 | Muted circle + `file image n/a` text as coded | — |
+
+Motion interpreter smoke scenes: `MotionProbeScenes.kt` (see Step 6 addendum in `docs/fastcompose-api-probe.md`).

@@ -31,7 +31,7 @@
 
 ## Anti-patterns (reject in review)
 
-- Clocks, `rememberInfiniteTransition`, springs, or `animateFloatAsState` inside cards (breaks deterministic frame rendering).
+- Clocks, `rememberInfiniteTransition`, `animateFloatAsState` (including spring specs), or physics integration inside cards (breaks deterministic frame rendering). Closed-form phase springs (`Motion.springPhase`/`springAt`) are the approved simulation: a pure function of phase, no clock, no integration.
 - Scaling via layout modifiers (`size`, `fillMaxWidth(fraction)`) to fake depth inside scroll columns (measure-crash lineage).
 - Rotation on text faces beyond ±35° outside a flip midpoint.
 - Camera distance in raw px, or different distances per layer in one card.
@@ -42,5 +42,5 @@
 
 1. Pure math first: add/extend Anim helpers + JVM tests (CardTextAnimTest pattern) and observe them green in CI.
 2. Scratch previews via fast-compose (`code` + virtual path inside render/cards), render phases 0.25/0.5/0.75/1 for the new card, inspect every frame: no mirroring, no clipped words, no empty slots.
-3. Note fast-compose stand-in limits: `String.toDoubleOrNull` has no binding there, so `Anim.animateCount` previews show only the suffix — judge count-up cards by JVM tests and real runtime, not the preview glyph.
+3. Note fast-compose stand-in limits: `String.toDoubleOrNull` has no binding there, so `CountAnimator.animateCount` previews show only the suffix — judge count-up cards by JVM tests and real runtime, not the preview glyph.
 4. Register spec+id+dispatch+counts, then lint pass: fix code first, union baselines from CI logs last, never hand-guess baseline lines.

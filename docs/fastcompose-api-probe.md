@@ -148,3 +148,26 @@ Known-broken set to avoid in preview-rendered code: `drawPoints`,
 `PathMeasure`, non-uniform `scale(scaleX, scaleY)` in DrawScope,
 `shadow` elevation rendering (silent), `painterResource`, custom
 `Font` resources, `String.toDoubleOrNull`, `kotlin.math.hypot`.
+
+## Step 6 addendum — Motion interpreter smoke (2026-12-19)
+
+Rendering `spike/fastcompose-probe/MotionProbeScenes.kt` (spring
+dots per preset, all 31 easing curves, 200 `SeededRandom(42)`
+points) through the same pinned binary found one new verdict and
+confirmed the rest:
+
+- **`ushr` has no binding on `Int` or `Long`** (stand-in warning;
+  on `Int` it also errors: "Expected a number, found Int.ushr").
+  The first `SeededRandom` draft used `Long.ushr` in its seed
+  fold and rendered blank. `Long.shr`, `Long.and`, and `Long`
+  division **do** have bindings (no warnings).
+- Workaround adopted in `SeededRandom`: hold the mulberry32 state
+  in a `Long` masked to 32 bits and use `shr` instead of `ushr`.
+  Outputs are bit-identical to the `Int` formulation (pinned by
+  the §5.6 seed vectors in `SeededRandomTest`).
+- After the workaround, the smoke render exits 0 with **0
+  errors / 0 warnings** attributable to `Motion`/`SeededRandom`;
+  spring dots visibly overshoot the target line (snap preset),
+  bounce curves touch down three times, elastic curves oscillate
+  with decaying amplitude, and the seeded-points PNG is
+  byte-identical across consecutive renders (sha256 equal).
