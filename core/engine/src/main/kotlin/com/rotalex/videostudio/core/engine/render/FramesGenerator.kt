@@ -91,9 +91,9 @@ class FramesGenerator {
         for (frame in framesInChunk) {
             val lastRun = cueRuns.lastOrNull()
             val startsNewRun =
-                    lastRun == null ||
+                lastRun == null ||
                     lastRun.last().beatId != frame.beatId ||
-                lastRun.last().cueStartFrame != frame.cueStartFrame
+                    lastRun.last().cueStartFrame != frame.cueStartFrame
             if (startsNewRun) {
                 cueRuns += listOf(frame)
             } else if (lastRun != null) {
@@ -128,8 +128,7 @@ class FramesGenerator {
                     first.continuityKey
                         ?.let {
                             ", continuityKey = ${literal(it)}"
-                        }
-                        .orEmpty()
+                        }.orEmpty()
                 "        SceneCue(beatId = ${literal(first.beatId)}, onScreen = $onScreen, " +
                     "onText = ${literal(first.onText)}, stack = listOf($stack), " +
                     "startFrame = $cueStart, endFrame = $cueEnd$paramsPart$continuityPart),"
@@ -155,9 +154,9 @@ class FramesGenerator {
 
     private fun paramsLiteral(params: Map<String, CardParamValue>): String {
         val entries =
-                params.entries.joinToString(", ") { (name, value) ->
+            params.entries.joinToString(", ") { (name, value) ->
                 "${literal(name)} to ${paramValueLiteral(value)}"
-        }
+            }
         return "mapOf($entries)"
     }
 
@@ -192,26 +191,26 @@ class FramesGenerator {
         }
 
         private fun literal(raw: String): String {
-        val out = StringBuilder()
-        out.append('"')
-        for (char in raw) {
-            when (char) {
-                '"' -> out.append("\\\"")
-                '\\' -> out.append("\\\\")
-                '$' -> out.append("\\$")
-                '\n' -> out.append("\\n")
-                '\r' -> out.append("\\r")
-                '\t' -> out.append("\\t")
-                else -> {
-                    if (char.code < 0x20) {
-                        out.append(String.format(Locale.ROOT, "\\u%04x", char.code))
-                    } else {
-                        out.append(char)
+            val out = StringBuilder()
+            out.append('"')
+            for (char in raw) {
+                when (char) {
+                    '"' -> out.append("\\\"")
+                    '\\' -> out.append("\\\\")
+                    '$' -> out.append("\\$")
+                    '\n' -> out.append("\\n")
+                    '\r' -> out.append("\\r")
+                    '\t' -> out.append("\\t")
+                    else -> {
+                        if (char.code < 0x20) {
+                            out.append(String.format(Locale.ROOT, "\\u%04x", char.code))
+                        } else {
+                            out.append(char)
+                        }
                     }
                 }
             }
-        }
-        out.append('"')
-        return out.toString()
+            out.append('"')
+            return out.toString()
     }
 }

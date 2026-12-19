@@ -210,8 +210,8 @@ internal object CueValidator {
         where: String,
         paramSpec: ParamSpec,
         values: List<Int>,
-    ): List<ValidationIssue> {
-        return listOfNotNull(countIssue(cue, where, paramSpec, values.size)) +
+    ): List<ValidationIssue> =
+        listOfNotNull(countIssue(cue, where, paramSpec, values.size)) +
             values.mapNotNull { item ->
                 boundIssue(
                     cue,
@@ -221,7 +221,6 @@ internal object CueValidator {
                     "has item $item",
                 )
             }
-    }
 
     private fun countIssue(
         cue: SceneCue,

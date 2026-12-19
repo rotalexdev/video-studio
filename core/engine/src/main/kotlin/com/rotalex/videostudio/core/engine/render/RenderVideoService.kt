@@ -99,11 +99,12 @@ class RenderVideoService(
             }
 
             val cardSourcesDir = framesDir.resolve("sources")
-            val sourceRoots = if (CardSources.extractTo(cardSourcesDir)) {
-                listOf(cardSourcesDir)
-            } else {
-                emptyList()
-            }
+            val sourceRoots =
+                if (CardSources.extractTo(cardSourcesDir)) {
+                    listOf(cardSourcesDir)
+                } else {
+                    emptyList()
+                }
             val sources = mutableListOf<Pair<FrameChunk, Path>>()
             for (chunk in chunks) {
                 val chunkDirName = String.format(Locale.ROOT, "chunk-%03d", chunk.index)
@@ -133,13 +134,13 @@ class RenderVideoService(
                     slug = req.slug,
                     expectedWidth = sizeWidth * req.density,
                     expectedHeight = sizeHeight * req.density,
-                )
-                    .copy(warnings = validationWarnings)
+                ).copy(warnings = validationWarnings)
             val reportJson =
                 Json {
                     prettyPrint = true
                     encodeDefaults = true
-                }.encodeToString(report)
+                }
+                    .encodeToString(report)
             Files.writeString(req.packageDir.resolve("render_report.json"), reportJson + "\n")
 
             return RenderVideoOutcome(
@@ -235,16 +236,17 @@ class RenderVideoService(
                     } else {
                         frame.index
                     }
-                cues += SceneCue(
-                    beatId = frame.beatId,
-                    onScreen = frame.onScreen,
-                    onText = frame.onText,
-                    stack = frame.stack,
-                    startFrame = cueStart,
-                    endFrame = cueEnd,
-                    cardParams = frame.cardParams,
-                    continuityKey = frame.continuityKey,
-                )
+                cues +=
+                    SceneCue(
+                        beatId = frame.beatId,
+                        onScreen = frame.onScreen,
+                        onText = frame.onText,
+                        stack = frame.stack,
+                        startFrame = cueStart,
+                        endFrame = cueEnd,
+                        cardParams = frame.cardParams,
+                        continuityKey = frame.continuityKey,
+                    )
             } else if (open != null) {
                 val lastIndex = cues.lastIndex
                 val extendedEnd = if (frame.cueEndFrame >= 0) frame.cueEndFrame else frame.index
