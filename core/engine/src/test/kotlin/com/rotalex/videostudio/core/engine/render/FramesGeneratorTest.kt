@@ -311,9 +311,30 @@ class FramesGeneratorTest {
                     topic = "repeat",
                     beats = 
                     listOf(
-                            Beat(id = "uno", role = "r", tIn = 0.0, tOut = 1.0, onScreen = "text/keyword-pop", onText = "A"),
-                            Beat(id = "dos", role = "r", tIn = 1.0, tOut = 2.0, onScreen = "text/keyword-pop", onText = "B"),
-                            Beat(id = "uno", role = "r", tIn = 2.0, tOut = 3.0, onScreen = "text/keyword-pop", onText = "C"),
+                            Beat(
+                                id = "uno",
+                                role = "r",
+                                tIn = 0.0,
+                                tOut = 1.0,
+                                onScreen = "text/keyword-pop",
+                                onText = "A",
+                            ),
+                            Beat(
+                                id = "dos",
+                                role = "r",
+                                tIn = 1.0,
+                                tOut = 2.0,
+                                onScreen = "text/keyword-pop",
+                                onText = "B",
+                            ),
+                            Beat(
+                                id = "uno",
+                                role = "r",
+                                tIn = 2.0,
+                                tOut = 3.0,
+                                onScreen = "text/keyword-pop",
+                                onText = "C",
+                            ),
                         ),
                 )
             val repeatedPlan = FramePlanner().plan(repeatedScript, slug = "repeat")
