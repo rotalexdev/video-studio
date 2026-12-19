@@ -140,7 +140,19 @@ internal object CueValidator {
         }
         val where = "'${paramSpec.name}' for card ${spec.id}"
         return when (value) {
-            is CardParamValue.Text -> listOfNotNull(textIssue(cue, spec, paramSpec, value.value))
+            is CardParamValue.Text ->
+                if (paramSpec.allowedValues.isNotEmpty() && value.value !in paramSpec.allowedValues) {
+                    listOf(
+                        issue(
+                            cue,
+                            Severity.ERROR,
+                            "param '${paramSpec.name}' for card ${spec.id} is '${value.value}', " +
+                                "not in ${paramSpec.allowedValues}",
+                        ),
+                    )
+                } else {
+                    emptyList()
+                }
             is CardParamValue.IntValue ->
                 listOfNotNull(
                     boundIssue(
@@ -164,39 +176,10 @@ internal object CueValidator {
             is CardParamValue.BoolValue -> emptyList()
             is CardParamValue.TextList ->
                 listOfNotNull(countIssue(cue, where, paramSpec, value.value.size))
-            is CardParamValue.IntList -> {
-                val countProblem = countIssue(cue, where, paramSpec, value.value.size)
-                val itemIssues = value.value.mapNotNull { item ->
-                    boundIssue(
-                        cue,
-                        where,
-                        item.toDouble(),
-                        (paramSpec.itemMin to paramSpec.itemMax),
-                        "has item $item",
-                    )
-                }
-                listOfNotNull(countProblem) + itemIssues
-            }
+            is CardParamValue.IntList -> intListIssues(cue, where, paramSpec, value.value)
             is CardParamValue.Pairs ->
                 listOfNotNull(countIssue(cue, where, paramSpec, value.value.size))
         }
-    }
-
-    private fun textIssue(
-        cue: SceneCue,
-        spec: CardSpec,
-        paramSpec: ParamSpec,
-        text: String,
-    ): ValidationIssue? {
-        if (paramSpec.allowedValues.isNotEmpty() && text !in paramSpec.allowedValues) {
-            return issue(
-                cue,
-                Severity.ERROR,
-                "param '${paramSpec.name}' for card ${spec.id} is '$text', " +
-                    "not in ${paramSpec.allowedValues}",
-            )
-        }
-        return null
     }
 
     private fun boundIssue(
@@ -220,6 +203,24 @@ internal object CueValidator {
         } else {
             null
         }
+    }
+
+    private fun intListIssues(
+        cue: SceneCue,
+        where: String,
+        paramSpec: ParamSpec,
+        values: List<Int>,
+    ): List<ValidationIssue> {
+        return listOfNotNull(countIssue(cue, where, paramSpec, values.size)) +
+            values.mapNotNull { item ->
+                boundIssue(
+                    cue,
+                    where,
+                    item.toDouble(),
+                    (paramSpec.itemMin to paramSpec.itemMax),
+                    "has item $item",
+                )
+            }
     }
 
     private fun countIssue(

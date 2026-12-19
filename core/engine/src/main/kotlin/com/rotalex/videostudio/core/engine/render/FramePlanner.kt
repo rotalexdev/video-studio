@@ -73,18 +73,19 @@ class FramePlanner {
                     boundaries[beatIndex - 1]
                 }
             val cueEnd = boundaries[beatIndex] - 1
-            frames += FrameSpec(
-                index = index,
-                t = index / FPS.toDouble(),
-                beatId = beat.id,
-                onScreen = beat.onScreen,
-                onText = beat.onText,
-                stack = beat.stack,
-                cueStartFrame = cueStart,
-                cueEndFrame = cueEnd,
-                cardParams = beat.cardParams,
-                continuityKey = beat.continuityKey,
-            )
+            frames +=
+                FrameSpec(
+                    index = index,
+                    t = index / FPS.toDouble(),
+                    beatId = beat.id,
+                    onScreen = beat.onScreen,
+                    onText = beat.onText,
+                    stack = beat.stack,
+                    cueStartFrame = cueStart,
+                    cueEndFrame = cueEnd,
+                    cardParams = beat.cardParams,
+                    continuityKey = beat.continuityKey,
+                )
         }
         return frames
     }

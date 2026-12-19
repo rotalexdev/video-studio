@@ -62,9 +62,10 @@ class RenderVideoService(
         require(errors.isEmpty()) {
             "Script validation failed:\n" + errors.joinToString("\n") { it.message }
         }
-        val validationWarnings = issues
-            .filter { it.severity == Severity.WARNING }
-            .map { it.message }
+        val validationWarnings =
+            issues
+                .filter { it.severity == Severity.WARNING }
+                .map { it.message }
         Files.createDirectories(req.packageDir)
         val lockPath = req.packageDir.resolve("render.lock")
         check(!Files.exists(lockPath)) {
@@ -76,17 +77,20 @@ class RenderVideoService(
             val chunks = chunkPlanner.plan(plan.totalFrames, chunkSize = req.chunkSize)
             val framesDir = req.packageDir.resolve("frames")
 
-            val resolvedThemeAccount = req.themeAccount ?: req.script.account
-            val themeRoles = ThemeTokensLoader.paletteRoles(
-                ThemeTokensLoader().loadBundled(resolvedThemeAccount),
-            )
-            val files = framesGenerator.generateAll(
-                plan,
-                chunks,
-                account = req.script.account,
-                themeAccount = resolvedThemeAccount,
-                themeRoles = themeRoles,
-            )
+            val resolvedThemeAccount =
+                req.themeAccount ?: req.script.account
+            val themeRoles =
+                ThemeTokensLoader.paletteRoles(
+                    ThemeTokensLoader().loadBundled(resolvedThemeAccount),
+                )
+            val files =
+                framesGenerator.generateAll(
+                    plan,
+                    chunks,
+                    account = req.script.account,
+                    themeAccount = resolvedThemeAccount,
+                    themeRoles = themeRoles,
+                )
             val resumable = resumableChunks(files, chunks, framesDir, req.resume)
             for ((relativePath, content) in files) {
                 val target = framesDir.resolve(relativePath)
@@ -121,15 +125,21 @@ class RenderVideoService(
             val output = req.packageDir.resolve("render.mp4")
             val encode = encoder.encode(framesDir, req.narrationWav, output)
             val (sizeWidth, sizeHeight) = parseSize(req.size)
-            val report = qa.verify(
-                mp4 = output,
-                narrationWav = req.narrationWav,
-                expectedFrames = plan.totalFrames,
-                slug = req.slug,
-                expectedWidth = sizeWidth * req.density,
-                expectedHeight = sizeHeight * req.density,
-            ).copy(warnings = validationWarnings)
-            val reportJson = Json { prettyPrint = true; encodeDefaults = true }.encodeToString(report)
+            val report =
+                qa.verify(
+                    mp4 = output,
+                    narrationWav = req.narrationWav,
+                    expectedFrames = plan.totalFrames,
+                    slug = req.slug,
+                    expectedWidth = sizeWidth * req.density,
+                    expectedHeight = sizeHeight * req.density,
+                )
+                    .copy(warnings = validationWarnings)
+            val reportJson =
+                Json {
+                    prettyPrint = true
+                    encodeDefaults = true
+                }.encodeToString(report)
             Files.writeString(req.packageDir.resolve("render_report.json"), reportJson + "\n")
 
             return RenderVideoOutcome(
@@ -185,14 +195,15 @@ class RenderVideoService(
         return width!! to height!!
     }
 
-    private fun pngCount(dir: Path): Int = if (!Files.isDirectory(dir)) {
-        0
-    } else {
-        Files.list(dir).use { stream ->
-            stream
-                .filter { Files.isRegularFile(it) && it.fileName.toString().endsWith(".png") }
-                .count()
-                .toInt()
+    private fun pngCount(dir: Path): Int =
+        if (!Files.isDirectory(dir)) {
+            0
+        } else {
+            Files.list(dir).use { stream ->
+                stream
+                    .filter { Files.isRegularFile(it) && it.fileName.toString().endsWith(".png") }
+                    .count()
+                    .toInt()
         }
     }
 
@@ -207,11 +218,23 @@ class RenderVideoService(
         val cues = mutableListOf<SceneCue>()
         for (frame in frames) {
             val open = cues.lastOrNull()
-            val sameCue = open != null && open.beatId == frame.beatId &&
-                open.startFrame == frame.cueStartFrame
+            val sameCue =
+                open != null &&
+                    open.beatId == frame.beatId &&
+                    open.startFrame == frame.cueStartFrame
             if (!sameCue) {
-                val cueStart = if (frame.cueStartFrame >= 0) frame.cueStartFrame else frame.index
-                val cueEnd = if (frame.cueEndFrame >= 0) frame.cueEndFrame else frame.index
+                val cueStart =
+                    if (frame.cueStartFrame >= 0) {
+                        frame.cueStartFrame
+                    } else {
+                        frame.index
+                    }
+                val cueEnd =
+                    if (frame.cueEndFrame >= 0) {
+                        frame.cueEndFrame
+                    } else {
+                        frame.index
+                    }
                 cues += SceneCue(
                     beatId = frame.beatId,
                     onScreen = frame.onScreen,

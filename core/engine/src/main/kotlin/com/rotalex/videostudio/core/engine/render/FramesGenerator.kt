@@ -90,8 +90,9 @@ class FramesGenerator {
         val cueRuns = mutableListOf<List<FrameSpec>>()
         for (frame in framesInChunk) {
             val lastRun = cueRuns.lastOrNull()
-            val startsNewRun = lastRun == null ||
-                lastRun.last().beatId != frame.beatId ||
+            val startsNewRun =
+                    lastRun == null ||
+                    lastRun.last().beatId != frame.beatId ||
                 lastRun.last().cueStartFrame != frame.cueStartFrame
             if (startsNewRun) {
                 cueRuns += listOf(frame)
@@ -124,9 +125,11 @@ class FramesGenerator {
                         ", params = ${paramsLiteral(first.cardParams)}"
                     }
                 val continuityPart =
-                    first.continuityKey?.let {
-                        ", continuityKey = ${literal(it)}"
-                    }.orEmpty()
+                    first.continuityKey
+                        ?.let {
+                            ", continuityKey = ${literal(it)}"
+                        }
+                        .orEmpty()
                 "        SceneCue(beatId = ${literal(first.beatId)}, onScreen = $onScreen, " +
                     "onText = ${literal(first.onText)}, stack = listOf($stack), " +
                     "startFrame = $cueStart, endFrame = $cueEnd$paramsPart$continuityPart),"
@@ -151,13 +154,15 @@ class FramesGenerator {
     }
 
     private fun paramsLiteral(params: Map<String, CardParamValue>): String {
-        val entries = params.entries.joinToString(", ") { (name, value) ->
-            "${literal(name)} to ${paramValueLiteral(value)}"
+        val entries =
+                params.entries.joinToString(", ") { (name, value) ->
+                "${literal(name)} to ${paramValueLiteral(value)}"
         }
         return "mapOf($entries)"
     }
 
-    private fun paramValueLiteral(value: CardParamValue): String = when (value) {
+    private fun paramValueLiteral(value: CardParamValue): String =
+        when (value) {
         is CardParamValue.Text -> "CardParamValue.Text(${literal(value.value)})"
         is CardParamValue.IntValue -> "CardParamValue.IntValue(${value.value})"
         is CardParamValue.FloatValue -> "CardParamValue.FloatValue(${value.value}f)"
@@ -175,17 +180,18 @@ class FramesGenerator {
     companion object {
         private const val DEFAULT_FPS: Int = 30
 
-        val PALETTE_ROLES: List<String> = listOf(
-            "surface",
-            "on-surface",
-            "on-surface-variant",
-            "primary",
-            "on-primary",
-            "surface-container-high",
-        )
-    }
+        val PALETTE_ROLES: List<String> =
+            listOf(
+                "surface",
+                "on-surface",
+                "on-surface-variant",
+                "primary",
+                "on-primary",
+                "surface-container-high",
+            )
+        }
 
-    private fun literal(raw: String): String {
+        private fun literal(raw: String): String {
         val out = StringBuilder()
         out.append('"')
         for (char in raw) {
