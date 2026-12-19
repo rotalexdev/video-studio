@@ -6,7 +6,6 @@ import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 class MotionTest {
-
     private val tolerance: Float = 0.0001f
 
     @Test
@@ -19,7 +18,11 @@ class MotionTest {
         assertSpring(16f, 0.45f, listOf(0.688328f, 1.184978f, 0.971751f, 0.999741f))
     }
 
-    private fun assertSpring(omega: Float, zeta: Float, expected: List<Float>) {
+    private fun assertSpring(
+        omega: Float,
+        zeta: Float,
+        expected: List<Float>,
+    ) {
         val times = listOf(0.10f, 0.25f, 0.50f, 1.00f)
         for (index in times.indices) {
             assertEquals(
@@ -75,57 +78,8 @@ class MotionTest {
         }
     }
 
-    private fun easings(): List<Pair<String, (Float) -> Float>> = listOf(
-        "linear" to Motion::easeLinear,
-        "inQuad" to Motion::easeInQuad,
-        "outQuad" to Motion::easeOutQuad,
-        "inOutQuad" to Motion::easeInOutQuad,
-        "inCubic" to Motion::easeInCubic,
-        "outCubic" to Motion::easeOutCubic,
-        "inOutCubic" to Motion::easeInOutCubic,
-        "inQuart" to Motion::easeInQuart,
-        "outQuart" to Motion::easeOutQuart,
-        "inOutQuart" to Motion::easeInOutQuart,
-        "inQuint" to Motion::easeInQuint,
-        "outQuint" to Motion::easeOutQuint,
-        "inOutQuint" to Motion::easeInOutQuint,
-        "inSine" to Motion::easeInSine,
-        "outSine" to Motion::easeOutSine,
-        "inOutSine" to Motion::easeInOutSine,
-        "inExpo" to Motion::easeInExpo,
-        "outExpo" to Motion::easeOutExpo,
-        "inOutExpo" to Motion::easeInOutExpo,
-        "inCirc" to Motion::easeInCirc,
-        "outCirc" to Motion::easeOutCirc,
-        "inOutCirc" to Motion::easeInOutCirc,
-        "inBack" to Motion::easeInBack,
-        "outBack" to Motion::easeOutBack,
-        "inOutBack" to Motion::easeInOutBack,
-        "inBounce" to Motion::easeInBounce,
-        "outBounce" to Motion::easeOutBounce,
-        "inOutBounce" to Motion::easeInOutBounce,
-        "inElastic" to Motion::easeInElastic,
-        "outElastic" to Motion::easeOutElastic,
-        "inOutElastic" to Motion::easeInOutElastic,
-        "overshoot" to Motion::easeOvershoot,
-        "softOut" to Motion::easeSoftOut,
-        "settle" to Motion::easeSettle,
-    )
-
-    @Test
-    fun cubicAndBackAgreeWithAnimOnSweep() {
-        for (step in 0..100) {
-            val x = step.toFloat() / 100f
-            assertEquals(Anim.easeInCubic(x), Motion.easeInCubic(x), 0f, "inCubic $x")
-            assertEquals(Anim.easeOutCubic(x), Motion.easeOutCubic(x), 0f, "outCubic $x")
-            assertEquals(Anim.easeInOutCubic(x), Motion.easeInOutCubic(x), 0f, "inOutCubic $x")
-            assertEquals(Anim.easeOutBack(x), Motion.easeOutBack(x), 0f, "outBack $x")
-        }
-    }
-
-    @Test
-    fun monotonicEasingsDoNotDecrease() {
-        val monotonic = listOf(
+    private fun easings(): List<Pair<String, (Float) -> Float>> =
+        listOf(
             "linear" to Motion::easeLinear,
             "inQuad" to Motion::easeInQuad,
             "outQuad" to Motion::easeOutQuad,
@@ -148,8 +102,60 @@ class MotionTest {
             "inCirc" to Motion::easeInCirc,
             "outCirc" to Motion::easeOutCirc,
             "inOutCirc" to Motion::easeInOutCirc,
+            "inBack" to Motion::easeInBack,
+            "outBack" to Motion::easeOutBack,
+            "inOutBack" to Motion::easeInOutBack,
+            "inBounce" to Motion::easeInBounce,
+            "outBounce" to Motion::easeOutBounce,
+            "inOutBounce" to Motion::easeInOutBounce,
+            "inElastic" to Motion::easeInElastic,
+            "outElastic" to Motion::easeOutElastic,
+            "inOutElastic" to Motion::easeInOutElastic,
+            "overshoot" to Motion::easeOvershoot,
             "softOut" to Motion::easeSoftOut,
+            "settle" to Motion::easeSettle,
         )
+
+    @Test
+    fun cubicAndBackAgreeWithAnimOnSweep() {
+        for (step in 0..100) {
+            val x = step.toFloat() / 100f
+            assertEquals(Anim.easeInCubic(x), Motion.easeInCubic(x), 0f, "inCubic $x")
+            assertEquals(Anim.easeOutCubic(x), Motion.easeOutCubic(x), 0f, "outCubic $x")
+            assertEquals(Anim.easeInOutCubic(x), Motion.easeInOutCubic(x), 0f, "inOutCubic $x")
+            assertEquals(Anim.easeOutBack(x), Motion.easeOutBack(x), 0f, "outBack $x")
+        }
+    }
+
+    @Test
+    fun monotonicEasingsDoNotDecrease() {
+        val monotonic =
+            listOf(
+                "linear" to Motion::easeLinear,
+                "inQuad" to Motion::easeInQuad,
+                "outQuad" to Motion::easeOutQuad,
+                "inOutQuad" to Motion::easeInOutQuad,
+                "inCubic" to Motion::easeInCubic,
+                "outCubic" to Motion::easeOutCubic,
+                "inOutCubic" to Motion::easeInOutCubic,
+                "inQuart" to Motion::easeInQuart,
+                "outQuart" to Motion::easeOutQuart,
+                "inOutQuart" to Motion::easeInOutQuart,
+                "inQuint" to Motion::easeInQuint,
+                "outQuint" to Motion::easeOutQuint,
+                "inOutQuint" to Motion::easeInOutQuint,
+                "inSine" to Motion::easeInSine,
+                "outSine" to Motion::easeOutSine,
+                "inOutSine" to Motion::easeInOutSine,
+                "inExpo" to Motion::easeInExpo,
+                "outExpo" to Motion::easeOutExpo,
+                "inOutExpo" to Motion::easeInOutExpo,
+                "inCirc" to Motion::easeInCirc,
+                "outCirc" to Motion::easeOutCirc,
+                "inOutCirc" to Motion::easeInOutCirc,
+                "softOut" to Motion::easeSoftOut,
+            )
+
         for ((name, easing) in monotonic) {
             var previous = easing(0f)
             for (step in 1..100) {

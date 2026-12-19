@@ -5,7 +5,6 @@ import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 class SeededRandomTest {
-
     private val tolerance: Float = 0.0001f
 
     @Test
