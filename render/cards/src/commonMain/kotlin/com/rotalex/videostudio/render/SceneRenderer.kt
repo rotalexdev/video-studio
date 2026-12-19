@@ -106,7 +106,10 @@ object SceneRenderer {
         cueIndex: Int,
         frameIndex: Int,
     ): Float? {
-        val key = scene.cues[cueIndex].continuityKey ?: return null
+        val key = scene.cues[cueIndex].continuityKey
+        if (key == null) {
+            return null
+        }
         var first = cueIndex
         while (first > 0 && scene.cues[first - 1].continuityKey == key) {
             first--
@@ -115,14 +118,14 @@ object SceneRenderer {
         while (last < scene.cues.lastIndex && scene.cues[last + 1].continuityKey == key) {
             last++
         }
-        if (first == last) {
-            return null
-        }
         val groupStart = scene.cues[first].startFrame
         val groupEnd = scene.cues[last].endFrame
         val total = (groupEnd - groupStart + 1).toFloat()
-        if (total <= 0f) return null
-        return ((frameIndex - groupStart + 1).toFloat() / total).coerceIn(0f, 1f)
+        return if (first == last || total <= 0f) {
+            null
+        } else {
+            ((frameIndex - groupStart + 1).toFloat() / total).coerceIn(0f, 1f)
+        }
     }
 
     @Composable
@@ -183,15 +186,15 @@ object SceneRenderer {
         previousCard: @Composable (SceneCue) -> Unit,
     ) {
         val cueIndex = scene.cues.indexOfFirst { frameIndex in it.startFrame..it.endFrame }
-        if (cueIndex <= 0) return
-        val previous = scene.cues[cueIndex - 1]
-        val exitWindowS = CardRegistry.metadata[previous.onScreen]?.exitWindowS ?: 0f
-        if (exitWindowS <= 0f) return
-        val elapsedS = timing.timeInCueS
-        val fraction = Anim.clamp01(elapsedS / exitWindowS)
-        if (fraction >= 1f) return
-        Box(modifier = Modifier.alpha(1f - fraction)) {
-            previousCard(previous.copy(stack = emptyList()))
+        val previous = if (cueIndex > 0) scene.cues[cueIndex - 1] else null
+        val exitWindowS = previous?.let { CardRegistry.metadata[it.onScreen]?.exitWindowS } ?: 0f
+        if (previous != null && exitWindowS > 0f) {
+            val fraction = Anim.clamp01(timing.timeInCueS / exitWindowS)
+            if (fraction < 1f) {
+                Box(modifier = Modifier.alpha(1f - fraction)) {
+                    previousCard(previous.copy(stack = emptyList()))
+                }
+            }
         }
     }
 

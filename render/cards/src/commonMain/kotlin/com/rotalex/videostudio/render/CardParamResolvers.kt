@@ -15,7 +15,7 @@ internal object CardParamResolvers {
      * null. Plain functions dispatching on the mirror kind string —
      * sealed-subtype checks and member extensions resolve to
      * stand-ins in the pinned interpreter (probe-proven; see
-     * `CardParams.kt`). Empty text/pairs mean absent (interpreter
+     * `CardParamValue.kt`). Empty text/pairs mean absent (interpreter
      * stand-in guard, no JVM semantic change for real values).
      */
     private fun typedText(cue: SceneCue, name: String): String? =
@@ -62,12 +62,12 @@ internal object CardParamResolvers {
     ): Pair<List<Int>, String> {
         val parsed = CardText.numberTokens(text)
             .mapNotNull { numberValue(it) }
-            .map { it.coerceIn(12, 180) }
-            .take(5)
+            .map { it.coerceIn(BAR_VALUE_MIN, BAR_VALUE_MAX) }
+            .take(BAR_VALUE_COUNT)
         val fromParams = params["values"]?.split(",")?.mapNotNull { it.trim().toIntOrNull() }
         val values = typedIntList(cue, "values")?.takeIf { it.size >= 2 }
             ?: fromParams?.takeIf { it.size >= 2 }
-            ?: if (parsed.size >= 2) parsed else listOf(48, 92, 64, 128, 84)
+            ?: if (parsed.size >= 2) parsed else listOf(BAR_DEFAULT_1, BAR_DEFAULT_2, BAR_DEFAULT_3, BAR_DEFAULT_4, BAR_DEFAULT_5)
         return values to (typedText(cue, "label") ?: "")
     }
 
@@ -77,7 +77,7 @@ internal object CardParamResolvers {
         params: Map<String, String>,
     ): Pair<Int, String> {
         val percent = typedInt(cue, "percent")
-            ?: params["percent"]?.toIntOrNull() ?: CardText.firstPercent(text) ?: 68
+            ?: params["percent"]?.toIntOrNull() ?: CardText.firstPercent(text) ?: DEFAULT_PERCENT
         val percentToken = CardText.firstPercentToken(text)
         val label = typedText(cue, "label")
             ?: percentToken?.let { CardText.stripToken(text, it) }
@@ -108,7 +108,7 @@ internal object CardParamResolvers {
         }?.takeIf { it.isNotEmpty() }
         val options = typedPairs(cue, "options")?.takeIf { it.isNotEmpty() }
             ?: fromParams ?: parsed.ifEmpty {
-                listOf("Delivery" to 38, "Comida" to 27, "Varios" to 35)
+                listOf("Delivery" to POLL_DEFAULT_1, "Comida" to POLL_DEFAULT_2, "Varios" to POLL_DEFAULT_3)
             }
         return question to options
     }
@@ -146,4 +146,17 @@ internal object CardParamResolvers {
             .replace(".", "")
             .replace(",", "")
             .toIntOrNull()
+
+    private const val BAR_VALUE_MIN: Int = 12
+    private const val BAR_VALUE_MAX: Int = 180
+    private const val BAR_VALUE_COUNT: Int = 5
+    private const val BAR_DEFAULT_1: Int = 48
+    private const val BAR_DEFAULT_2: Int = 92
+    private const val BAR_DEFAULT_3: Int = 64
+    private const val BAR_DEFAULT_4: Int = 128
+    private const val BAR_DEFAULT_5: Int = 84
+    private const val DEFAULT_PERCENT: Int = 68
+    private const val POLL_DEFAULT_1: Int = 38
+    private const val POLL_DEFAULT_2: Int = 27
+    private const val POLL_DEFAULT_3: Int = 35
 }

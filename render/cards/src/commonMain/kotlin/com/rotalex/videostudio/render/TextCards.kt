@@ -59,6 +59,7 @@ fun BannerTipCard(tip: String, phase: Float = 1f, palette: CardPalette = CardPal
     }
 }
 
+@Suppress("UnusedParameter", "LongParameterList") // §4.5 timing opt-in, unused for pixels
 @Composable
 fun KeywordPopCard(
     keyword: String,

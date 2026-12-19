@@ -331,6 +331,7 @@ fun MythSwitchCard(myth: String, truth: String, phase: Float = 1f, palette: Card
     }
 }
 
+@Suppress("UnusedParameter") // §4.5 timing opt-in, unused for pixels
 @Composable
 fun PollChipsCard(
     question: String,
@@ -353,52 +354,64 @@ fun PollChipsCard(
                 textAlign = TextAlign.Center,
             )
             Spacer(modifier = Modifier.height(28.dp))
-            options.forEachIndexed { index, option ->
-                val isTop = index == 0
-                Column {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Text(
-                            text = option.first,
-                            color = if (isTop) palette.accent else palette.onBg,
-                            fontSize = 16.sp,
-                            lineHeight = 19.sp,
-                            fontWeight = FontWeight.Bold,
-                        )
-                        Spacer(modifier = Modifier.weight(1f))
-                        Text(
-                            text = "${option.second}%",
-                            color = if (isTop) palette.accent else palette.muted,
-                            fontSize = 16.sp,
-                            lineHeight = 19.sp,
-                            fontWeight = FontWeight.ExtraBold,
-                        )
-                    }
-                    Spacer(modifier = Modifier.height(8.dp))
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(10.dp)
-                            .background(palette.muted.copy(alpha = 0.3f), RoundedCornerShape(50)),
-                    ) {
-                        Box(
-                            modifier = Modifier
-                                .fillMaxWidth(option.second / 100f * Anim.easeOutCubic(phase))
-                                .height(10.dp)
-                                .background(
-                                    if (isTop) palette.accent else palette.muted.copy(alpha = 0.7f),
-                                    RoundedCornerShape(50),
-                                ),
-                        )
-                    }
-                }
-                if (index != options.lastIndex) {
-                    Spacer(modifier = Modifier.height(20.dp))
-                }
+            PollOptionsColumn(options = options, phase = phase, palette = palette)
             }
         }
+    }
+}
+
+
+@Composable
+private fun PollOptionsColumn(
+    options: List<Pair<String, Int>>,
+    phase: Float,
+    palette: CardPalette,
+) {
+    Column {
+        options.forEachIndexed { index, option ->
+            val isTop = index == 0
+            Column {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        text = option.first,
+                        color = if (isTop) palette.accent else palette.onBg,
+                        fontSize = 16.sp,
+                        lineHeight = 19.sp,
+                        fontWeight = FontWeight.Bold,
+                    )
+                    Spacer(modifier = Modifier.weight(1f))
+                    Text(
+                        text = "${option.second}%",
+                        color = if (isTop) palette.accent else palette.muted,
+                        fontSize = 16.sp,
+                        lineHeight = 19.sp,
+                        fontWeight = FontWeight.ExtraBold,
+                    )
+                }
+                Spacer(modifier = Modifier.height(8.dp))
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(10.dp)
+                        .background(palette.muted.copy(alpha = 0.3f), RoundedCornerShape(50)),
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth(option.second / 100f * Anim.easeOutCubic(phase))
+                            .height(10.dp)
+                            .background(
+                                if (isTop) palette.accent else palette.muted.copy(alpha = 0.7f),
+                                RoundedCornerShape(50),
+                            ),
+                    )
+                }
+            }
+            if (index != options.lastIndex) {
+                Spacer(modifier = Modifier.height(20.dp))
+            }
     }
 }
 

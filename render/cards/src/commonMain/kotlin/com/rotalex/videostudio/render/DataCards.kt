@@ -31,6 +31,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
 
+@Suppress("UnusedParameter") // §4.5 timing opt-in, unused for pixels
 @Composable
 fun BarRiseCard(
     values: List<Int>,
@@ -63,34 +64,7 @@ fun BarRiseCard(
                 )
             }
             Spacer(modifier = Modifier.height(28.dp))
-            Row(
-                modifier = Modifier.height(230.dp),
-                verticalAlignment = Alignment.Bottom,
-            ) {
-                values.forEachIndexed { index, value ->
-                    Column(
-                        modifier = Modifier.width(38.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                    ) {
-                        Box(
-                            modifier = Modifier
-                                .width(26.dp)
-                                .height((value * Anim.easeOutCubic(phase)).toInt().dp)
-                                .background(
-                                    if (index == values.lastIndex) palette.accent else palette.muted.copy(alpha = 0.55f),
-                                    RoundedCornerShape(topStart = 6.dp, topEnd = 6.dp),
-                                ),
-                        )
-                        Spacer(modifier = Modifier.height(8.dp))
-                        Text(
-                            text = value.toString(),
-                            color = palette.onBg,
-                            fontSize = 12.sp,
-                            lineHeight = 15.sp,
-                            fontWeight = FontWeight.Bold,
-                        )
-                    }
-                }
+            BarRiseBars(values = values, phase = phase, palette = palette)
             }
             Spacer(modifier = Modifier.height(16.dp))
             Box(
@@ -102,6 +76,44 @@ fun BarRiseCard(
         }
     }
 }
+
+
+@Composable
+private fun BarRiseBars(
+    values: List<Int>,
+    phase: Float,
+    palette: CardPalette,
+) {
+        Row(
+            modifier = Modifier.height(230.dp),
+            verticalAlignment = Alignment.Bottom,
+        ) {
+            values.forEachIndexed { index, value ->
+                Column(
+                    modifier = Modifier.width(38.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .width(26.dp)
+                            .height((value * Anim.easeOutCubic(phase)).toInt().dp)
+                            .background(
+                                if (index == values.lastIndex) palette.accent else palette.muted.copy(alpha = 0.55f),
+                                RoundedCornerShape(topStart = 6.dp, topEnd = 6.dp),
+                            ),
+                    )
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Text(
+                        text = value.toString(),
+                        color = palette.onBg,
+                        fontSize = 12.sp,
+                        lineHeight = 15.sp,
+                        fontWeight = FontWeight.Bold,
+                    )
+                }
+            }
+}
+
 
 @Composable
 fun CounterRollCard(value: String, label: String, delta: String, phase: Float = 1f, palette: CardPalette = CardPalette.Default) {
@@ -147,6 +159,7 @@ fun CounterRollCard(value: String, label: String, delta: String, phase: Float = 
     }
 }
 
+@Suppress("UnusedParameter") // §4.5 timing opt-in, unused for pixels
 @Composable
 fun ProgressRingCard(
     percent: Int,

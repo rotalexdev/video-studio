@@ -150,6 +150,9 @@ object CardRegistry {
         )
     }
 
+    // 85-branch dispatch table: length/complexity are inherent to the
+    // registry shape (previously carried in the detekt baseline).
+    @Suppress("LongMethod", "CyclomaticComplexMethod", "LongParameterList")
     @Composable
     fun Card(
         cue: SceneCue,

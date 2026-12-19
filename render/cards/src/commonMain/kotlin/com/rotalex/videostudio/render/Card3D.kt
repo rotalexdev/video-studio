@@ -71,6 +71,7 @@ internal fun Modifier.cardPerspective(
         cameraDistance = 12.dp.toPx()
     }
 
+@Suppress("LongParameterList") // §4.5 timing opt-in parameter
 @Composable
 fun FlipRevealCard(
     frontLabel: String,
