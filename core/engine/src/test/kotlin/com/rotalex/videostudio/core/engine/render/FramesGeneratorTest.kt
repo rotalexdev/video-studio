@@ -17,7 +17,7 @@ class FramesGeneratorTest {
         duration = 4.0,
         voiceWpm = 155,
         topic = "Atención",
-        beats = 
+        beats =
             listOf(
                 Beat(
                     id = "definicion",
@@ -76,7 +76,7 @@ class FramesGeneratorTest {
                 chunk = FrameChunk(index = 0, startFrame = 0, frameCount = 120),
                 account = "riqueza_mental",
                 themeAccount = "riqueza_mental",
-                themeRoles = 
+                themeRoles =
                     linkedMapOf(
                         "primary" to "#FFB4AC",
                         "surface" to "#271816",
@@ -193,7 +193,7 @@ class FramesGeneratorTest {
                 account = "riqueza_mental",
                 duration = 8.0,
                 topic = "Atención",
-                beats = 
+                beats =
                     listOf(
                         Beat(
                             id = "definicion",
@@ -224,7 +224,7 @@ class FramesGeneratorTest {
     fun `typed params are emitted as mirror literals with imports`() {
         val typedScript =
             script().copy(
-                beats = 
+                beats =
                     listOf(
                         Beat(
                             id = "progreso",
@@ -233,18 +233,18 @@ class FramesGeneratorTest {
                             tOut = 4.0,
                             onScreen = "data/progress-ring",
                             onText = "92% del sueldo",
-                            cardParams = 
-                            mapOf(
+                            cardParams =
+                                mapOf(
                                     "percent" to
-                                    com.rotalex.videostudio.core
-                                        .domain
-                                        .CardParamValue
-                                        .IntValue(68),
+                                        com.rotalex.videostudio.core
+                                            .domain
+                                            .CardParamValue
+                                            .IntValue(68),
                                     "label" to
-                                    com.rotalex.videostudio.core
-                                        .domain
-                                        .CardParamValue
-                                        .Text("del sueldo registrado"),
+                                        com.rotalex.videostudio.core
+                                            .domain
+                                            .CardParamValue
+                                            .Text("del sueldo registrado"),
                                 ),
                             continuityKey = "run",
                         ),
@@ -267,7 +267,7 @@ class FramesGeneratorTest {
 
     @Test
     fun `legacy plan without bounds emits no new fields`() {
-        val legacyFrames = 
+        val legacyFrames =
             List(120) { index ->
                 com.rotalex.videostudio.core.domain.FrameSpec(
                     index = index,
@@ -277,29 +277,29 @@ class FramesGeneratorTest {
                     onText = "El precio",
                 )
             }
-            val legacyPlan =
-                com.rotalex.videostudio.core.domain.FramePlan(
-                    slug = "legacy",
-                    durationS = 4.0,
-                    fps = 30,
-                    totalFrames = 120,
-                    hookFrames = 120,
-                    frames = legacyFrames,
-                )
-            val content =
-                generator.generate(
-                    plan = legacyPlan,
-                    chunk = FrameChunk(index = 0, startFrame = 0, frameCount = 120),
-                    account = "riqueza_mental",
-                    themeAccount = "riqueza_mental",
-                )
+        val legacyPlan =
+            com.rotalex.videostudio.core.domain.FramePlan(
+                slug = "legacy",
+                durationS = 4.0,
+                fps = 30,
+                totalFrames = 120,
+                hookFrames = 120,
+                frames = legacyFrames,
+            )
+        val content =
+            generator.generate(
+                plan = legacyPlan,
+                chunk = FrameChunk(index = 0, startFrame = 0, frameCount = 120),
+                account = "riqueza_mental",
+                themeAccount = "riqueza_mental",
+            )
 
-            assertTrue(content.contains("startFrame = 0,"), content)
-            assertTrue(content.contains("endFrame = 119)"), content)
-            assertTrue(!content.contains("params ="), content)
-            assertTrue(!content.contains("fps ="), content)
-            assertTrue(!content.contains("continuityKey"), content)
-        }
+        assertTrue(content.contains("startFrame = 0,"), content)
+        assertTrue(content.contains("endFrame = 119)"), content)
+        assertTrue(!content.contains("params ="), content)
+        assertTrue(!content.contains("fps ="), content)
+        assertTrue(!content.contains("continuityKey"), content)
+    }
 
         @Test
         fun `repeated beat id emits one cue per consecutive run`() {
@@ -309,7 +309,7 @@ class FramesGeneratorTest {
                     account = "riqueza_mental",
                     duration = 3.0,
                     topic = "repeat",
-                    beats = 
+                    beats =
                     listOf(
                             Beat(
                                 id = "uno",
