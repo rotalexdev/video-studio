@@ -36,29 +36,29 @@ class LegacyScriptReader(
 
     fun readText(text: String): Script {
         val legacy = yaml.decodeFromString(LegacyScriptFile.serializer(), text)
-        return
-            Script(
+        return Script(
             style = legacy.estilo,
             account = legacy.cuenta,
             duration = legacy.duracion,
             voiceWpm = legacy.vozWpm,
             topic = legacy.tema,
-            beats = legacy.beats.map { beat ->
-                Beat(
-                    id = beat.id,
-                    role = beat.rol,
-                    tIn = beat.tIn,
-                    tOut = beat.tOut,
-                    onScreen = beat.onScreen,
-                    stack = beat.stack,
-                    onText = beat.onText,
-                    voice = beat.voz,
-                    brollCue = beat.brollCue,
-                    broll = beat.broll,
-                    cardParams = beat.cardParams,
-                    continuityKey = beat.continuityKey,
-                )
-            },
+            beats =
+                legacy.beats.map { beat ->
+                    Beat(
+                        id = beat.id,
+                        role = beat.rol,
+                        tIn = beat.tIn,
+                        tOut = beat.tOut,
+                        onScreen = beat.onScreen,
+                        stack = beat.stack,
+                        onText = beat.onText,
+                        voice = beat.voz,
+                        brollCue = beat.brollCue,
+                        broll = beat.broll,
+                        cardParams = beat.cardParams,
+                        continuityKey = beat.continuityKey,
+                    )
+                },
         )
     }
 }
