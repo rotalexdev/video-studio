@@ -1,5 +1,6 @@
 package com.rotalex.videostudio.core.engine.render
 
+import com.rotalex.videostudio.core.domain.CardParamValue
 import com.rotalex.videostudio.core.domain.Scene
 import com.rotalex.videostudio.core.domain.SceneCue
 import kotlin.test.assertEquals
@@ -120,5 +121,170 @@ class CardRegistryTest {
         assertNull(outside.beatId)
         assertNull(outside.cardId)
         assertEquals("", outside.onText)
+    }
+
+
+    private fun cue(
+        onScreen: String,
+        onText: String = "92% del sueldo",
+        frames: IntRange = 0..74,
+        cardParams: Map<String, CardParamValue> = emptyMap(),
+    ): SceneCue = SceneCue(
+        beatId = "beat",
+        onScreen = onScreen,
+        onText = onText,
+        stack = emptyList(),
+        startFrame = frames.first,
+        endFrame = frames.last,
+        cardParams = cardParams,
+    )
+
+    private fun errorsOf(cue: SceneCue): List<ValidationIssue> =
+        CardRegistry.validateCueStructured(cue).filter { it.severity == Severity.ERROR }
+
+    private fun warningsOf(cue: SceneCue): List<ValidationIssue> =
+        CardRegistry.validateCueStructured(cue).filter { it.severity == Severity.WARNING }
+
+    @Test
+    fun `every spec carries description suggested duration and preview`() {
+        assertEquals(85, CardRegistry.specs.size)
+        for (spec in CardRegistry.specs) {
+            assertTrue(spec.description.isNotBlank(), spec.id)
+            assertTrue(
+                spec.suggestedDurationS in 1.5..4.0,
+                "${spec.id} suggested ${spec.suggestedDurationS}",
+            )
+            if (spec.textSlots.isNotEmpty()) {
+                assertTrue(spec.previewText.isNotBlank(), spec.id)
+            }
+        }
+        assertEquals(14, CardRegistry.specs.count { it.overlaySafe })
+        assertEquals(0.3, CardRegistry.find("transition/fade-veil")?.exitWindowS ?: -1.0, 1e-9)
+        for (id in listOf(
+            "data/progress-ring",
+            "data/bar-rise",
+            "narrative/poll-chips",
+            "text/keyword-pop",
+            "transition/flip-reveal",
+        )) {
+            assertTrue(CardRegistry.find(id)?.params?.isNotEmpty() == true, id)
+        }
+    }
+
+    @Test
+    fun `unknown typed param on schema card is an error`() {
+        val found = errorsOf(
+            cue("data/progress-ring", cardParams = mapOf("bogus" to CardParamValue.IntValue(1))),
+        )
+        assertTrue(found.any { it.message.contains("bogus") }, "$found")
+    }
+
+    @Test
+    fun `wrong typed param type is an error`() {
+        val found = errorsOf(
+            cue("data/progress-ring", cardParams = mapOf("percent" to CardParamValue.Text("x"))),
+        )
+        assertTrue(found.any { it.message.contains("percent") && it.message.contains("expected INT") }, "$found")
+    }
+
+    @Test
+    fun `out of range typed values are errors`() {
+        val percent = errorsOf(
+            cue("data/progress-ring", cardParams = mapOf("percent" to CardParamValue.IntValue(101))),
+        )
+        assertTrue(percent.any { it.message.contains("percent") }, "$percent")
+
+        val count = errorsOf(
+            cue(
+                "data/bar-rise",
+                cardParams = mapOf("values" to CardParamValue.IntList(listOf(1, 2, 3, 4, 5, 6))),
+            ),
+        )
+        assertTrue(count.any { it.message.contains("values") && it.message.contains("items") }, "$count")
+
+        val item = errorsOf(
+            cue(
+                "data/bar-rise",
+                cardParams = mapOf("values" to CardParamValue.IntList(listOf(10, 2000))),
+            ),
+        )
+        assertTrue(item.any { it.message.contains("item 2000") }, "$item")
+    }
+
+    @Test
+    fun `missing required typed param fails only when typed params are used`() {
+        val withTypedOnly = errorsOf(
+            cue(
+                "text/keyword-pop",
+                onText = "",
+                cardParams = mapOf("context" to CardParamValue.Text("ctx")),
+            ),
+        )
+        assertTrue(withTypedOnly.any { it.message.contains("keyword") }, "$withTypedOnly")
+
+        val legacyOnly = errorsOf(cue("text/keyword-pop", onText = "hola mundo"))
+        assertTrue(legacyOnly.isEmpty(), "$legacyOnly")
+    }
+
+    @Test
+    fun `unknown legacy param key warns but never errors`() {
+        val schemaCardWarned = warningsOf(
+            cue("text/keyword-pop", onText = "hola mundo|params:boguskey=1"),
+        )
+        assertTrue(schemaCardWarned.any { it.message.contains("boguskey") }, "$schemaCardWarned")
+        assertTrue(errorsOf(cue("text/keyword-pop", onText = "hola mundo|params:boguskey=1")).isEmpty())
+
+        val schemaLessWarned = warningsOf(
+            cue("bg/quiet-stage", onText = "x|params:zzz=1"),
+        )
+        assertTrue(schemaLessWarned.any { it.message.contains("zzz") }, "$schemaLessWarned")
+    }
+
+    @Test
+    fun `typed params on schema-less card warn as ignored`() {
+        val warned = warningsOf(
+            cue("bg/quiet-stage", onText = "", cardParams = mapOf("x" to CardParamValue.IntValue(1))),
+        )
+        assertTrue(warned.any { it.message.contains("schema-less") }, "$warned")
+    }
+
+    @Test
+    fun `duration bounds error and suggestion distance warns`() {
+        val shortScene = Scene(
+            slug = "short",
+            account = "demo",
+            themeAccount = "demo",
+            cues = listOf(cue("data/progress-ring", frames = 0..14)),
+        )
+        val shortIssues = CardRegistry.validateSceneStructured(shortScene)
+        assertTrue(
+            shortIssues.any { it.severity == Severity.ERROR && it.message.contains("below minimum") },
+            "$shortIssues",
+        )
+
+        val tinyScene = Scene(
+            slug = "tiny",
+            account = "demo",
+            themeAccount = "demo",
+            cues = listOf(cue("narrative/definition-card", onText = "X", frames = 0..2)),
+        )
+        val tinyIssues = CardRegistry.validateSceneStructured(tinyScene)
+        assertTrue(
+            tinyIssues.any { it.severity == Severity.WARNING && it.message.contains("suggested") },
+            "$tinyIssues",
+        )
+        assertTrue(tinyIssues.none { it.severity == Severity.ERROR }, "$tinyIssues")
+    }
+
+    @Test
+    fun `non overlay-safe stack entry warns instead of failing`() {
+        val warned = warningsOf(
+            cue("narrative/definition-card").copy(stack = listOf("data/bar-rise")),
+        )
+        assertTrue(warned.any { it.message.contains("not overlay-safe") }, "$warned")
+        val quietStack = warningsOf(
+            cue("narrative/definition-card").copy(stack = listOf("emphasis/hand-circle")),
+        )
+        assertTrue(quietStack.none { it.message.contains("overlay-safe") }, "$quietStack")
     }
 }

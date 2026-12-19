@@ -42,22 +42,7 @@ class FramePlanner {
         }
         boundaries[boundaries.lastIndex] = totalFrames
 
-        val frames = mutableListOf<FrameSpec>()
-        var beatIndex = 0
-        for (index in 0 until totalFrames) {
-            while (beatIndex < boundaries.lastIndex && index >= boundaries[beatIndex]) {
-                beatIndex++
-            }
-            val beat = script.beats[beatIndex]
-            frames += FrameSpec(
-                index = index,
-                t = index / FPS.toDouble(),
-                beatId = beat.id,
-                onScreen = beat.onScreen,
-                onText = beat.onText,
-                stack = beat.stack,
-            )
-        }
+        val frames = buildFrames(script, boundaries, totalFrames)
 
         return FramePlan(
             slug = slug,
@@ -67,6 +52,42 @@ class FramePlanner {
             hookFrames = boundaries.firstOrNull() ?: 0,
             frames = frames,
         )
+    }
+
+    private fun buildFrames(
+        script: Script,
+        boundaries: List<Int>,
+        totalFrames: Int,
+    ): List<FrameSpec> {
+        val frames = mutableListOf<FrameSpec>()
+        var beatIndex = 0
+        for (index in 0 until totalFrames) {
+            while (beatIndex < boundaries.lastIndex && index >= boundaries[beatIndex]) {
+                beatIndex++
+            }
+            val beat = script.beats[beatIndex]
+            val cueStart =
+                if (beatIndex == 0) {
+                    0
+                } else {
+                    boundaries[beatIndex - 1]
+                }
+            val cueEnd = boundaries[beatIndex] - 1
+            frames +=
+                FrameSpec(
+                    index = index,
+                    t = index / FPS.toDouble(),
+                    beatId = beat.id,
+                    onScreen = beat.onScreen,
+                    onText = beat.onText,
+                    stack = beat.stack,
+                    cueStartFrame = cueStart,
+                    cueEndFrame = cueEnd,
+                    cardParams = beat.cardParams,
+                    continuityKey = beat.continuityKey,
+                )
+        }
+        return frames
     }
 
     private companion object {
@@ -80,7 +101,10 @@ class FramePlanner {
  * resumability is by chunk identity (index/start/count).
  */
 class ChunkPlanner {
-    fun plan(totalFrames: Int, chunkSize: Int = DEFAULT_CHUNK_SIZE): List<FrameChunk> {
+    fun plan(
+        totalFrames: Int,
+        chunkSize: Int = DEFAULT_CHUNK_SIZE,
+    ): List<FrameChunk> {
         require(chunkSize in MIN_CHUNK_SIZE..MAX_CHUNK_SIZE) {
             "chunk size must be between $MIN_CHUNK_SIZE and $MAX_CHUNK_SIZE"
         }

@@ -1,6 +1,7 @@
 package com.rotalex.videostudio.core.engine.script
 
 import com.rotalex.videostudio.core.domain.Beat
+import com.rotalex.videostudio.core.domain.CardParamValue
 import com.rotalex.videostudio.core.domain.Script
 import com.rotalex.videostudio.core.domain.ScriptValidation
 import java.nio.file.Files
@@ -304,4 +305,33 @@ class ScriptValidationTest {
         voice = voice,
         brollCue = brollCue,
     )
+
+
+    @Test
+    fun `legacy reader maps canonical card params and continuity key`() {
+        val yaml = """
+            estilo: concept-drop
+            cuenta: riqueza_mental
+            duracion: 4.0
+            tema: typed
+            beats:
+              - id: progreso
+                rol: Definicion
+                t_in: 0.0
+                t_out: 4.0
+                on_screen: data/progress-ring
+                on_text: "92% del sueldo"
+                voz: texto
+                card_params:
+                  percent: {type: int, value: 68}
+                  label: {type: text, value: "del sueldo registrado"}
+                continuity_key: run
+        """.trimIndent()
+
+        val parsedBeat = LegacyScriptReader().readText(yaml).beats.single()
+
+        assertEquals(CardParamValue.IntValue(68), parsedBeat.cardParams["percent"])
+        assertEquals(CardParamValue.Text("del sueldo registrado"), parsedBeat.cardParams["label"])
+        assertEquals("run", parsedBeat.continuityKey)
+    }
 }

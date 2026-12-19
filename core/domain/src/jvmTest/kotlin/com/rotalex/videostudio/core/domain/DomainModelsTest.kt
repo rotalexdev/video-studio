@@ -123,4 +123,42 @@ class DomainModelsTest {
         assertTrue(frame.stack.isEmpty())
         assertNull(frame.beatId)
     }
+
+    @Test
+    fun `beat card params round trip with type discriminator`() {
+        val beat =
+            Beat(
+                id = "hook",
+                role = "hook",
+                tIn = 0.0,
+                tOut = 3.0,
+                onScreen = "data/progress-ring",
+                onText = "92%",
+                cardParams =
+                    mapOf(
+                        "percent" to CardParamValue.IntValue(68),
+                        "label" to CardParamValue.Text("del sueldo registrado"),
+                        "values" to CardParamValue.IntList(listOf(1, 2)),
+                        "options" to CardParamValue.Pairs(listOf(LabelValue("A", 10))),
+                    ),
+                continuityKey = "run",
+            )
+        val decoded = json.decodeFromString<Beat>(json.encodeToString(beat))
+        assertEquals(beat, decoded)
+
+        val literal =
+            """{"id":"hook","card_params":{"percent":{"type":"int","value":68}}}"""
+        val literalBeat = json.decodeFromString<Beat>(literal)
+        assertEquals(CardParamValue.IntValue(68), literalBeat.cardParams["percent"])
+    }
+
+    @Test
+    fun `card spec without v2 fields decodes with defaults`() {
+        val spec = json.decodeFromString<CardSpec>("""{"id":"data/x","category":"data"}""")
+        assertEquals("", spec.description)
+        assertEquals(0.0, spec.suggestedDurationS, 1e-9)
+        assertTrue(spec.params.isEmpty())
+        assertTrue(spec.previewParams.isEmpty())
+        assertTrue(!spec.overlaySafe)
+    }
 }

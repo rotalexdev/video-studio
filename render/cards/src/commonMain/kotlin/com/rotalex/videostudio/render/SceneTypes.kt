@@ -15,6 +15,8 @@ data class SceneCue(
     val stack: List<String> = emptyList(),
     val startFrame: Int,
     val endFrame: Int,
+    val params: Map<String, CardParamValue> = emptyMap(),
+    val continuityKey: String? = null,
 )
 
 data class Scene(
@@ -23,4 +25,5 @@ data class Scene(
     val themeAccount: String,
     val cues: List<SceneCue>,
     val themeRoles: Map<String, String> = emptyMap(),
+    val fps: Int = 30,
 )

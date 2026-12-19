@@ -27,6 +27,25 @@ import androidx.compose.ui.unit.sp
 
 private const val FLIP_START_PHASE: Float = 0.15f
 private const val FLIP_END_PHASE: Float = 0.9f
+
+/** Flip window in absolute seconds; at a 1s cue these are exactly the legacy phase fractions. */
+private const val FLIP_START_S: Float = 0.15f
+private const val FLIP_END_S: Float = 0.9f
+
+/**
+ * Phase fractions for the flip window at [durationS]: the same
+ * absolute 0.15s..0.9s window at any cue length, reproducing the
+ * legacy fractions exactly at durationS = 1. Very short cues
+ * (window would clamp empty) fall back to the legacy fractions.
+ */
+internal fun flipWindowFractions(durationS: Float): Pair<Float, Float> {
+    if (durationS <= 0f) {
+        return FLIP_START_PHASE to FLIP_END_PHASE
+    }
+    val start = (FLIP_START_S / durationS).coerceIn(0f, 1f)
+    val end = (FLIP_END_S / durationS).coerceIn(0f, 1f)
+    return if (end > start) start to end else FLIP_START_PHASE to FLIP_END_PHASE
+}
 private const val EXTRUDE_START_PHASE: Float = 0.1f
 private const val EXTRUDE_END_PHASE: Float = 0.85f
 private const val EXTRUDE_DEPTHS: Int = 5
@@ -59,8 +78,10 @@ fun FlipRevealCard(
     backLabel: String,
     phase: Float = 1f,
     palette: CardPalette = CardPalette.Default,
+    timing: CueTiming = CueTiming.Preview,
 ) {
-    val angle = Anim.flipAngle(phase, FLIP_START_PHASE, FLIP_END_PHASE)
+    val (flipStart, flipEnd) = flipWindowFractions(timing.durationS)
+    val angle = Anim.flipAngle(phase, flipStart, flipEnd)
     Box(
         modifier = Modifier.fillMaxSize().background(palette.bg).padding(32.dp),
         contentAlignment = Alignment.Center,

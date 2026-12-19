@@ -332,7 +332,13 @@ fun MythSwitchCard(myth: String, truth: String, phase: Float = 1f, palette: Card
 }
 
 @Composable
-fun PollChipsCard(question: String, options: List<Pair<String, Int>>, phase: Float = 1f, palette: CardPalette = CardPalette.Default) {
+fun PollChipsCard(
+    question: String,
+    options: List<Pair<String, Int>>,
+    phase: Float = 1f,
+    palette: CardPalette = CardPalette.Default,
+    timing: CueTiming = CueTiming.Preview,
+) {
     Box(
         modifier = Modifier.fillMaxSize().background(palette.bg).padding(32.dp),
         contentAlignment = Alignment.Center,
