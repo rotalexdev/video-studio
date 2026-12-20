@@ -172,6 +172,21 @@ jobs:
           FAST_COMPOSE_BIN: ${{ github.workspace }}/tools/fast-compose/bin/fast-compose
         run: |
           ./gradlew :render:cards:jvmTest --tests "*CardGoldenTest*" || { cat render/cards/build/test-results/jvmTest/*.xml; exit 1; }
+      # TEMP-SMOKE: preset contract interpreter smoke; removed once inspected
+      - name: TEMP preset contract smoke render
+        continue-on-error: true
+        run: |
+          tools/fast-compose/bin/fast-compose render spike/fastcompose-probe/PresetContractProbeScenes.kt -o /tmp/preset-smoke --density 1 --size 270x480 --wait 0 --no-progress --source-root render/cards/src/commonMain/kotlin --source-root core/domain/src/commonMain/kotlin --json > /tmp/preset-smoke-report.json 2>&1 || true
+          ls /tmp/preset-smoke || true
+      - name: Upload preset smoke (TEMP-SMOKE)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: preset-smoke
+          path: |
+            /tmp/preset-smoke/*.png
+            /tmp/preset-smoke-report.json
+          if-no-files-found: warn
   parity:
     runs-on: ubuntu-latest
     timeout-minutes: 30
