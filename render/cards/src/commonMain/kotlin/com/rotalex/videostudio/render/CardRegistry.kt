@@ -211,7 +211,8 @@ object CardRegistry {
                 "camera/slow-pull" -> {
                     val token = CardText.numberTokens(text).firstOrNull()
                     val stripped = token?.let { CardText.stripToken(text, it) }
-                    val labelText = params["label"] ?: stripped?.ifBlank { "zoom lento" } ?: text.ifBlank { "zoom lento" }
+                    val labelText =
+                        params["label"] ?: stripped?.ifBlank { "zoom lento" } ?: text.ifBlank { "zoom lento" }
                     SlowPullCard(value = token ?: "92%", label = labelText, palette = palette, phase = phase)
                 }
 
@@ -252,8 +253,12 @@ object CardRegistry {
                     val token = CardText.numberTokens(text).firstOrNull() ?: "1.024"
                     CounterRollCard(
                         value = token,
-                        label = params["label"] ?: CardText.stripToken(text, token).ifBlank { "se fueron sin registro" },
-                        delta = params["delta"] ?: Regex("""\+\d+%[^|]*""").find(text)?.value?.trim() ?: "+38% este mes",
+                        label =
+                            params["label"]
+                                ?: CardText.stripToken(text, token).ifBlank { "se fueron sin registro" },
+                        delta =
+                            params["delta"]
+                                ?: Regex("""\+\d+%[^|]*""").find(text)?.value?.trim() ?: "+38% este mes",
                         palette = palette,
                         phase = phase,
                     )
@@ -861,14 +866,16 @@ object CardRegistry {
                 "camera/pan-right" -> {
                     val token = CardText.numberTokens(text).firstOrNull()
                     val stripped = token?.let { CardText.stripToken(text, it) }
-                    val labelText = params["label"] ?: stripped?.ifBlank { "zoom lento" } ?: text.ifBlank { "zoom lento" }
+                    val labelText =
+                        params["label"] ?: stripped?.ifBlank { "zoom lento" } ?: text.ifBlank { "zoom lento" }
                     PanRightCard(value = token ?: "92%", label = labelText, palette = palette, phase = phase)
                 }
 
                 "camera/tilt-rise" -> {
                     val token = CardText.numberTokens(text).firstOrNull()
                     val stripped = token?.let { CardText.stripToken(text, it) }
-                    val labelText = params["label"] ?: stripped?.ifBlank { "zoom lento" } ?: text.ifBlank { "zoom lento" }
+                    val labelText =
+                        params["label"] ?: stripped?.ifBlank { "zoom lento" } ?: text.ifBlank { "zoom lento" }
                     TiltRiseCard(value = token ?: "92%", label = labelText, palette = palette, phase = phase)
                 }
 
@@ -901,8 +908,14 @@ object CardRegistry {
                     DonutSplitCard(
                         parts =
                             listOf(
-                                DonutPart(label = params["aLabel"] ?: parts.getOrElse(0) { "Registrado" }, share = shareA),
-                                DonutPart(label = params["bLabel"] ?: parts.getOrElse(1) { "Sin registro" }, share = shareB),
+                                DonutPart(
+                                    label = params["aLabel"] ?: parts.getOrElse(0) { "Registrado" },
+                                    share = shareA,
+                                ),
+                                DonutPart(
+                                    label = params["bLabel"] ?: parts.getOrElse(1) { "Sin registro" },
+                                    share = shareB,
+                                ),
                             ),
                         palette = palette,
                         phase = phase,
@@ -1019,7 +1032,13 @@ object CardRegistry {
                 "emphasis/arrow-drop" -> {
                     val target = CardText.longestWord(text).ifBlank { "fuga" }
                     val context = CardText.stripToken(text, target).ifBlank { "El dinero se va por la" }
-                    ArrowDropCard(context = context, target = target, palette = palette, phase = phase, overlay = overlay)
+                    ArrowDropCard(
+                        context = context,
+                        target = target,
+                        palette = palette,
+                        phase = phase,
+                        overlay = overlay,
+                    )
                 }
 
                 "emphasis/magnet-words" -> {

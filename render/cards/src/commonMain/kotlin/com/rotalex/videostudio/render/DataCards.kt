@@ -404,7 +404,11 @@ fun StepLineCard(
                                             scaleY = sPulse
                                         }
                                     }.background(
-                                        if (index <= currentIndex) palette.accent else palette.muted.copy(alpha = 0.35f),
+                                        if (index <= currentIndex) {
+                                            palette.accent
+                                        } else {
+                                            palette.muted.copy(alpha = 0.35f)
+                                        },
                                         CircleShape,
                                     ),
                             contentAlignment = Alignment.Center,

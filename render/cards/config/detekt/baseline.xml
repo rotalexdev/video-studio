@@ -95,16 +95,17 @@
     <ID>FunctionNaming:TextCards.kt$@Preview(widthDp = 270, heightDp = 480, showBackground = true) @Composable private fun TypewriterPreview()</ID>
     <ID>FunctionNaming:TextCards.kt$@Preview(widthDp = 270, heightDp = 480, showBackground = true) @Composable private fun WordRisePreview()</ID>
     <ID>LongMethod:CardRegistry.kt$CardRegistry$@Composable fun Card( cue: SceneCue, palette: CardPalette = CardPalette.Default, account: String = "", phase: Float = 1f, overlay: Boolean = false, )</ID>
-    <ID>LongMethod:DataCards.kt$@Composable fun SparklineMetricCard(value: String, label: String, points: List&lt;Int&gt;, phase: Float = 1f, palette: CardPalette = CardPalette.Default)</ID>
-    <ID>LongMethod:DataCards.kt$@Composable fun StepLineCard(steps: List&lt;String&gt;, currentIndex: Int, phase: Float = 1f, palette: CardPalette = CardPalette.Default)</ID>
-    <ID>LongMethod:NarrativeCards.kt$@Composable fun DuelSplitCard(leftTitle: String, leftValue: String, rightTitle: String, rightValue: String, phase: Float = 1f, palette: CardPalette = CardPalette.Default)</ID>
-    <ID>LongMethod:NarrativeCards.kt$@Composable fun MythSwitchCard(myth: String, truth: String, phase: Float = 1f, palette: CardPalette = CardPalette.Default)</ID>
+    <ID>LongMethod:DataCards.kt$@Composable fun SparklineMetricCard( value: String, label: String, points: List&lt;Int&gt;, phase: Float = 1f, palette: CardPalette = CardPalette.Default, )</ID>
+    <ID>LongMethod:DataCards.kt$@Composable fun StepLineCard( steps: List&lt;String&gt;, currentIndex: Int, phase: Float = 1f, palette: CardPalette = CardPalette.Default, )</ID>
+    <ID>LongMethod:NarrativeCards.kt$@Composable fun DuelSplitCard( leftTitle: String, leftValue: String, rightTitle: String, rightValue: String, phase: Float = 1f, palette: CardPalette = CardPalette.Default, )</ID>
+    <ID>LongMethod:NarrativeCards.kt$@Composable fun ListPopCard( title: String, items: List&lt;String&gt;, phase: Float = 1f, palette: CardPalette = CardPalette.Default, )</ID>
+    <ID>LongMethod:NarrativeCards.kt$@Composable fun MythSwitchCard( myth: String, truth: String, phase: Float = 1f, palette: CardPalette = CardPalette.Default, )</ID>
     <ID>LongMethod:NarrativeCards.kt$@Composable fun PollChipsCard(question: String, options: List&lt;Pair&lt;String, Int&gt;&gt;, phase: Float = 1f, palette: CardPalette = CardPalette.Default)</ID>
     <ID>LongMethod:PosterTemplates.kt$@Composable fun StatHeroPoster( value: String, suffix: String = "", label: String = "", percent: Int = 0, delta: String = "", deltaUp: Boolean = true, kicker: String = "", handle: String = "", palette: CardPalette = CardPalette.Default, )</ID>
     <ID>LongParameterList:HostEmphasisCards.kt$(before: String, highlight: String, after: String, overlay: Boolean = false, phase: Float = 1f, palette: CardPalette = CardPalette.Default)</ID>
     <ID>LongParameterList:HostEmphasisCards.kt$(content: String, name: String, role: String, overlay: Boolean = false, phase: Float = 1f, palette: CardPalette = CardPalette.Default)</ID>
     <ID>LongParameterList:HostEmphasisCards.kt$(content: String, title: String, body: String, overlay: Boolean = false, phase: Float = 1f, palette: CardPalette = CardPalette.Default)</ID>
-    <ID>LongParameterList:NarrativeCards.kt$(leftTitle: String, leftValue: String, rightTitle: String, rightValue: String, phase: Float = 1f, palette: CardPalette = CardPalette.Default)</ID>
+    <ID>LongParameterList:NarrativeCards.kt$( leftTitle: String, leftValue: String, rightTitle: String, rightValue: String, phase: Float = 1f, palette: CardPalette = CardPalette.Default, )</ID>
     <ID>LongParameterList:PosterTemplates.kt$( palette: CardPalette, deco: Boolean, kicker: String, handle: String, tag: String, content: @Composable () -&gt; Unit, )</ID>
     <ID>LongParameterList:PosterTemplates.kt$( value: String, suffix: String = "", label: String = "", percent: Int = 0, delta: String = "", deltaUp: Boolean = true, kicker: String = "", handle: String = "", palette: CardPalette = CardPalette.Default, )</ID>
     <ID>MagicNumber:Anim.kt$Anim$0.8f</ID>
@@ -301,7 +302,7 @@
     <ID>MagicNumber:StaticCards.kt$0.35f</ID>
     <ID>MagicNumber:StaticCards.kt$1.7f</ID>
     <ID>MagicNumber:StaticCards.kt$0.5f</ID>
-    <ID>LongMethod:NarrativeCards.kt$@Composable fun QuizChipsCard(question: String, options: List&lt;String&gt;, correctIndex: Int, phase: Float = 1f, palette: CardPalette = CardPalette.Default)</ID>
+    <ID>LongMethod:NarrativeCards.kt$@Composable fun QuizChipsCard( question: String, options: List&lt;String&gt;, correctIndex: Int, phase: Float = 1f, palette: CardPalette = CardPalette.Default, )</ID>
     <ID>LargeClass:CardRegistry.kt$CardRegistry</ID>
     <ID>LongParameterList:EmphasisHostCards.kt$(before: String, slashWord: String, after: String, phase: Float = 1f, palette: CardPalette = CardPalette.Default, overlay: Boolean = false)</ID>
     <ID>MagicNumber:MoreTextTransitionCards.kt$0.15f</ID>

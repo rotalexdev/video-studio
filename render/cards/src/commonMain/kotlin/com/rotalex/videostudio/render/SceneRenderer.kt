@@ -34,14 +34,15 @@ object SceneRenderer {
         scene: Scene,
         frameIndex: Int,
     ): List<SceneCue> {
-        val cue =
-            scene.cues.firstOrNull { frameIndex in it.startFrame..it.endFrame }
-                ?: return emptyList()
-        if (cue.onScreen == null) return emptyList()
-        return listOf(cue) +
-            cue.stack.map { stacked ->
-                cue.copy(onScreen = stacked, stack = emptyList())
-            }
+        val cue = scene.cues.firstOrNull { frameIndex in it.startFrame..it.endFrame }
+        return if (cue == null || cue.onScreen == null) {
+            emptyList()
+        } else {
+            listOf(cue) +
+                cue.stack.map { stacked ->
+                    cue.copy(onScreen = stacked, stack = emptyList())
+                }
+        }
     }
 
     /**
@@ -54,13 +55,15 @@ object SceneRenderer {
         scene: Scene,
         frameIndex: Int,
     ): Float {
-        val cue =
-            scene.cues.firstOrNull { frameIndex in it.startFrame..it.endFrame }
-                ?: return 0f
-        if (cue.onScreen == null) return 0f
-        val total = (cue.endFrame - cue.startFrame + 1).toFloat()
-        if (total <= 0f) return 1f
-        return ((frameIndex - cue.startFrame + 1).toFloat() / total).coerceIn(0f, 1f)
+        val cue = scene.cues.firstOrNull { frameIndex in it.startFrame..it.endFrame }
+        val total = cue?.let { (it.endFrame - it.startFrame + 1).toFloat() } ?: 0f
+        return if (cue == null || cue.onScreen == null) {
+            0f
+        } else if (total <= 0f) {
+            1f
+        } else {
+            ((frameIndex - cue.startFrame + 1).toFloat() / total).coerceIn(0f, 1f)
+        }
     }
 
     /**

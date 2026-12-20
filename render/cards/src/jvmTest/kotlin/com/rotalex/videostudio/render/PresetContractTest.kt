@@ -6,6 +6,7 @@ import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 
 class PresetContractTest {
+    @Suppress("LongParameterList") // test fixture builder
     private fun cue(
         onScreen: String,
         onText: String = "",
