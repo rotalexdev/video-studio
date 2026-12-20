@@ -172,6 +172,26 @@ jobs:
           FAST_COMPOSE_BIN: ${{ github.workspace }}/tools/fast-compose/bin/fast-compose
         run: |
           ./gradlew :render:cards:jvmTest --tests "*CardGoldenTest*" || { cat render/cards/build/test-results/jvmTest/*.xml; exit 1; }
+      # TEMP-FMT: regenerate formatting + ktlint baselines with the plugin engine; removed once applied locally
+      - name: TEMP ktlint format and baseline generation
+        continue-on-error: true
+        run: |
+          ./gradlew :render:cards:ktlintFormat :core:engine:ktlintFormat :core:domain:ktlintFormat || true
+          rm -f render/cards/ktlint-baseline.xml core/engine/ktlint-baseline.xml core/domain/ktlint-baseline.xml
+          ./gradlew :render:cards:ktlintCheck :core:engine:ktlintCheck :core:domain:ktlintCheck || true
+          git diff > /tmp/ktlint-format.patch
+          git status --short | head -30
+      - name: Upload ktlint format output (TEMP-FMT)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ktlint-format-output
+          path: |
+            /tmp/ktlint-format.patch
+            render/cards/ktlint-baseline.xml
+            core/engine/ktlint-baseline.xml
+            core/domain/ktlint-baseline.xml
+          if-no-files-found: warn
 
   parity:
     runs-on: ubuntu-latest
