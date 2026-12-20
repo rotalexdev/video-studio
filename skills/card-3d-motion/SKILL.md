@@ -15,14 +15,14 @@ Load when adding or modifying any render card that uses perspective, rotationX/Y
 
 ## Hard Rules
 
-- Phase only: every transform is a pure function of cue-local phase via `Anim.segment`/`eased`/`clamp01`. Never use clocks, infinite animations, or runtime springs (`animate*AsState` spring specs, physics integration); closed-form phase springs from `Motion.springPhase`/`springAt` are the approved simulation.
+- Phase only: every transform is a pure function of cue-local phase via `Anim.segment`/`eased`/`clamp01`. Never use clocks, infinite animations, or runtime springs (`animate*AsState` spring specs, physics integration); closed-form phase springs from `Motion.springPhase`/`springAt` are the approved simulation. Opt-in cards may also read `CueTiming` (absolute duration/fps/time-in-cue/remaining, enter/exit progress, continuity) — still pure values, still no clocks; `phase` semantics are unchanged.
 - Measure fixed: card root stays 270x480dp. 3D is draw-only via `graphicsLayer`. Never scale or rotate via layout size, `BoxWithConstraints`, or `fillMaxSize` inside scroll parents.
 - Camera: set `cameraDistance = 12.dp.toPx()` inside the `graphicsLayer` lambda. Never hardcode px. Tilt stays within ±12°; flip progresses 0→180° with the back face counter-rotated 180°.
 - Facing: swap faces at 90° (`Anim.facingFront`). Mirrored text on any frame is a defect.
 - Legibility: text-bearing faces stay within ±35° except the flip midpoint; extruded back layers decay in alpha with depth; front face is always full opacity.
 - Palette only: read `CardPalette` roles; clip overflow with `clipToBounds()`; draw back-to-front (painter's order).
 - Curves: entrances ease out (`Anim.eased`); stagger with segment windows 0.15–0.3 wide offset per layer; linear only for continuous sweeps (wipe, ticker).
-- Register everything in the same change: render id, engine `CardSpec`, dispatch branch, and both count tests.
+- Register everything in the same change: render id, engine `CardSpec` (description, suggested duration, preview example, `overlaySafe`, enter/exit windows, and a parameter schema for typed cards), dispatch branch, render metadata entry, and both count/parity tests.
 - Verify visually: render phases 0 / 0.25 / 0.5 / 0.75 / 1 with fast-compose before merging. A frozen mid-frame must read as a good composition.
 
 ## Decision Gates
