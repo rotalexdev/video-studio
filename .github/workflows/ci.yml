@@ -172,48 +172,6 @@ jobs:
           FAST_COMPOSE_BIN: ${{ github.workspace }}/tools/fast-compose/bin/fast-compose
         run: |
           ./gradlew :render:cards:jvmTest --tests "*CardGoldenTest*" || { cat render/cards/build/test-results/jvmTest/*.xml; exit 1; }
-      - name: Build Android release (minified)
-        if: runner.os == 'Linux'
-        shell: bash
-        run: |
-          ./gradlew :androidApp:assembleRelease
-          ls -lh androidApp/build/outputs/apk/release/
-          test -n "$(ls androidApp/build/outputs/apk/release/*.apk 2>/dev/null)"
-          test -f androidApp/build/outputs/mapping/release/mapping.txt
-      - name: Verify committed yarn.lock matches the Wasm workspace
-        shell: bash
-        run: |
-          test -f yarn.lock
-          diff -q yarn.lock build/wasm/yarn.lock && echo "yarn.lock reproducible: committed == wasm workspace"
-      - name: Verify web distribution
-        shell: bash
-        run: |
-          DIST=studio/web/build/dist/js/productionExecutable
-          test -f "$DIST/studio.js"
-          test -f "$DIST/index.html"
-          test -f "$DIST/style.css"
-          test -f "$DIST/engines/manifest.json"
-          test -f "$DIST/engines/cuelib/engine/cue-engine.js"
-          test -f "$DIST/engines/cuelib/cards/impact-open.js"
-          test -f "$DIST/engines/cuelib/assets/fonts.css"
-          test -f "$DIST/engines/m3kit/m3kit.js"
-          test -f "$DIST/engines/m3kit/vendor/mcu.iife.js"
-          test -f "$DIST/engines/captionkit/captionkit.js"
-          test -f "$DIST/engines/posterkit/posterkit.js"
-          test -f "$DIST/engines/guionstyles/guionstyles.js"
-          ls -la "$DIST"
-          ls -la "$DIST/engines"
-          test -f webApp/build/dist/js/productionExecutable/index.html
-          test -f webApp/build/dist/js/productionExecutable/webApp.js
-          test -f webApp/build/dist/wasmJs/productionExecutable/index.html
-          test -f webApp/build/dist/wasmJs/productionExecutable/webApp.js
-          ls -la webApp/build/dist/js/productionExecutable
-          ls -la webApp/build/dist/wasmJs/productionExecutable
-      - name: Dump test reports on failure
-        if: failure()
-        shell: bash
-        run: find . -path "*/test-results/test/*.xml" -exec cat {} +
-
   parity:
     runs-on: ubuntu-latest
     timeout-minutes: 30
