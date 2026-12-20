@@ -21,7 +21,7 @@ Load when adding or modifying any render card that uses perspective, rotationX/Y
 - Facing: swap faces at 90° (`Anim.facingFront`). Mirrored text on any frame is a defect.
 - Legibility: text-bearing faces stay within ±35° except the flip midpoint; extruded back layers decay in alpha with depth; front face is always full opacity.
 - Palette only: read `CardPalette` roles; clip overflow with `clipToBounds()`; draw back-to-front (painter's order).
-- Curves: entrances ease out (`Anim.eased`); stagger with segment windows 0.15–0.3 wide offset per layer; linear only for continuous sweeps (wipe, ticker).
+- Curves: entrances ease out (`Anim.eased`); stagger with segment windows 0.15–0.3 wide offset per layer; linear only for continuous sweeps (wipe, ticker). Multi-element choreography is declared as beat-timeline DSL tracks (`Timeline.kt`, see `docs/beat-timeline-dsl.md`) — the preferred shape for new and rewritten cards; the DSL delegates every curve to `Anim`/`Motion` and supports anticipation (hero position/scale only, never alpha/color/text) and settle as curve choices. `CountAnimator` stays the only count-up path.
 - Register everything in the same change: render id, engine `CardSpec` (description, suggested duration, preview example, `overlaySafe`, enter/exit windows, and a parameter schema for typed cards), dispatch branch, render metadata entry, and both count/parity tests.
 - Verify visually: render phases 0 / 0.25 / 0.5 / 0.75 / 1 with fast-compose before merging. A frozen mid-frame must read as a good composition.
 

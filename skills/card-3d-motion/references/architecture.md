@@ -26,6 +26,7 @@
 - Pose first: phases 0 and 1 must be good still compositions; mid-frames are trips between poses.
 - Entrances decelerate (easeOutCubic via `Anim.eased`); exits accelerate; continuous sweeps (wipe, ticker, drift) may be linear segment.
 - Stagger groups with segment windows of 0.15–0.3, offset 0.1–0.2 per layer; never move everything at once.
+- Multi-element choreography: declare it as beat-timeline DSL tracks (`R/Timeline.kt`, `docs/beat-timeline-dsl.md`) sampled in a pure `<card>Choreography(phase)` function returning named values; pin values with a snapshot test (phases 0..1 step 0.1, tolerance 1e-6) before rewriting a card onto tracks, and keep goldens unchanged. Curves are chosen per track (easing, spring presets, anticipation dip on hero position/scale only, settle as `SPRING_SETTLE`/`EASE_SETTLE`); phase windows and seconds windows (`CueTiming`) never mix in one timeline; the DSL never counts (`CountAnimator` only).
 - One hero 3D move per card. Secondary elements ride along with smaller transforms.
 - Frozen final frame must be complete: at phase 1 every card reads correctly as a still (reduced-motion equivalent is phase 1).
 

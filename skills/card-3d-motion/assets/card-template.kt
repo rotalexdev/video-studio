@@ -17,6 +17,9 @@ import androidx.compose.ui.unit.sp
 // fixed root measure. Copy the shape, not the literal card. Opt-in cards
 // (typed params / absolute timing) add `timing: CueTiming = CueTiming.Preview`
 // and read typed values from the cue first (see docs/preset-contract-v2.md).
+// Multi-element choreography: declare beat-timeline DSL tracks
+// (R/Timeline.kt, docs/beat-timeline-dsl.md) in a pure
+// <card>Choreography(phase) function and sample named values here.
 @Composable
 fun Template3DCard(
     label: String,
