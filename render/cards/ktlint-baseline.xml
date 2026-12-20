@@ -21,6 +21,7 @@
         <error line="111" column="77" source="standard:chain-method-continuation" />
     </file>
     <file name="src/commonMain/kotlin/com/rotalex/videostudio/render/BgCameraCards.kt">
+        <error line="12" column="1" source="standard:no-unused-imports" />
         <error line="30" column="5" source="standard:function-naming" />
         <error line="30" column="21" source="standard:function-signature" />
         <error line="30" column="40" source="standard:function-signature" />
@@ -137,6 +138,7 @@
     </file>
     <file name="src/commonMain/kotlin/com/rotalex/videostudio/render/EmphasisHostCards.kt">
         <error line="3" column="1" source="standard:import-ordering" />
+        <error line="35" column="1" source="standard:no-unused-imports" />
         <error line="39" column="5" source="standard:function-naming" />
         <error line="46" column="20" source="standard:multiline-expression-wrapping" />
         <error line="46" column="28" source="standard:chain-method-continuation" />
@@ -404,6 +406,9 @@
         <error line="270" column="108" source="standard:function-signature" />
     </file>
     <file name="src/commonMain/kotlin/com/rotalex/videostudio/render/MoreNarrativeCards.kt">
+        <error line="10" column="1" source="standard:no-unused-imports" />
+        <error line="22" column="1" source="standard:no-unused-imports" />
+        <error line="25" column="1" source="standard:no-unused-imports" />
         <error line="33" column="5" source="standard:function-naming" />
         <error line="57" column="32" source="standard:multiline-expression-wrapping" />
         <error line="57" column="40" source="standard:chain-method-continuation" />
@@ -449,6 +454,9 @@
     </file>
     <file name="src/commonMain/kotlin/com/rotalex/videostudio/render/MoreTextTransitionCards.kt">
         <error line="3" column="1" source="standard:import-ordering" />
+        <error line="9" column="1" source="standard:no-unused-imports" />
+        <error line="19" column="1" source="standard:no-unused-imports" />
+        <error line="23" column="1" source="standard:no-unused-imports" />
         <error line="40" column="5" source="standard:function-naming" />
         <error line="40" column="21" source="standard:function-signature" />
         <error line="40" column="42" source="standard:function-signature" />
@@ -503,27 +511,6 @@
         <error line="262" column="37" source="standard:function-signature" />
         <error line="262" column="79" source="standard:function-signature" />
         <error line="268" column="25" source="standard:multiline-expression-wrapping" />
-    </file>
-    <file name="src/commonMain/kotlin/com/rotalex/videostudio/render/Motion.kt">
-        <error line="61" column="31" source="standard:when-entry-bracing" />
-        <error line="62" column="1" source="standard:blank-line-between-when-conditions" />
-        <error line="62" column="28" source="standard:when-entry-bracing" />
-        <error line="63" column="1" source="standard:blank-line-between-when-conditions" />
-        <error line="67" column="1" source="standard:blank-line-between-when-conditions" />
-        <error line="73" column="1" source="standard:blank-line-between-when-conditions" />
-        <error line="332" column="35" source="standard:when-entry-bracing" />
-        <error line="333" column="1" source="standard:blank-line-between-when-conditions" />
-        <error line="337" column="1" source="standard:blank-line-between-when-conditions" />
-        <error line="341" column="1" source="standard:blank-line-between-when-conditions" />
-        <error line="391" column="24" source="standard:when-entry-bracing" />
-        <error line="392" column="1" source="standard:blank-line-between-when-conditions" />
-        <error line="392" column="24" source="standard:when-entry-bracing" />
-        <error line="393" column="1" source="standard:blank-line-between-when-conditions" />
-        <error line="397" column="1" source="standard:blank-line-between-when-conditions" />
-        <error line="645" column="26" source="standard:when-entry-bracing" />
-        <error line="646" column="1" source="standard:blank-line-between-when-conditions" />
-        <error line="646" column="28" source="standard:when-entry-bracing" />
-        <error line="647" column="1" source="standard:blank-line-between-when-conditions" />
     </file>
     <file name="src/commonMain/kotlin/com/rotalex/videostudio/render/NarrativeCards.kt">
         <error line="33" column="5" source="standard:function-naming" />
@@ -798,19 +785,6 @@
         <error line="541" column="13" source="standard:function-naming" />
         <error line="552" column="13" source="standard:function-naming" />
         <error line="555" column="17" source="standard:multiline-expression-wrapping" />
-    </file>
-    <file name="src/jvmTest/kotlin/com/rotalex/videostudio/render/CardGoldenTest.kt">
-        <error line="135" column="39" source="standard:when-entry-bracing" />
-        <error line="136" column="1" source="standard:blank-line-between-when-conditions" />
-        <error line="136" column="39" source="standard:when-entry-bracing" />
-        <error line="137" column="1" source="standard:blank-line-between-when-conditions" />
-        <error line="189" column="36" source="standard:when-entry-bracing" />
-        <error line="190" column="1" source="standard:blank-line-between-when-conditions" />
-        <error line="190" column="34" source="standard:when-entry-bracing" />
-        <error line="191" column="1" source="standard:blank-line-between-when-conditions" />
-        <error line="192" column="17" source="standard:when-entry-bracing" />
-        <error line="193" column="1" source="standard:blank-line-between-when-conditions" />
-        <error line="193" column="21" source="standard:when-entry-bracing" />
     </file>
     <file name="src/jvmTest/kotlin/com/rotalex/videostudio/render/CardModuleTest.kt">
         <error line="11" column="1" source="standard:no-empty-first-line-in-class-body" />
