@@ -390,7 +390,7 @@ fun BackPopCard(
     palette: CardPalette = CardPalette.Default,
     overlay: Boolean = false,
 ) {
-    val pop = Anim.easeOutBack(Anim.segment(phase, 0.1f, 0.7f))
+    val choreography = backPopChoreography(phase)
     Box(
         modifier = Modifier.fillMaxSize()
             .background(if (overlay) Color.Transparent else palette.bg)
@@ -407,9 +407,9 @@ fun BackPopCard(
                 textAlign = TextAlign.Center,
                 maxLines = 1,
                 modifier = Modifier.graphicsLayer {
-                    scaleX = 0.7f + 0.3f * pop
-                    scaleY = 0.7f + 0.3f * pop
-                    alpha = Anim.segment(phase, 0f, 0.35f)
+                    scaleX = choreography["scale"] ?: 1f
+                    scaleY = choreography["scale"] ?: 1f
+                    alpha = choreography["wordAlpha"] ?: 1f
                 },
             )
             Spacer(modifier = Modifier.height(14.dp))
@@ -420,8 +420,32 @@ fun BackPopCard(
                 lineHeight = 19.sp,
                 fontWeight = FontWeight.Bold,
                 textAlign = TextAlign.Center,
-                modifier = Modifier.graphicsLayer { alpha = Anim.segment(phase, 0.45f, 0.85f) },
+                modifier = Modifier.graphicsLayer { alpha = choreography["subAlpha"] ?: 1f },
             )
         }
     }
+}
+
+/**
+ * Back-pop choreography as named values (pinned by
+ * ChoreographySnapshotTest): the hero `pop`/`scale` tracks keep
+ * the easeOutBack curve the card already used over window
+ * 0.1..0.7 — the DSL curve matching the current overshoot, so
+ * pixels do not move — and the two alphas are linear segment
+ * fades. Pure function of phase.
+ */
+internal fun backPopChoreography(phase: Float): Map<String, Float> {
+    val sample =
+        timeline(
+            track("pop", 0f, 1f, 0.1f, 0.7f, CurveKind.EASE_OUT_BACK),
+            track("scale", 0.7f, 1f, 0.1f, 0.7f, CurveKind.EASE_OUT_BACK),
+            track("wordAlpha", 0f, 1f, 0f, 0.35f, CurveKind.LINEAR),
+            track("subAlpha", 0f, 1f, 0.45f, 0.85f, CurveKind.LINEAR),
+        ).sample(phase)
+    return mapOf(
+        "pop" to sample["pop"],
+        "scale" to sample["scale"],
+        "wordAlpha" to sample["wordAlpha"],
+        "subAlpha" to sample["subAlpha"],
+    )
 }

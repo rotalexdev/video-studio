@@ -95,7 +95,7 @@ private fun BarRiseBars(
                     modifier =
                         Modifier
                             .width(26.dp)
-                            .height((value * Anim.easeOutCubic(phase)).toInt().dp)
+                            .height((value * (barRiseChoreography(phase, values.size)["bar.$index"] ?: 0f)).toInt().dp)
                             .background(
                                 if (index == values.lastIndex) palette.accent else palette.muted.copy(alpha = 0.55f),
                                 RoundedCornerShape(topStart = 6.dp, topEnd = 6.dp),
@@ -691,4 +691,36 @@ private fun StepLinePreview() {
 @Composable
 private fun UnitGridPreview() {
     UnitGridCard(filled = 9, total = 12, label = "semanas con registro")
+}
+
+/**
+ * Bar-rise choreography as named values: every bar rises
+ * simultaneously with easeOutCubic over the full cue. The
+ * `span = 1` stagger gives each bar the [0, 1] window, which
+ * reproduces the pre-DSL simultaneous rise exactly (pinned by
+ * ChoreographySnapshotTest). Keys are `bar.<index>` progress
+ * values 0..1. Pure function of phase.
+ */
+internal fun barRiseChoreography(
+    phase: Float,
+    count: Int,
+): Map<String, Float> {
+    val sample =
+        BeatTimeline(
+            staggerTracks(
+                namePrefix = "bar",
+                count = count,
+                from = 0f,
+                to = 1f,
+                start = 0f,
+                end = 1f,
+                span = 1f,
+                curve = CurveKind.EASE_OUT_CUBIC,
+            ),
+        ).sample(phase)
+    val result = mutableMapOf<String, Float>()
+    for (index in 0 until count) {
+        result["bar.$index"] = sample["bar.$index"]
+    }
+    return result
 }
