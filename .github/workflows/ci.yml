@@ -172,8 +172,6 @@ jobs:
           FAST_COMPOSE_BIN: ${{ github.workspace }}/tools/fast-compose/bin/fast-compose
         run: |
           ./gradlew :render:cards:jvmTest --tests "*CardGoldenTest*" || { cat render/cards/build/test-results/jvmTest/*.xml; exit 1; }
-          path: |
-            **/build/reports/kover/**
       - name: Build Android release (minified)
         if: runner.os == 'Linux'
         shell: bash
