@@ -172,7 +172,6 @@ jobs:
           FAST_COMPOSE_BIN: ${{ github.workspace }}/tools/fast-compose/bin/fast-compose
         run: |
           ./gradlew :render:cards:jvmTest --tests "*CardGoldenTest*" || { cat render/cards/build/test-results/jvmTest/*.xml; exit 1; }
-
   parity:
     runs-on: ubuntu-latest
     timeout-minutes: 30

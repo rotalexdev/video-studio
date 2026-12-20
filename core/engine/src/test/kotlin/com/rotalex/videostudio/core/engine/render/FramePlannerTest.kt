@@ -2,10 +2,10 @@ package com.rotalex.videostudio.core.engine.render
 
 import com.rotalex.videostudio.core.domain.Beat
 import com.rotalex.videostudio.core.domain.Script
+import org.junit.jupiter.api.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertTrue
-import org.junit.jupiter.api.Test
 
 class FramePlannerTest {
     private val planner = FramePlanner()
@@ -17,38 +17,41 @@ class FramePlannerTest {
         onScreen: String? = "text/keyword-pop",
         onText: String = id.uppercase(),
         stack: List<String> = emptyList(),
-    ): Beat = Beat(
-        id = id,
-        role = id,
-        tIn = tIn,
-        tOut = tOut,
-        onScreen = onScreen,
-        stack = stack,
-        onText = onText,
-        voice = "voz",
-    )
+    ): Beat =
+        Beat(
+            id = id,
+            role = id,
+            tIn = tIn,
+            tOut = tOut,
+            onScreen = onScreen,
+            stack = stack,
+            onText = onText,
+            voice = "voz",
+        )
 
-    private fun conceptScript(): Script = Script(
-        style = "concept-drop",
-        account = "riqueza_mental",
-        duration = 30.0,
-        voiceWpm = 155,
-        topic = "Atención",
-        beats = listOf(
-            beat("definicion", 0.0, 2.5, onScreen = "narrative/definition-card"),
-            beat(
-                "porque",
-                2.5,
-                11.266666666666666,
-                onScreen = "text/keyword-pop",
-                onText = "NO ES CAPACIDAD",
-                stack = listOf("emphasis/hand-circle"),
-            ),
-            beat("aplicacion", 11.266666666666666, 19.433333333333334, onScreen = "text/typewriter"),
-            beat("eco", 19.433333333333334, 25.166666666666668, onScreen = "text/quote-card"),
-            beat("cta", 25.166666666666668, 30.0, onScreen = "host/follow-cta"),
-        ),
-    )
+    private fun conceptScript(): Script =
+        Script(
+            style = "concept-drop",
+            account = "riqueza_mental",
+            duration = 30.0,
+            voiceWpm = 155,
+            topic = "Atención",
+            beats =
+                listOf(
+                    beat("definicion", 0.0, 2.5, onScreen = "narrative/definition-card"),
+                    beat(
+                        "porque",
+                        2.5,
+                        11.266666666666666,
+                        onScreen = "text/keyword-pop",
+                        onText = "NO ES CAPACIDAD",
+                        stack = listOf("emphasis/hand-circle"),
+                    ),
+                    beat("aplicacion", 11.266666666666666, 19.433333333333334, onScreen = "text/typewriter"),
+                    beat("eco", 19.433333333333334, 25.166666666666668, onScreen = "text/quote-card"),
+                    beat("cta", 25.166666666666668, 30.0, onScreen = "host/follow-cta"),
+                ),
+        )
 
     @Test
     fun `concept windows produce 900 frames with golden beat counts`() {
@@ -104,10 +107,11 @@ class FramePlannerTest {
 
     @Test
     fun `duration falls back to the last beat end`() {
-        val script = Script(
-            style = "concept-drop",
-            beats = listOf(beat("hook", 0.0, 2.0)),
-        )
+        val script =
+            Script(
+                style = "concept-drop",
+                beats = listOf(beat("hook", 0.0, 2.0)),
+            )
 
         val plan = planner.plan(script, slug = "s")
 
@@ -127,14 +131,16 @@ class FramePlannerTest {
 
     @Test
     fun `non monotonic beat ends are clamped and the last beat absorbs to the total`() {
-        val script = Script(
-            style = "concept-drop",
-            duration = 2.0,
-            beats = listOf(
-                beat("b1", 0.0, 1.0),
-                beat("b2", 1.0, 0.5),
-            ),
-        )
+        val script =
+            Script(
+                style = "concept-drop",
+                duration = 2.0,
+                beats =
+                    listOf(
+                        beat("b1", 0.0, 1.0),
+                        beat("b2", 1.0, 0.5),
+                    ),
+            )
 
         val plan = planner.plan(script, slug = "s")
 
@@ -142,6 +148,56 @@ class FramePlannerTest {
         assertEquals(60, plan.frames.size)
         assertEquals(30, plan.frames.count { it.beatId == "b1" })
         assertEquals(30, plan.frames.count { it.beatId == "b2" })
+    }
+
+    @Test
+    fun `frames carry original cue bounds params and continuity`() {
+        val script =
+            Script(
+                style = "concept-drop",
+                account = "riqueza_mental",
+                duration = 6.0,
+                topic = "bounds",
+                beats =
+                    listOf(
+                        beat("uno", 0.0, 2.5),
+                        beat("dos", 2.5, 5.0).copy(
+                            cardParams =
+                                mapOf(
+                                    "percent" to
+                                        com.rotalex.videostudio.core
+                                            .domain
+                                            .CardParamValue
+                                            .IntValue(68),
+                                ),
+                            continuityKey = "run",
+                        ),
+                        beat("uno", 5.0, 6.0),
+                    ),
+            )
+        val boundsPlan = planner.plan(script, slug = "bounds")
+
+        val first = boundsPlan.frames[0]
+        assertEquals(0, first.cueStartFrame)
+        assertEquals(74, first.cueEndFrame)
+        val second = boundsPlan.frames[75]
+        assertEquals(75, second.cueStartFrame)
+        assertEquals(149, second.cueEndFrame)
+        assertEquals(
+            mapOf(
+                "percent" to
+                    com.rotalex.videostudio.core
+                        .domain
+                        .CardParamValue
+                        .IntValue(68),
+            ),
+            second.cardParams,
+        )
+        assertEquals("run", second.continuityKey)
+        val repeated = boundsPlan.frames[150]
+        assertEquals("uno", repeated.beatId)
+        assertEquals(150, repeated.cueStartFrame)
+        assertEquals(179, repeated.cueEndFrame)
     }
 }
 

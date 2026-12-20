@@ -21,7 +21,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -30,19 +29,24 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-
 @Composable
-fun ChatPlayCard(userText: String, replyText: String, phase: Float = 1f, palette: CardPalette = CardPalette.Default) {
+fun ChatPlayCard(
+    userText: String,
+    replyText: String,
+    phase: Float = 1f,
+    palette: CardPalette = CardPalette.Default,
+) {
     Box(
         modifier = Modifier.fillMaxSize().background(palette.bg).padding(28.dp),
         contentAlignment = Alignment.Center,
     ) {
         Column {
             Box(
-                modifier = Modifier
-                    .width(205.dp)
-                    .background(palette.panel, RoundedCornerShape(18.dp))
-                    .padding(16.dp),
+                modifier =
+                    Modifier
+                        .width(205.dp)
+                        .background(palette.panel, RoundedCornerShape(18.dp))
+                        .padding(16.dp),
             ) {
                 Text(
                     text = userText,
@@ -57,10 +61,11 @@ fun ChatPlayCard(userText: String, replyText: String, phase: Float = 1f, palette
                 horizontalArrangement = Arrangement.End,
             ) {
                 Box(
-                    modifier = Modifier
-                        .width(185.dp)
-                        .background(palette.accent, RoundedCornerShape(18.dp))
-                        .padding(16.dp),
+                    modifier =
+                        Modifier
+                            .width(185.dp)
+                            .background(palette.accent, RoundedCornerShape(18.dp))
+                            .padding(16.dp),
                 ) {
                     Text(
                         text = replyText,
@@ -76,17 +81,23 @@ fun ChatPlayCard(userText: String, replyText: String, phase: Float = 1f, palette
 }
 
 @Composable
-fun DefinitionCard(term: String, definition: String, phase: Float = 1f, palette: CardPalette = CardPalette.Default) {
+fun DefinitionCard(
+    term: String,
+    definition: String,
+    phase: Float = 1f,
+    palette: CardPalette = CardPalette.Default,
+) {
     Box(
         modifier = Modifier.fillMaxSize().background(palette.bg).padding(28.dp),
         contentAlignment = Alignment.Center,
     ) {
         Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .border(2.dp, palette.accent, RoundedCornerShape(20.dp))
-                .background(palette.panel, RoundedCornerShape(20.dp))
-                .padding(24.dp),
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .border(2.dp, palette.accent, RoundedCornerShape(20.dp))
+                    .background(palette.panel, RoundedCornerShape(20.dp))
+                    .padding(24.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Text(
@@ -99,10 +110,11 @@ fun DefinitionCard(term: String, definition: String, phase: Float = 1f, palette:
             )
             Spacer(modifier = Modifier.height(16.dp))
             Box(
-                modifier = Modifier
-                    .width(52.dp)
-                    .height(4.dp)
-                    .background(palette.accent),
+                modifier =
+                    Modifier
+                        .width(52.dp)
+                        .height(4.dp)
+                        .background(palette.accent),
             )
             Spacer(modifier = Modifier.height(18.dp))
             Text(
@@ -117,15 +129,23 @@ fun DefinitionCard(term: String, definition: String, phase: Float = 1f, palette:
 }
 
 @Composable
-fun DuelSplitCard(leftTitle: String, leftValue: String, rightTitle: String, rightValue: String, phase: Float = 1f, palette: CardPalette = CardPalette.Default) {
+fun DuelSplitCard(
+    leftTitle: String,
+    leftValue: String,
+    rightTitle: String,
+    rightValue: String,
+    phase: Float = 1f,
+    palette: CardPalette = CardPalette.Default,
+) {
     Box(modifier = Modifier.fillMaxSize().background(palette.bg)) {
         Row(modifier = Modifier.fillMaxSize()) {
             Box(
-                modifier = Modifier
-                    .weight(1f)
-                    .fillMaxHeight()
-                    .background(palette.panel)
-                    .padding(14.dp),
+                modifier =
+                    Modifier
+                        .weight(1f)
+                        .fillMaxHeight()
+                        .background(palette.panel)
+                        .padding(14.dp),
                 contentAlignment = Alignment.Center,
             ) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
@@ -151,11 +171,12 @@ fun DuelSplitCard(leftTitle: String, leftValue: String, rightTitle: String, righ
                 }
             }
             Box(
-                modifier = Modifier
-                    .weight(1f)
-                    .fillMaxHeight()
-                    .background(palette.accent)
-                    .padding(14.dp),
+                modifier =
+                    Modifier
+                        .weight(1f)
+                        .fillMaxHeight()
+                        .background(palette.accent)
+                        .padding(14.dp),
                 contentAlignment = Alignment.Center,
             ) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
@@ -182,11 +203,12 @@ fun DuelSplitCard(leftTitle: String, leftValue: String, rightTitle: String, righ
             }
         }
         Box(
-            modifier = Modifier
-                .align(Alignment.Center)
-                .size(46.dp)
-                .background(palette.onBg, CircleShape)
-                .border(3.dp, palette.accent, CircleShape),
+            modifier =
+                Modifier
+                    .align(Alignment.Center)
+                    .size(46.dp)
+                    .background(palette.onBg, CircleShape)
+                    .border(3.dp, palette.accent, CircleShape),
             contentAlignment = Alignment.Center,
         ) {
             Text(
@@ -201,7 +223,12 @@ fun DuelSplitCard(leftTitle: String, leftValue: String, rightTitle: String, righ
 }
 
 @Composable
-fun ListPopCard(title: String, items: List<String>, phase: Float = 1f, palette: CardPalette = CardPalette.Default) {
+fun ListPopCard(
+    title: String,
+    items: List<String>,
+    phase: Float = 1f,
+    palette: CardPalette = CardPalette.Default,
+) {
     Box(
         modifier = Modifier.fillMaxSize().background(palette.bg).padding(32.dp),
         contentAlignment = Alignment.Center,
@@ -218,22 +245,24 @@ fun ListPopCard(title: String, items: List<String>, phase: Float = 1f, palette: 
             items.forEachIndexed { index, item ->
                 val isLast = index == items.lastIndex
                 Row(
-                    modifier = Modifier
-                        .fillMaxWidth().graphicsLayer { alpha = Anim.segment(phase, index * 0.15f, index * 0.15f + 0.3f) }
-                        .background(
-                            if (isLast) palette.accent else palette.panel,
-                            RoundedCornerShape(14.dp),
-                        )
-                        .padding(horizontal = 16.dp, vertical = 14.dp),
+                    modifier =
+                        Modifier
+                            .fillMaxWidth()
+                            .graphicsLayer { alpha = Anim.segment(phase, index * 0.15f, index * 0.15f + 0.3f) }
+                            .background(
+                                if (isLast) palette.accent else palette.panel,
+                                RoundedCornerShape(14.dp),
+                            ).padding(horizontal = 16.dp, vertical = 14.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Box(
-                        modifier = Modifier
-                            .size(28.dp)
-                            .background(
-                                if (isLast) palette.onAccent else palette.accent,
-                                CircleShape,
-                            ),
+                        modifier =
+                            Modifier
+                                .size(28.dp)
+                                .background(
+                                    if (isLast) palette.onAccent else palette.accent,
+                                    CircleShape,
+                                ),
                         contentAlignment = Alignment.Center,
                     ) {
                         Text(
@@ -262,17 +291,23 @@ fun ListPopCard(title: String, items: List<String>, phase: Float = 1f, palette: 
 }
 
 @Composable
-fun MythSwitchCard(myth: String, truth: String, phase: Float = 1f, palette: CardPalette = CardPalette.Default) {
+fun MythSwitchCard(
+    myth: String,
+    truth: String,
+    phase: Float = 1f,
+    palette: CardPalette = CardPalette.Default,
+) {
     Box(
         modifier = Modifier.fillMaxSize().background(palette.bg).padding(28.dp),
         contentAlignment = Alignment.Center,
     ) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .border(2.dp, palette.muted.copy(alpha = 0.6f), RoundedCornerShape(16.dp))
-                    .padding(20.dp),
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .border(2.dp, palette.muted.copy(alpha = 0.6f), RoundedCornerShape(16.dp))
+                        .padding(20.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 Text(
@@ -303,11 +338,12 @@ fun MythSwitchCard(myth: String, truth: String, phase: Float = 1f, palette: Card
             )
             Spacer(modifier = Modifier.height(14.dp))
             Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .graphicsLayer { alpha = Anim.segment(phase, 0.4f, 0.65f) }
-                    .background(palette.accent, RoundedCornerShape(16.dp))
-                    .padding(20.dp),
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .graphicsLayer { alpha = Anim.segment(phase, 0.4f, 0.65f) }
+                        .background(palette.accent, RoundedCornerShape(16.dp))
+                        .padding(20.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 Text(
@@ -331,8 +367,15 @@ fun MythSwitchCard(myth: String, truth: String, phase: Float = 1f, palette: Card
     }
 }
 
+@Suppress("UnusedParameter") // §4.5 timing opt-in, unused for pixels
 @Composable
-fun PollChipsCard(question: String, options: List<Pair<String, Int>>, phase: Float = 1f, palette: CardPalette = CardPalette.Default) {
+fun PollChipsCard(
+    question: String,
+    options: List<Pair<String, Int>>,
+    phase: Float = 1f,
+    palette: CardPalette = CardPalette.Default,
+    timing: CueTiming = CueTiming.Preview,
+) {
     Box(
         modifier = Modifier.fillMaxSize().background(palette.bg).padding(32.dp),
         contentAlignment = Alignment.Center,
@@ -347,57 +390,76 @@ fun PollChipsCard(question: String, options: List<Pair<String, Int>>, phase: Flo
                 textAlign = TextAlign.Center,
             )
             Spacer(modifier = Modifier.height(28.dp))
-            options.forEachIndexed { index, option ->
-                val isTop = index == 0
-                Column {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Text(
-                            text = option.first,
-                            color = if (isTop) palette.accent else palette.onBg,
-                            fontSize = 16.sp,
-                            lineHeight = 19.sp,
-                            fontWeight = FontWeight.Bold,
-                        )
-                        Spacer(modifier = Modifier.weight(1f))
-                        Text(
-                            text = "${option.second}%",
-                            color = if (isTop) palette.accent else palette.muted,
-                            fontSize = 16.sp,
-                            lineHeight = 19.sp,
-                            fontWeight = FontWeight.ExtraBold,
-                        )
-                    }
-                    Spacer(modifier = Modifier.height(8.dp))
-                    Box(
-                        modifier = Modifier
+            PollOptionsColumn(options = options, phase = phase, palette = palette)
+        }
+    }
+}
+
+@Composable
+private fun PollOptionsColumn(
+    options: List<Pair<String, Int>>,
+    phase: Float,
+    palette: CardPalette,
+) {
+    Column {
+        options.forEachIndexed { index, option ->
+            val isTop = index == 0
+            Column {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        text = option.first,
+                        color = if (isTop) palette.accent else palette.onBg,
+                        fontSize = 16.sp,
+                        lineHeight = 19.sp,
+                        fontWeight = FontWeight.Bold,
+                    )
+                    Spacer(modifier = Modifier.weight(1f))
+                    Text(
+                        text = "${option.second}%",
+                        color = if (isTop) palette.accent else palette.muted,
+                        fontSize = 16.sp,
+                        lineHeight = 19.sp,
+                        fontWeight = FontWeight.ExtraBold,
+                    )
+                }
+                Spacer(modifier = Modifier.height(8.dp))
+                Box(
+                    modifier =
+                        Modifier
                             .fillMaxWidth()
                             .height(10.dp)
                             .background(palette.muted.copy(alpha = 0.3f), RoundedCornerShape(50)),
-                    ) {
-                        Box(
-                            modifier = Modifier
+                ) {
+                    Box(
+                        modifier =
+                            Modifier
                                 .fillMaxWidth(option.second / 100f * Anim.easeOutCubic(phase))
                                 .height(10.dp)
                                 .background(
                                     if (isTop) palette.accent else palette.muted.copy(alpha = 0.7f),
                                     RoundedCornerShape(50),
                                 ),
-                        )
-                    }
+                    )
                 }
-                if (index != options.lastIndex) {
-                    Spacer(modifier = Modifier.height(20.dp))
-                }
+            }
+            if (index != options.lastIndex) {
+                Spacer(modifier = Modifier.height(20.dp))
             }
         }
     }
 }
 
 @Composable
-fun QuizChipsCard(question: String, options: List<String>, correctIndex: Int, phase: Float = 1f, palette: CardPalette = CardPalette.Default) {
+fun QuizChipsCard(
+    question: String,
+    options: List<String>,
+    correctIndex: Int,
+    phase: Float = 1f,
+    palette: CardPalette = CardPalette.Default,
+) {
     Box(
         modifier = Modifier.fillMaxSize().background(palette.bg).padding(28.dp),
         contentAlignment = Alignment.Center,
@@ -418,25 +480,23 @@ fun QuizChipsCard(question: String, options: List<String>, correctIndex: Int, ph
                         val optionIndex = rowIndex * 2 + colIndex
                         val isCorrect = optionIndex == correctIndex
                         Box(
-                            modifier = Modifier
-                                .weight(1f)
-                                .graphicsLayer {
-                                    if (isCorrect) {
-                                        val sPulse = 1f + 0.05f * kotlin.math.sin(phase * 12.566f)
-                                        scaleX = sPulse
-                                        scaleY = sPulse
-                                    }
-                                }
-                                .background(
-                                    if (isCorrect) palette.accent else palette.panel,
-                                    RoundedCornerShape(14.dp),
-                                )
-                                .border(
-                                    2.dp,
-                                    if (isCorrect) palette.accent else palette.muted.copy(alpha = 0.45f),
-                                    RoundedCornerShape(14.dp),
-                                )
-                                .padding(horizontal = 12.dp, vertical = 16.dp),
+                            modifier =
+                                Modifier
+                                    .weight(1f)
+                                    .graphicsLayer {
+                                        if (isCorrect) {
+                                            val sPulse = 1f + 0.05f * kotlin.math.sin(phase * 12.566f)
+                                            scaleX = sPulse
+                                            scaleY = sPulse
+                                        }
+                                    }.background(
+                                        if (isCorrect) palette.accent else palette.panel,
+                                        RoundedCornerShape(14.dp),
+                                    ).border(
+                                        2.dp,
+                                        if (isCorrect) palette.accent else palette.muted.copy(alpha = 0.45f),
+                                        RoundedCornerShape(14.dp),
+                                    ).padding(horizontal = 12.dp, vertical = 16.dp),
                             contentAlignment = Alignment.Center,
                         ) {
                             Text(
@@ -462,7 +522,11 @@ fun QuizChipsCard(question: String, options: List<String>, correctIndex: Int, ph
 }
 
 @Composable
-fun LineRevealCard(lines: List<String>, phase: Float = 1f, palette: CardPalette = CardPalette.Default) {
+fun LineRevealCard(
+    lines: List<String>,
+    phase: Float = 1f,
+    palette: CardPalette = CardPalette.Default,
+) {
     Box(
         modifier = Modifier.fillMaxSize().background(palette.bg).padding(32.dp),
         contentAlignment = Alignment.Center,
@@ -473,11 +537,14 @@ fun LineRevealCard(lines: List<String>, phase: Float = 1f, palette: CardPalette 
                 val isLast = index == lines.lastIndex
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Box(
-                        modifier = Modifier.width(10.dp).height(34.dp)
-                            .background(
-                                if (isLast) palette.accent else palette.muted.copy(alpha = 0.35f),
-                                RoundedCornerShape(5.dp),
-                            ),
+                        modifier =
+                            Modifier
+                                .width(10.dp)
+                                .height(34.dp)
+                                .background(
+                                    if (isLast) palette.accent else palette.muted.copy(alpha = 0.35f),
+                                    RoundedCornerShape(5.dp),
+                                ),
                     )
                     Spacer(modifier = Modifier.width(16.dp))
                     Box(modifier = Modifier.height(34.dp).clipToBounds()) {
@@ -489,10 +556,11 @@ fun LineRevealCard(lines: List<String>, phase: Float = 1f, palette: CardPalette 
                             maxLines = 1,
                             softWrap = false,
                             fontWeight = FontWeight.ExtraBold,
-                            modifier = Modifier.graphicsLayer {
-                                translationY = (1f - reveal) * 34.dp.toPx()
-                                alpha = reveal
-                            },
+                            modifier =
+                                Modifier.graphicsLayer {
+                                    translationY = (1f - reveal) * 34.dp.toPx()
+                                    alpha = reveal
+                                },
                         )
                     }
                 }

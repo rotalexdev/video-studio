@@ -14,13 +14,18 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
 // Minimal strict skeleton: phase-only motion, draw-only 3D, palette roles,
-// fixed root measure. Copy the shape, not the literal card.
+// fixed root measure. Copy the shape, not the literal card. Opt-in cards
+// (typed params / absolute timing) add `timing: CueTiming = CueTiming.Preview`
+// and read typed values from the cue first (see docs/preset-contract-v2.md).
 @Composable
 fun Template3DCard(
     label: String,
     phase: Float = 1f,
     palette: CardPalette = CardPalette.Default,
+    timing: CueTiming = CueTiming.Preview,
 ) {
+    // timing is opt-in context (durationS, timeInCueS, enter/exit progress);
+    // this skeleton choreographs by phase only, so it stays unread here.
     val tilt = Anim.eased(phase, 0f, 0.85f)
     Box(
         modifier = Modifier.fillMaxSize().background(palette.bg).padding(28.dp),

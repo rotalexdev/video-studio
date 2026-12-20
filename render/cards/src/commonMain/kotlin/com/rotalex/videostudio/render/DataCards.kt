@@ -20,19 +20,25 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-
+@Suppress("UnusedParameter") // §4.5 timing opt-in, unused for pixels
 @Composable
-fun BarRiseCard(values: List<Int>, phase: Float = 1f, palette: CardPalette = CardPalette.Default) {
+fun BarRiseCard(
+    values: List<Int>,
+    phase: Float = 1f,
+    palette: CardPalette = CardPalette.Default,
+    label: String = "",
+    timing: CueTiming = CueTiming.Preview,
+) {
     Box(
         modifier = Modifier.fillMaxSize().background(palette.bg).padding(32.dp),
         contentAlignment = Alignment.Center,
@@ -46,49 +52,76 @@ fun BarRiseCard(values: List<Int>, phase: Float = 1f, palette: CardPalette = Car
                 fontWeight = FontWeight.Bold,
                 textAlign = TextAlign.Center,
             )
-            Spacer(modifier = Modifier.height(28.dp))
-            Row(
-                modifier = Modifier.height(230.dp),
-                verticalAlignment = Alignment.Bottom,
-            ) {
-                values.forEachIndexed { index, value ->
-                    Column(
-                        modifier = Modifier.width(38.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                    ) {
-                        Box(
-                            modifier = Modifier
-                                .width(26.dp)
-                                .height((value * Anim.easeOutCubic(phase)).toInt().dp)
-                                .background(
-                                    if (index == values.lastIndex) palette.accent else palette.muted.copy(alpha = 0.55f),
-                                    RoundedCornerShape(topStart = 6.dp, topEnd = 6.dp),
-                                ),
-                        )
-                        Spacer(modifier = Modifier.height(8.dp))
-                        Text(
-                            text = value.toString(),
-                            color = palette.onBg,
-                            fontSize = 12.sp,
-                            lineHeight = 15.sp,
-                            fontWeight = FontWeight.Bold,
-                        )
-                    }
-                }
+            if (label.isNotBlank()) {
+                Text(
+                    text = label,
+                    color = palette.onBg,
+                    fontSize = 15.sp,
+                    lineHeight = 19.sp,
+                    fontWeight = FontWeight.Bold,
+                    textAlign = TextAlign.Center,
+                )
             }
+            Spacer(modifier = Modifier.height(28.dp))
+            BarRiseBars(values = values, phase = phase, palette = palette)
             Spacer(modifier = Modifier.height(16.dp))
             Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(3.dp)
-                    .background(palette.muted.copy(alpha = 0.5f)),
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .height(3.dp)
+                        .background(palette.muted.copy(alpha = 0.5f)),
             )
         }
     }
 }
 
 @Composable
-fun CounterRollCard(value: String, label: String, delta: String, phase: Float = 1f, palette: CardPalette = CardPalette.Default) {
+private fun BarRiseBars(
+    values: List<Int>,
+    phase: Float,
+    palette: CardPalette,
+) {
+    Row(
+        modifier = Modifier.height(230.dp),
+        verticalAlignment = Alignment.Bottom,
+    ) {
+        values.forEachIndexed { index, value ->
+            Column(
+                modifier = Modifier.width(38.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                Box(
+                    modifier =
+                        Modifier
+                            .width(26.dp)
+                            .height((value * Anim.easeOutCubic(phase)).toInt().dp)
+                            .background(
+                                if (index == values.lastIndex) palette.accent else palette.muted.copy(alpha = 0.55f),
+                                RoundedCornerShape(topStart = 6.dp, topEnd = 6.dp),
+                            ),
+                )
+                Spacer(modifier = Modifier.height(8.dp))
+                Text(
+                    text = value.toString(),
+                    color = palette.onBg,
+                    fontSize = 12.sp,
+                    lineHeight = 15.sp,
+                    fontWeight = FontWeight.Bold,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+fun CounterRollCard(
+    value: String,
+    label: String,
+    delta: String,
+    phase: Float = 1f,
+    palette: CardPalette = CardPalette.Default,
+) {
     Box(
         modifier = Modifier.fillMaxSize().background(palette.bg).padding(32.dp),
         contentAlignment = Alignment.Center,
@@ -115,9 +148,10 @@ fun CounterRollCard(value: String, label: String, delta: String, phase: Float = 
             )
             Spacer(modifier = Modifier.height(18.dp))
             Box(
-                modifier = Modifier
-                    .background(palette.accent, RoundedCornerShape(50))
-                    .padding(horizontal = 16.dp, vertical = 8.dp),
+                modifier =
+                    Modifier
+                        .background(palette.accent, RoundedCornerShape(50))
+                        .padding(horizontal = 16.dp, vertical = 8.dp),
             ) {
                 Text(
                     text = delta,
@@ -131,8 +165,15 @@ fun CounterRollCard(value: String, label: String, delta: String, phase: Float = 
     }
 }
 
+@Suppress("UnusedParameter") // §4.5 timing opt-in, unused for pixels
 @Composable
-fun ProgressRingCard(percent: Int, label: String, phase: Float = 1f, palette: CardPalette = CardPalette.Default) {
+fun ProgressRingCard(
+    percent: Int,
+    label: String,
+    phase: Float = 1f,
+    palette: CardPalette = CardPalette.Default,
+    timing: CueTiming = CueTiming.Preview,
+) {
     Box(
         modifier = Modifier.fillMaxSize().background(palette.bg).padding(32.dp),
         contentAlignment = Alignment.Center,
@@ -181,7 +222,13 @@ fun ProgressRingCard(percent: Int, label: String, phase: Float = 1f, palette: Ca
 }
 
 @Composable
-fun SliderStatCard(label: String, value: String, filledFraction: Float, phase: Float = 1f, palette: CardPalette = CardPalette.Default) {
+fun SliderStatCard(
+    label: String,
+    value: String,
+    filledFraction: Float,
+    phase: Float = 1f,
+    palette: CardPalette = CardPalette.Default,
+) {
     Box(
         modifier = Modifier.fillMaxSize().background(palette.bg).padding(32.dp),
         contentAlignment = Alignment.Center,
@@ -204,16 +251,18 @@ fun SliderStatCard(label: String, value: String, filledFraction: Float, phase: F
             )
             Spacer(modifier = Modifier.height(28.dp))
             Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(14.dp)
-                    .background(palette.muted.copy(alpha = 0.35f), RoundedCornerShape(50)),
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .height(14.dp)
+                        .background(palette.muted.copy(alpha = 0.35f), RoundedCornerShape(50)),
             ) {
                 Box(
-                    modifier = Modifier
-                        .fillMaxWidth(filledFraction.coerceIn(0f, 1f) * Anim.easeOutCubic(phase))
-                        .height(14.dp)
-                        .background(palette.accent, RoundedCornerShape(50)),
+                    modifier =
+                        Modifier
+                            .fillMaxWidth(filledFraction.coerceIn(0f, 1f) * Anim.easeOutCubic(phase))
+                            .height(14.dp)
+                            .background(palette.accent, RoundedCornerShape(50)),
                 )
             }
             Spacer(modifier = Modifier.height(12.dp))
@@ -239,7 +288,13 @@ fun SliderStatCard(label: String, value: String, filledFraction: Float, phase: F
 }
 
 @Composable
-fun SparklineMetricCard(value: String, label: String, points: List<Int>, phase: Float = 1f, palette: CardPalette = CardPalette.Default) {
+fun SparklineMetricCard(
+    value: String,
+    label: String,
+    points: List<Int>,
+    phase: Float = 1f,
+    palette: CardPalette = CardPalette.Default,
+) {
     Box(
         modifier = Modifier.fillMaxSize().background(palette.bg).padding(32.dp),
         contentAlignment = Alignment.Center,
@@ -264,9 +319,10 @@ fun SparklineMetricCard(value: String, label: String, points: List<Int>, phase: 
             )
             Spacer(modifier = Modifier.height(30.dp))
             Canvas(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(150.dp),
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .height(150.dp),
             ) {
                 val path = Path()
                 val visible = (points.size - 1) * Anim.clamp01(phase)
@@ -294,7 +350,13 @@ fun SparklineMetricCard(value: String, label: String, points: List<Int>, phase: 
                     if (index.toFloat() <= visible) {
                         val x = if (points.size == 1) 0f else index.toFloat() / (points.size - 1) * size.width
                         val y = size.height - (point / 100f) * size.height * 0.78f - size.height * 0.11f
-                        drawCircle(color = palette.onBg, radius = 5.dp.toPx(), center = androidx.compose.ui.geometry.Offset(x, y))
+                        drawCircle(
+                            color = palette.onBg,
+                            radius = 5.dp.toPx(),
+                            center =
+                                androidx.compose.ui.geometry
+                                    .Offset(x, y),
+                        )
                     }
                 }
             }
@@ -303,7 +365,12 @@ fun SparklineMetricCard(value: String, label: String, points: List<Int>, phase: 
 }
 
 @Composable
-fun StepLineCard(steps: List<String>, currentIndex: Int, phase: Float = 1f, palette: CardPalette = CardPalette.Default) {
+fun StepLineCard(
+    steps: List<String>,
+    currentIndex: Int,
+    phase: Float = 1f,
+    palette: CardPalette = CardPalette.Default,
+) {
     Box(
         modifier = Modifier.fillMaxSize().background(palette.bg).padding(28.dp),
         contentAlignment = Alignment.Center,
@@ -324,13 +391,26 @@ fun StepLineCard(steps: List<String>, currentIndex: Int, phase: Float = 1f, pale
                         horizontalAlignment = Alignment.CenterHorizontally,
                     ) {
                         Box(
-                            modifier = Modifier
-                                .size(26.dp)
-                                .graphicsLayer { if (index == currentIndex) { val sPulse = 1f + 0.18f * kotlin.math.sin(phase * 12.566f); scaleX = sPulse; scaleY = sPulse } }
-                                .background(
-                                    if (index <= currentIndex) palette.accent else palette.muted.copy(alpha = 0.35f),
-                                    CircleShape,
-                                ),
+                            modifier =
+                                Modifier
+                                    .size(26.dp)
+                                    .graphicsLayer {
+                                        if (index ==
+                                            currentIndex
+                                        ) {
+                                            val sPulse =
+                                                1f + 0.18f * kotlin.math.sin(phase * 12.566f)
+                                            scaleX = sPulse
+                                            scaleY = sPulse
+                                        }
+                                    }.background(
+                                        if (index <= currentIndex) {
+                                            palette.accent
+                                        } else {
+                                            palette.muted.copy(alpha = 0.35f)
+                                        },
+                                        CircleShape,
+                                    ),
                             contentAlignment = Alignment.Center,
                         ) {
                             Text(
@@ -357,17 +437,24 @@ fun StepLineCard(steps: List<String>, currentIndex: Int, phase: Float = 1f, pale
             }
             Spacer(modifier = Modifier.height(30.dp))
             Box(
-                modifier = Modifier
-                    .width(120.dp)
-                    .height(4.dp)
-                    .background(palette.accent),
+                modifier =
+                    Modifier
+                        .width(120.dp)
+                        .height(4.dp)
+                        .background(palette.accent),
             )
         }
     }
 }
 
 @Composable
-fun UnitGridCard(filled: Int, total: Int, label: String, phase: Float = 1f, palette: CardPalette = CardPalette.Default) {
+fun UnitGridCard(
+    filled: Int,
+    total: Int,
+    label: String,
+    phase: Float = 1f,
+    palette: CardPalette = CardPalette.Default,
+) {
     Box(
         modifier = Modifier.fillMaxSize().background(palette.bg).padding(32.dp),
         contentAlignment = Alignment.Center,
@@ -396,17 +483,17 @@ fun UnitGridCard(filled: Int, total: Int, label: String, phase: Float = 1f, pale
                         val shownFilled = (filled * Anim.easeOutCubic(phase)).toInt()
                         val filledUnit = unitIndex < shownFilled
                         Box(
-                            modifier = Modifier
-                                .size(44.dp)
-                                .background(
-                                    if (filledUnit) palette.accent else palette.muted.copy(alpha = 0.25f),
-                                    RoundedCornerShape(10.dp),
-                                )
-                                .border(
-                                    2.dp,
-                                    if (filledUnit) palette.accent else palette.muted.copy(alpha = 0.5f),
-                                    RoundedCornerShape(10.dp),
-                                ),
+                            modifier =
+                                Modifier
+                                    .size(44.dp)
+                                    .background(
+                                        if (filledUnit) palette.accent else palette.muted.copy(alpha = 0.25f),
+                                        RoundedCornerShape(10.dp),
+                                    ).border(
+                                        2.dp,
+                                        if (filledUnit) palette.accent else palette.muted.copy(alpha = 0.5f),
+                                        RoundedCornerShape(10.dp),
+                                    ),
                         )
                         if (colIndex != rowItems.lastIndex) {
                             Spacer(modifier = Modifier.width(10.dp))
@@ -422,7 +509,12 @@ fun UnitGridCard(filled: Int, total: Int, label: String, phase: Float = 1f, pale
 }
 
 @Composable
-fun GaugeArcCard(percent: Int, label: String, phase: Float = 1f, palette: CardPalette = CardPalette.Default) {
+fun GaugeArcCard(
+    percent: Int,
+    label: String,
+    phase: Float = 1f,
+    palette: CardPalette = CardPalette.Default,
+) {
     val clamped = percent.coerceIn(0, 100)
     val eased = Anim.easeOutCubic(phase)
     Box(
@@ -476,7 +568,12 @@ data class RaceSide(
 )
 
 @Composable
-fun CompareRaceCard(sideA: RaceSide, sideB: RaceSide, phase: Float = 1f, palette: CardPalette = CardPalette.Default) {
+fun CompareRaceCard(
+    sideA: RaceSide,
+    sideB: RaceSide,
+    phase: Float = 1f,
+    palette: CardPalette = CardPalette.Default,
+) {
     Box(
         modifier = Modifier.fillMaxSize().background(palette.bg).padding(32.dp),
         contentAlignment = Alignment.Center,
@@ -502,7 +599,13 @@ fun CompareRaceCard(sideA: RaceSide, sideB: RaceSide, phase: Float = 1f, palette
 }
 
 @Composable
-private fun RaceRow(label: String, value: Int, grow: Float, barColor: Color, palette: CardPalette) {
+private fun RaceRow(
+    label: String,
+    value: Int,
+    grow: Float,
+    barColor: Color,
+    palette: CardPalette,
+) {
     val clamped = value.coerceIn(0, 100)
     Column(modifier = Modifier.fillMaxWidth()) {
         Row(
@@ -527,12 +630,18 @@ private fun RaceRow(label: String, value: Int, grow: Float, barColor: Color, pal
         }
         Spacer(modifier = Modifier.height(12.dp))
         Box(
-            modifier = Modifier.fillMaxWidth().height(18.dp)
-                .background(palette.panel, RoundedCornerShape(9.dp)),
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .height(18.dp)
+                    .background(palette.panel, RoundedCornerShape(9.dp)),
         ) {
             Box(
-                modifier = Modifier.fillMaxWidth((clamped / 100f * grow).coerceIn(0f, 1f)).height(18.dp)
-                    .background(barColor, RoundedCornerShape(9.dp)),
+                modifier =
+                    Modifier
+                        .fillMaxWidth((clamped / 100f * grow).coerceIn(0f, 1f))
+                        .height(18.dp)
+                        .background(barColor, RoundedCornerShape(9.dp)),
             )
         }
     }

@@ -15,9 +15,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clipToBounds
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -26,18 +23,22 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-
 @Composable
-fun BannerTipCard(tip: String, phase: Float = 1f, palette: CardPalette = CardPalette.Default) {
+fun BannerTipCard(
+    tip: String,
+    phase: Float = 1f,
+    palette: CardPalette = CardPalette.Default,
+) {
     Box(
         modifier = Modifier.fillMaxSize().background(palette.bg).padding(32.dp),
         contentAlignment = Alignment.Center,
     ) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Box(
-                modifier = Modifier
-                    .background(palette.accent, RoundedCornerShape(8.dp))
-                    .padding(horizontal = 18.dp, vertical = 8.dp),
+                modifier =
+                    Modifier
+                        .background(palette.accent, RoundedCornerShape(8.dp))
+                        .padding(horizontal = 18.dp, vertical = 8.dp),
             ) {
                 Text(
                     text = "TIP",
@@ -59,8 +60,16 @@ fun BannerTipCard(tip: String, phase: Float = 1f, palette: CardPalette = CardPal
     }
 }
 
+@Suppress("UnusedParameter", "LongParameterList") // §4.5 timing opt-in, unused for pixels
 @Composable
-fun KeywordPopCard(keyword: String, context: String, footer: String = "", phase: Float = 1f, palette: CardPalette = CardPalette.Default) {
+fun KeywordPopCard(
+    keyword: String,
+    context: String,
+    footer: String = "",
+    phase: Float = 1f,
+    palette: CardPalette = CardPalette.Default,
+    timing: CueTiming = CueTiming.Preview,
+) {
     Box(
         modifier = Modifier.fillMaxSize().background(palette.bg).padding(32.dp),
         contentAlignment = Alignment.Center,
@@ -75,9 +84,10 @@ fun KeywordPopCard(keyword: String, context: String, footer: String = "", phase:
             )
             Spacer(modifier = Modifier.height(20.dp))
             Box(
-                modifier = Modifier
-                    .background(palette.accent, RoundedCornerShape(16.dp))
-                    .padding(horizontal = 20.dp, vertical = 14.dp),
+                modifier =
+                    Modifier
+                        .background(palette.accent, RoundedCornerShape(16.dp))
+                        .padding(horizontal = 20.dp, vertical = 14.dp),
             ) {
                 Text(
                     text = keyword.uppercase(),
@@ -103,7 +113,12 @@ fun KeywordPopCard(keyword: String, context: String, footer: String = "", phase:
 }
 
 @Composable
-fun QuoteCardCard(quote: String, author: String, phase: Float = 1f, palette: CardPalette = CardPalette.Default) {
+fun QuoteCardCard(
+    quote: String,
+    author: String,
+    phase: Float = 1f,
+    palette: CardPalette = CardPalette.Default,
+) {
     Box(
         modifier = Modifier.fillMaxSize().background(palette.bg).padding(36.dp),
         contentAlignment = Alignment.Center,
@@ -126,10 +141,11 @@ fun QuoteCardCard(quote: String, author: String, phase: Float = 1f, palette: Car
             )
             Spacer(modifier = Modifier.height(24.dp))
             Box(
-                modifier = Modifier
-                    .width(56.dp)
-                    .height(4.dp)
-                    .background(palette.accent),
+                modifier =
+                    Modifier
+                        .width(56.dp)
+                        .height(4.dp)
+                        .background(palette.accent),
             )
             Spacer(modifier = Modifier.height(16.dp))
             Text(
@@ -143,16 +159,21 @@ fun QuoteCardCard(quote: String, author: String, phase: Float = 1f, palette: Car
 }
 
 @Composable
-fun TypewriterCard(text: String, phase: Float = 1f, palette: CardPalette = CardPalette.Default) {
+fun TypewriterCard(
+    text: String,
+    phase: Float = 1f,
+    palette: CardPalette = CardPalette.Default,
+) {
     Box(
         modifier = Modifier.fillMaxSize().background(palette.bg).padding(32.dp),
         contentAlignment = Alignment.Center,
     ) {
         Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .border(2.dp, palette.accent, RoundedCornerShape(16.dp))
-                .padding(24.dp),
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .border(2.dp, palette.accent, RoundedCornerShape(16.dp))
+                    .padding(24.dp),
         ) {
             Text(
                 text = "> historial_bancario",
@@ -174,7 +195,11 @@ fun TypewriterCard(text: String, phase: Float = 1f, palette: CardPalette = CardP
 }
 
 @Composable
-fun WordRiseCard(words: List<String>, phase: Float = 1f, palette: CardPalette = CardPalette.Default) {
+fun WordRiseCard(
+    words: List<String>,
+    phase: Float = 1f,
+    palette: CardPalette = CardPalette.Default,
+) {
     Box(
         modifier = Modifier.fillMaxSize().background(palette.bg).padding(32.dp),
         contentAlignment = Alignment.Center,
@@ -232,4 +257,3 @@ private fun TypewriterPreview() {
 private fun WordRisePreview() {
     WordRiseCard(words = listOf("El dinero", "no falta", "se escapa"))
 }
-

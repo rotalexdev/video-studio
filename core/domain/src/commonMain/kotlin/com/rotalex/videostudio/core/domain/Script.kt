@@ -36,4 +36,6 @@ data class Beat(
     val voice: String = "",
     @SerialName("broll_cue") val brollCue: String? = null,
     val broll: Boolean? = null,
+    @SerialName("card_params") val cardParams: Map<String, CardParamValue> = emptyMap(),
+    @SerialName("continuity_key") val continuityKey: String? = null,
 )
