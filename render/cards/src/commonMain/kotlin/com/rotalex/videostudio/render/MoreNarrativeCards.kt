@@ -321,17 +321,33 @@ fun RouteDrawCard(
 
 /**
  * Checklist choreography as named values: item i check-drawing
- * eases out over window [i*0.2, i*0.2+0.35] (the pre-DSL math,
- * pinned by ChoreographySnapshotTest). Keys are `check.<index>`.
- * Pure function of phase.
+ * eases out over window [i*0.2, i*0.2+0.35]. The current code
+ * eased with easeOutCubic, so the declared tracks keep that
+ * curve (a settle curve would change the values; pinned by
+ * ChoreographySnapshotTest). Keys are `check.<index>`. Pure
+ * function of phase.
  */
 internal fun checklistChoreography(
     phase: Float,
     count: Int,
 ): Map<String, Float> {
+    val tracks = mutableListOf<Track>()
+    for (index in 0 until count) {
+        tracks.add(
+            track(
+                name = "check.$index",
+                from = 0f,
+                to = 1f,
+                start = index * 0.2f,
+                end = index * 0.2f + 0.35f,
+                curve = CurveKind.EASE_OUT_CUBIC,
+            ),
+        )
+    }
+    val sample = BeatTimeline(tracks).sample(phase)
     val result = mutableMapOf<String, Float>()
     for (index in 0 until count) {
-        result["check.$index"] = Anim.eased(phase, index * 0.2f, index * 0.2f + 0.35f)
+        result["check.$index"] = sample["check.$index"]
     }
     return result
 }

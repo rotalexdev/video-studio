@@ -427,18 +427,25 @@ fun BackPopCard(
 }
 
 /**
- * Back-pop choreography as named values (the pre-DSL math,
- * pinned by ChoreographySnapshotTest): `pop` is the easeOutBack
- * hero progress over window 0.1..0.7, `scale` maps it to
- * 0.7..1.0, and the two alphas are raw segment fades. Pure
- * function of phase.
+ * Back-pop choreography as named values (pinned by
+ * ChoreographySnapshotTest): the hero `pop`/`scale` tracks keep
+ * the easeOutBack curve the card already used over window
+ * 0.1..0.7 — the DSL curve matching the current overshoot, so
+ * pixels do not move — and the two alphas are linear segment
+ * fades. Pure function of phase.
  */
 internal fun backPopChoreography(phase: Float): Map<String, Float> {
-    val pop = Anim.easeOutBack(Anim.segment(phase, 0.1f, 0.7f))
+    val sample =
+        timeline(
+            track("pop", 0f, 1f, 0.1f, 0.7f, CurveKind.EASE_OUT_BACK),
+            track("scale", 0.7f, 1f, 0.1f, 0.7f, CurveKind.EASE_OUT_BACK),
+            track("wordAlpha", 0f, 1f, 0f, 0.35f, CurveKind.LINEAR),
+            track("subAlpha", 0f, 1f, 0.45f, 0.85f, CurveKind.LINEAR),
+        ).sample(phase)
     return mapOf(
-        "pop" to pop,
-        "scale" to (0.7f + 0.3f * pop),
-        "wordAlpha" to Anim.segment(phase, 0f, 0.35f),
-        "subAlpha" to Anim.segment(phase, 0.45f, 0.85f),
+        "pop" to sample["pop"],
+        "scale" to sample["scale"],
+        "wordAlpha" to sample["wordAlpha"],
+        "subAlpha" to sample["subAlpha"],
     )
 }

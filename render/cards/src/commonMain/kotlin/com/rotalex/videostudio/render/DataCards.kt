@@ -695,18 +695,32 @@ private fun UnitGridPreview() {
 
 /**
  * Bar-rise choreography as named values: every bar rises
- * simultaneously with easeOutCubic over the full cue (the
- * pre-DSL math, pinned by ChoreographySnapshotTest). Keys are
- * `bar.<index>` progress values 0..1. Pure function of phase.
+ * simultaneously with easeOutCubic over the full cue. The
+ * `span = 1` stagger gives each bar the [0, 1] window, which
+ * reproduces the pre-DSL simultaneous rise exactly (pinned by
+ * ChoreographySnapshotTest). Keys are `bar.<index>` progress
+ * values 0..1. Pure function of phase.
  */
 internal fun barRiseChoreography(
     phase: Float,
     count: Int,
 ): Map<String, Float> {
-    val progress = Anim.easeOutCubic(phase)
+    val sample =
+        BeatTimeline(
+            staggerTracks(
+                namePrefix = "bar",
+                count = count,
+                from = 0f,
+                to = 1f,
+                start = 0f,
+                end = 1f,
+                span = 1f,
+                curve = CurveKind.EASE_OUT_CUBIC,
+            ),
+        ).sample(phase)
     val result = mutableMapOf<String, Float>()
     for (index in 0 until count) {
-        result["bar.$index"] = progress
+        result["bar.$index"] = sample["bar.$index"]
     }
     return result
 }
