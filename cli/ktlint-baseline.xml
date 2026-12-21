@@ -609,7 +609,6 @@
         <error line="93" column="25" source="standard:multiline-expression-wrapping" />
         <error line="104" column="28" source="standard:multiline-expression-wrapping" />
         <error line="107" column="28" source="standard:multiline-expression-wrapping" />
-        <error line="131" column="29" source="standard:multiline-expression-wrapping" />
     </file>
     <file name="src/main/kotlin/com/rotalex/videostudio/cli/SkillsCommands.kt">
         <error line="3" column="1" source="standard:import-ordering" />

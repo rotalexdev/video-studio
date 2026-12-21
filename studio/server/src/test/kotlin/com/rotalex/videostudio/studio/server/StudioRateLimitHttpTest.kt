@@ -245,6 +245,29 @@ class StudioRateLimitHttpTest {
         }
 
     @Test
+    fun `garbage first forwarded entry buckets by remote address`() =
+        testApplication {
+            writeAssets()
+            studioApp(rateLimit = smallConfig(perIp = 2, trustProxy = true))
+
+            val garbage =
+                client.get("/api/projects") {
+                    header(STUDIO_TOKEN_HEADER, "secret")
+                    header("X-Forwarded-For", "garbage, 1.2.3.4")
+                }
+            assertEquals(HttpStatusCode.OK, garbage.status)
+            assertEquals(200, client.getProjects())
+
+            val third =
+                client.get("/api/projects") {
+                    header(STUDIO_TOKEN_HEADER, "secret")
+                    header("X-Forwarded-For", "garbage, 1.2.3.4")
+                }
+            assertEquals(HttpStatusCode.TooManyRequests, third.status)
+            assertEquals(429, client.getProjects())
+        }
+
+    @Test
     fun `sse connect counts once and the stream is not cut`() =
         testApplication {
             writeAssets()

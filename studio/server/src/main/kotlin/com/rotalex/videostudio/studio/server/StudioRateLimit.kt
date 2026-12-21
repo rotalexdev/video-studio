@@ -190,10 +190,12 @@ internal fun isRateLimitExempt(
 }
 
 /**
- * Client IP for bucketing: the first parseable `X-Forwarded-For`
- * entry when [RateLimitConfig.trustProxy] is on, else the
- * connection remote address. Malformed/absent forwarded headers
- * fall back to the remote address — never a 500. Behind the
+ * Client IP for bucketing: the first `X-Forwarded-For` entry
+ * when it is present and parseable and
+ * [RateLimitConfig.trustProxy] is on, else the connection
+ * remote address. Later entries are never scanned.
+ * Malformed/absent forwarded headers fall back to the remote
+ * address — never a 500. Behind the
  * Cloudflare tunnel without proxy trust the remote address is
  * loopback for everyone, so the per-IP bucket acts as a global
  * bucket and the per-token/failed-auth buckets carry the real
@@ -207,12 +209,12 @@ internal fun clientIpFor(
         call.request.local.remoteHost
             .ifBlank { "unknown" }
     val forwarded = if (trustProxy) call.request.headers["X-Forwarded-For"] else null
-    val firstParseable =
+    val firstEntry =
         forwarded
             ?.split(",")
-            ?.firstOrNull { candidate -> isParseableIp(candidate.trim()) }
+            ?.firstOrNull()
             ?.trim()
-    return firstParseable ?: remote
+    return if (firstEntry != null && isParseableIp(firstEntry)) firstEntry else remote
 }
 
 private const val MAX_IP_LENGTH: Int = 45

@@ -411,8 +411,10 @@ every client shares the loopback IP bucket, so the per-token
 and failed-auth buckets carry the protection; enable
 `--trust-proxy` only behind a proxy that overwrites
 `X-Forwarded-For` (the future VPS mode; TLS terminates at the
-proxy). Raising the numbers is the tuning knob — there is no
-off switch (0 is a configuration error).
+proxy). With `--trust-proxy`, the client IP is the first
+`X-Forwarded-For` entry when present and parseable, otherwise
+the remote address. Raising the numbers is the tuning knob —
+there is no off switch (0 is a configuration error).
 
 `GET /api/health` reports status; `GET/POST /api/projects` and
 `GET/PUT/DELETE /api/projects/{id}` manage studio projects. The

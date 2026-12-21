@@ -180,6 +180,7 @@ class JobService(
     },
     private val maxQueuedJobs: Int = DEFAULT_MAX_QUEUED_JOBS,
     private val clock: () -> Long = System::currentTimeMillis,
+    private val beforeRunningTransition: (() -> Unit)? = null,
 ) : AutoCloseable {
     private val supervisor = SupervisorJob()
     private val scope = CoroutineScope(supervisor + Dispatchers.Default)
@@ -313,9 +314,6 @@ class JobService(
 
     private fun runJob(job: StudioJob) {
         val id = job.id
-        // Cancel-skip: a job cancelled while queued is never run.
-        val persisted = runCatching { get(id) }.getOrNull()
-        if (persisted?.status == StudioJob.CANCELLED) return
         val spec = job.toSpec()
         if (spec == null) {
             updateUnlessCancelled(id) {
@@ -328,9 +326,8 @@ class JobService(
             return
         }
         try {
-            updateUnlessCancelled(id) {
-                it.copy(status = StudioJob.RUNNING, progress = 0.05, message = "starting")
-            }
+            beforeRunningTransition?.invoke()
+            if (!markRunningUnlessCancelled(id)) return
             val activeRunner = if (spec.target == "colab") {
                 remoteRunner
                     ?: throw IllegalStateException("target colab is not configured on this server")
@@ -475,6 +472,24 @@ class JobService(
             if (current.status != StudioJob.CANCELLED) save(transform(current))
         }
     }
+
+    /**
+     * Atomically transitions one job to `running` under
+     * [stateLock] and reports whether the transition won:
+     * false only when the persisted state was already
+     * `cancelled`, in which case nothing is written. A
+     * missing record writes nothing and reports true,
+     * matching the previous fire-and-forget transition.
+     */
+    private fun markRunningUnlessCancelled(id: String): Boolean =
+        synchronized(stateLock) {
+            val current = get(id)
+            val cancelled = current?.status == StudioJob.CANCELLED
+            if (!cancelled && current != null) {
+                save(current.copy(status = StudioJob.RUNNING, progress = 0.05, message = "starting"))
+            }
+            !cancelled
+        }
 
     private fun updateIfRunning(id: String, transform: (StudioJob) -> StudioJob) {
         synchronized(stateLock) {

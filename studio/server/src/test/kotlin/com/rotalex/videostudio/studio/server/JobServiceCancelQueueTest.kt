@@ -183,6 +183,54 @@ class JobServiceCancelQueueTest {
     }
 
     @Test
+    fun `cancel in dequeue window never invokes the runner`() =
+        runBlocking {
+            writeInputs()
+            val hookEntered = CountDownLatch(1)
+            val hookRelease = CountDownLatch(1)
+            val started = CopyOnWriteArrayList<String>()
+            val runner =
+                object : RenderRunner {
+                    override fun run(
+                        spec: RenderSpec,
+                        packageDir: Path,
+                        onProgress: (Double, String) -> Unit,
+                    ): List<String> {
+                        started += spec.slug
+                        onProgress(0.5, "working")
+                        Files.createDirectories(packageDir)
+                        Files.writeString(packageDir.resolve("render.mp4"), "mp4")
+                        return listOf("render.mp4")
+                    }
+                }
+            val jobs =
+                JobService(
+                    temp,
+                    runner,
+                    pollMillis = 5,
+                    concurrency = 1,
+                    beforeRunningTransition = {
+                        hookEntered.countDown()
+                        hookRelease.await(30, TimeUnit.SECONDS)
+                    },
+                )
+            services += jobs
+
+            val victim = jobs.submit(spec("victim"))
+            assertTrue(hookEntered.await(15, TimeUnit.SECONDS), "worker must reach the running transition")
+            assertEquals(StudioJob.CANCELLED, jobs.cancel(victim.id)?.status)
+
+            hookRelease.countDown()
+            val probe = jobs.submit(spec("probe"))
+            assertNotNull(awaitStatus(jobs, probe.id, StudioJob.DONE))
+
+            assertEquals(listOf("probe"), started.toList())
+            val persisted = jobs.get(victim.id)
+            assertEquals(StudioJob.CANCELLED, persisted?.status)
+            assertNull(persisted?.error)
+        }
+
+    @Test
     fun `queued counter frees the slot after a cancelled job is dequeued`() =
         runBlocking {
             writeInputs()
@@ -202,7 +250,8 @@ class JobServiceCancelQueueTest {
             // Cancelled job dequeued and skipped, freeing the waiting slot.
             assertEquals(listOf("one"), runner.started.toList())
             val admitted = jobs.submit(spec("four"))
-            assertEquals(StudioJob.QUEUED, jobs.get(admitted.id)?.status)
+            assertNotNull(awaitStatus(jobs, admitted.id, StudioJob.DONE))
+            assertEquals(listOf("one", "four"), runner.started.toList())
         }
 
     @Test
