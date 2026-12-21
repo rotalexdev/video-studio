@@ -331,16 +331,20 @@ class JobServiceCancelQueueTest {
                 Triple("job-bbb2222", "bbb", 2_000L),
                 Triple("job-ccc3333", "ccc", 2_000L),
             )
+        val seedJson = Json { prettyPrint = true; encodeDefaults = true }
         for ((id, slug, createdAt) in seeded) {
             val dir = temp.resolve("jobs").resolve(id)
             Files.createDirectories(dir)
-            val scriptPath = temp.resolve("scripts/demo.yaml").toString()
-            val narrationPath = temp.resolve("audio/demo.wav").toString()
-            val body =
-                """{"id":"$id","slug":"$slug","status":"queued","progress":0.0,""" +
-                    """"message":"seed","createdAt":$createdAt,"script":"$scriptPath",""" +
-                    """"narration":"$narrationPath"}"""
-            Files.writeString(dir.resolve("job.json"), body + "\n")
+            val job = StudioJob(
+                id = id,
+                slug = slug,
+                status = StudioJob.QUEUED,
+                message = "seed",
+                script = temp.resolve("scripts/demo.yaml").toString(),
+                narration = temp.resolve("audio/demo.wav").toString(),
+                createdAt = createdAt,
+            )
+            Files.writeString(dir.resolve("job.json"), seedJson.encodeToString(job) + "\n")
         }
         val runner = BlockingOnceRunner()
         val jobs =
