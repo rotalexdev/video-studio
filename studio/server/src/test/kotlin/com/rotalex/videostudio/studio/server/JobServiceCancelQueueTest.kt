@@ -49,7 +49,8 @@ class JobServiceCancelQueueTest {
             narration = temp.resolve("audio/demo.wav"),
         )
 
-    private fun awaitStatus(
+    @Suppress("RedundantSuspendModifier") // polls with a suspend timeout helper
+    private suspend fun awaitStatus(
         jobs: JobService,
         id: String,
         status: String,
@@ -62,7 +63,8 @@ class JobServiceCancelQueueTest {
         current
     }
 
-    private fun awaitStarted(
+    @Suppress("RedundantSuspendModifier") // polls with a suspend timeout helper
+    private suspend fun awaitStarted(
         started: CopyOnWriteArrayList<String>,
         count: Int,
     ) {
