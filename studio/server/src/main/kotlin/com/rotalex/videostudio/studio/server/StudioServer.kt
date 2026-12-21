@@ -279,20 +279,19 @@ fun Application.registerStudioRoutes(
                     call.respondText(json.encodeToString(ApiError(error.message ?: "bad request")), ContentType.Application.Json, HttpStatusCode.BadRequest)
                     return@post
                 }
-                val job = try {
-                    jobService.submit(spec)
+                var job: StudioJob? = null
+                try {
+                    job = jobService.submit(spec)
                 } catch (full: QueueFullException) {
-                    null.also {
-                        call.response.header(HttpHeaders.RetryAfter, QUEUE_FULL_RETRY_AFTER_SECONDS.toString())
-                        call.respondText(
-                            json.encodeToString(ApiError(full.message ?: "job queue full")),
-                            ContentType.Application.Json,
-                            HttpStatusCode.ServiceUnavailable,
-                        )
-                    }
+                    call.response.header(HttpHeaders.RetryAfter, QUEUE_FULL_RETRY_AFTER_SECONDS.toString())
+                    call.respondText(
+                        json.encodeToString(ApiError(full.message ?: "job queue full")),
+                        ContentType.Application.Json,
+                        HttpStatusCode.ServiceUnavailable,
+                    )
                 }
-                if (job == null) return@post
-                call.respondText(json.encodeToString(job), ContentType.Application.Json, HttpStatusCode.Accepted)
+                val accepted = job ?: return@post
+                call.respondText(json.encodeToString(accepted), ContentType.Application.Json, HttpStatusCode.Accepted)
             }
             get("/api/jobs") {
                 if (!call.requireStudioToken()) return@get
