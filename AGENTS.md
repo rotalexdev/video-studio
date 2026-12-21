@@ -69,7 +69,6 @@ Before reading, writing, reviewing, or testing code:
 | `ktor-server` | `/root/.config/opencode/skills/ktor-server/SKILL.md` | Any Ktor module: `:studio:server`, `:studio:web`, `:remote` |
 | `compose-agent` | `/root/.config/opencode/skills/compose-agent/SKILL.md` | Compose UI in `:shared`, `:desktopApp`, `:androidApp`, `:webApp` |
 | `fast-compose` | `/root/.config/opencode/skills/fast-compose/SKILL.md` | Render pipeline, previews, acceptance renders (`:render:cards`) |
-| `card-3d-motion` | `/root/.config/opencode/skills/card-3d-motion/SKILL.md` | 3D/motion render cards (global-only skill; never vendor into the repo) |
 | `mockk` | `/root/.config/opencode/skills/mockk/SKILL.md` | Only modules declaring it: `:core:engine`, `:remote`, `:studio:server` |
 | `turbine` | `/root/.config/opencode/skills/turbine/SKILL.md` | Only `:remote` Flow tests |
 | `adaptive` | `/root/.config/opencode/skills/jetpack-compose/adaptive/SKILL.md` | Responsive-window / adaptive layout work only |

@@ -93,11 +93,16 @@ Settle is not a separate mechanism: it is `SPRING_SETTLE` /
 `local = segment(timing.timeInCueS, start, end)` with the same
 curve and anticipation rules. Spring kinds use the seconds
 family `Motion.springAt(localSeconds, omega, zeta)` with
-`localSeconds` clamped to the window, and the documented
-preset pairs MORPH 14/0.85, SOFT 10/0.70, SNAP≈FAST 22/0.90,
-SETTLE≈CAM 6/1.00 (`springOmegaT > 0` overrides omega, with
-`springZeta` as the paired zeta). A window past cue end simply
-never completes; `progress` reports the partial value.
+`localSeconds` clamped to the window, **normalized by
+`springAt(windowDuration, omega, zeta)`** so every seconds
+spring reaches its settled value at window end and holds it
+after (raw `springAt` would freeze short windows below `to` —
+fix-batch §3). Preset pairs: MORPH 14/0.85, SOFT 10/0.70,
+SNAP≈FAST 22/0.90, SETTLE≈CAM 6/1.00 (`springOmegaT > 0`
+overrides omega, with `springZeta` as the paired zeta). Phase
+mode springs are not normalized (bit-identical to batch 1). A
+window past cue end simply never completes; `progress` reports
+the partial value.
 
 ### Stagger
 
@@ -107,7 +112,7 @@ never completes; `progress` reports the partial value.
 (i, count, span) — same math, same span clamp (0.01..1) — named
 `"$namePrefix.$i"`. The DSL applies the curve itself; it never
 routes through the pre-eased `Anim.staggered`. `count <= 0`
-yields no tracks.
+throws like the rest of declaration validation (fix-batch §5).
 
 ## Validation (all fail loud, track name in the message)
 
