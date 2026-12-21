@@ -86,7 +86,7 @@ internal object CardParamResolvers {
                 } else {
                     listOf(BAR_DEFAULT_1, BAR_DEFAULT_2, BAR_DEFAULT_3, BAR_DEFAULT_4, BAR_DEFAULT_5)
                 }
-        return values to (typedText(cue, "label") ?: "")
+        return values to (typedText(cue, "label") ?: params["label"]?.takeIf { it.isNotEmpty() } ?: "")
     }
 
     internal fun resolveProgressRing(
@@ -100,6 +100,7 @@ internal object CardParamResolvers {
         val percentToken = CardText.firstPercentToken(text)
         val label =
             typedText(cue, "label")
+                ?: params["label"]?.takeIf { it.isNotEmpty() }
                 ?: percentToken
                     ?.let { CardText.stripToken(text, it) }
                     ?.ifBlank { "del sueldo registrado" }
@@ -115,6 +116,7 @@ internal object CardParamResolvers {
         val parts = CardText.pipeParts(text)
         val question =
             typedText(cue, "title")
+                ?: params["title"]?.takeIf { it.isNotEmpty() }
                 ?: parts.getOrElse(0) { text }.ifBlank { "¿A dónde se va tu plata?" }
         val parsed =
             parts.drop(1).mapNotNull { segment ->
@@ -155,9 +157,11 @@ internal object CardParamResolvers {
     ): Triple<String, String, String> {
         val keyword =
             typedText(cue, "keyword")
+                ?: params["keyword"]?.takeIf { it.isNotEmpty() }
                 ?: CardText.longestWord(text).ifBlank { "evapora" }
         val context =
             typedText(cue, "context")
+                ?: params["context"]?.takeIf { it.isNotEmpty() }
                 ?: CardText.stripToken(text, keyword).ifBlank { "El 92% se" }
         val footer = params["footer"] ?: "en 48 horas"
         return Triple(keyword, context, footer)
@@ -173,7 +177,10 @@ internal object CardParamResolvers {
         val frontLabel =
             typedText(cue, "front")
                 ?: params["front"] ?: parts.getOrElse(0) { "¿La respuesta?" }
-        val backValue = typedText(cue, "back") ?: params["value"] ?: valueToken ?: "92%"
+        val backValue =
+            typedText(cue, "back")
+                ?: params["back"]?.takeIf { it.isNotEmpty() }
+                ?: params["value"] ?: valueToken ?: "92%"
         val backLabel = params["label"] ?: parts.getOrElse(1) { "del sueldo registrado" }
         return Triple(frontLabel, backValue, backLabel)
     }

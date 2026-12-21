@@ -705,6 +705,7 @@ internal fun barRiseChoreography(
     phase: Float,
     count: Int,
 ): Map<String, Float> {
+    if (count <= 0) return emptyMap()
     val sample =
         BeatTimeline(
             staggerTracks(
