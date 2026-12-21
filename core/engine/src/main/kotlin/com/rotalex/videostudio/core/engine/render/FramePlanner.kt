@@ -35,6 +35,48 @@ class FramePlanner {
         }
 
         val totalFrames = round(duration * FPS).toInt().coerceAtLeast(0)
+        val boundaries = computeBoundaries(script, totalFrames)
+
+        val frames = buildFrames(script, boundaries, totalFrames)
+
+        return FramePlan(
+            slug = slug,
+            durationS = duration,
+            fps = FPS,
+            totalFrames = totalFrames,
+            hookFrames = boundaries.firstOrNull() ?: 0,
+            frames = frames,
+        )
+    }
+
+    /**
+     * Planned frame count per beat, in script order, using the
+     * same cumulative boundaries as [plan]. A beat rounding to
+     * the previous boundary plans to zero frames; production
+     * validation rejects those beats by name instead of silently
+     * dropping their content (fix-batch §4).
+     */
+    internal fun plannedBeatFrameCounts(script: Script): List<Int> {
+        if (script.beats.isEmpty()) return emptyList()
+        val duration =
+            script.duration?.takeIf { it != 0.0 }
+                ?: script.beats.lastOrNull()?.tOut
+                ?: 0.0
+        val totalFrames = round(duration * FPS).toInt().coerceAtLeast(0)
+        val boundaries = computeBoundaries(script, totalFrames)
+        val counts = mutableListOf<Int>()
+        var previous = 0
+        for (boundary in boundaries) {
+            counts += boundary - previous
+            previous = boundary
+        }
+        return counts
+    }
+
+    private fun computeBoundaries(
+        script: Script,
+        totalFrames: Int,
+    ): MutableList<Int> {
         val boundaries = mutableListOf<Int>()
         var previous = 0
         for (beat in script.beats) {
@@ -47,17 +89,7 @@ class FramePlanner {
             previous = boundary
         }
         boundaries[boundaries.lastIndex] = totalFrames
-
-        val frames = buildFrames(script, boundaries, totalFrames)
-
-        return FramePlan(
-            slug = slug,
-            durationS = duration,
-            fps = FPS,
-            totalFrames = totalFrames,
-            hookFrames = boundaries.firstOrNull() ?: 0,
-            frames = frames,
-        )
+        return boundaries
     }
 
     private fun buildFrames(

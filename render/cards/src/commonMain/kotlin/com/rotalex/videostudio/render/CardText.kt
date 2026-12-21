@@ -75,13 +75,16 @@ internal object CardText {
         val index = text.lastIndexOf(marker)
         if (index < 0) return text to emptyMap()
         val clean = text.substring(0, index).trim()
-        val params = text.substring(index + marker.length)
-            .split(';')
-            .mapNotNull { part ->
-                val eq = part.indexOf('=')
-                if (eq <= 0) null else part.substring(0, eq).trim() to part.substring(eq + 1).trim()
+        // Manual map build: List.toMap has no interpreter binding
+        // (stand-in), which silently dropped every legacy param
+        // in fast-compose renders (fix-batch §2 smoke-proven).
+        val params = mutableMapOf<String, String>()
+        for (part in text.substring(index + marker.length).split(';')) {
+            val eq = part.indexOf('=')
+            if (eq > 0) {
+                params[part.substring(0, eq).trim()] = part.substring(eq + 1).trim()
             }
-            .toMap()
+        }
         return clean to params
     }
 

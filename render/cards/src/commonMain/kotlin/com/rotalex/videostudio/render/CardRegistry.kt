@@ -244,7 +244,7 @@ object CardRegistry {
                         values = values,
                         palette = palette,
                         phase = phase,
-                        label = typedLabel ?: "",
+                        label = typedLabel ?: params["label"]?.takeIf { it.isNotEmpty() } ?: "",
                         timing = timing,
                     )
                 }
@@ -283,6 +283,7 @@ object CardRegistry {
                         percent = percent,
                         label =
                             typedLabel
+                                ?: params["label"]?.takeIf { it.isNotEmpty() }
                                 ?: percentToken
                                     ?.let { CardText.stripToken(text, it) }
                                     ?.ifBlank { "del sueldo registrado" }
@@ -663,6 +664,7 @@ object CardRegistry {
                     val parts = CardText.pipeParts(text)
                     val question =
                         typedTitle
+                            ?: params["title"]?.takeIf { it.isNotEmpty() }
                             ?: parts.getOrElse(0) { text }.ifBlank { "¿A dónde se va tu plata?" }
                     val parsed =
                         parts.drop(1).mapNotNull { segment ->
@@ -759,11 +761,15 @@ object CardRegistry {
                             "text" -> cue.params["context"]?.textValue?.takeIf { it.isNotEmpty() }
                             else -> null
                         }
-                    val keyword = typedKeyword ?: CardText.longestWord(text).ifBlank { "evapora" }
+                    val keyword =
+                        typedKeyword
+                            ?: params["keyword"]?.takeIf { it.isNotEmpty() }
+                            ?: CardText.longestWord(text).ifBlank { "evapora" }
                     KeywordPopCard(
                         keyword = keyword,
                         context =
                             typedContext
+                                ?: params["context"]?.takeIf { it.isNotEmpty() }
                                 ?: CardText.stripToken(text, keyword).ifBlank { "El 92% se" },
                         footer = params["footer"] ?: "en 48 horas",
                         palette = palette,
@@ -1221,7 +1227,10 @@ object CardRegistry {
                         frontLabel =
                             typedFront
                                 ?: params["front"] ?: parts.getOrElse(0) { "¿La respuesta?" },
-                        backValue = typedBack ?: params["value"] ?: valueToken ?: "92%",
+                        backValue =
+                            typedBack
+                                ?: params["back"]?.takeIf { it.isNotEmpty() }
+                                ?: params["value"] ?: valueToken ?: "92%",
                         backLabel = params["label"] ?: parts.getOrElse(1) { "del sueldo registrado" },
                         palette = palette,
                         phase = phase,

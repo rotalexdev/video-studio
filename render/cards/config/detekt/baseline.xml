@@ -98,7 +98,6 @@
     <ID>LongMethod:DataCards.kt$@Composable fun SparklineMetricCard( value: String, label: String, points: List&lt;Int&gt;, phase: Float = 1f, palette: CardPalette = CardPalette.Default, )</ID>
     <ID>LongMethod:DataCards.kt$@Composable fun StepLineCard( steps: List&lt;String&gt;, currentIndex: Int, phase: Float = 1f, palette: CardPalette = CardPalette.Default, )</ID>
     <ID>LongMethod:NarrativeCards.kt$@Composable fun DuelSplitCard( leftTitle: String, leftValue: String, rightTitle: String, rightValue: String, phase: Float = 1f, palette: CardPalette = CardPalette.Default, )</ID>
-    <ID>LongMethod:NarrativeCards.kt$@Composable fun ListPopCard( title: String, items: List&lt;String&gt;, phase: Float = 1f, palette: CardPalette = CardPalette.Default, )</ID>
     <ID>LongMethod:NarrativeCards.kt$@Composable fun MythSwitchCard( myth: String, truth: String, phase: Float = 1f, palette: CardPalette = CardPalette.Default, )</ID>
     <ID>LongMethod:NarrativeCards.kt$@Composable fun PollChipsCard(question: String, options: List&lt;Pair&lt;String, Int&gt;&gt;, phase: Float = 1f, palette: CardPalette = CardPalette.Default)</ID>
     <ID>LongMethod:PosterTemplates.kt$@Composable fun StatHeroPoster( value: String, suffix: String = "", label: String = "", percent: Int = 0, delta: String = "", deltaUp: Boolean = true, kicker: String = "", handle: String = "", palette: CardPalette = CardPalette.Default, )</ID>

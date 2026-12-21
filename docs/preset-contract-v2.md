@@ -4,8 +4,12 @@ Contract v2 extends the card system without breaking it: existing
 scripts (`on_text` + `|params:`), existing card signatures, and
 existing renders keep working. `phase` keeps its exact formula
 (first cue frame `1/duration`, last frame 1, 0 outside cues).
-The only intentional render change is the chunk-boundary fix
-below.
+Intentional behavior changes in this batch (corrected list,
+fix-batch §5): the chunk-boundary phase fix (§1), `flip-reveal`'s
+absolute-timing flip window, the `fade-veil` exit crossfade,
+`bar-rise` rendering a label when one is supplied, and
+production validation now rejecting invalid scripts before any
+render work (§4). Everything else is pixel-identical.
 
 ## 1. Timing: `CueTiming`
 
@@ -44,10 +48,16 @@ bounds, so a beat split by a 120-frame chunk boundary keeps its
 unchunked phase instead of renormalizing inside the chunk.
 New fields are emitted into generated sources only when
 non-default, so beats inside one chunk generate byte-identical
-source to before. **This is the one intentional render change
-in this batch** (long beats crossing chunk boundaries animate
-smoothly instead of restarting at the seam). Goldens are
+source to before. Long beats crossing chunk boundaries animate
+smoothly instead of restarting at the seam. Goldens are
 unaffected (single-cue scenes).
+
+Fix-batch §1 follow-up: every chunk file embeds the **full-scene**
+cue list, so prev/next identity, continuity groups and the exit
+crossfade are chunk-size invariant (previously they depended on
+the cues present in the chunk slice). Chunking is now a pure
+partitioning of frame indices; generated sources for multi-chunk
+plans differ by the embedded context, renders do not.
 
 ## 2. Typed preset data
 
@@ -222,3 +232,12 @@ Scenes live in `spike/fastcompose-probe/PresetContractProbeScenes.kt`.
    mixed / empty) against the resolver mirror, keep goldens
    green with zero golden changes, and run the smoke pattern
    above for any new generated-source shape.
+
+## 8. Skill note (2026-12-21)
+
+The `card-3d-motion` skill is **global-only**: it lives in the
+owner's opencode global skills directory and loads only when a
+3D/motion card task needs it. The copy that previously lived in
+this repository under `skills/card-3d-motion/` was deleted by
+owner decision (2026-12-20, shipped in PR #159) and must not be
+restored or vendored here.

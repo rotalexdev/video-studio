@@ -243,48 +243,13 @@ fun ListPopCard(
             )
             Spacer(modifier = Modifier.height(24.dp))
             items.forEachIndexed { index, item ->
-                val isLast = index == items.lastIndex
-                Row(
-                    modifier =
-                        Modifier
-                            .fillMaxWidth()
-                            .graphicsLayer { alpha = Anim.segment(phase, index * 0.15f, index * 0.15f + 0.3f) }
-                            .background(
-                                if (isLast) palette.accent else palette.panel,
-                                RoundedCornerShape(14.dp),
-                            ).padding(horizontal = 16.dp, vertical = 14.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Box(
-                        modifier =
-                            Modifier
-                                .size(28.dp)
-                                .background(
-                                    if (isLast) palette.onAccent else palette.accent,
-                                    CircleShape,
-                                ),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Text(
-                            text = (index + 1).toString(),
-                            color = if (isLast) palette.onBg else palette.onAccent,
-                            fontSize = 14.sp,
-                            lineHeight = 16.sp,
-                            fontWeight = FontWeight.ExtraBold,
-                        )
-                    }
-                    Spacer(modifier = Modifier.width(14.dp))
-                    Text(
-                        text = item,
-                        color = if (isLast) palette.onAccent else palette.onBg,
-                        fontSize = 17.sp,
-                        lineHeight = 21.sp,
-                        fontWeight = FontWeight.Bold,
-                    )
-                }
-                if (!isLast) {
-                    Spacer(modifier = Modifier.height(12.dp))
-                }
+                ListPopRow(
+                    index = index,
+                    item = item,
+                    isLast = index == items.lastIndex,
+                    phase = phase,
+                    palette = palette,
+                )
             }
         }
     }
@@ -636,4 +601,55 @@ private fun QuizChipsPreview() {
         options = listOf("Gasto hormiga", "Sueldo bajo", "La tarjeta", "La suerte"),
         correctIndex = 0,
     )
+}
+
+@Composable
+private fun ListPopRow(
+    index: Int,
+    item: String,
+    isLast: Boolean,
+    phase: Float,
+    palette: CardPalette,
+) {
+    Row(
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .graphicsLayer { alpha = Anim.segment(phase, index * 0.15f, index * 0.15f + 0.3f) }
+                .background(
+                    if (isLast) palette.accent else palette.panel,
+                    RoundedCornerShape(14.dp),
+                ).padding(horizontal = 16.dp, vertical = 14.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(
+            modifier =
+                Modifier
+                    .size(28.dp)
+                    .background(
+                        if (isLast) palette.onAccent else palette.accent,
+                        CircleShape,
+                    ),
+            contentAlignment = Alignment.Center,
+        ) {
+            Text(
+                text = (index + 1).toString(),
+                color = if (isLast) palette.onBg else palette.onAccent,
+                fontSize = 14.sp,
+                lineHeight = 16.sp,
+                fontWeight = FontWeight.ExtraBold,
+            )
+        }
+        Spacer(modifier = Modifier.width(14.dp))
+        Text(
+            text = item,
+            color = if (isLast) palette.onAccent else palette.onBg,
+            fontSize = 17.sp,
+            lineHeight = 21.sp,
+            fontWeight = FontWeight.Bold,
+        )
+    }
+    if (!isLast) {
+        Spacer(modifier = Modifier.height(12.dp))
+    }
 }

@@ -9,11 +9,14 @@ import java.util.Locale
 /**
  * Generates one Kotlin preview source file per render chunk.
  *
- * Each file embeds the chunk's slice of the plan as `Scene` data
- * (cues per beat present in the chunk) plus a preview parameter
- * provider yielding exactly the chunk's frame indices, so the
- * fast-compose runner can render frames without any file I/O inside
- * the generated composables. Generation is deterministic.
+ * Each file embeds the **full-scene** cue list of the plan plus a
+ * preview parameter provider yielding exactly the chunk's frame
+ * indices, so the fast-compose runner can render frames without
+ * any file I/O inside the generated composables. Embedding every
+ * cue in every chunk makes chunking a pure partitioning of frame
+ * indices: prev/next identity, continuity groups and the exit
+ * crossfade resolve identically at any chunk size (fix-batch §1).
+ * Generation is deterministic.
  */
 class FramesGenerator {
     fun generate(
@@ -27,10 +30,9 @@ class FramesGenerator {
             "Chunk starts beyond the plan: startFrame=${chunk.startFrame}, totalFrames=${plan.totalFrames}"
         }
         val endExclusive = minOf(chunk.startFrame + chunk.frameCount, plan.totalFrames)
-        val framesInChunk = plan.frames.filter { it.index in chunk.startFrame until endExclusive }
         val indices = (chunk.startFrame until endExclusive).toList()
 
-        val (cueLines, needsParamImports) = buildCueLines(framesInChunk)
+        val (cueLines, needsParamImports) = buildCueLines(plan.frames)
 
         return buildString {
             appendLine("package com.rotalex.videostudio.render.generated")
@@ -81,13 +83,14 @@ class FramesGenerator {
         }
     }
 
-    private fun buildCueLines(framesInChunk: List<FrameSpec>): Pair<List<String>, Boolean> {
-        // Consecutive runs per beat (never merged across a repeat), bounds
-        // from the plan's original cue bounds so a beat split by this chunk
-        // keeps its unchunked phase. Legacy plans without bounds (-1) fall
-        // back to the chunk slice, byte-identical to the pre-fix output.
+    private fun buildCueLines(allFrames: List<FrameSpec>): Pair<List<String>, Boolean> {
+        // Consecutive runs per beat over the whole plan (never merged
+        // across a repeat), bounds from the plan's original cue bounds
+        // so a beat split by a chunk boundary keeps its unchunked phase.
+        // Legacy plans without bounds (-1) fall back to the run's own
+        // first/last frame indices.
         val cueRuns = mutableListOf<List<FrameSpec>>()
-        for (frame in framesInChunk) {
+        for (frame in allFrames) {
             val lastRun = cueRuns.lastOrNull()
             val startsNewRun =
                 lastRun == null ||
@@ -132,7 +135,7 @@ class FramesGenerator {
                     "onText = ${literal(first.onText)}, stack = listOf($stack), " +
                     "startFrame = $cueStart, endFrame = $cueEnd$paramsPart$continuityPart),"
             }
-        return cueLines to framesInChunk.any { it.cardParams.isNotEmpty() }
+        return cueLines to allFrames.any { it.cardParams.isNotEmpty() }
     }
 
     fun generateAll(

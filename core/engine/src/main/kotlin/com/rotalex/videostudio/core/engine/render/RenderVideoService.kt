@@ -57,7 +57,7 @@ class RenderVideoService(
         // Any ERROR fails loud with the full list; nothing is written.
         val planned = framePlanner.plan(req.script, slug = req.slug)
         val plannedScene = planned.toDomainScene(req.script, req.themeAccount)
-        val issues = CardRegistry.validateSceneStructured(plannedScene)
+        val issues = CardRegistry.validateSceneStructured(plannedScene) + zeroFrameIssues(req.script, planned.fps)
         val errors = issues.filter { it.severity == Severity.ERROR }
         require(errors.isEmpty()) {
             "Script validation failed:\n" + errors.joinToString("\n") { it.message }
@@ -184,6 +184,33 @@ class RenderVideoService(
             }
         }
         return resumable
+    }
+
+    /**
+     * Beats that plan to zero frames at the plan fps (duration
+     * below one frame after rounding) are ERRORs naming the beat:
+     * silently dropping their content is never acceptable
+     * (fix-batch §4). Checked from the script, since a zero-frame
+     * beat never appears in the planned scene validation reads.
+     */
+    private fun zeroFrameIssues(
+        script: Script,
+        fps: Int,
+    ): List<ValidationIssue> {
+        val counts = framePlanner.plannedBeatFrameCounts(script)
+        return script.beats.mapIndexedNotNull { index, beat ->
+            if ((counts.getOrElse(index) { 0 }) <= 0) {
+                ValidationIssue(
+                    beatId = beat.id,
+                    message =
+                        "cue ${beat.id}: beat '${beat.id}' plans to zero frames " +
+                            "at $fps fps (too short to render); lengthen the beat or remove it",
+                    severity = Severity.ERROR,
+                )
+            } else {
+                null
+            }
+        }
     }
 
     private fun parseSize(size: String): Pair<Int, Int> {

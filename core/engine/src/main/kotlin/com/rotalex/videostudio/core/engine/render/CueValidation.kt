@@ -122,17 +122,29 @@ internal object CueValidator {
         paramSpec: ParamSpec,
         text: String,
     ): List<ValidationIssue> =
-        if (paramSpec.allowedValues.isNotEmpty() && text !in paramSpec.allowedValues) {
-            listOf(
-                issue(
-                    cue,
-                    Severity.ERROR,
-                    "param '${paramSpec.name}' for card ${spec.id} is '$text', " +
-                        "not in ${paramSpec.allowedValues}",
-                ),
-            )
-        } else {
-            emptyList()
+        when {
+            paramSpec.required && text.isBlank() -> {
+                listOf(
+                    issue(
+                        cue,
+                        Severity.ERROR,
+                        "param '${paramSpec.name}' for card ${spec.id} is empty (required)",
+                    ),
+                )
+            }
+
+            paramSpec.allowedValues.isNotEmpty() && text !in paramSpec.allowedValues -> {
+                listOf(
+                    issue(
+                        cue,
+                        Severity.ERROR,
+                        "param '${paramSpec.name}' for card ${spec.id} is '$text', " +
+                            "not in ${paramSpec.allowedValues}",
+                    ),
+                )
+            }
+
+            else -> emptyList()
         }
 
     private fun typedValueIssues(
@@ -179,7 +191,16 @@ internal object CueValidator {
                 listOfNotNull(countIssue(cue, where, paramSpec, value.value.size))
             is CardParamValue.IntList -> intListIssues(cue, where, paramSpec, value.value)
             is CardParamValue.Pairs ->
-                listOfNotNull(countIssue(cue, where, paramSpec, value.value.size))
+                listOfNotNull(countIssue(cue, where, paramSpec, value.value.size)) +
+                    value.value.mapNotNull { pair ->
+                        boundIssue(
+                            cue,
+                            where,
+                            pair.value.toDouble(),
+                            (paramSpec.itemMin to paramSpec.itemMax),
+                            "has pair '${pair.label}' = ${pair.value}",
+                        )
+                    }
         }
     }
 

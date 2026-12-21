@@ -178,10 +178,20 @@ internal data class BeatTimeline(
         track: Track,
         timeInCueS: Float,
     ): Float {
-        val localSeconds = (timeInCueS - track.start).coerceIn(0f, track.end - track.start)
+        val duration = track.end - track.start
+        val localSeconds = (timeInCueS - track.start).coerceIn(0f, duration)
         val omega = if (track.springOmegaT > 0f) track.springOmegaT else presetOmega(track.curve)
         val zeta = if (track.springOmegaT > 0f) track.springZeta else presetZeta(track.curve)
-        return Motion.springAt(localSeconds, omega, zeta)
+        // Normalized so every seconds spring reaches its settled
+        // value (`to`) exactly at window end and holds it after:
+        // raw springAt(duration) freezes short windows below 1
+        // (fix-batch §3). Phase mode is untouched.
+        val settled = Motion.springAt(duration, omega, zeta)
+        return if (settled > 0f) {
+            Motion.springAt(localSeconds, omega, zeta) / settled
+        } else {
+            Motion.springAt(localSeconds, omega, zeta)
+        }
     }
 
     private fun presetOmega(curve: CurveKind): Float =
@@ -277,7 +287,7 @@ internal fun staggerTracks(
     curve: CurveKind = CurveKind.EASE_OUT_CUBIC,
 ): List<Track> {
     require(namePrefix.isNotBlank()) { "track '$namePrefix': stagger name prefix must not be blank" }
-    if (count <= 0) return emptyList()
+    require(count > 0) { "track '$namePrefix': stagger count ($count) must be > 0" }
     val safeSpan = span.coerceIn(MIN_STAGGER_SPAN, 1f)
     val result = mutableListOf<Track>()
     for (index in 0 until count) {

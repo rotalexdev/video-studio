@@ -59,7 +59,7 @@ private const val STACK_SHRINK_PER_LAYER: Float = 0.045f
 
 /**
  * Shared 2.5D camera for card layers: one camera distance for the
- * whole registry (see skills/card-3d-motion). Draw-only transform:
+ * whole registry (see the global card-3d-motion skill). Draw-only transform:
  * layout measure never sees rotation or perspective.
  */
 internal fun Modifier.cardPerspective(

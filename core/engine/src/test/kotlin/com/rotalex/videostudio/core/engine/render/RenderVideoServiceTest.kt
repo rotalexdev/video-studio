@@ -410,4 +410,60 @@ class RenderVideoServiceTest {
         assertTrue(error.message.orEmpty().contains("nope/unknown-card"), error.message)
         assertFalse(Files.exists(packageDir))
     }
+
+    @Test
+    fun `zero-frame beat is rejected before any package work`() {
+        val (narrationWav, duration) = narration()
+        val stub = ScriptedRunner(pngCount = 120, probeJson = probeJson(duration))
+        val packageDir = temp.resolve("pkg-zero-frame")
+        val zeroScript =
+            script().copy(
+                beats =
+                    listOf(
+                        Beat(
+                            id = "definicion",
+                            role = "Definición",
+                            tIn = 0.0,
+                            tOut = 2.5,
+                            onScreen = "narrative/definition-card",
+                            onText = "EL 92",
+                            voice = "texto",
+                        ),
+                        Beat(
+                            id = "tiny",
+                            role = "Definición",
+                            tIn = 2.5,
+                            tOut = 2.51,
+                            onScreen = "text/keyword-pop",
+                            onText = "x",
+                            voice = "texto",
+                        ),
+                        Beat(
+                            id = "cierre",
+                            role = "Por qué",
+                            tIn = 2.51,
+                            tOut = 4.0,
+                            onScreen = "narrative/definition-card",
+                            onText = "EL 92",
+                            voice = "texto",
+                        ),
+                    ),
+            )
+
+        val error =
+            assertFailsWith<IllegalArgumentException> {
+                service(stub).renderVideo(
+                    RenderVideoRequest(
+                        script = zeroScript,
+                        slug = "concept-drop-mental",
+                        narrationWav = narrationWav,
+                        packageDir = packageDir,
+                        chunkSize = 120,
+                    ),
+                )
+            }
+
+        assertTrue(error.message.orEmpty().contains("tiny"), error.message)
+        assertFalse(Files.exists(packageDir))
+    }
 }
