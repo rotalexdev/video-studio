@@ -12,6 +12,11 @@ import io.ktor.http.HttpStatusCode
 import io.ktor.http.contentType
 import io.ktor.server.testing.ApplicationTestBuilder
 import io.ktor.server.testing.testApplication
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Test
@@ -246,8 +251,8 @@ class StudioRateLimitHttpTest {
             studioApp(jobs = jobs, rateLimit = smallConfig(perIp = 1))
 
             val id = client.postRender()
-            val eventsBody = kotlinx.coroutines.CompletableDeferred<String?>()
-            val streamScope = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.Default)
+            val eventsBody = CompletableDeferred<String?>()
+            val streamScope = CoroutineScope(Dispatchers.Default)
             val streamJob =
                 streamScope.launch {
                     val body =
