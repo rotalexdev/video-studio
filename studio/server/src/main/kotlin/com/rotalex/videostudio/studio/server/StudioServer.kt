@@ -15,25 +15,25 @@ import io.ktor.server.cio.CIO
 import io.ktor.server.engine.embeddedServer
 import io.ktor.server.plugins.defaultheaders.DefaultHeaders
 import io.ktor.server.request.receiveChannel
-import io.ktor.server.response.header
+import io.ktor.utils.io.readAvailable
 import io.ktor.server.response.respond
 import io.ktor.server.response.respondFile
 import io.ktor.server.response.respondText
+import io.ktor.server.response.header
 import io.ktor.server.response.respondTextWriter
 import io.ktor.server.routing.delete
 import io.ktor.server.routing.get
 import io.ktor.server.routing.post
 import io.ktor.server.routing.put
 import io.ktor.server.routing.routing
-import io.ktor.utils.io.readAvailable
-import kotlinx.coroutines.flow.collect
-import kotlinx.serialization.Serializable
-import kotlinx.serialization.decodeFromString
-import kotlinx.serialization.json.Json
 import java.nio.file.Files
 import java.nio.file.Path
 import java.security.MessageDigest
 import java.security.SecureRandom
+import kotlinx.coroutines.flow.collect
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.decodeFromString
+import kotlinx.serialization.json.Json
 
 const val STUDIO_TOKEN_HEADER = "X-Studio-Token"
 
@@ -48,24 +48,17 @@ fun generateStudioToken(): String {
     return bytes.joinToString("") { "%02x".format(it) }
 }
 
-private fun tokenMatches(
-    expected: String,
-    provided: String?,
-): Boolean =
-    provided != null &&
-        MessageDigest.isEqual(
-            expected.toByteArray(Charsets.UTF_8),
-            provided.toByteArray(Charsets.UTF_8),
-        )
+private fun tokenMatches(expected: String, provided: String?): Boolean =
+    provided != null && MessageDigest.isEqual(
+        expected.toByteArray(Charsets.UTF_8),
+        provided.toByteArray(Charsets.UTF_8),
+    )
 
 /**
  * Constant-time studio token guard shared by every protected route
  * group, including the accounts API.
  */
-internal suspend fun ApplicationCall.checkStudioToken(
-    authToken: String?,
-    json: Json,
-): Boolean {
+internal suspend fun ApplicationCall.checkStudioToken(authToken: String?, json: Json): Boolean {
     if (authToken != null && !tokenMatches(authToken, request.headers[STUDIO_TOKEN_HEADER])) {
         respondText(
             json.encodeToString(ApiError("unauthorized")),
@@ -78,9 +71,7 @@ internal suspend fun ApplicationCall.checkStudioToken(
 }
 
 @Serializable
-internal data class ApiError(
-    val error: String,
-)
+internal data class ApiError(val error: String)
 
 /** Maximum request body for the small JSON APIs (1 MiB). */
 const val MAX_JSON_BODY_BYTES: Int = 1024 * 1024
@@ -94,14 +85,13 @@ const val MAX_IMPORT_BODY_BYTES: Int = 10 * 1024 * 1024
 /** Fixed `Retry-After` (seconds) advertised on queue-full `503`s. */
 const val QUEUE_FULL_RETRY_AFTER_SECONDS: Int = 30
 
-private val JOB_STATUSES: Set<String> =
-    setOf(
-        StudioJob.QUEUED,
-        StudioJob.RUNNING,
-        StudioJob.DONE,
-        StudioJob.FAILED,
-        StudioJob.CANCELLED,
-    )
+private val JOB_STATUSES: Set<String> = setOf(
+    StudioJob.QUEUED,
+    StudioJob.RUNNING,
+    StudioJob.DONE,
+    StudioJob.FAILED,
+    StudioJob.CANCELLED,
+)
 
 /**
  * Reads the request body up to [maxBytes] bytes. Over-limit
@@ -133,30 +123,25 @@ internal suspend fun ApplicationCall.receiveBytesLimited(maxBytes: Int): ByteArr
 }
 
 /** Text variant of [receiveBytesLimited]. */
-internal suspend fun ApplicationCall.receiveTextLimited(maxBytes: Int): String? = receiveBytesLimited(maxBytes)?.decodeToString()
+internal suspend fun ApplicationCall.receiveTextLimited(maxBytes: Int): String? =
+    receiveBytesLimited(maxBytes)?.decodeToString()
 
 /**
  * Fail-closed bind guard: binding beyond loopback requires a
  * session token. The CLI always resolves one; this protects
  * direct embeddings of [StudioServer].
  */
-internal fun requireTokenForHost(
-    host: String,
-    authToken: String?,
-) {
-    val loopback =
-        host == "127.0.0.1" ||
-            host.equals("localhost", ignoreCase = true) ||
-            host == "::1"
+internal fun requireTokenForHost(host: String, authToken: String?) {
+    val loopback = host == "127.0.0.1" ||
+        host.equals("localhost", ignoreCase = true) ||
+        host == "::1"
     check(loopback || !authToken.isNullOrBlank()) {
         "refusing to bind $host without a studio token: pass --token or keep the default loopback bind"
     }
 }
 
 @Serializable
-private data class Health(
-    val status: String = "ok",
-)
+private data class Health(val status: String = "ok")
 
 /**
  * The studio API routes (§14.5): health, projects CRUD, static
@@ -178,11 +163,10 @@ fun Application.registerStudioRoutes(
     limiter: StudioRateLimiter? = null,
 ) {
     installStudioRateLimit(rateLimit, authToken, limiter)
-    val json =
-        Json {
-            ignoreUnknownKeys = true
-            encodeDefaults = true
-        }
+    val json = Json {
+        ignoreUnknownKeys = true
+        encodeDefaults = true
+    }
 
     // P2 hardening: nosniff + a CSP fitted to the served shells
     // and vendored engines on every response (API, SSE, static).
@@ -208,21 +192,14 @@ fun Application.registerStudioRoutes(
         get("/assets/i18n/{lang}") {
             val lang = call.parameters["lang"].orEmpty().removeSuffix(".json")
             val known = lang == "en" || lang == "es"
-            val text =
-                if (known) {
-                    StudioServer::class.java.classLoader
-                        .getResourceAsStream("i18n/$lang.json")
-                        ?.bufferedReader()
-                        ?.use { it.readText() }
-                } else {
-                    null
-                }
+            val text = if (known) {
+                StudioServer::class.java.classLoader.getResourceAsStream("i18n/$lang.json")
+                    ?.bufferedReader()?.use { it.readText() }
+            } else {
+                null
+            }
             if (text == null) {
-                call.respondText(
-                    json.encodeToString(ApiError("unknown language: $lang")),
-                    ContentType.Application.Json,
-                    HttpStatusCode.NotFound,
-                )
+                call.respondText(json.encodeToString(ApiError("unknown language: $lang")), ContentType.Application.Json, HttpStatusCode.NotFound)
             } else {
                 call.respondText(text, ContentType.Application.Json)
             }
@@ -233,27 +210,15 @@ fun Application.registerStudioRoutes(
                 if (Files.isRegularFile(index)) {
                     call.respondFile(index.toFile())
                 } else {
-                    call.respondText(
-                        json.encodeToString(ApiError("studio web shell not built yet")),
-                        ContentType.Application.Json,
-                        HttpStatusCode.NotFound,
-                    )
+                    call.respondText(json.encodeToString(ApiError("studio web shell not built yet")), ContentType.Application.Json, HttpStatusCode.NotFound)
                 }
             }
             get("/assets/{path...}") {
-                val relative =
-                    call.parameters
-                        .getAll("path")
-                        ?.joinToString("/")
-                        .orEmpty()
+                val relative = call.parameters.getAll("path")?.joinToString("/").orEmpty()
                 val root = assetsDir.toAbsolutePath().normalize()
                 val target = root.resolve(relative).normalize()
                 if (!target.startsWith(root) || !Files.isRegularFile(target)) {
-                    call.respondText(
-                        json.encodeToString(ApiError("asset not found: $relative")),
-                        ContentType.Application.Json,
-                        HttpStatusCode.NotFound,
-                    )
+                    call.respondText(json.encodeToString(ApiError("asset not found: $relative")), ContentType.Application.Json, HttpStatusCode.NotFound)
                 } else {
                     call.respondFile(target.toFile())
                 }
@@ -265,11 +230,9 @@ fun Application.registerStudioRoutes(
             // routes are registered with literal prefixes and win
             // over this wildcard; unknown api/ paths stay JSON 404.
             get("/{path...}") {
-                val relative =
-                    call.parameters
-                        .getAll("path")
-                        ?.joinToString("/")
-                        .orEmpty()
+                val relative = call.parameters.getAll("path")
+                    ?.joinToString("/")
+                    .orEmpty()
                 val root = assetsDir.toAbsolutePath().normalize()
                 val target = root.resolve(relative).normalize()
                 if (
@@ -364,12 +327,11 @@ fun Application.registerStudioRoutes(
                     return@get
                 }
                 val limitParam = call.request.queryParameters["limit"]
-                val limit =
-                    if (limitParam == null) {
-                        DEFAULT_LIST_LIMIT
-                    } else {
-                        limitParam.toIntOrNull()
-                    }
+                val limit = if (limitParam == null) {
+                    DEFAULT_LIST_LIMIT
+                } else {
+                    limitParam.toIntOrNull()
+                }
                 if (limit == null || limit !in 1..MAX_LIST_LIMIT) {
                     call.respondText(
                         json.encodeToString(
@@ -388,17 +350,16 @@ fun Application.registerStudioRoutes(
             post("/api/jobs/{id}/cancel") {
                 if (!call.requireStudioToken()) return@post
                 val id = call.parameters["id"].orEmpty()
-                val cancelled =
-                    try {
-                        jobService.cancel(id)
-                    } catch (error: IllegalArgumentException) {
-                        call.respondText(
-                            json.encodeToString(ApiError(error.message ?: "bad request")),
-                            ContentType.Application.Json,
-                            HttpStatusCode.BadRequest,
-                        )
-                        return@post
-                    }
+                val cancelled = try {
+                    jobService.cancel(id)
+                } catch (error: IllegalArgumentException) {
+                    call.respondText(
+                        json.encodeToString(ApiError(error.message ?: "bad request")),
+                        ContentType.Application.Json,
+                        HttpStatusCode.BadRequest,
+                    )
+                    return@post
+                }
                 if (cancelled == null) {
                     call.respondText(
                         json.encodeToString(ApiError("job not found: $id")),
@@ -412,23 +373,14 @@ fun Application.registerStudioRoutes(
             get("/api/jobs/{id}") {
                 if (!call.requireStudioToken()) return@get
                 val id = call.parameters["id"].orEmpty()
-                val job =
-                    try {
-                        jobService.get(id)
-                    } catch (error: IllegalArgumentException) {
-                        call.respondText(
-                            json.encodeToString(ApiError(error.message ?: "bad request")),
-                            ContentType.Application.Json,
-                            HttpStatusCode.BadRequest,
-                        )
-                        return@get
-                    }
+                val job = try {
+                    jobService.get(id)
+                } catch (error: IllegalArgumentException) {
+                    call.respondText(json.encodeToString(ApiError(error.message ?: "bad request")), ContentType.Application.Json, HttpStatusCode.BadRequest)
+                    return@get
+                }
                 if (job == null) {
-                    call.respondText(
-                        json.encodeToString(ApiError("job not found: $id")),
-                        ContentType.Application.Json,
-                        HttpStatusCode.NotFound,
-                    )
+                    call.respondText(json.encodeToString(ApiError("job not found: $id")), ContentType.Application.Json, HttpStatusCode.NotFound)
                 } else {
                     call.respondText(json.encodeToString(job), ContentType.Application.Json)
                 }
@@ -436,23 +388,14 @@ fun Application.registerStudioRoutes(
             get("/api/jobs/{id}/events") {
                 if (!call.requireStudioToken()) return@get
                 val id = call.parameters["id"].orEmpty()
-                val job =
-                    try {
-                        jobService.get(id)
-                    } catch (error: IllegalArgumentException) {
-                        call.respondText(
-                            json.encodeToString(ApiError(error.message ?: "bad request")),
-                            ContentType.Application.Json,
-                            HttpStatusCode.BadRequest,
-                        )
-                        return@get
-                    }
+                val job = try {
+                    jobService.get(id)
+                } catch (error: IllegalArgumentException) {
+                    call.respondText(json.encodeToString(ApiError(error.message ?: "bad request")), ContentType.Application.Json, HttpStatusCode.BadRequest)
+                    return@get
+                }
                 if (job == null) {
-                    call.respondText(
-                        json.encodeToString(ApiError("job not found: $id")),
-                        ContentType.Application.Json,
-                        HttpStatusCode.NotFound,
-                    )
+                    call.respondText(json.encodeToString(ApiError("job not found: $id")), ContentType.Application.Json, HttpStatusCode.NotFound)
                     return@get
                 }
                 call.response.header(HttpHeaders.CacheControl, "no-cache")
@@ -466,28 +409,15 @@ fun Application.registerStudioRoutes(
             get("/api/jobs/{id}/artifacts/{path...}") {
                 if (!call.requireStudioToken()) return@get
                 val id = call.parameters["id"].orEmpty()
-                val relative =
-                    call.parameters
-                        .getAll("path")
-                        ?.joinToString("/")
-                        .orEmpty()
-                val file =
-                    try {
-                        jobService.artifact(id, relative)
-                    } catch (error: IllegalArgumentException) {
-                        call.respondText(
-                            json.encodeToString(ApiError(error.message ?: "bad request")),
-                            ContentType.Application.Json,
-                            HttpStatusCode.BadRequest,
-                        )
-                        return@get
-                    }
+                val relative = call.parameters.getAll("path")?.joinToString("/").orEmpty()
+                val file = try {
+                    jobService.artifact(id, relative)
+                } catch (error: IllegalArgumentException) {
+                    call.respondText(json.encodeToString(ApiError(error.message ?: "bad request")), ContentType.Application.Json, HttpStatusCode.BadRequest)
+                    return@get
+                }
                 if (file == null) {
-                    call.respondText(
-                        json.encodeToString(ApiError("artifact not found: $relative")),
-                        ContentType.Application.Json,
-                        HttpStatusCode.NotFound,
-                    )
+                    call.respondText(json.encodeToString(ApiError("artifact not found: $relative")), ContentType.Application.Json, HttpStatusCode.NotFound)
                 } else {
                     call.respondFile(file.toFile())
                 }
@@ -510,11 +440,7 @@ fun Application.registerStudioRoutes(
                 val draft = json.decodeFromString<StudioProjectDraft>(call.receiveTextLimited(MAX_JSON_BODY_BYTES) ?: return@post)
                 call.respondText(json.encodeToString(store.create(draft)), ContentType.Application.Json, HttpStatusCode.Created)
             } catch (error: IllegalArgumentException) {
-                call.respondText(
-                    json.encodeToString(ApiError(error.message ?: "bad request")),
-                    ContentType.Application.Json,
-                    HttpStatusCode.BadRequest,
-                )
+                call.respondText(json.encodeToString(ApiError(error.message ?: "bad request")), ContentType.Application.Json, HttpStatusCode.BadRequest)
             }
         }
         get("/api/projects/{id}") {
@@ -526,20 +452,12 @@ fun Application.registerStudioRoutes(
             try {
                 val project = store.get(id)
                 if (project == null) {
-                    call.respondText(
-                        json.encodeToString(ApiError("project not found: $id")),
-                        ContentType.Application.Json,
-                        HttpStatusCode.NotFound,
-                    )
+                    call.respondText(json.encodeToString(ApiError("project not found: $id")), ContentType.Application.Json, HttpStatusCode.NotFound)
                 } else {
                     call.respondText(json.encodeToString(project), ContentType.Application.Json)
                 }
             } catch (error: IllegalArgumentException) {
-                call.respondText(
-                    json.encodeToString(ApiError(error.message ?: "bad request")),
-                    ContentType.Application.Json,
-                    HttpStatusCode.BadRequest,
-                )
+                call.respondText(json.encodeToString(ApiError(error.message ?: "bad request")), ContentType.Application.Json, HttpStatusCode.BadRequest)
             }
         }
         put("/api/projects/{id}") {
@@ -552,11 +470,7 @@ fun Application.registerStudioRoutes(
                 val body = json.decodeFromString<StudioProject>(call.receiveTextLimited(MAX_JSON_BODY_BYTES) ?: return@put)
                 call.respondText(json.encodeToString(store.save(body.copy(id = id))), ContentType.Application.Json)
             } catch (error: IllegalArgumentException) {
-                call.respondText(
-                    json.encodeToString(ApiError(error.message ?: "bad request")),
-                    ContentType.Application.Json,
-                    HttpStatusCode.BadRequest,
-                )
+                call.respondText(json.encodeToString(ApiError(error.message ?: "bad request")), ContentType.Application.Json, HttpStatusCode.BadRequest)
             }
         }
         delete("/api/projects/{id}") {
@@ -569,18 +483,10 @@ fun Application.registerStudioRoutes(
                 if (store.delete(id)) {
                     call.respond(HttpStatusCode.NoContent)
                 } else {
-                    call.respondText(
-                        json.encodeToString(ApiError("project not found: $id")),
-                        ContentType.Application.Json,
-                        HttpStatusCode.NotFound,
-                    )
+                    call.respondText(json.encodeToString(ApiError("project not found: $id")), ContentType.Application.Json, HttpStatusCode.NotFound)
                 }
             } catch (error: IllegalArgumentException) {
-                call.respondText(
-                    json.encodeToString(ApiError(error.message ?: "bad request")),
-                    ContentType.Application.Json,
-                    HttpStatusCode.BadRequest,
-                )
+                call.respondText(json.encodeToString(ApiError(error.message ?: "bad request")), ContentType.Application.Json, HttpStatusCode.BadRequest)
             }
         }
     }
@@ -608,14 +514,13 @@ class StudioServer(
     fun start() {
         requireTokenForHost(host, authToken)
         val store = ProjectStore(workspaceRoot.resolve("projects"))
-        val jobs =
-            JobService(
-                workspaceRoot,
-                LocalRenderRunner(workspaceRoot),
-                concurrency = jobConcurrency,
-                remoteRunner = if (colabEnabled) ColabRenderRunner(workspaceRoot) else null,
-                maxQueuedJobs = maxQueuedJobs,
-            )
+        val jobs = JobService(
+            workspaceRoot,
+            LocalRenderRunner(workspaceRoot),
+            concurrency = jobConcurrency,
+            remoteRunner = if (colabEnabled) ColabRenderRunner(workspaceRoot) else null,
+            maxQueuedJobs = maxQueuedJobs,
+        )
         val accounts = FileAccountStore(workspaceRoot)
         val audio = StudioAudioServices.defaults(workspaceRoot.resolve("cache").resolve("audio"))
         embeddedServer(CIO, port = port, host = host) {
