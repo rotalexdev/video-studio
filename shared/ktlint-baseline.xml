@@ -1,8 +1,5 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version='1.0' encoding='UTF-8'?>
 <baseline version="1.0">
-    <file name="build.gradle.kts">
-        <error line="80" column="6" source="standard:chain-method-continuation" />
-    </file>
     <file name="src/androidMain/kotlin/com/rotalex/videostudio/shared/StudioApiClientFactory.kt">
         <error line="13" column="22" source="standard:multiline-expression-wrapping" />
         <error line="13" column="22" source="standard:function-signature" />
@@ -448,9 +445,21 @@
         <error line="145" column="51" source="standard:multiline-expression-wrapping" />
         <error line="145" column="51" source="standard:function-signature" />
         <error line="146" column="22" source="standard:multiline-expression-wrapping" />
-        <error line="155" column="47" source="standard:multiline-expression-wrapping" />
-        <error line="155" column="47" source="standard:function-signature" />
-        <error line="156" column="23" source="standard:multiline-expression-wrapping" />
-        <error line="163" column="20" source="standard:multiline-expression-wrapping" />
+        <error line="155" column="46" source="standard:multiline-expression-wrapping" />
+        <error line="155" column="46" source="standard:function-signature" />
+        <error line="157" column="22" source="standard:multiline-expression-wrapping" />
+        <error line="159" column="20" source="standard:multiline-expression-wrapping" />
+        <error line="175" column="47" source="standard:multiline-expression-wrapping" />
+        <error line="175" column="47" source="standard:function-signature" />
+        <error line="188" column="45" source="standard:multiline-expression-wrapping" />
+        <error line="188" column="45" source="standard:function-signature" />
+        <error line="189" column="22" source="standard:multiline-expression-wrapping" />
+        <error line="200" column="47" source="standard:multiline-expression-wrapping" />
+        <error line="200" column="47" source="standard:function-signature" />
+        <error line="201" column="23" source="standard:multiline-expression-wrapping" />
+        <error line="208" column="20" source="standard:multiline-expression-wrapping" />
     </file>
-</baseline>
+<file name="build.gradle.kts">
+        <error line="80" column="6" source="standard:chain-method-continuation" />
+    </file>
+    </baseline>

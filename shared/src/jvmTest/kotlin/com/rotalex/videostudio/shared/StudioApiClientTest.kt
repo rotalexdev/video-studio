@@ -152,6 +152,51 @@ class StudioApiClientTest {
     }
 
     @Test
+    fun listJobsSendsStatusAndLimitQuery() = runBlocking {
+        val captured = mutableListOf<HttpRequestData>()
+        val client = clientReturning(
+            status = HttpStatusCode.OK,
+            body = """[{"id":"job-1","slug":"demo","status":"done","progress":1.0,""" +
+                """"message":"done","artifacts":["render.mp4"],"createdAt":42}]""",
+            captured = captured,
+        )
+
+        val jobs = client.listJobs(status = "done", limit = 5)
+
+        assertEquals(1, jobs.size)
+        assertEquals("job-1", jobs.single().id)
+        assertEquals(42L, jobs.single().createdAt)
+        val url = captured.single().url.toString()
+        assertTrue(url.contains("status=done"), "url: $url")
+        assertTrue(url.contains("limit=5"), "url: $url")
+    }
+
+    @Test
+    fun cancelJobMaps200ToJobAnd404ToNull() = runBlocking {
+        val jobBody = """{"id":"job-9","slug":"demo","status":"cancelled","message":"cancelled"}"""
+        val found =
+            clientReturning(HttpStatusCode.OK, jobBody).cancelJob("job-9")
+        assertEquals("job-9", found?.id)
+        assertEquals(StudioJobDto.STATUS_CANCELLED, found?.status)
+        assertTrue(found?.terminal == true)
+
+        val missing = clientReturning(HttpStatusCode.NotFound, """{"error":"job not found: job-9"}""")
+        assertNull(missing.cancelJob("job-9"))
+    }
+
+    @Test
+    fun queueFull503SurfacesAsException() = runBlocking {
+        val client = clientReturning(
+            HttpStatusCode.ServiceUnavailable,
+            """{"error":"job queue full: 32 queued (max 32)"}""",
+        )
+
+        val error = assertFailsWith<StudioApiException> { client.cancelJob("job-1") }
+        assertEquals(503, error.status)
+        assertTrue(error.body.contains("job queue full"), "body: ${error.body}")
+    }
+
+    @Test
     fun listAccountsParsesBundledAccounts() = runBlocking {
         val account = Account(
             id = "demo",

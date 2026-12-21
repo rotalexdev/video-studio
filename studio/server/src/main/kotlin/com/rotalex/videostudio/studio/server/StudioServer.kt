@@ -82,6 +82,17 @@ const val MAX_AUDIO_BODY_BYTES: Int = 16 * 1024 * 1024
 /** Maximum raw zip bundle for account import (10 MiB). */
 const val MAX_IMPORT_BODY_BYTES: Int = 10 * 1024 * 1024
 
+/** Fixed `Retry-After` (seconds) advertised on queue-full `503`s. */
+const val QUEUE_FULL_RETRY_AFTER_SECONDS: Int = 30
+
+private val JOB_STATUSES: Set<String> = setOf(
+    StudioJob.QUEUED,
+    StudioJob.RUNNING,
+    StudioJob.DONE,
+    StudioJob.FAILED,
+    StudioJob.CANCELLED,
+)
+
 /**
  * Reads the request body up to [maxBytes] bytes. Over-limit
  * bodies answer `413` and return null without buffering the
@@ -255,21 +266,106 @@ fun Application.registerStudioRoutes(
         val jobService = jobs
         if (jobService != null && workspaceRoot != null) {
             post("/api/render") {
-                if (!call.requireStudioToken()) return@post
-                val request = try {
-                    json.decodeFromString<RenderRequest>(call.receiveTextLimited(MAX_JSON_BODY_BYTES) ?: return@post)
-                } catch (error: Exception) {
-                    call.respondText(json.encodeToString(ApiError("invalid render request: ${error.message}")), ContentType.Application.Json, HttpStatusCode.BadRequest)
+                if (!call.requireStudioToken()) {
                     return@post
                 }
-                val spec = try {
-                    RenderRequests.resolve(workspaceRoot, request)
+                val bodyText = call.receiveTextLimited(MAX_JSON_BODY_BYTES)
+                if (bodyText == null) {
+                    return@post
+                }
+                val decoded = runCatching { json.decodeFromString<RenderRequest>(bodyText) }
+                val decodeError = decoded.exceptionOrNull()
+                if (decodeError != null) {
+                    call.respondText(
+                        json.encodeToString(ApiError("invalid render request: ${decodeError.message}")),
+                        ContentType.Application.Json,
+                        HttpStatusCode.BadRequest,
+                    )
+                    return@post
+                }
+                val request = decoded.getOrThrow()
+                var spec: RenderSpec? = null
+                try {
+                    spec = RenderRequests.resolve(workspaceRoot, request)
                 } catch (error: IllegalArgumentException) {
-                    call.respondText(json.encodeToString(ApiError(error.message ?: "bad request")), ContentType.Application.Json, HttpStatusCode.BadRequest)
+                    call.respondText(
+                        json.encodeToString(ApiError(error.message ?: "bad request")),
+                        ContentType.Application.Json,
+                        HttpStatusCode.BadRequest,
+                    )
+                }
+                if (spec == null) {
                     return@post
                 }
-                val job = jobService.submit(spec)
-                call.respondText(json.encodeToString(job), ContentType.Application.Json, HttpStatusCode.Accepted)
+                val resolvedSpec: RenderSpec = spec
+                val submitted = runCatching { jobService.submit(resolvedSpec) }
+                val fullError = submitted.exceptionOrNull() as? QueueFullException
+                if (fullError != null) {
+                    call.response.header(HttpHeaders.RetryAfter, QUEUE_FULL_RETRY_AFTER_SECONDS.toString())
+                    call.respondText(
+                        json.encodeToString(ApiError(fullError.message ?: "job queue full")),
+                        ContentType.Application.Json,
+                        HttpStatusCode.ServiceUnavailable,
+                    )
+                    return@post
+                }
+                val accepted = submitted.getOrThrow()
+                call.respondText(json.encodeToString(accepted), ContentType.Application.Json, HttpStatusCode.Accepted)
+            }
+            get("/api/jobs") {
+                if (!call.requireStudioToken()) return@get
+                val status = call.request.queryParameters["status"]
+                if (status != null && status !in JOB_STATUSES) {
+                    call.respondText(
+                        json.encodeToString(ApiError("invalid status filter: $status")),
+                        ContentType.Application.Json,
+                        HttpStatusCode.BadRequest,
+                    )
+                    return@get
+                }
+                val limitParam = call.request.queryParameters["limit"]
+                val limit = if (limitParam == null) {
+                    DEFAULT_LIST_LIMIT
+                } else {
+                    limitParam.toIntOrNull()
+                }
+                if (limit == null || limit !in 1..MAX_LIST_LIMIT) {
+                    call.respondText(
+                        json.encodeToString(
+                            ApiError("invalid limit: ${limitParam ?: ""} (expected 1..$MAX_LIST_LIMIT)"),
+                        ),
+                        ContentType.Application.Json,
+                        HttpStatusCode.BadRequest,
+                    )
+                    return@get
+                }
+                call.respondText(
+                    json.encodeToString(jobService.list(status = status, limit = limit)),
+                    ContentType.Application.Json,
+                )
+            }
+            post("/api/jobs/{id}/cancel") {
+                if (!call.requireStudioToken()) return@post
+                val id = call.parameters["id"].orEmpty()
+                val cancelled = try {
+                    jobService.cancel(id)
+                } catch (error: IllegalArgumentException) {
+                    call.respondText(
+                        json.encodeToString(ApiError(error.message ?: "bad request")),
+                        ContentType.Application.Json,
+                        HttpStatusCode.BadRequest,
+                    )
+                    return@post
+                }
+                if (cancelled == null) {
+                    call.respondText(
+                        json.encodeToString(ApiError("job not found: $id")),
+                        ContentType.Application.Json,
+                        HttpStatusCode.NotFound,
+                    )
+                } else {
+                    call.respondText(json.encodeToString(cancelled), ContentType.Application.Json)
+                }
             }
             get("/api/jobs/{id}") {
                 if (!call.requireStudioToken()) return@get
@@ -400,6 +496,7 @@ fun Application.registerStudioRoutes(
  * `[workspaceRoot]/jobs`; the tunnel mechanism lands in a later
  * unit.
  */
+@Suppress("LongParameterList") // pre-existing knobs plus the queue admission cap
 class StudioServer(
     private val workspaceRoot: Path,
     private val port: Int = DEFAULT_PORT,
@@ -408,6 +505,7 @@ class StudioServer(
     private val assetsDir: Path? = null,
     private val jobConcurrency: Int = 1,
     private val colabEnabled: Boolean = false,
+    private val maxQueuedJobs: Int = DEFAULT_MAX_QUEUED_JOBS,
 ) {
     fun start() {
         requireTokenForHost(host, authToken)
@@ -417,6 +515,7 @@ class StudioServer(
             LocalRenderRunner(workspaceRoot),
             concurrency = jobConcurrency,
             remoteRunner = if (colabEnabled) ColabRenderRunner(workspaceRoot) else null,
+            maxQueuedJobs = maxQueuedJobs,
         )
         val accounts = FileAccountStore(workspaceRoot)
         val audio = StudioAudioServices.defaults(workspaceRoot.resolve("cache").resolve("audio"))

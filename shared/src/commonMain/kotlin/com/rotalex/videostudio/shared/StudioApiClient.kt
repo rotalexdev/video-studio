@@ -105,6 +105,35 @@ class StudioApiClient(
         return json.decodeFromString(ThemeTokens.serializer(), response.successText())
     }
 
+    /**
+     * Lists render jobs (newest first), optionally filtered by
+     * one exact status (`queued|running|done|failed|cancelled`)
+     * and truncated to [limit] (server range 1..500).
+     */
+    suspend fun listJobs(
+        status: String? = null,
+        limit: Int? = null,
+    ): List<StudioJobDto> {
+        val query = mutableListOf<String>()
+        if (status != null) query += "status=$status"
+        if (limit != null) query += "limit=$limit"
+        val suffix = if (query.isEmpty()) "" else "?" + query.joinToString("&")
+        val body = client.get(url("/api/jobs$suffix")) { authenticate() }.successText()
+        return json.decodeFromString(ListSerializer(StudioJobDto.serializer()), body)
+    }
+
+    /**
+     * Cancels one render job and returns its resulting state;
+     * null when the server answers 404 (unknown job). Any other
+     * non-2xx (for example the queue-full `503` shape on other
+     * calls) surfaces as [StudioApiException], never swallowed.
+     */
+    suspend fun cancelJob(id: String): StudioJobDto? {
+        val response = client.post(url("/api/jobs/$id/cancel")) { authenticate() }
+        if (response.status == HttpStatusCode.NotFound) return null
+        return json.decodeFromString(StudioJobDto.serializer(), response.successText())
+    }
+
     /** Bundled theme account ids offered by `GET /api/theme`. */
     suspend fun listThemeAccounts(): List<String> {
         val body = client.get(url("/api/theme")) { authenticate() }.successText()
