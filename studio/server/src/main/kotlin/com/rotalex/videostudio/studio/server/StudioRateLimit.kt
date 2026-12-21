@@ -7,7 +7,6 @@ import io.ktor.server.application.Application
 import io.ktor.server.application.ApplicationCall
 import io.ktor.server.application.ApplicationCallPipeline
 import io.ktor.server.application.call
-import io.ktor.server.application.intercept
 import io.ktor.server.response.header
 import io.ktor.server.response.respondText
 import kotlinx.serialization.encodeToString
@@ -81,8 +80,10 @@ class StudioRateLimiter(
 
     fun acquireIp(clientIp: String): RateDecision = acquire(perIp, clientIp, config.perIpPerMinute)
 
-    fun acquireToken(presentedToken: String): RateDecision =
-        acquire(perToken, tokenKey(presentedToken), config.perTokenPerMinute)
+    fun acquireToken(presentedToken: String): RateDecision {
+        val key = tokenKey(presentedToken)
+        return acquire(perToken, key, config.perTokenPerMinute)
+    }
 
     fun recordFailedAuth(clientIp: String): RateDecision = acquire(failedAuth, clientIp, config.failedAuthPerMinute)
 
@@ -210,7 +211,7 @@ internal fun clientIpFor(
     trustProxy: Boolean,
 ): String {
     val remote =
-        call.request.origin.remoteHost
+        call.request.local.remoteHost
             .ifBlank { "unknown" }
     val forwarded = if (trustProxy) call.request.headers["X-Forwarded-For"] else null
     val firstParseable =
