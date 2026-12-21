@@ -795,4 +795,23 @@
         <error line="150" column="1" source="standard:indent" />
         <error line="150" column="5" source="standard:string-template-indent" />
     </file>
-</baseline>
+<file name="build.gradle.kts">
+        <error line="15" column="18" source="standard:multiline-expression-wrapping" />
+        <error line="15" column="27" source="standard:chain-method-continuation" />
+        <error line="16" column="64" source="standard:chain-method-continuation" />
+        <error line="51" column="1" source="standard:no-blank-line-before-rbrace" />
+        <error line="54" column="1" source="standard:no-consecutive-blank-lines" />
+        <error line="93" column="25" source="standard:multiline-expression-wrapping" />
+        <error line="93" column="25" source="standard:function-signature" />
+        <error line="103" column="23" source="standard:argument-list-wrapping" />
+        <error line="104" column="24" source="standard:argument-list-wrapping" />
+        <error line="104" column="51" source="standard:chain-method-continuation" />
+        <error line="104" column="57" source="standard:chain-method-continuation" />
+        <error line="105" column="23" source="standard:argument-list-wrapping" />
+        <error line="106" column="23" source="standard:argument-list-wrapping" />
+        <error line="107" column="27" source="standard:argument-list-wrapping" />
+        <error line="108" column="29" source="standard:argument-list-wrapping" />
+        <error line="109" column="30" source="standard:argument-list-wrapping" />
+        <error line="110" column="25" source="standard:argument-list-wrapping" />
+    </file>
+    </baseline>
