@@ -69,7 +69,8 @@ class StudioRateLimiter(
 
     fun acquireIp(clientIp: String): RateDecision = acquire(perIp, clientIp, config.perIpPerMinute)
 
-    fun acquireToken(presentedToken: String): RateDecision = acquire(perToken, tokenKey(presentedToken), config.perTokenPerMinute)
+    fun acquireToken(presentedToken: String): RateDecision =
+        acquire(perToken, tokenKey(presentedToken), config.perTokenPerMinute)
 
     fun recordFailedAuth(clientIp: String): RateDecision = acquire(failedAuth, clientIp, config.failedAuthPerMinute)
 
