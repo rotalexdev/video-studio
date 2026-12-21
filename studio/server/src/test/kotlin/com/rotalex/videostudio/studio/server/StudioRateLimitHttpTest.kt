@@ -73,7 +73,7 @@ class StudioRateLimitHttpTest {
                 assetsDir = temp.resolve("web"),
                 jobs = jobs,
                 workspaceRoot = temp,
-                rateLimit = rateLimit,
+                options = StudioRouteOptions(rateLimit = rateLimit),
             )
         }
     }

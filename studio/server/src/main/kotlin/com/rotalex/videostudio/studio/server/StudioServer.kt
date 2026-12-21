@@ -143,6 +143,12 @@ internal fun requireTokenForHost(host: String, authToken: String?) {
 @Serializable
 private data class Health(val status: String = "ok")
 
+/** Rate-limit knobs for [registerStudioRoutes] (fix-batch §3.4). */
+data class StudioRouteOptions(
+    val rateLimit: RateLimitConfig = RateLimitConfig(),
+    val limiter: StudioRateLimiter? = null,
+)
+
 /**
  * The studio API routes (§14.5): health, projects CRUD, static
  * shell assets, and render jobs (submit, status, SSE progress,
@@ -159,13 +165,12 @@ fun Application.registerStudioRoutes(
     workspaceRoot: Path? = null,
     accountStore: AccountStore? = null,
     audio: StudioAudioServices? = null,
-    rateLimit: RateLimitConfig = RateLimitConfig(),
-    limiter: StudioRateLimiter? = null,
+    options: StudioRouteOptions = StudioRouteOptions(),
 ) {
-    registerStudioRoutesImpl(store, authToken, assetsDir, jobs, workspaceRoot, accountStore, audio, rateLimit, limiter)
+    registerStudioRoutesImpl(store, authToken, assetsDir, jobs, workspaceRoot, accountStore, audio, options)
 }
 
-@Suppress("LongParameterList", "LongMethod", "CyclomaticComplexMethod") // internal impl of the public registration entry
+@Suppress("LongParameterList", "LongMethod", "CyclomaticComplexMethod")
 private fun Application.registerStudioRoutesImpl(
     store: ProjectStore,
     authToken: String?,
@@ -174,10 +179,9 @@ private fun Application.registerStudioRoutesImpl(
     workspaceRoot: Path?,
     accountStore: AccountStore?,
     audio: StudioAudioServices?,
-    rateLimit: RateLimitConfig,
-    limiter: StudioRateLimiter?,
+    options: StudioRouteOptions,
 ) {
-    installStudioRateLimit(rateLimit, authToken, limiter)
+    installStudioRateLimit(options.rateLimit, authToken, options.limiter)
     val json = Json {
         ignoreUnknownKeys = true
         encodeDefaults = true
@@ -539,7 +543,16 @@ class StudioServer(
         val accounts = FileAccountStore(workspaceRoot)
         val audio = StudioAudioServices.defaults(workspaceRoot.resolve("cache").resolve("audio"))
         embeddedServer(CIO, port = port, host = host) {
-            registerStudioRoutes(store, authToken, assetsDir, jobs, workspaceRoot, accounts, audio, rateLimit)
+            registerStudioRoutes(
+                store,
+                authToken,
+                assetsDir,
+                jobs,
+                workspaceRoot,
+                accounts,
+                audio,
+                options = StudioRouteOptions(rateLimit = rateLimit),
+            )
         }.start(wait = true)
     }
 
