@@ -9,6 +9,7 @@ import io.ktor.client.request.setBody
 import io.ktor.client.statement.bodyAsText
 import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
+import io.ktor.http.contentType
 import io.ktor.server.testing.ApplicationTestBuilder
 import io.ktor.server.testing.testApplication
 import kotlinx.coroutines.async
@@ -247,7 +248,7 @@ class StudioRateLimitHttpTest {
 
             val id = client.postRender()
             val events =
-                kotlinx.coroutines.async {
+                async {
                     withTimeoutOrNull(15_000) {
                         client
                             .prepareGet("/api/jobs/$id/events") {
