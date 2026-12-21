@@ -39,17 +39,45 @@ data class StudioJob(
     val chunkSize: Int? = null,
     val density: Int? = null,
     val target: String = "local",
+    /** Epoch millis when the job was submitted; 0 for legacy records. */
+    val createdAt: Long = 0,
 ) {
     val terminal: Boolean
-        get() = status == DONE || status == FAILED
+        get() = status == DONE || status == FAILED || status == CANCELLED
 
     companion object {
         const val QUEUED = "queued"
         const val RUNNING = "running"
         const val DONE = "done"
         const val FAILED = "failed"
+        const val CANCELLED = "cancelled"
     }
 }
+
+/**
+ * Thrown by the progress callback of a job cancelled while
+ * running: the abort point where the blocking runner hands
+ * control back (fix-batch §2.3). [JobService.runJob] catches it
+ * before the generic failure handler, so cancellation never
+ * surfaces as `failed`.
+ */
+class JobCancelledException(
+    jobId: String,
+) : IllegalStateException("job cancelled: $jobId")
+
+/**
+ * Admission rejected because the waiting queue is at its cap
+ * (fix-batch §2.4). Thrown by [JobService.submit] before
+ * anything is persisted; the route maps it to `503`.
+ */
+class QueueFullException(
+    val queued: Int,
+    val max: Int,
+) : IllegalStateException("job queue full: $queued queued (max $max)")
+
+const val DEFAULT_LIST_LIMIT: Int = 100
+const val MAX_LIST_LIMIT: Int = 500
+const val DEFAULT_MAX_QUEUED_JOBS: Int = 32
 
 /**
  * A validated render request: workspace-confined script and
@@ -140,6 +168,7 @@ object RenderRequests {
  * without fast-compose; [LocalRenderRunner] plugs the Phase 3
  * pipeline in production.
  */
+@Suppress("LongParameterList") // pre-existing collaborators plus admission/clock knobs
 class JobService(
     private val workspaceRoot: Path,
     private val runner: RenderRunner,
@@ -149,6 +178,8 @@ class JobService(
     private val idFactory: () -> String = {
         "job-" + UUID.randomUUID().toString().replace("-", "").substring(0, 12)
     },
+    private val maxQueuedJobs: Int = DEFAULT_MAX_QUEUED_JOBS,
+    private val clock: () -> Long = System::currentTimeMillis,
 ) : AutoCloseable {
     private val supervisor = SupervisorJob()
     private val scope = CoroutineScope(supervisor + Dispatchers.Default)
@@ -161,12 +192,25 @@ class JobService(
 
     private val queue = Channel<StudioJob>(Channel.UNLIMITED)
 
+    // One lock serializes every job-state read-modify-write
+    // (submit admission, cancel, progress, final transitions) so
+    // state races resolve to whichever write lands first without
+    // torn files (fix-batch §2.3 race rule).
+    private val stateLock = Any()
+
+    // Ids admitted and still waiting (not yet dequeued by a
+    // worker). The waiting count is the admission source of
+    // truth; it is never derived by scanning the jobs directory.
+    private val waiting = mutableSetOf<String>()
+
     init {
         require(concurrency >= 1) { "concurrency must be >= 1: $concurrency" }
+        require(maxQueuedJobs >= 1) { "maxQueuedJobs must be >= 1: $maxQueuedJobs" }
         Files.createDirectories(jobsDir)
         repeat(concurrency) {
             scope.launch {
                 for (job in queue) {
+                    synchronized(stateLock) { waiting.remove(job.id) }
                     runJob(job)
                 }
             }
@@ -174,6 +218,13 @@ class JobService(
         recoverPersistedJobs()
     }
 
+    /**
+     * Admits one render job. Admission is atomic under
+     * [stateLock]: when [waiting] already holds [maxQueuedJobs]
+     * jobs this throws [QueueFullException] **before** anything
+     * is persisted, so a rejected submit never leaves a ghost
+     * `job.json` behind.
+     */
     fun submit(spec: RenderSpec): StudioJob {
         val id = idFactory()
         val job = StudioJob(
@@ -187,17 +238,87 @@ class JobService(
             chunkSize = spec.chunkSize,
             density = spec.density,
             target = spec.target,
+            createdAt = clock(),
         )
-        save(job)
+        synchronized(stateLock) {
+            if (waiting.size >= maxQueuedJobs) {
+                throw QueueFullException(queued = waiting.size, max = maxQueuedJobs)
+            }
+            save(job)
+            waiting += id
+        }
         queue.trySend(job)
         return job
     }
 
+    /**
+     * Lists persisted jobs, newest first (`createdAt`
+     * descending, `id` descending tie-break), optionally
+     * filtered by exact [status], then truncated to [limit].
+     * Unreadable job files are skipped here — one corrupt
+     * `job.json` must not fail the whole list — while [get]
+     * keeps failing loud on that same file. Legacy records
+     * without `createdAt` decode as 0 and sort oldest.
+     */
+    fun list(
+        status: String? = null,
+        limit: Int = DEFAULT_LIST_LIMIT,
+    ): List<StudioJob> {
+        if (!Files.isDirectory(jobsDir)) return emptyList()
+        val persisted =
+            Files.list(jobsDir).use { stream ->
+                stream
+                    .filter { Files.isDirectory(it) }
+                    .map { it.fileName.toString() }
+                    .sorted()
+                    .toList()
+                    .mapNotNull { id -> runCatching { get(id) }.getOrNull() }
+            }
+        val filtered = if (status == null) persisted else persisted.filter { it.status == status }
+        return filtered
+            .sortedWith(compareByDescending<StudioJob> { it.createdAt }.thenByDescending { it.id })
+            .take(limit)
+    }
+
+    /**
+     * Cancels one job and returns its resulting state: queued
+     * jobs are marked `cancelled` and skipped when dequeued (the
+     * runner never runs them); running jobs are marked
+     * `cancelled` at once and the progress callback becomes the
+     * abort point — the runner stops at its next progress report
+     * or when the blocking call returns, whichever comes first.
+     * Terminal jobs are returned unchanged (idempotent). Returns
+     * null for unknown ids; malformed ids throw via [jobDir],
+     * exactly like [get].
+     *
+     * Cancel does **not** promise to interrupt a runner stuck in
+     * a single long blocking call that never reports progress:
+     * the state already reads `cancelled`, and the worker slot
+     * frees when that call returns.
+     */
+    fun cancel(id: String): StudioJob? =
+        synchronized(stateLock) {
+            val current = get(id) ?: return@synchronized null
+            if (current.terminal) {
+                current
+            } else {
+                val cancelled = current.copy(
+                    status = StudioJob.CANCELLED,
+                    message = "cancelled",
+                )
+                save(cancelled)
+                cancelled
+            }
+        }
+
     private fun runJob(job: StudioJob) {
         val id = job.id
+        // Cancel-skip: a job cancelled while queued is never run.
+        val persisted = runCatching { get(id) }.getOrNull()
+        if (persisted?.status == StudioJob.CANCELLED) return
         val spec = job.toSpec()
         if (spec == null) {
-            update(id) {
+            updateUnlessCancelled(id) {
                 it.copy(
                     status = StudioJob.FAILED,
                     message = "failed",
@@ -207,7 +328,9 @@ class JobService(
             return
         }
         try {
-            update(id) { it.copy(status = StudioJob.RUNNING, progress = 0.05, message = "starting") }
+            updateUnlessCancelled(id) {
+                it.copy(status = StudioJob.RUNNING, progress = 0.05, message = "starting")
+            }
             val activeRunner = if (spec.target == "colab") {
                 remoteRunner
                     ?: throw IllegalStateException("target colab is not configured on this server")
@@ -215,11 +338,17 @@ class JobService(
                 runner
             }
             val artifacts = activeRunner.run(spec, jobDir(id).resolve("package")) { progress, message ->
+                // Abort point: once cancelled, the next progress
+                // report throws instead of writing, so a
+                // progress-reporting runner stops cooperatively.
+                if (get(id)?.status == StudioJob.CANCELLED) {
+                    throw JobCancelledException(id)
+                }
                 updateIfRunning(id) {
                     it.copy(progress = progress.coerceIn(0.0, 1.0), message = message)
                 }
             }
-            update(id) {
+            updateUnlessCancelled(id) {
                 it.copy(
                     status = StudioJob.DONE,
                     progress = 1.0,
@@ -227,8 +356,12 @@ class JobService(
                     artifacts = artifacts,
                 )
             }
+        } catch (cancelled: JobCancelledException) {
+            // Cancellation, not failure: the persisted cancelled
+            // state already won; nothing more is written.
+            check(cancelled.message.orEmpty().contains(id)) { "cancelled job mismatch" }
         } catch (error: Throwable) {
-            update(id) {
+            updateUnlessCancelled(id) {
                 it.copy(
                     status = StudioJob.FAILED,
                     message = "failed",
@@ -255,8 +388,12 @@ class JobService(
 
     /**
      * Restart recovery: persisted queued jobs re-enqueue in
-     * directory order; jobs left `running` by a dead session are
-     * marked failed instead of silently resuming mid-artifact.
+     * directory order (even beyond the admission cap: they were
+     * admitted by a previous session and must not be lost; new
+     * submits reject until the waiting count drops below the
+     * cap); jobs left `running` by a dead session are marked
+     * failed instead of silently resuming mid-artifact;
+     * persisted `cancelled` jobs are terminal and stay untouched.
      */
     private fun recoverPersistedJobs() {
         if (!Files.isDirectory(jobsDir)) return
@@ -270,14 +407,18 @@ class JobService(
         for (id in ids) {
             val job = runCatching { get(id) }.getOrNull() ?: continue
             when (job.status) {
-                StudioJob.QUEUED -> queue.trySend(job)
-                StudioJob.RUNNING -> update(job.id) {
+                StudioJob.QUEUED -> {
+                    synchronized(stateLock) { waiting += job.id }
+                    queue.trySend(job)
+                }
+                StudioJob.RUNNING -> updateUnlessCancelled(job.id) {
                     it.copy(
                         status = StudioJob.FAILED,
                         message = "failed",
                         error = "interrupted by server restart",
                     )
                 }
+                else -> Unit
             }
         }
     }
@@ -325,14 +466,23 @@ class JobService(
         return jobsDir.resolve(id)
     }
 
-    private fun update(id: String, transform: (StudioJob) -> StudioJob) {
-        val current = get(id) ?: return
-        save(transform(current))
+    /**
+     * Final-transition write under [stateLock]: a persisted
+     * `cancelled` always wins, so a runner that returns normally
+     * after cancellation cannot overwrite it with done/failed.
+     */
+    private fun updateUnlessCancelled(id: String, transform: (StudioJob) -> StudioJob) {
+        synchronized(stateLock) {
+            val current = get(id) ?: return@synchronized
+            if (current.status != StudioJob.CANCELLED) save(transform(current))
+        }
     }
 
     private fun updateIfRunning(id: String, transform: (StudioJob) -> StudioJob) {
-        val current = get(id) ?: return
-        if (current.status == StudioJob.RUNNING) save(transform(current))
+        synchronized(stateLock) {
+            val current = get(id) ?: return@synchronized
+            if (current.status == StudioJob.RUNNING) save(transform(current))
+        }
     }
 
     private fun save(job: StudioJob) {
