@@ -248,7 +248,7 @@ class StudioRateLimitHttpTest {
 
             val id = client.postRender()
             val events =
-                async {
+                kotlinx.coroutines.async {
                     withTimeoutOrNull(15_000) {
                         client
                             .prepareGet("/api/jobs/$id/events") {
