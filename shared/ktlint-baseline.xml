@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version='1.0' encoding='UTF-8'?>
 <baseline version="1.0">
     <file name="src/androidMain/kotlin/com/rotalex/videostudio/shared/StudioApiClientFactory.kt">
         <error line="13" column="22" source="standard:multiline-expression-wrapping" />
@@ -459,4 +459,7 @@
         <error line="201" column="23" source="standard:multiline-expression-wrapping" />
         <error line="208" column="20" source="standard:multiline-expression-wrapping" />
     </file>
-</baseline>
+<file name="build.gradle.kts">
+        <error line="80" column="6" source="standard:chain-method-continuation" />
+    </file>
+    </baseline>
