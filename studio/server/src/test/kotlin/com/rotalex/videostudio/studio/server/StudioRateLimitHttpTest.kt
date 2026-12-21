@@ -14,7 +14,6 @@ import io.ktor.server.testing.ApplicationTestBuilder
 import io.ktor.server.testing.testApplication
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
@@ -24,6 +23,7 @@ import org.junit.jupiter.api.io.TempDir
 import java.nio.file.Files
 import java.nio.file.Path
 import java.util.concurrent.CopyOnWriteArrayList
+import kotlin.coroutines.EmptyCoroutineContext
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
@@ -96,6 +96,7 @@ class StudioRateLimitHttpTest {
             trustProxy = trustProxy,
         )
 
+    @Suppress("RedundantSuspendModifier") // exercises the suspend client API
     private suspend fun HttpClient.getProjects(token: String? = "secret"): Int =
         get("/api/projects") {
             if (token != null) header(STUDIO_TOKEN_HEADER, token)
@@ -252,7 +253,7 @@ class StudioRateLimitHttpTest {
 
             val id = client.postRender()
             val eventsBody = CompletableDeferred<String?>()
-            val streamScope = CoroutineScope(Dispatchers.Default)
+            val streamScope = CoroutineScope(EmptyCoroutineContext)
             val streamJob =
                 streamScope.launch {
                     val body =
@@ -276,6 +277,7 @@ class StudioRateLimitHttpTest {
             assertEquals(StudioJob.DONE, jobs.get(id)?.status)
         }
 
+    @Suppress("RedundantSuspendModifier") // exercises the suspend client API
     private suspend fun HttpClient.postRender(): String {
         val response =
             post("/api/render") {
