@@ -49,7 +49,7 @@ class JobServiceCancelQueueTest {
             narration = temp.resolve("audio/demo.wav"),
         )
 
-    private suspend fun awaitStatus(
+    private fun awaitStatus(
         jobs: JobService,
         id: String,
         status: String,
@@ -59,10 +59,10 @@ class JobServiceCancelQueueTest {
             current = jobs.get(id)
             if (current?.status != status) delay(25)
         }
-        current!!
+        current
     }
 
-    private suspend fun awaitStarted(
+    private fun awaitStarted(
         started: CopyOnWriteArrayList<String>,
         count: Int,
     ) {
@@ -321,34 +321,43 @@ class JobServiceCancelQueueTest {
     @Test
     fun `list sorts by createdAt descending with id tie-break`() {
         writeInputs()
-        var tick = 1_000L
+        // Jobs never start: seeded persisted records with fixed
+        // createdAt values (a=1000, b=c=2000, c.id > b.id).
+        val seeded =
+            listOf(
+                Triple("job-aaa1111", "aaa", 1_000L),
+                Triple("job-bbb2222", "bbb", 2_000L),
+                Triple("job-ccc3333", "ccc", 2_000L),
+            )
+        for ((id, slug, createdAt) in seeded) {
+            val dir = temp.resolve("jobs").resolve(id)
+            Files.createDirectories(dir)
+            val body =
+                """{"id":"$id","slug":"$slug","status":"queued","progress":0.0,""" +
+                    """"message":"seed","createdAt":$createdAt}"""
+            Files.writeString(dir.resolve("job.json"), body + "\n")
+        }
+        val runner = BlockingOnceRunner()
         val jobs =
             JobService(
                 workspaceRoot = temp,
-                runner = BlockingOnceRunner(),
+                runner = runner,
                 pollMillis = 5,
                 concurrency = 1,
-                clock = { tick },
             )
         services += jobs
-
-        val a = jobs.submit(spec("aaa"))
-        tick = 2_000L
-        val b = jobs.submit(spec("bbb"))
-        tick = 2_000L
-        val c = jobs.submit(spec("ccc"))
-        assertEquals(1_000L, jobs.get(a.id)?.createdAt)
-        assertEquals(2_000L, jobs.get(b.id)?.createdAt)
+        // First seeded job is running and blocked; the other two wait.
+        runBlocking { awaitStarted(runner.started, 1) }
 
         val listed = jobs.list()
-        assertEquals(3, listed.size)
-        val expectedTieOrder = listOf(b.id, c.id).sortedDescending()
-        assertEquals(expectedTieOrder, listed.take(2).map { it.id })
-        assertEquals(a.id, listed.last().id)
+        assertEquals(listOf("job-ccc3333", "job-bbb2222", "job-aaa1111"), listed.map { it.id })
+        assertEquals(1_000L, jobs.get("job-aaa1111")?.createdAt)
+        assertEquals(2_000L, jobs.get("job-bbb2222")?.createdAt)
 
         val filtered = jobs.list(status = StudioJob.QUEUED)
-        assertEquals(3, filtered.size)
+        assertEquals(2, filtered.size)
         assertEquals(emptyList(), jobs.list(status = StudioJob.DONE))
-        assertEquals(listOf(expectedTieOrder.first()), jobs.list(limit = 1).map { it.id })
+        assertEquals(listOf("job-ccc3333"), jobs.list(limit = 1).map { it.id })
+        runner.release.countDown()
     }
 }

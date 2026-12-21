@@ -96,7 +96,7 @@ class StudioJobsListCancelTest {
         """{"slug":"$slug","script":"scripts/demo.yaml",""" +
             """"narration":"audio/demo.wav"}"""
 
-    private suspend fun HttpClient.createJob(
+    private fun HttpClient.createJob(
         slug: String,
         token: String? = null,
     ): String {
@@ -115,7 +115,7 @@ class StudioJobsListCancelTest {
             .jsonPrimitive.content
     }
 
-    private suspend fun HttpClient.awaitStatus(
+    private fun HttpClient.awaitStatus(
         id: String,
         status: String,
     ): String {

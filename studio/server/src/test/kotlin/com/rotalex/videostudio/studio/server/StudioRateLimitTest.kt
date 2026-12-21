@@ -51,7 +51,7 @@ class StudioRateLimitTest {
 
     @Test
     fun `keys are independent across ips tokens and buckets`() {
-        var now = 0L
+        val now = 0L
         val limiter = limiter(now = { now }, perIp = 1, perToken = 1, failedAuth = 1)
 
         assertEquals(RateDecision.Allowed, limiter.acquireIp("10.0.0.1"))
@@ -69,7 +69,7 @@ class StudioRateLimitTest {
 
     @Test
     fun `raw token never appears as a stored key`() {
-        var now = 0L
+        val now = 0L
         val limiter = limiter(now = { now })
         limiter.acquireToken("super-secret-token-value")
         limiter.acquireToken("another-token")
@@ -83,7 +83,7 @@ class StudioRateLimitTest {
 
     @Test
     fun `concurrent acquires admit exactly the limit`() {
-        var now = 0L
+        val now = 0L
         val limiter = limiter(now = { now }, perIp = 50)
         val admitted = AtomicInteger(0)
         val start = CountDownLatch(1)
