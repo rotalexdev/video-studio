@@ -87,13 +87,6 @@ class StudioRateLimiter(
 
     fun recordFailedAuth(clientIp: String): RateDecision = acquire(failedAuth, clientIp, config.failedAuthPerMinute)
 
-    /** True without consuming budget: is this IP's failed-auth bucket exhausted? */
-    fun failedAuthExhausted(clientIp: String): Boolean =
-        synchronized(lock) {
-            val counter = failedAuth[clientIp]
-            counter != null && !expired(counter) && counter.count >= config.failedAuthPerMinute
-        }
-
     /** Test/diagnostic view: current key counts per bucket (hashes only). */
     fun bucketSizes(): Map<String, Int> =
         synchronized(lock) {
@@ -279,8 +272,7 @@ internal suspend fun decideStudioRateLimit(
                     ipDecision is RateDecision.Rejected -> ipDecision
                     authToken == null -> RateDecision.Allowed
                     validToken -> limiter.acquireToken(presented.orEmpty())
-                    limiter.failedAuthExhausted(clientIp) -> limiter.recordFailedAuth(clientIp)
-                    else -> RateDecision.Allowed
+                    else -> limiter.recordFailedAuth(clientIp)
                 }
             }
         }
@@ -320,6 +312,7 @@ internal fun Application.installStudioRateLimit(
                 ContentType.Application.Json,
                 HttpStatusCode.TooManyRequests,
             )
+            finish()
         }
     }
 }

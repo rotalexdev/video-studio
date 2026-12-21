@@ -249,7 +249,7 @@ class StudioRateLimitHttpTest {
         testApplication {
             writeAssets()
             val jobs = JobService(temp, QuickRunner(), pollMillis = 5)
-            studioApp(jobs = jobs, rateLimit = smallConfig(perIp = 1))
+            studioApp(jobs = jobs, rateLimit = smallConfig(perIp = 2))
 
             val id = client.postRender()
             val eventsBody = CompletableDeferred<String?>()
@@ -271,8 +271,9 @@ class StudioRateLimitHttpTest {
             streamJob.cancel()
             streamScope.cancel()
             assertTrue(text != null && text.contains("event: job"), "sse body: $text")
-            // perIp=1: the connect itself consumed the slot; the
-            // next API call is 429, proving exactly one count.
+            // perIp=2: submit consumed one slot and the connect the
+            // second; the next API call is 429, proving the stream
+            // counted exactly once at connect and never per event.
             assertEquals(429, client.getProjects())
             assertEquals(StudioJob.DONE, jobs.get(id)?.status)
         }
