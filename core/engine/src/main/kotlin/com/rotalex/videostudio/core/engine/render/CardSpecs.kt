@@ -561,9 +561,11 @@ internal val CARD_SPECS: List<CardSpec> =
                     ParamSpec(
                         name = "options",
                         type = ParamType.PAIRS,
-                        description = "Options with percentage values, 2..4.",
+                        description = "Options with percentage values (each 0..100), 2..4 items.",
                         min = 2.0,
                         max = 4.0,
+                        itemMin = 0.0,
+                        itemMax = 100.0,
                     ),
                 ),
         ),
