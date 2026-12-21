@@ -157,6 +157,7 @@ data class StudioRouteOptions(
  * comparison, §14.6). Job routes are registered when [jobs] is
  * provided; [workspaceRoot] scopes render request paths.
  */
+@Suppress("LongParameterList")
 fun Application.registerStudioRoutes(
     store: ProjectStore,
     authToken: String? = null,
