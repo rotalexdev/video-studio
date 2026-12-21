@@ -11,13 +11,14 @@ import com.rotalex.videostudio.core.data.Workspace
 import com.rotalex.videostudio.studio.server.CloudflareTunnel
 import com.rotalex.videostudio.studio.server.DEFAULT_MAX_QUEUED_JOBS
 import com.rotalex.videostudio.studio.server.ProcessTunnelLauncher
+import com.rotalex.videostudio.studio.server.RateLimitConfig
 import com.rotalex.videostudio.studio.server.StudioServer
 import com.rotalex.videostudio.studio.server.WebAppDelivery
 import com.rotalex.videostudio.studio.server.generateStudioToken
 import kotlinx.coroutines.runBlocking
 
 /**
- * `serve [--port] [--token] [--public] [--concurrency] [--max-queued-jobs] [--tunnel quick|named] [--tunnel-name <name>] [--web-assets <dir>]` — starts the studio server
+ * `serve [--port] [--token] [--public] [--concurrency] [--max-queued-jobs] [--rate-limit-ip] [--rate-limit-token] [--rate-limit-auth] [--trust-proxy] [--tunnel quick|named] [--tunnel-name <name>] [--web-assets <dir>]` — starts the studio server
  * (blocking) with a per-session auth token (§14.6): supplied via
  * `--token` or generated and printed once. `--public` binds all
  * interfaces; with `--tunnel` the server stays on loopback
@@ -33,6 +34,10 @@ open class ServeCommand(name: String = "serve") : CliktCommand(name = name) {
     private val public by option("--public").flag()
     private val concurrency by option("--concurrency").int().default(1)
     private val maxQueuedJobs by option("--max-queued-jobs").int().default(DEFAULT_MAX_QUEUED_JOBS)
+    private val rateLimitIp by option("--rate-limit-ip").int().default(RateLimitConfig().perIpPerMinute)
+    private val rateLimitToken by option("--rate-limit-token").int().default(RateLimitConfig().perTokenPerMinute)
+    private val rateLimitAuth by option("--rate-limit-auth").int().default(RateLimitConfig().failedAuthPerMinute)
+    private val trustProxy by option("--trust-proxy").flag()
     private val tunnel by option("--tunnel")
     private val tunnelName by option("--tunnel-name")
     private val webAssets by option("--web-assets").path()
@@ -45,6 +50,13 @@ open class ServeCommand(name: String = "serve") : CliktCommand(name = name) {
         }
         if (maxQueuedJobs < 1) {
             echo("--max-queued-jobs must be >= 1: $maxQueuedJobs")
+            throw ProgramResult(5)
+        }
+        if (rateLimitIp < 1 || rateLimitToken < 1 || rateLimitAuth < 1) {
+            echo(
+                "--rate-limit-ip/--rate-limit-token/--rate-limit-auth must be >= 1: " +
+                    "ip=$rateLimitIp token=$rateLimitToken auth=$rateLimitAuth",
+            )
             throw ProgramResult(5)
         }
         if (tunnel != null && tunnel !in setOf("quick", "named")) {
@@ -69,6 +81,10 @@ open class ServeCommand(name: String = "serve") : CliktCommand(name = name) {
         echo(
             "studio: http://$host:$port (projects: $projectsDir, " +
                 "concurrency: $concurrency, max queued jobs: $maxQueuedJobs)",
+        )
+        echo(
+            "studio rate limits per minute: ip=$rateLimitIp token=$rateLimitToken " +
+                "failedAuth=$rateLimitAuth trustProxy=$trustProxy",
         )
         if (generated) {
             echo("studio token: $resolvedToken")
@@ -112,6 +128,12 @@ open class ServeCommand(name: String = "serve") : CliktCommand(name = name) {
                 jobConcurrency = concurrency,
                 colabEnabled = colab,
                 maxQueuedJobs = maxQueuedJobs,
+                rateLimit = RateLimitConfig(
+                    perIpPerMinute = rateLimitIp,
+                    perTokenPerMinute = rateLimitToken,
+                    failedAuthPerMinute = rateLimitAuth,
+                    trustProxy = trustProxy,
+                ),
             ).start()
         } finally {
             tunnelRunner?.close()
