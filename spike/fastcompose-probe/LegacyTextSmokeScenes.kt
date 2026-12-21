@@ -54,7 +54,7 @@ private fun LegacyPollTitle() {
             legacyScene(
                 "poll",
                 "narrative/poll-chips",
-                "old question|Delivery 68|Food 32|params:title=LEGACY TITLE",
+                "old question|Delivery: 68|Food: 32|params:title=LEGACY TITLE",
             ),
         frameIndex = 29,
         registry = CardRegistry,
