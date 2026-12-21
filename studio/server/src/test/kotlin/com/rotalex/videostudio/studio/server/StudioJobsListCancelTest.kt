@@ -96,7 +96,8 @@ class StudioJobsListCancelTest {
         """{"slug":"$slug","script":"scripts/demo.yaml",""" +
             """"narration":"audio/demo.wav"}"""
 
-    private fun HttpClient.createJob(
+    @Suppress("RedundantSuspendModifier") // exercises the suspend client API
+    private suspend fun HttpClient.createJob(
         slug: String,
         token: String? = null,
     ): String {
@@ -115,7 +116,8 @@ class StudioJobsListCancelTest {
             .jsonPrimitive.content
     }
 
-    private fun HttpClient.awaitStatus(
+    @Suppress("RedundantSuspendModifier") // polls suspend client calls
+    private suspend fun HttpClient.awaitStatus(
         id: String,
         status: String,
     ): String {
