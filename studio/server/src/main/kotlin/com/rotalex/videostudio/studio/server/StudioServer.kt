@@ -266,8 +266,13 @@ fun Application.registerStudioRoutes(
         val jobService = jobs
         if (jobService != null && workspaceRoot != null) {
             post("/api/render") {
-                if (!call.requireStudioToken()) return@post
-                val bodyText = call.receiveTextLimited(MAX_JSON_BODY_BYTES) ?: return@post
+                if (!call.requireStudioToken()) {
+                    return@post
+                }
+                val bodyText = call.receiveTextLimited(MAX_JSON_BODY_BYTES)
+                if (bodyText == null) {
+                    return@post
+                }
                 val decoded = runCatching { json.decodeFromString<RenderRequest>(bodyText) }
                 val decodeError = decoded.exceptionOrNull()
                 if (decodeError != null) {
@@ -289,7 +294,10 @@ fun Application.registerStudioRoutes(
                         HttpStatusCode.BadRequest,
                     )
                 }
-                val resolvedSpec = spec ?: return@post
+                if (spec == null) {
+                    return@post
+                }
+                val resolvedSpec: RenderSpec = spec
                 val submitted = runCatching { jobService.submit(resolvedSpec) }
                 val fullError = submitted.exceptionOrNull() as? QueueFullException
                 if (fullError != null) {
@@ -301,7 +309,6 @@ fun Application.registerStudioRoutes(
                     )
                     return@post
                 }
-                submitted.exceptionOrNull()?.let { throw it }
                 val accepted = submitted.getOrThrow()
                 call.respondText(json.encodeToString(accepted), ContentType.Application.Json, HttpStatusCode.Accepted)
             }
