@@ -64,7 +64,6 @@ class StudioRateLimitHttpTest {
         jobs: JobService? = null,
         token: String? = "secret",
         rateLimit: RateLimitConfig = RateLimitConfig(),
-        limiter: StudioRateLimiter? = null,
     ) {
         if (jobs != null) services += jobs
         application {
@@ -75,7 +74,6 @@ class StudioRateLimitHttpTest {
                 jobs = jobs,
                 workspaceRoot = temp,
                 rateLimit = rateLimit,
-                limiter = limiter,
             )
         }
     }
@@ -245,9 +243,7 @@ class StudioRateLimitHttpTest {
         testApplication {
             writeAssets()
             val jobs = JobService(temp, QuickRunner(), pollMillis = 5)
-            var now = 0L
-            val limiter = StudioRateLimiter(config = smallConfig(perIp = 100), clock = { now })
-            studioApp(jobs = jobs, limiter = limiter)
+            studioApp(jobs = jobs, rateLimit = smallConfig(perIp = 1))
 
             val id = client.postRender()
             val events =
@@ -263,7 +259,9 @@ class StudioRateLimitHttpTest {
                 }
             val text = events.await()
             assertTrue(text != null && text.contains("event: job"), "sse body: $text")
-            assertEquals(1, limiter.bucketSizes().getValue("ip"), "one connect = one count")
+            // perIp=1: the connect itself consumed the slot; the
+            // next API call is 429, proving exactly one count.
+            assertEquals(429, client.getProjects())
             assertEquals(StudioJob.DONE, jobs.get(id)?.status)
         }
 

@@ -159,7 +159,9 @@ fun Application.registerStudioRoutes(
     workspaceRoot: Path? = null,
     accountStore: AccountStore? = null,
     audio: StudioAudioServices? = null,
+    rateLimit: RateLimitConfig = RateLimitConfig(),
 ) {
+    installStudioRateLimit(rateLimit, authToken, null)
     val json = Json {
         ignoreUnknownKeys = true
         encodeDefaults = true
@@ -506,6 +508,7 @@ class StudioServer(
     private val jobConcurrency: Int = 1,
     private val colabEnabled: Boolean = false,
     private val maxQueuedJobs: Int = DEFAULT_MAX_QUEUED_JOBS,
+    private val rateLimit: RateLimitConfig = RateLimitConfig(),
 ) {
     fun start() {
         requireTokenForHost(host, authToken)
@@ -520,7 +523,7 @@ class StudioServer(
         val accounts = FileAccountStore(workspaceRoot)
         val audio = StudioAudioServices.defaults(workspaceRoot.resolve("cache").resolve("audio"))
         embeddedServer(CIO, port = port, host = host) {
-            registerStudioRoutes(store, authToken, assetsDir, jobs, workspaceRoot, accounts, audio)
+            registerStudioRoutes(store, authToken, assetsDir, jobs, workspaceRoot, accounts, audio, rateLimit)
         }.start(wait = true)
     }
 
