@@ -12,7 +12,6 @@ import io.ktor.http.HttpStatusCode
 import io.ktor.http.contentType
 import io.ktor.server.testing.ApplicationTestBuilder
 import io.ktor.server.testing.testApplication
-import kotlinx.coroutines.async
 import kotlinx.coroutines.withTimeoutOrNull
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Test
@@ -247,18 +246,22 @@ class StudioRateLimitHttpTest {
             studioApp(jobs = jobs, rateLimit = smallConfig(perIp = 1))
 
             val id = client.postRender()
-            val events =
-                kotlinx.coroutines.async {
-                    withTimeoutOrNull(15_000) {
-                        client
-                            .prepareGet("/api/jobs/$id/events") {
-                                header(STUDIO_TOKEN_HEADER, "secret")
-                            }.execute { response ->
-                                response.bodyAsText()
-                            }
-                    }
+            val eventsBody = kotlinx.coroutines.CompletableDeferred<String?>()
+            val streamJob =
+                kotlinx.coroutines.launch {
+                    val body =
+                        withTimeoutOrNull(15_000) {
+                            client
+                                .prepareGet("/api/jobs/$id/events") {
+                                    header(STUDIO_TOKEN_HEADER, "secret")
+                                }.execute { response ->
+                                    response.bodyAsText()
+                                }
+                        }
+                    eventsBody.complete(body)
                 }
-            val text = events.await()
+            val text = eventsBody.await()
+            streamJob.cancel()
             assertTrue(text != null && text.contains("event: job"), "sse body: $text")
             // perIp=1: the connect itself consumed the slot; the
             // next API call is 429, proving exactly one count.
