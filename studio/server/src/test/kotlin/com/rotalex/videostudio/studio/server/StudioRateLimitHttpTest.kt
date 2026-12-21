@@ -247,8 +247,9 @@ class StudioRateLimitHttpTest {
 
             val id = client.postRender()
             val eventsBody = kotlinx.coroutines.CompletableDeferred<String?>()
+            val streamScope = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.Default)
             val streamJob =
-                kotlinx.coroutines.launch {
+                streamScope.launch {
                     val body =
                         withTimeoutOrNull(15_000) {
                             client
@@ -262,6 +263,7 @@ class StudioRateLimitHttpTest {
                 }
             val text = eventsBody.await()
             streamJob.cancel()
+            streamScope.cancel()
             assertTrue(text != null && text.contains("event: job"), "sse body: $text")
             // perIp=1: the connect itself consumed the slot; the
             // next API call is 429, proving exactly one count.

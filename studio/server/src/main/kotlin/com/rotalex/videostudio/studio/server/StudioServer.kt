@@ -162,6 +162,21 @@ fun Application.registerStudioRoutes(
     rateLimit: RateLimitConfig = RateLimitConfig(),
     limiter: StudioRateLimiter? = null,
 ) {
+    registerStudioRoutesImpl(store, authToken, assetsDir, jobs, workspaceRoot, accountStore, audio, rateLimit, limiter)
+}
+
+@Suppress("LongParameterList") // internal impl of the public registration entry
+private fun Application.registerStudioRoutesImpl(
+    store: ProjectStore,
+    authToken: String?,
+    assetsDir: Path?,
+    jobs: JobService?,
+    workspaceRoot: Path?,
+    accountStore: AccountStore?,
+    audio: StudioAudioServices?,
+    rateLimit: RateLimitConfig,
+    limiter: StudioRateLimiter?,
+) {
     installStudioRateLimit(rateLimit, authToken, limiter)
     val json = Json {
         ignoreUnknownKeys = true
