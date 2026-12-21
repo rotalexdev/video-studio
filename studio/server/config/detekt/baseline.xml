@@ -6,6 +6,7 @@
     <ID>CyclomaticComplexMethod:StudioAudio.kt$fun Route.studioAudioRoutes( audio: StudioAudioServices, authToken: String?, json: Json, )</ID>
     <ID>CyclomaticComplexMethod:StudioExport.kt$PublishKitExporter$fun export(request: ExportRequest): Pair&lt;String, ByteArray&gt;</ID>
     <ID>CyclomaticComplexMethod:StudioServer.kt$fun Application.registerStudioRoutes( store: ProjectStore, authToken: String? = null, assetsDir: Path? = null, jobs: JobService? = null, workspaceRoot: Path? = null, accountStore: AccountStore? = null, audio: StudioAudioServices? = null, rateLimit: RateLimitConfig = RateLimitConfig(), limiter: StudioRateLimiter? = null, )</ID>
+    <ID>CyclomaticComplexMethod:StudioServer.kt$fun Application.registerStudioRoutes(store: ProjectStore, authToken: String?, assetsDir: Path?, jobs: JobService?, workspaceRoot: Path?, accountStore: AccountStore?, audio: StudioAudioServices?, rateLimit: RateLimitConfig, limiter: StudioRateLimiter?)</ID>
     <ID>InjectDispatcher:StudioJobs.kt$JobService$Default</ID>
     <ID>LongMethod:StudioAccounts.kt$fun Route.studioAccountRoutes( accounts: AccountStore, authToken: String?, json: Json, )</ID>
     <ID>LongMethod:StudioAccountsTest.kt$StudioAccountsTest$@Test fun `accounts CRUD roundtrip from an empty store`()</ID>
@@ -13,6 +14,8 @@
     <ID>LongParameterList:StudioServer.kt$( store: ProjectStore, authToken: String? = null, assetsDir: Path? = null, jobs: JobService? = null, workspaceRoot: Path? = null, accountStore: AccountStore? = null, audio: StudioAudioServices? = null, rateLimit: RateLimitConfig = RateLimitConfig(), limiter: StudioRateLimiter? = null, )</ID>
     <ID>LongParameterList:StudioServer.kt$StudioServer$( private val workspaceRoot: Path, private val port: Int = DEFAULT_PORT, private val host: String = DEFAULT_HOST, private val authToken: String? = null, private val assetsDir: Path? = null, private val jobConcurrency: Int = 1, private val colabEnabled: Boolean = false, )</ID>
     <ID>LongMethod:StudioServer.kt$fun Application.registerStudioRoutes( store: ProjectStore, authToken: String? = null, assetsDir: Path? = null, jobs: JobService? = null, workspaceRoot: Path? = null, accountStore: AccountStore? = null, audio: StudioAudioServices? = null, rateLimit: RateLimitConfig = RateLimitConfig(), limiter: StudioRateLimiter? = null, )</ID>
+    <ID>LongMethod:StudioServer.kt$fun Application.registerStudioRoutes(store: ProjectStore, authToken: String?, assetsDir: Path?, jobs: JobService?, workspaceRoot: Path?, accountStore: AccountStore?, audio: StudioAudioServices?, rateLimit: RateLimitConfig, limiter: StudioRateLimiter?)</ID>
+    <ID>LongParameterList:StudioServer.kt$(store: ProjectStore, authToken: String?, assetsDir: Path?, jobs: JobService?, workspaceRoot: Path?, accountStore: AccountStore?, audio: StudioAudioServices?, rateLimit: RateLimitConfig, limiter: StudioRateLimiter?)</ID>
     <ID>MagicNumber:LocalRenderRunner.kt$LocalRenderRunner$0.1</ID>
     <ID>MagicNumber:LocalRenderRunner.kt$LocalRenderRunner$0.2</ID>
     <ID>MagicNumber:LocalRenderRunner.kt$LocalRenderRunner$0.95</ID>
