@@ -128,12 +128,13 @@ open class ServeCommand(name: String = "serve") : CliktCommand(name = name) {
                 jobConcurrency = concurrency,
                 colabEnabled = colab,
                 maxQueuedJobs = maxQueuedJobs,
-                rateLimit = RateLimitConfig(
-                    perIpPerMinute = rateLimitIp,
-                    perTokenPerMinute = rateLimitToken,
-                    failedAuthPerMinute = rateLimitAuth,
-                    trustProxy = trustProxy,
-                ),
+                rateLimit =
+                    RateLimitConfig(
+                        perIpPerMinute = rateLimitIp,
+                        perTokenPerMinute = rateLimitToken,
+                        failedAuthPerMinute = rateLimitAuth,
+                        trustProxy = trustProxy,
+                    ),
             ).start()
         } finally {
             tunnelRunner?.close()
