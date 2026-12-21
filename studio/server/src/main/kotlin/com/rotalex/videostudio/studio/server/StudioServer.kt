@@ -273,13 +273,18 @@ fun Application.registerStudioRoutes(
                     call.respondText(json.encodeToString(ApiError("invalid render request: ${error.message}")), ContentType.Application.Json, HttpStatusCode.BadRequest)
                     return@post
                 }
-                val spec = try {
-                    RenderRequests.resolve(workspaceRoot, request)
+                var spec: RenderSpec? = null
+                try {
+                    spec = RenderRequests.resolve(workspaceRoot, request)
                 } catch (error: IllegalArgumentException) {
-                    call.respondText(json.encodeToString(ApiError(error.message ?: "bad request")), ContentType.Application.Json, HttpStatusCode.BadRequest)
-                    return@post
+                    call.respondText(
+                        json.encodeToString(ApiError(error.message ?: "bad request")),
+                        ContentType.Application.Json,
+                        HttpStatusCode.BadRequest,
+                    )
                 }
-                val submitted = runCatching { jobService.submit(spec) }
+                val resolvedSpec = spec ?: return@post
+                val submitted = runCatching { jobService.submit(resolvedSpec) }
                 val fullError = submitted.exceptionOrNull() as? QueueFullException
                 if (fullError != null) {
                     call.response.header(HttpHeaders.RetryAfter, QUEUE_FULL_RETRY_AFTER_SECONDS.toString())
