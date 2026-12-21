@@ -1,8 +1,8 @@
-# Pure motion core (`Motion` / `SeededRandom`)
+# Pure motion core (`Motion` / `SeededRandom` / `Noise`)
 
 Hand-written, dependency-free Kotlin in `:render:cards`
-(`render/cards/src/commonMain/kotlin/com/rotalex/videostudio/render/Motion.kt`
-and `SeededRandom.kt`), interpreted from source by fast-compose
+(`render/cards/src/commonMain/kotlin/com/rotalex/videostudio/render/Motion.kt`,
+`SeededRandom.kt` and `Noise.kt`), interpreted from source by fast-compose
 like every other card file. No Canvas, no clocks, no state between
 frames: every value is a pure function of its inputs.
 
@@ -94,6 +94,46 @@ fun HeroCard(phase: Float, palette: CardPalette) {
   on exits or text. Springs are the simulated-spring option under
   the same discipline; runtime springs (`animate*AsState` spring
   specs, physics integration, clocks) remain forbidden.
+
+## Noise core (`Noise`)
+
+`Noise.kt` — 2D/3D simplex noise (Gustavson, "Simplex noise
+demystified", 2005; independent implementation written for this
+repo, no third-party code copied) plus fractal Brownian motion
+(fBm) over it. Same purity rules as `Motion`: stateless pure
+functions of their inputs, no per-sample arrays, interpreter-safe
+(no `ushr`, no reflection, no `java.*`).
+
+| Function | Returns |
+|---|---|
+| `noise2(seed, x, y)` | 2D simplex noise at (x, y) |
+| `noise3(seed, x, y, z)` | 3D simplex noise at (x, y, z) |
+| `fbm2(seed, x, y, octaves, lacunarity, gain)` | normalized 2D fBm |
+| `fbm3(seed, x, y, z, octaves, lacunarity, gain)` | normalized 3D fBm |
+
+- **Ranges**: every output is hard-clamped to [-1, 1] after the
+  published 70x / 32x scaling; dense sweeps land in about
+  [-0.97, 0.99] with mean ≈ 0. fBm divides by the amplitude sum.
+  Out-of-range fBm inputs clamp, never throw: octaves to 1..8,
+  lacunarity to 1..8, gain to 0..1.
+- **Determinism**: the 256-entry permutation table is never
+  materialized; each lookup is
+  `(hash01(seed, i mod 256) * 256).toInt()` over `SeededRandom`, so
+  identical inputs give bit-identical outputs in any call order —
+  chunk-invariant by construction.
+- **Cost**: 6 hash lookups per 2D sample and 11 per 3D sample,
+  times the octave count for fBm (each lookup is one mulberry32
+  step). No per-sample allocation.
+- **Intended uses**: organic fields that evolve smoothly over a
+  cue — sample `noise3` with phase on the z axis, or offset the
+  coordinates by phase — plus card-scale jitter and textures.
+  First consumer: the `bg/flow-field` card.
+- **Honest limits**: the on-the-fly permutation is a
+  pseudo-permutation (values may repeat), so the reference table's
+  exact gradient distribution is not preserved; continuity, range
+  and determinism are unaffected. Inputs are `Float`, so very
+  large coordinates lose fractional precision. Seeds are
+  uniformity inputs, not secrets.
 
 ## Scope note
 
