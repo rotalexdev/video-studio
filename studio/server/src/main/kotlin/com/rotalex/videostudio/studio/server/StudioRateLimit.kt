@@ -256,6 +256,7 @@ private val rateLimitJson = Json { encodeDefaults = true }
  * With no configured auth token (embedded/tests), only the
  * per-IP bucket is active.
  */
+@Suppress("RedundantSuspendModifier") // called from the suspend pipeline intercept
 internal suspend fun decideStudioRateLimit(
     call: ApplicationCall,
     config: RateLimitConfig,

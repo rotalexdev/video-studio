@@ -148,7 +148,7 @@ class StudioRateLimitHttpTest {
             writeAssets()
             studioApp(rateLimit = smallConfig(perIp = 100, perToken = 2, trustProxy = true))
 
-            fun HttpClient.getWithIp(ip: String) =
+            suspend fun HttpClient.getWithIp(ip: String) =
                 get("/api/projects") {
                     header(STUDIO_TOKEN_HEADER, "secret")
                     header("X-Forwarded-For", ip)
@@ -247,7 +247,7 @@ class StudioRateLimitHttpTest {
 
             val id = client.postRender()
             val events =
-                async {
+                kotlinx.coroutines.async {
                     withTimeoutOrNull(15_000) {
                         client
                             .prepareGet("/api/jobs/$id/events") {
@@ -269,7 +269,7 @@ class StudioRateLimitHttpTest {
         val response =
             post("/api/render") {
                 header(STUDIO_TOKEN_HEADER, "secret")
-                io.ktor.http.contentType(io.ktor.http.ContentType.Application.Json)
+                contentType(io.ktor.http.ContentType.Application.Json)
                 setBody("""{"slug":"demo","script":"scripts/demo.yaml","narration":"audio/demo.wav"}""")
             }
         val body = response.bodyAsText()
