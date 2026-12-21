@@ -9,6 +9,7 @@ import com.github.ajalt.clikt.parameters.types.int
 import com.github.ajalt.clikt.parameters.types.path
 import com.rotalex.videostudio.core.data.Workspace
 import com.rotalex.videostudio.studio.server.CloudflareTunnel
+import com.rotalex.videostudio.studio.server.DEFAULT_MAX_QUEUED_JOBS
 import com.rotalex.videostudio.studio.server.ProcessTunnelLauncher
 import com.rotalex.videostudio.studio.server.StudioServer
 import com.rotalex.videostudio.studio.server.WebAppDelivery
@@ -16,7 +17,7 @@ import com.rotalex.videostudio.studio.server.generateStudioToken
 import kotlinx.coroutines.runBlocking
 
 /**
- * `serve [--port] [--token] [--public] [--concurrency] [--tunnel quick|named] [--tunnel-name <name>] [--web-assets <dir>]` — starts the studio server
+ * `serve [--port] [--token] [--public] [--concurrency] [--max-queued-jobs] [--tunnel quick|named] [--tunnel-name <name>] [--web-assets <dir>]` — starts the studio server
  * (blocking) with a per-session auth token (§14.6): supplied via
  * `--token` or generated and printed once. `--public` binds all
  * interfaces; with `--tunnel` the server stays on loopback
@@ -31,6 +32,7 @@ open class ServeCommand(name: String = "serve") : CliktCommand(name = name) {
     private val token by option("--token")
     private val public by option("--public").flag()
     private val concurrency by option("--concurrency").int().default(1)
+    private val maxQueuedJobs by option("--max-queued-jobs").int().default(DEFAULT_MAX_QUEUED_JOBS)
     private val tunnel by option("--tunnel")
     private val tunnelName by option("--tunnel-name")
     private val webAssets by option("--web-assets").path()
@@ -39,6 +41,10 @@ open class ServeCommand(name: String = "serve") : CliktCommand(name = name) {
     override fun run() {
         if (concurrency < 1) {
             echo("--concurrency must be >= 1: $concurrency")
+            throw ProgramResult(5)
+        }
+        if (maxQueuedJobs < 1) {
+            echo("--max-queued-jobs must be >= 1: $maxQueuedJobs")
             throw ProgramResult(5)
         }
         if (tunnel != null && tunnel !in setOf("quick", "named")) {
@@ -60,7 +66,10 @@ open class ServeCommand(name: String = "serve") : CliktCommand(name = name) {
         }
         val generated = token == null
         val resolvedToken = token ?: generateStudioToken()
-        echo("studio: http://$host:$port (projects: $projectsDir, concurrency: $concurrency)")
+        echo(
+            "studio: http://$host:$port (projects: $projectsDir, " +
+                "concurrency: $concurrency, max queued jobs: $maxQueuedJobs)",
+        )
         if (generated) {
             echo("studio token: $resolvedToken")
         }
@@ -102,6 +111,7 @@ open class ServeCommand(name: String = "serve") : CliktCommand(name = name) {
                 assetsDir = assetsDir,
                 jobConcurrency = concurrency,
                 colabEnabled = colab,
+                maxQueuedJobs = maxQueuedJobs,
             ).start()
         } finally {
             tunnelRunner?.close()

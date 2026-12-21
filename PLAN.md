@@ -676,7 +676,9 @@ Persistence: `projects/<id>.json` on disk; debounced autosave; undo/redo history
 | GET | `/api/projects/{id}` | Project |
 | PUT | `/api/projects/{id}` | Save |
 | POST | `/api/projects` | Create |
-| POST | `/api/render` | Enqueue render |
+| POST | `/api/render` | Enqueue render (`503` + `Retry-After: 30` when the waiting queue is full) |
+| GET | `/api/jobs` | List jobs (newest first; `status`/`limit` filters) |
+| POST | `/api/jobs/{id}/cancel` | Cancel job (idempotent; `cancelled` is terminal) |
 | GET | `/api/jobs/{id}` | Status |
 | GET | `/api/jobs/{id}/events` | Progress SSE |
 | GET | `/api/jobs/{id}/artifacts/{name}` | Download |
@@ -698,6 +700,7 @@ Persistence: `projects/<id>.json` on disk; debounced autosave; undo/redo history
 
 - Per-session token: `--token` or generated; printed once; compared in constant time.
 - Default bind `127.0.0.1`; `--public` enables the tunnel and requires the token.
+- Jobs: the waiting queue is bounded (`--max-queued-jobs`, default 32; over-cap submits get `503` and persist nothing, and a server restart re-enqueues persisted queued jobs even over the cap). Cancelling is cooperative: a queued job never runs; a running job stops at its next progress report or when its blocking render call returns — a runner stuck in one long call that never reports progress keeps its slot until it returns, with state already reading `cancelled`.
 - Cloudflare quick tunnel: `cloudflared tunnel --url http://127.0.0.1:<port> --no-autoupdate`; parses `https://*.trycloudflare.com`; prints it and stores it in `jobs/<id>/tunnel.json`.
 - Named tunnel: `--tunnel-name` + credentials outside the repo.
 - The tunnel closes on exit; the token rotates per session.

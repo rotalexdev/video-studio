@@ -513,18 +513,32 @@ curl -H 'X-Studio-Token: <token>' http://127.0.0.1:8080/api/jobs/<id>
 curl -H 'X-Studio-Token: <token>' http://127.0.0.1:8080/api/jobs/<id>/events
 curl -H 'X-Studio-Token: <token>' -o render.mp4 \
   http://127.0.0.1:8080/api/jobs/<id>/artifacts/render.mp4
+
+# list jobs (newest first; optional ?status=queued|running|done|failed|cancelled&limit=1..500)
+curl -H 'X-Studio-Token: <token>' 'http://127.0.0.1:8080/api/jobs?status=queued&limit=20'
+
+# cancel a job (idempotent; answers the resulting job state)
+curl -X POST -H 'X-Studio-Token: <token>' http://127.0.0.1:8080/api/jobs/<id>/cancel
 ```
 
 `POST /api/render` answers `202` with the queued job and runs the
-render in the background; job state persists under
-`jobs/<id>/job.json` and the render package under
-`jobs/<id>/package/`. Request paths must stay inside the workspace
-(root-relative or absolute) or the API answers `400`. SSE emits
-`event: job` frames until `done` or `failed`. Renders run through a
-bounded FIFO queue (`--concurrency`, default 1): extra jobs stay
-`queued`; queued jobs resume after a server restart, while a job
-that was `running` is marked `failed` instead of resuming
-mid-render. `--draft` density/size
+render in the background; when the waiting queue is full it
+answers `503` with `Retry-After: 30` and persists nothing. Job
+state persists under `jobs/<id>/job.json` and the render package
+under `jobs/<id>/package/`. Request paths must stay inside the
+workspace (root-relative or absolute) or the API answers `400`.
+SSE emits `event: job` frames until `done`, `failed`, or
+`cancelled`. Renders run through a bounded FIFO queue
+(`--concurrency`, default 1; `--max-queued-jobs`, default 32,
+bounds the *waiting* jobs only): extra jobs stay `queued` until
+admitted; queued jobs resume after a server restart (even beyond
+the cap), while a job that was `running` is marked `failed`
+instead of resuming mid-render. Cancelling is cooperative: a
+queued job never runs; a running job stops at its next progress
+report or when its blocking render call returns — a runner stuck
+in one long call that never reports progress keeps its slot
+until it returns, with the state already reading `cancelled`.
+`--draft` density/size
 defaults mirror `render video`. Tunnel support and engine copies
 land in later Phase 4 units.
 
