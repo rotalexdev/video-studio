@@ -1,5 +1,16 @@
 package com.rotalex.videostudio.studio.server
 
+import io.ktor.http.ContentType
+import io.ktor.http.HttpHeaders
+import io.ktor.http.HttpStatusCode
+import io.ktor.server.application.Application
+import io.ktor.server.application.ApplicationCall
+import io.ktor.server.application.ApplicationCallPipeline
+import io.ktor.server.application.call
+import io.ktor.server.response.header
+import io.ktor.server.response.respondText
+import kotlinx.serialization.encodeToString
+import kotlinx.serialization.json.Json
 import java.security.MessageDigest
 
 /**
@@ -69,22 +80,21 @@ class StudioRateLimiter(
 
     fun acquireIp(clientIp: String): RateDecision = acquire(perIp, clientIp, config.perIpPerMinute)
 
-    fun acquireToken(presentedToken: String): RateDecision =
-        acquire(perToken, tokenKey(presentedToken), config.perTokenPerMinute)
+    fun acquireToken(presentedToken: String): RateDecision {
+        val key = tokenKey(presentedToken)
+        return acquire(perToken, key, config.perTokenPerMinute)
+    }
 
     fun recordFailedAuth(clientIp: String): RateDecision = acquire(failedAuth, clientIp, config.failedAuthPerMinute)
-
-    /** True without consuming budget: is this IP's failed-auth bucket exhausted? */
-    fun failedAuthExhausted(clientIp: String): Boolean =
-        synchronized(lock) {
-            val counter = failedAuth[clientIp]
-            counter != null && !expired(counter) && counter.count >= config.failedAuthPerMinute
-        }
 
     /** Test/diagnostic view: current key counts per bucket (hashes only). */
     fun bucketSizes(): Map<String, Int> =
         synchronized(lock) {
-            mapOf("ip" to perIp.size, "token" to perToken.size, "failedAuth" to failedAuth.size)
+            mapOf(
+                "ip" to perIp.size,
+                "token" to perToken.size,
+                "failedAuth" to failedAuth.size,
+            )
         }
 
     /** Test/diagnostic view: keys currently stored per bucket (hashes only). */
@@ -155,6 +165,154 @@ class StudioRateLimiter(
                     .getInstance("SHA-256")
                     .digest(presentedToken.toByteArray(Charsets.UTF_8))
             return digest.joinToString("") { "%02x".format(it) }
+        }
+    }
+}
+
+/**
+ * Exact exemption rules (fix-batch §3.1): one place, unit-tested.
+ * Exempt: `GET /api/health`, `GET /`, `GET /assets/{path...}`
+ * (including the i18n route under it), and root bundle files
+ * served by the static wildcard (any non-API path). Everything
+ * else under `/api/` counts; non-API, non-exempt paths (e.g. an
+ * unknown `/other`) are not API traffic and pass uncounted.
+ */
+internal fun isRateLimitExempt(
+    method: String,
+    uri: String,
+): Boolean {
+    val path = uri.substringBefore("?")
+    if (method != "GET") return false
+    return path == "/api/health" ||
+        path == "/" ||
+        path.startsWith("/assets/") ||
+        !path.startsWith("/api/")
+}
+
+/**
+ * Client IP for bucketing: the first parseable `X-Forwarded-For`
+ * entry when [RateLimitConfig.trustProxy] is on, else the
+ * connection remote address. Malformed/absent forwarded headers
+ * fall back to the remote address — never a 500. Behind the
+ * Cloudflare tunnel without proxy trust the remote address is
+ * loopback for everyone, so the per-IP bucket acts as a global
+ * bucket and the per-token/failed-auth buckets carry the real
+ * protection; that is documented behavior, not a bug.
+ */
+internal fun clientIpFor(
+    call: ApplicationCall,
+    trustProxy: Boolean,
+): String {
+    val remote =
+        call.request.local.remoteHost
+            .ifBlank { "unknown" }
+    val forwarded = if (trustProxy) call.request.headers["X-Forwarded-For"] else null
+    val firstParseable =
+        forwarded
+            ?.split(",")
+            ?.firstOrNull { candidate -> isParseableIp(candidate.trim()) }
+            ?.trim()
+    return firstParseable ?: remote
+}
+
+private const val MAX_IP_LENGTH: Int = 45
+private const val IPV4_PARTS: Int = 4
+private const val IPV4_MAX_OCTET: Int = 255
+
+private fun isParseableIp(value: String): Boolean {
+    val ipv4Shaped = value.contains(".")
+    val valid =
+        if (value.isEmpty() || value.length > MAX_IP_LENGTH) {
+            false
+        } else if (ipv4Shaped) {
+            val parts = value.split(".")
+            parts.size == IPV4_PARTS &&
+                parts.all { part ->
+                    part.isNotEmpty() && part.all { it.isDigit() } && part.toIntOrNull() in 0..IPV4_MAX_OCTET
+                }
+        } else {
+            // IPv6-ish shape (may contain colons, hex groups, dots).
+            value.contains(":") &&
+                value.all { it.isLetterOrDigit() || it == ':' || it == '.' || it == '%' }
+        }
+    return valid
+}
+
+private val rateLimitJson = Json { encodeDefaults = true }
+
+/**
+ * Decision order (fix-batch §3.1): exemption → per-IP bucket →
+ * failed-auth accounting wraps the token check → per-token
+ * bucket. A presented **valid** token bypasses the failed-auth
+ * bucket entirely; a missing or wrong token consumes it, and an
+ * exhausted failed-auth budget answers 429 instead of 401.
+ * With no configured auth token (embedded/tests), only the
+ * per-IP bucket is active.
+ */
+@Suppress("RedundantSuspendModifier") // called from the suspend pipeline intercept
+internal suspend fun decideStudioRateLimit(
+    call: ApplicationCall,
+    config: RateLimitConfig,
+    limiter: StudioRateLimiter,
+    authToken: String? = null,
+): RateDecision {
+    val path =
+        call.request.local.uri
+            .substringBefore("?")
+    val exempt = isRateLimitExempt(call.request.local.method.value, call.request.local.uri)
+    val clientIp = clientIpFor(call, config.trustProxy)
+    val presented = call.request.headers[STUDIO_TOKEN_HEADER]
+    val validToken = authToken != null && presented != null && tokenMatchesShared(authToken, presented)
+    val decision =
+        when {
+            exempt || !path.startsWith("/api/") -> RateDecision.Allowed
+            else -> {
+                val ipDecision = limiter.acquireIp(clientIp)
+                when {
+                    ipDecision is RateDecision.Rejected -> ipDecision
+                    authToken == null -> RateDecision.Allowed
+                    validToken -> limiter.acquireToken(presented.orEmpty())
+                    else -> limiter.recordFailedAuth(clientIp)
+                }
+            }
+        }
+    return decision
+}
+
+private fun tokenMatchesShared(
+    expected: String,
+    provided: String?,
+): Boolean =
+    provided != null &&
+        MessageDigest.isEqual(
+            expected.toByteArray(Charsets.UTF_8),
+            provided.toByteArray(Charsets.UTF_8),
+        )
+
+/**
+ * Installs the limiter by intercepting the application
+ * pipeline before routing, so it runs before every handler
+ * (and only once per request: SSE streams count at connect,
+ * never per event) and a rejected request never reaches route
+ * code. Called from `registerStudioRoutes`; [limiter] is
+ * injectable for tests that observe bucket state.
+ */
+internal fun Application.installStudioRateLimit(
+    config: RateLimitConfig,
+    authToken: String? = null,
+    limiter: StudioRateLimiter? = null,
+) {
+    val effective = limiter ?: StudioRateLimiter(config)
+    intercept(ApplicationCallPipeline.Call) {
+        val decision = decideStudioRateLimit(call, config, effective, authToken)
+        if (decision is RateDecision.Rejected) {
+            call.response.header(HttpHeaders.RetryAfter, decision.retryAfterSeconds.toString())
+            call.respondText(
+                rateLimitJson.encodeToString(ApiError("rate limit exceeded")),
+                ContentType.Application.Json,
+                HttpStatusCode.TooManyRequests,
+            )
+            finish()
         }
     }
 }

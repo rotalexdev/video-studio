@@ -143,6 +143,12 @@ internal fun requireTokenForHost(host: String, authToken: String?) {
 @Serializable
 private data class Health(val status: String = "ok")
 
+/** Rate-limit knobs for [registerStudioRoutes] (fix-batch §3.4). */
+data class StudioRouteOptions(
+    val rateLimit: RateLimitConfig = RateLimitConfig(),
+    val limiter: StudioRateLimiter? = null,
+)
+
 /**
  * The studio API routes (§14.5): health, projects CRUD, static
  * shell assets, and render jobs (submit, status, SSE progress,
@@ -151,6 +157,7 @@ private data class Health(val status: String = "ok")
  * comparison, §14.6). Job routes are registered when [jobs] is
  * provided; [workspaceRoot] scopes render request paths.
  */
+@Suppress("LongParameterList")
 fun Application.registerStudioRoutes(
     store: ProjectStore,
     authToken: String? = null,
@@ -159,7 +166,23 @@ fun Application.registerStudioRoutes(
     workspaceRoot: Path? = null,
     accountStore: AccountStore? = null,
     audio: StudioAudioServices? = null,
+    options: StudioRouteOptions = StudioRouteOptions(),
 ) {
+    registerStudioRoutesImpl(store, authToken, assetsDir, jobs, workspaceRoot, accountStore, audio, options)
+}
+
+@Suppress("LongParameterList", "LongMethod", "CyclomaticComplexMethod")
+private fun Application.registerStudioRoutesImpl(
+    store: ProjectStore,
+    authToken: String?,
+    assetsDir: Path?,
+    jobs: JobService?,
+    workspaceRoot: Path?,
+    accountStore: AccountStore?,
+    audio: StudioAudioServices?,
+    options: StudioRouteOptions,
+) {
+    installStudioRateLimit(options.rateLimit, authToken, options.limiter)
     val json = Json {
         ignoreUnknownKeys = true
         encodeDefaults = true
@@ -506,6 +529,7 @@ class StudioServer(
     private val jobConcurrency: Int = 1,
     private val colabEnabled: Boolean = false,
     private val maxQueuedJobs: Int = DEFAULT_MAX_QUEUED_JOBS,
+    private val rateLimit: RateLimitConfig = RateLimitConfig(),
 ) {
     fun start() {
         requireTokenForHost(host, authToken)
@@ -520,7 +544,16 @@ class StudioServer(
         val accounts = FileAccountStore(workspaceRoot)
         val audio = StudioAudioServices.defaults(workspaceRoot.resolve("cache").resolve("audio"))
         embeddedServer(CIO, port = port, host = host) {
-            registerStudioRoutes(store, authToken, assetsDir, jobs, workspaceRoot, accounts, audio)
+            registerStudioRoutes(
+                store,
+                authToken,
+                assetsDir,
+                jobs,
+                workspaceRoot,
+                accounts,
+                audio,
+                options = StudioRouteOptions(rateLimit = rateLimit),
+            )
         }.start(wait = true)
     }
 

@@ -394,10 +394,25 @@ Start the studio server (Ktor API on localhost; projects persist as
 ./gradlew :cli:run --args="serve --port 8080 --token <secret>"
 ./gradlew :cli:run --args="serve --port 8080 --public"
 ./gradlew :cli:run --args="serve --port 8080 --concurrency 2"
+./gradlew :cli:run --args="serve --port 8080 --rate-limit-ip 900 --trust-proxy"
 ./gradlew :cli:run --args="serve --port 8080 --colab"  # enable colab renders
 ./gradlew :cli:run --args="serve --port 8080 --public --tunnel quick"
 ./gradlew :cli:run --args="studio serve --port 8080"
 ```
+
+The API is rate limited per fixed 60-second window
+(`--rate-limit-ip` 600/min per client IP, `--rate-limit-token`
+1200/min per presented token, `--rate-limit-auth` 30/min of
+failed-token attempts per IP): over-limit answers `429` with
+`Retry-After` seconds. `GET /api/health`, the studio shell
+(`/`, `/assets/*`, root bundle files) and i18n are always
+exempt. Behind the Cloudflare tunnel without `--trust-proxy`
+every client shares the loopback IP bucket, so the per-token
+and failed-auth buckets carry the protection; enable
+`--trust-proxy` only behind a proxy that overwrites
+`X-Forwarded-For` (the future VPS mode; TLS terminates at the
+proxy). Raising the numbers is the tuning knob — there is no
+off switch (0 is a configuration error).
 
 `GET /api/health` reports status; `GET/POST /api/projects` and
 `GET/PUT/DELETE /api/projects/{id}` manage studio projects. The
