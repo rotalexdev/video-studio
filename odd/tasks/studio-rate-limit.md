@@ -13,12 +13,16 @@ S6: CLI flags --rate-limit-ip/--rate-limit-token/--rate-limit-auth/--trust-proxy
 
 ## Tasks
 
-- T1 | S3,S4,S5,S6 | RED HTTP tests (§3.5 items 5-11) in new test file | inline | pending
-- T2 | S3,S4,S5 | Ktor plugin install in registerStudioRoutes + StudioServer threading | inline | pending
-- T3 | S6 | CLI flags + echo + docs | inline | pending
-- T4 | S2 | Unit tests already merged (StudioRateLimitTest) stay green | inline | pending
-- T5 | S6 | lint local, CI green, PR | inline | pending
+- T1 | S3,S4,S5,S6 | RED HTTP tests (§3.5 items 5-11) in new test file | inline | done (1d5a1d6)
+- T2 | S3,S4,S5 | Ktor plugin install in registerStudioRoutes + StudioServer threading | inline | done (2fa5e7a)
+- T3 | S6 | CLI flags + echo + docs | inline | done (a6ca612)
+- T4 | S2 | Unit tests already merged (StudioRateLimitTest) stay green | inline | done (merged in #162)
+- T5 | S6 | lint local, CI green, PR #163 | inline | pending (CI on 9ce333b)
 
 ## Log
 
 L1: Owner prompt batch 3, Deliverable B. Limiter core + unit test drafted during A review and merged in #162 (ea65487/5ea2bc2/095ad01); HTTP integration is this PR.
+
+L2: 2026-12-21 detekt baseline churn. The plugin renders function baseline IDs from the source parameter list; the local CLI and the plugin disagreed, so ~10 rounds of hand-written baseline keys failed in CI. Resolution: the public wrapper keeps its 8 params (tests use named args) but carries `@Suppress("LongParameterList")`, the route body moved to a suppressed private impl, and all stale `registerStudioRoutes` baseline entries were removed (baseline 109 entries, otherwise main form).
+L3: 2026-12-21 ktlint baseline is line-keyed. Adding the `@Suppress` line shifted baselined violations in StudioServer.kt. Regenerated the module baseline from the whole module and verified per-file rule sets were identical (611 -> 611, only line shifts), then confirmed `ktlint --baseline` exits 0.
+L4: 2026-12-21 SSE test needed explicit `kotlinx.coroutines` imports (`launch`, `cancel`, `CoroutineScope`, `Dispatchers`, `CompletableDeferred`); plain `async` is deprecated in this Ktor test context. CI compile now passes.
