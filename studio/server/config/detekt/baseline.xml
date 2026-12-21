@@ -11,7 +11,7 @@
     <ID>LongMethod:StudioAccountsTest.kt$StudioAccountsTest$@Test fun `accounts CRUD roundtrip from an empty store`()</ID>
     <ID>LongMethod:StudioAudio.kt$fun Route.studioAudioRoutes( audio: StudioAudioServices, authToken: String?, json: Json, )</ID>
     <ID>LongParameterList:StudioServer.kt$( store: ProjectStore, authToken: String? = null, assetsDir: Path? = null, jobs: JobService? = null, workspaceRoot: Path? = null, accountStore: AccountStore? = null, audio: StudioAudioServices? = null, )</ID>
-    <ID>LongParameterList:StudioServer.kt$( store: ProjectStore, authToken: String? = null, assetsDir: Path? = null, jobs: JobService? = null, workspaceRoot: Path? = null, accountStore: AccountStore? = null, audio: StudioAudioServices? = null, options: StudioRouteOptions = StudioRouteOptions(), )</ID>
+    <ID>LongParameterList:StudioServer.kt$(store: ProjectStore, authToken: String?, assetsDir: Path?, jobs: JobService?, workspaceRoot: Path?, accountStore: AccountStore?, audio: StudioAudioServices?, options: StudioRouteOptions)</ID>
     <ID>LongParameterList:StudioServer.kt$StudioServer$( private val workspaceRoot: Path, private val port: Int = DEFAULT_PORT, private val host: String = DEFAULT_HOST, private val authToken: String? = null, private val assetsDir: Path? = null, private val jobConcurrency: Int = 1, private val colabEnabled: Boolean = false, )</ID>
     <ID>LongMethod:StudioServer.kt$fun Application.registerStudioRoutes(store: ProjectStore, authToken: String?, assetsDir: Path?, jobs: JobService?, workspaceRoot: Path?, accountStore: AccountStore?, audio: StudioAudioServices?, options: StudioRouteOptions)</ID>
     <ID>MagicNumber:LocalRenderRunner.kt$LocalRenderRunner$0.1</ID>
