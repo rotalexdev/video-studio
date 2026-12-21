@@ -267,12 +267,18 @@ fun Application.registerStudioRoutes(
         if (jobService != null && workspaceRoot != null) {
             post("/api/render") {
                 if (!call.requireStudioToken()) return@post
-                val request = try {
-                    json.decodeFromString<RenderRequest>(call.receiveTextLimited(MAX_JSON_BODY_BYTES) ?: return@post)
-                } catch (error: Exception) {
-                    call.respondText(json.encodeToString(ApiError("invalid render request: ${error.message}")), ContentType.Application.Json, HttpStatusCode.BadRequest)
+                val bodyText = call.receiveTextLimited(MAX_JSON_BODY_BYTES) ?: return@post
+                val decoded = runCatching { json.decodeFromString<RenderRequest>(bodyText) }
+                val decodeError = decoded.exceptionOrNull()
+                if (decodeError != null) {
+                    call.respondText(
+                        json.encodeToString(ApiError("invalid render request: ${decodeError.message}")),
+                        ContentType.Application.Json,
+                        HttpStatusCode.BadRequest,
+                    )
                     return@post
                 }
+                val request = decoded.getOrThrow()
                 var spec: RenderSpec? = null
                 try {
                     spec = RenderRequests.resolve(workspaceRoot, request)
