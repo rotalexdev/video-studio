@@ -165,7 +165,7 @@ fun Application.registerStudioRoutes(
     registerStudioRoutesImpl(store, authToken, assetsDir, jobs, workspaceRoot, accountStore, audio, rateLimit, limiter)
 }
 
-@Suppress("LongParameterList") // internal impl of the public registration entry
+@Suppress("LongParameterList", "LongMethod", "CyclomaticComplexMethod") // internal impl of the public registration entry
 private fun Application.registerStudioRoutesImpl(
     store: ProjectStore,
     authToken: String?,
