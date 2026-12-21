@@ -405,20 +405,18 @@ class JobService(
                 .toList()
         }
         for (id in ids) {
-            val job = runCatching { get(id) }.getOrNull() ?: continue
-            when (job.status) {
-                StudioJob.QUEUED -> {
-                    synchronized(stateLock) { waiting += job.id }
-                    queue.trySend(job)
-                }
-                StudioJob.RUNNING -> updateUnlessCancelled(job.id) {
+            val job = runCatching { get(id) }.getOrNull()
+            if (job != null && job.status == StudioJob.QUEUED) {
+                synchronized(stateLock) { waiting += job.id }
+                queue.trySend(job)
+            } else if (job != null && job.status == StudioJob.RUNNING) {
+                updateUnlessCancelled(job.id) {
                     it.copy(
                         status = StudioJob.FAILED,
                         message = "failed",
                         error = "interrupted by server restart",
                     )
                 }
-                else -> Unit
             }
         }
     }

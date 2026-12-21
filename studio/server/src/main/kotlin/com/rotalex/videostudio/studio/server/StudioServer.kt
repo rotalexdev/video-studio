@@ -282,14 +282,16 @@ fun Application.registerStudioRoutes(
                 val job = try {
                     jobService.submit(spec)
                 } catch (full: QueueFullException) {
-                    call.response.header(HttpHeaders.RetryAfter, QUEUE_FULL_RETRY_AFTER_SECONDS.toString())
-                    call.respondText(
-                        json.encodeToString(ApiError(full.message ?: "job queue full")),
-                        ContentType.Application.Json,
-                        HttpStatusCode.ServiceUnavailable,
-                    )
-                    return@post
+                    null.also {
+                        call.response.header(HttpHeaders.RetryAfter, QUEUE_FULL_RETRY_AFTER_SECONDS.toString())
+                        call.respondText(
+                            json.encodeToString(ApiError(full.message ?: "job queue full")),
+                            ContentType.Application.Json,
+                            HttpStatusCode.ServiceUnavailable,
+                        )
+                    }
                 }
+                if (job == null) return@post
                 call.respondText(json.encodeToString(job), ContentType.Application.Json, HttpStatusCode.Accepted)
             }
             get("/api/jobs") {
