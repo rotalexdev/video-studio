@@ -147,7 +147,7 @@ class CommandTreeTest {
         assertEquals(0, result.statusCode)
         assertTrue(
             result.stdout.contains(
-                "Video pipeline CLI: accounts, scripts, rendering, studio server and analysis tools.",
+                "Video pipeline CLI: accounts, scripts, rendering and studio.",
             ),
             result.stdout,
         )
