@@ -406,7 +406,10 @@ The API is rate limited per fixed 60-second window
 failed-token attempts per IP): over-limit answers `429` with
 `Retry-After` seconds. `GET /api/health`, the studio shell
 (`/`, `/assets/*`, root bundle files) and i18n are always
-exempt. Behind the Cloudflare tunnel without `--trust-proxy`
+exempt. Unknown non-API GET paths whose last segment has no
+file extension serve the shell, so client routes survive
+refresh; `/api/*` misses and file-like paths stay JSON 404.
+Behind the Cloudflare tunnel without `--trust-proxy`
 every client shares the loopback IP bucket, so the per-token
 and failed-auth buckets carry the protection; enable
 `--trust-proxy` only behind a proxy that overwrites
