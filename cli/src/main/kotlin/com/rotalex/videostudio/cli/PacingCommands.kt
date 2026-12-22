@@ -1,6 +1,7 @@
 package com.rotalex.videostudio.cli
 
 import com.github.ajalt.clikt.core.CliktCommand
+import com.github.ajalt.clikt.core.Context
 import com.github.ajalt.clikt.core.ProgramResult
 import com.github.ajalt.clikt.parameters.options.flag
 import com.github.ajalt.clikt.parameters.options.option
@@ -21,6 +22,8 @@ import kotlinx.serialization.json.Json
  * `--gate` exits 1 when any FAIL finding exists.
  */
 class PacingCommand : CliktCommand(name = "pacing") {
+    override fun help(context: Context): String = "Pre-render retention-risk analysis, rules P1-P5 (T39)."
+
     private val legacy by option("--legacy").path()
     private val slug by option("--slug")
     private val gate by option("--gate").flag()

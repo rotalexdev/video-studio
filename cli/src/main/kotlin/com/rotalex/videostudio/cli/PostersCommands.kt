@@ -1,6 +1,7 @@
 package com.rotalex.videostudio.cli
 
 import com.github.ajalt.clikt.core.CliktCommand
+import com.github.ajalt.clikt.core.Context
 import com.github.ajalt.clikt.core.ProgramResult
 import com.github.ajalt.clikt.parameters.arguments.argument
 import com.github.ajalt.clikt.parameters.options.option
@@ -13,12 +14,16 @@ import com.rotalex.videostudio.core.engine.render.ThemeTokensLoader
 import com.rotalex.videostudio.core.engine.script.LegacyScriptReader
 
 class CoversCommand : CliktCommand(name = "covers") {
+    override fun help(context: Context): String = "Build covers (covers build)."
+
     override fun run() = Unit
 }
 
 class CoversBuildCommand : CliktCommand(name = "build") {
+    override fun help(context: Context): String = "Build 1080x1920 covers (T31)."
+
     private val script by argument("script").path()
-    private val themeAccount by option("--theme-account").required()
+    private val themeAccount by option("--theme-account").required().help("Bundled theme account id.")
     private val outDir by option("--out-dir").path().required()
 
     override fun run() {
@@ -52,12 +57,16 @@ class CoversBuildCommand : CliktCommand(name = "build") {
 }
 
 class PostersCommand : CliktCommand(name = "posters") {
+    override fun help(context: Context): String = "Build posters (posters build)."
+
     override fun run() = Unit
 }
 
 class PostersBuildCommand : CliktCommand(name = "build") {
+    override fun help(context: Context): String = "Build posters."
+
     private val script by argument("script").path()
-    private val themeAccount by option("--theme-account").required()
+    private val themeAccount by option("--theme-account").required().help("Bundled theme account id.")
     private val outDir by option("--out-dir").path().required()
 
     override fun run() {

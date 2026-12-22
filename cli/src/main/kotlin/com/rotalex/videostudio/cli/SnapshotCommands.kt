@@ -1,6 +1,7 @@
 package com.rotalex.videostudio.cli
 
 import com.github.ajalt.clikt.core.CliktCommand
+import com.github.ajalt.clikt.core.Context
 import com.github.ajalt.clikt.core.ProgramResult
 import com.github.ajalt.clikt.parameters.options.flag
 import com.github.ajalt.clikt.parameters.options.help
@@ -23,12 +24,14 @@ import kotlinx.serialization.json.Json
  * `--gate` exits 1 on any FAIL finding.
  */
 class SnapshotCommand : CliktCommand(name = "snapshot") {
+    override fun help(context: Context): String = "Deterministic package snapshots with rollback (T37)."
+
     private val legacy by option("--legacy").path()
     private val crear by option("--crear")
         .help("Create a snapshot for one slug, or 'todos' for every package")
-    private val conRender by option("--con-render").flag()
-    private val listar by option("--listar").flag()
-    private val restaurar by option("--restaurar").path()
+    private val conRender by option("--con-render").flag().help("Include render outputs in the snapshot.")
+    private val listar by option("--listar").flag().help("List snapshots.")
+    private val restaurar by option("--restaurar").path().help("Path of the snapshot to restore.")
     private val slugDest by option("--slug").help("With --restaurar: restore under this slug")
     private val purgar by option("--purgar").int()
         .help("Keep only the last N snapshots per slug")

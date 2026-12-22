@@ -1,6 +1,7 @@
 package com.rotalex.videostudio.cli
 
 import com.github.ajalt.clikt.core.CliktCommand
+import com.github.ajalt.clikt.core.Context
 import com.github.ajalt.clikt.core.ProgramResult
 import com.github.ajalt.clikt.parameters.options.flag
 import com.github.ajalt.clikt.parameters.options.option
@@ -28,8 +29,10 @@ import kotlinx.serialization.json.Json
  * `--gate` exits 1 on FAIL findings.
  */
 class IdentityCommand : CliktCommand(name = "identity") {
+    override fun help(context: Context): String = "Per-account identity sheets and C1-C5 consistency check (T17)."
+
     private val legacy by option("--legacy").path()
-    private val hojas by option("--hojas").flag()
+    private val hojas by option("--hojas").flag().help("Write one canonical identity sheet per account.")
     private val check by option("--check").flag()
     private val gate by option("--gate").flag()
     private val json by option("--json").flag()

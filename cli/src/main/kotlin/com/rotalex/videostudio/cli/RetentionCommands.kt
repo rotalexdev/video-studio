@@ -1,6 +1,7 @@
 package com.rotalex.videostudio.cli
 
 import com.github.ajalt.clikt.core.CliktCommand
+import com.github.ajalt.clikt.core.Context
 import com.github.ajalt.clikt.core.ProgramResult
 import com.github.ajalt.clikt.parameters.options.flag
 import com.github.ajalt.clikt.parameters.options.option
@@ -20,6 +21,8 @@ import kotlinx.serialization.json.Json
  * gate. `--gate` exits 1 on any FAIL finding.
  */
 class RetentionCommand : CliktCommand(name = "retention") {
+    override fun help(context: Context): String = "Per-beat retention drop analysis from platform curves (T27)."
+
     private val legacy by option("--legacy").path()
     private val gate by option("--gate").flag()
     private val json by option("--json").flag()

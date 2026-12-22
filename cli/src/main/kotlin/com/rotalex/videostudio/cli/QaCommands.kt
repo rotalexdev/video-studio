@@ -1,6 +1,7 @@
 package com.rotalex.videostudio.cli
 
 import com.github.ajalt.clikt.core.CliktCommand
+import com.github.ajalt.clikt.core.Context
 import com.github.ajalt.clikt.core.ProgramResult
 import com.github.ajalt.clikt.parameters.options.flag
 import com.github.ajalt.clikt.parameters.options.option
@@ -11,10 +12,14 @@ import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 
 class QaCommand : CliktCommand(name = "qa") {
+    override fun help(context: Context): String = "Quality checks: audio QA."
+
     override fun run() = Unit
 }
 
 class QaAudioCommand : CliktCommand(name = "audio") {
+    override fun help(context: Context): String = "Audio QA: silence, clipping, levels (T28)."
+
     private val legacy by option("--legacy").path()
     private val all by option("--all").flag()
     private val gate by option("--gate").flag()

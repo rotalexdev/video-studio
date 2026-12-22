@@ -1,6 +1,7 @@
 package com.rotalex.videostudio.cli
 
 import com.github.ajalt.clikt.core.CliktCommand
+import com.github.ajalt.clikt.core.Context
 import com.github.ajalt.clikt.core.ProgramResult
 import com.github.ajalt.clikt.parameters.options.flag
 import com.github.ajalt.clikt.parameters.options.option
@@ -157,22 +158,32 @@ abstract class BasePipelineCommand(name: String) : CliktCommand(name = name) {
 }
 
 class PipelineCommand : BasePipelineCommand(name = "pipeline") {
+    override fun help(context: Context): String = "Pipeline plan over pre-render, daily and weekly stages."
+
     override fun stages(): List<String> = listOf("pre-render", "daily")
 }
 
 class PipelinePreRenderCommand : BasePipelineCommand(name = "pre-render") {
+    override fun help(context: Context): String = "Pre-render stage plan (dry-run)."
+
     override fun stages(): List<String> = listOf("pre-render")
 }
 
 class PipelineDailyCommand : BasePipelineCommand(name = "daily") {
+    override fun help(context: Context): String = "Daily stage plan (dry-run)."
+
     override fun stages(): List<String> = listOf("daily")
 }
 
 class PipelineWeeklyCommand : BasePipelineCommand(name = "weekly") {
+    override fun help(context: Context): String = "Weekly stage plan (dry-run)."
+
     override fun stages(): List<String> = listOf("weekly")
 }
 
 class PipelineAllCommand : BasePipelineCommand(name = "all") {
+    override fun help(context: Context): String = "All stages plan (dry-run)."
+
     override fun stages(): List<String> = listOf("all")
 }
 

@@ -1,6 +1,7 @@
 package com.rotalex.videostudio.cli
 
 import com.github.ajalt.clikt.core.CliktCommand
+import com.github.ajalt.clikt.core.Context
 import com.github.ajalt.clikt.core.ProgramResult
 import com.github.ajalt.clikt.parameters.arguments.argument
 import com.github.ajalt.clikt.parameters.options.flag
@@ -36,6 +37,8 @@ import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 
 class RenderCommand : CliktCommand(name = "render") {
+    override fun help(context: Context): String = "Plan and run renders: plan, theme, frames, video, status and gestor."
+
     override fun run() = Unit
 }
 
@@ -46,9 +49,11 @@ private data class RenderPlanOutput(
 )
 
 class RenderPlanCommand : CliktCommand(name = "plan") {
+    override fun help(context: Context): String = "Plan render chunks for a script."
+
     private val script by argument("script").path()
     private val slug by option("--slug").required()
-    private val chunkSize by option("--chunk-size").int()
+    private val chunkSize by option("--chunk-size").int().help("Render chunk size.")
     private val json by option("--json").flag()
 
     override fun run() {
@@ -86,10 +91,14 @@ class RenderPlanCommand : CliktCommand(name = "plan") {
 }
 
 class CaptionsCommand : CliktCommand(name = "captions") {
+    override fun help(context: Context): String = "Build captions (captions build)."
+
     override fun run() = Unit
 }
 
 class CaptionsBuildCommand : CliktCommand(name = "build") {
+    override fun help(context: Context): String = "Build per-beat captions (ASS/SRT/VTT) (T30)."
+
     private val script by argument("script").path()
     private val outDir by option("--out-dir").path().required()
 
@@ -118,12 +127,16 @@ class CaptionsBuildCommand : CliktCommand(name = "build") {
 }
 
 class PublishCommand : CliktCommand(name = "publish") {
+    override fun help(context: Context): String = "Build publishing kits (publish kit)."
+
     override fun run() = Unit
 }
 
 class PublishKitCommand : CliktCommand(name = "kit") {
+    override fun help(context: Context): String = "Deterministic publishing kit zip (T8)."
+
     private val script by argument("script").path()
-    private val salidas by option("--salidas").path().required()
+    private val salidas by option("--salidas").path().required().help("Directory with the rendered output packages.")
     private val outDir by option("--out-dir").path()
     private val json by option("--json").flag()
 
@@ -196,6 +209,8 @@ private fun sha256HexOf(path: java.nio.file.Path): String {
 }
 
 class RenderThemeCommand : CliktCommand(name = "theme") {
+    override fun help(context: Context): String = "Resolve theme tokens for a script/account."
+
     private val account by argument("account")
     private val dark by option("--dark").flag()
     private val json by option("--json").flag()
@@ -228,11 +243,13 @@ class RenderThemeCommand : CliktCommand(name = "theme") {
 }
 
 class RenderFramesCommand : CliktCommand(name = "frames") {
+    override fun help(context: Context): String = "Render still frames through fast-compose."
+
     private val script by argument("script").path()
     private val slug by option("--slug").required()
     private val outDir by option("--out-dir").path().required()
-    private val chunkSize by option("--chunk-size").int()
-    private val themeAccount by option("--theme-account")
+    private val chunkSize by option("--chunk-size").int().help("Render chunk size.")
+    private val themeAccount by option("--theme-account").help("Bundled theme account id.")
 
     override fun run() {
         val parsed = try {
@@ -275,15 +292,17 @@ class RenderFramesCommand : CliktCommand(name = "frames") {
 }
 
 class RenderVideoCommand : CliktCommand(name = "video") {
+    override fun help(context: Context): String = "Render the final video through ffmpeg."
+
     private val script by argument("script").path()
     private val slug by option("--slug").required()
-    private val narration by option("--narration").path().required()
+    private val narration by option("--narration").path().required().help("Path to the narration audio file.")
     private val outDir by option("--out-dir").path().required()
-    private val chunkSize by option("--chunk-size").int()
+    private val chunkSize by option("--chunk-size").int().help("Render chunk size.")
     private val density by option("--density").int()
     private val draft by option("--draft").flag()
     private val final by option("--final").flag()
-    private val themeAccount by option("--theme-account")
+    private val themeAccount by option("--theme-account").help("Bundled theme account id.")
     private val resume by option("--resume").flag()
     private val json by option("--json").flag()
 
@@ -338,6 +357,8 @@ class RenderVideoCommand : CliktCommand(name = "video") {
 }
 
 class RenderStatusCommand : CliktCommand(name = "status") {
+    override fun help(context: Context): String = "Resumable render status of a package (T29)."
+
     private val packageDir by argument("package-dir").path()
     private val json by option("--json").flag()
 
@@ -386,8 +407,10 @@ class RenderStatusCommand : CliktCommand(name = "status") {
  * the script sha is current. `--gate` exits 1 on BROKEN packages.
  */
 class RenderGestorCommand : CliktCommand(name = "gestor") {
+    override fun help(context: Context): String = "Per-package render currency states vs manifest timeline (T29b)."
+
     private val legacy by option("--legacy").path()
-    private val pkg by option("--pkg")
+    private val pkg by option("--pkg").help("Limit to one package slug.")
     private val gate by option("--gate").flag()
     private val json by option("--json").flag()
 

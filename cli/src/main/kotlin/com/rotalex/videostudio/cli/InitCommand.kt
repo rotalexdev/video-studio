@@ -1,6 +1,7 @@
 package com.rotalex.videostudio.cli
 
 import com.github.ajalt.clikt.core.CliktCommand
+import com.github.ajalt.clikt.core.Context
 import com.github.ajalt.clikt.core.ProgramResult
 import com.github.ajalt.clikt.parameters.options.flag
 import com.github.ajalt.clikt.parameters.options.option
@@ -19,6 +20,8 @@ import java.nio.file.Path
  * import is validated before any account is written.
  */
 class InitCommand : CliktCommand(name = "init") {
+    override fun help(context: Context): String = "Initialize a workspace (zero accounts, or legacy import)."
+
     private val legacy by option("--legacy").path()
     private val force by option("--force").flag()
 

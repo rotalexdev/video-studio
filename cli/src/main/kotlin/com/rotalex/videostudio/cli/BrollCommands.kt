@@ -1,6 +1,7 @@
 package com.rotalex.videostudio.cli
 
 import com.github.ajalt.clikt.core.CliktCommand
+import com.github.ajalt.clikt.core.Context
 import com.github.ajalt.clikt.core.ProgramResult
 import com.github.ajalt.clikt.parameters.options.default
 import com.github.ajalt.clikt.parameters.options.flag
@@ -23,6 +24,8 @@ import kotlinx.serialization.json.Json
  * (default 60%).
  */
 class BrollCommand : CliktCommand(name = "broll") {
+    override fun help(context: Context): String = "Deterministic b-roll bank suggestions and coverage (T19)."
+
     private val legacy by option("--legacy").path()
     private val guion by option("--guion").path()
     private val gate by option("--gate").flag()

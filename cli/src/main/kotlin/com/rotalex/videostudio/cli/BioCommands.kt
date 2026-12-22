@@ -1,6 +1,7 @@
 package com.rotalex.videostudio.cli
 
 import com.github.ajalt.clikt.core.CliktCommand
+import com.github.ajalt.clikt.core.Context
 import com.github.ajalt.clikt.core.ProgramResult
 import com.github.ajalt.clikt.parameters.options.flag
 import com.github.ajalt.clikt.parameters.options.option
@@ -28,6 +29,8 @@ import kotlinx.serialization.json.Json
  * any FAIL finding.
  */
 class BioCommand : CliktCommand(name = "bio") {
+    override fun help(context: Context): String = "Self-contained link-in-bio page per account (T25)."
+
     private val legacy by option("--legacy").path()
     private val gate by option("--gate").flag()
     private val json by option("--json").flag()

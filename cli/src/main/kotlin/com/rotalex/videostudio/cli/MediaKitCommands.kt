@@ -1,6 +1,7 @@
 package com.rotalex.videostudio.cli
 
 import com.github.ajalt.clikt.core.CliktCommand
+import com.github.ajalt.clikt.core.Context
 import com.github.ajalt.clikt.core.ProgramResult
 import com.github.ajalt.clikt.parameters.options.flag
 import com.github.ajalt.clikt.parameters.options.option
@@ -27,6 +28,8 @@ import kotlinx.serialization.json.Json
  * limits generation to one account; `--gate` exits 1 on findings.
  */
 class MediaKitCommand : CliktCommand(name = "mediakit") {
+    override fun help(context: Context): String = "Deterministic one-page media kit PDF per account (T38)."
+
     private val legacy by option("--legacy").path()
     private val cuenta by option("--cuenta")
     private val gate by option("--gate").flag()

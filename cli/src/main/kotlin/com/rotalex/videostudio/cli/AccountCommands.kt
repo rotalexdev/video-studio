@@ -1,6 +1,7 @@
 package com.rotalex.videostudio.cli
 
 import com.github.ajalt.clikt.core.CliktCommand
+import com.github.ajalt.clikt.core.Context
 import com.github.ajalt.clikt.core.ProgramResult
 import com.github.ajalt.clikt.parameters.arguments.argument
 import com.github.ajalt.clikt.parameters.arguments.optional
@@ -20,10 +21,14 @@ import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 
 class AccountCommand : CliktCommand(name = "account") {
+    override fun help(context: Context): String = "Manage account bundles."
+
     override fun run() = Unit
 }
 
 class AccountListCommand : CliktCommand(name = "list") {
+    override fun help(context: Context): String = "List accounts."
+
     private val json by option("--json").flag()
 
     override fun run() {
@@ -41,6 +46,8 @@ class AccountListCommand : CliktCommand(name = "list") {
 }
 
 class AccountShowCommand : CliktCommand(name = "show") {
+    override fun help(context: Context): String = "Show one account bundle."
+
     private val id by argument("id")
     private val json by option("--json").flag()
 
@@ -72,12 +79,14 @@ class AccountShowCommand : CliktCommand(name = "show") {
 }
 
 class AccountAddCommand : CliktCommand(name = "add") {
+    override fun help(context: Context): String = "Create an account."
+
     private val id by argument("id")
-    private val label by option("--label")
-    private val seed by option("--seed")
-    private val voice by option("--voice")
-    private val recipe by option("--recipe")
-    private val band by option("--band")
+    private val label by option("--label").help("Account label.")
+    private val seed by option("--seed").help("Account seed color (hex, e.g. #112233).")
+    private val voice by option("--voice").help("Voice profile name.")
+    private val recipe by option("--recipe").help("Account recipe name.")
+    private val band by option("--band").help("Account band name.")
     private val force by option("--force").flag()
 
     override fun run() {
@@ -112,12 +121,14 @@ class AccountAddCommand : CliktCommand(name = "add") {
 }
 
 class AccountEditCommand : CliktCommand(name = "edit") {
+    override fun help(context: Context): String = "Edit account fields."
+
     private val id by argument("id")
-    private val label by option("--label")
-    private val seed by option("--seed")
-    private val voice by option("--voice")
-    private val recipe by option("--recipe")
-    private val band by option("--band")
+    private val label by option("--label").help("Account label.")
+    private val seed by option("--seed").help("Account seed color (hex, e.g. #112233).")
+    private val voice by option("--voice").help("Voice profile name.")
+    private val recipe by option("--recipe").help("Account recipe name.")
+    private val band by option("--band").help("Account band name.")
 
     override fun run() {
         val store = FileAccountStore(Workspace.detect().root)
@@ -156,6 +167,8 @@ class AccountEditCommand : CliktCommand(name = "edit") {
 }
 
 class AccountRemoveCommand : CliktCommand(name = "remove") {
+    override fun help(context: Context): String = "Delete an account."
+
     private val id by argument("id")
 
     override fun run() {
@@ -171,6 +184,8 @@ class AccountRemoveCommand : CliktCommand(name = "remove") {
 }
 
 class AccountValidateCommand : CliktCommand(name = "validate") {
+    override fun help(context: Context): String = "Validate an account bundle against its bible."
+
     private val id by argument("id")
     private val gate by option("--gate").flag()
 
@@ -197,6 +212,8 @@ class AccountValidateCommand : CliktCommand(name = "validate") {
 }
 
 class AccountExportCommand : CliktCommand(name = "export") {
+    override fun help(context: Context): String = "Export an account bundle (deterministic zip)."
+
     private val id by argument("id")
     private val out by option("--out").path().required()
 
@@ -215,6 +232,8 @@ class AccountExportCommand : CliktCommand(name = "export") {
 }
 
 class AccountImportCommand : CliktCommand(name = "import") {
+    override fun help(context: Context): String = "Import an account bundle or a legacy payload."
+
     private val file by argument("file").path().optional()
     private val legacy by option("--legacy").path()
     private val force by option("--force").flag()
@@ -253,8 +272,10 @@ class AccountImportCommand : CliktCommand(name = "import") {
 }
 
 class AccountCloneCommand : CliktCommand(name = "clone") {
+    override fun help(context: Context): String = "Clone an account under a new id."
+
     private val source by argument("source")
-    private val newId by option("--new-id").required()
+    private val newId by option("--new-id").required().help("New account id.")
 
     override fun run() {
         val store = FileAccountStore(Workspace.detect().root)

@@ -1,6 +1,7 @@
 package com.rotalex.videostudio.cli
 
 import com.github.ajalt.clikt.core.CliktCommand
+import com.github.ajalt.clikt.core.Context
 import com.github.ajalt.clikt.core.ProgramResult
 import com.github.ajalt.clikt.parameters.arguments.argument
 import com.github.ajalt.clikt.parameters.options.flag
@@ -33,10 +34,14 @@ import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 
 class ScriptCommand : CliktCommand(name = "script") {
+    override fun help(context: Context): String = "Work on scripts: validate, lint, A/B and adapt scripts."
+
     override fun run() = Unit
 }
 
 class ScriptValidateCommand : CliktCommand(name = "validate") {
+    override fun help(context: Context): String = "Validate a script against its guionstyle."
+
     private val file by argument("file").path()
     private val gate by option("--gate").flag()
     private val json by option("--json").flag()
@@ -68,8 +73,10 @@ class ScriptValidateCommand : CliktCommand(name = "validate") {
 }
 
 class ScriptLintCommand : CliktCommand(name = "lint") {
+    override fun help(context: Context): String = "Word-filter and bible lint over scripts or captions."
+
     private val path by argument("path").path()
-    private val words by option("--words").path()
+    private val words by option("--words").path().help("Path to the word list file.")
     private val captionsDir by option("--captions").path()
     private val gate by option("--gate").flag()
     private val json by option("--json").flag()
@@ -151,11 +158,13 @@ class ScriptLintCommand : CliktCommand(name = "lint") {
  * always passes: blocked candidates are never proposed.
  */
 class ScriptAbCommand : CliktCommand(name = "ab") {
+    override fun help(context: Context): String = "A/B hook variant experiments from matrix hooks (T26)."
+
     private val legacy by option("--legacy").path()
     private val escribir by option("--escribir")
         .help("Write variant N of a slug (SLUG:N) under the destination dir")
-    private val destino by option("--destino").path()
-    private val words by option("--words").path()
+    private val destino by option("--destino").path().help("Destination directory for written variants.")
+    private val words by option("--words").path().help("Path to the word list file.")
     private val gate by option("--gate").flag()
     private val json by option("--json").flag()
 
@@ -276,10 +285,12 @@ class ScriptAbCommand : CliktCommand(name = "ab") {
  * `adaptaciones/` (never into `guiones/`).
  */
 class ScriptAdaptCommand : CliktCommand(name = "adapt") {
+    override fun help(context: Context): String = "Cross-account adaptation drafts with destination-bible review (T32)."
+
     private val legacy by option("--legacy").path()
     private val escribir by option("--escribir")
         .help("Write the adaptation draft for SLUG:DESTINATION_ACCOUNT")
-    private val words by option("--words").path()
+    private val words by option("--words").path().help("Path to the word list file.")
     private val gate by option("--gate").flag()
     private val json by option("--json").flag()
 
@@ -462,13 +473,17 @@ class ScriptAdaptCommand : CliktCommand(name = "adapt") {
  * `--gate` exits 1 when any pair clashes.
  */
 class ScriptCollisionCommand : CliktCommand(name = "collision") {
+    override fun help(context: Context): String = "Pairwise topic-collision report over the script corpus (T15)."
+
     private val legacy by option("--legacy").path()
     private val nuevo by option("--nuevo").path()
         .help("New script file to compare against the corpus")
     private val umbralAviso by option("--umbral-aviso").double()
         .default(CollisionChecker.DEFAULT_WARNING_THRESHOLD)
+        .help("Warning threshold.")
     private val umbralChoque by option("--umbral-choque").double()
         .default(CollisionChecker.DEFAULT_CLASH_THRESHOLD)
+        .help("Collision threshold.")
     private val gate by option("--gate").flag()
     private val json by option("--json").flag()
 

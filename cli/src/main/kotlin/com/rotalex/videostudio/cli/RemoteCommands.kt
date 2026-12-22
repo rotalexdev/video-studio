@@ -1,6 +1,7 @@
 package com.rotalex.videostudio.cli
 
 import com.github.ajalt.clikt.core.CliktCommand
+import com.github.ajalt.clikt.core.Context
 import com.github.ajalt.clikt.core.ProgramResult
 import com.github.ajalt.clikt.core.subcommands
 import com.github.ajalt.clikt.parameters.arguments.argument
@@ -35,11 +36,15 @@ import kotlinx.serialization.json.Json
 
 /** `remote` command group (§10.1). */
 class RemoteCommand : CliktCommand(name = "remote") {
+    override fun help(context: Context): String = "Remote Colab execution (remote colab)."
+
     override fun run() = Unit
 }
 
 /** `remote colab` command group: Colab session operations. */
 class RemoteColabCommand : CliktCommand(name = "colab") {
+    override fun help(context: Context): String = "Colab sessions: new, run, exec, upload, download, stop, status."
+
     override fun run() = Unit
 }
 
@@ -56,10 +61,12 @@ private fun CliktCommand.checked(code: Int, action: String) {
 
 /** `remote colab new --session <s> [--gpu <t>] [--tpu <t>] [--high-mem]` */
 class RemoteColabNewCommand : CliktCommand(name = "new") {
-    private val session by option("--session").required()
-    private val gpu by option("--gpu")
-    private val tpu by option("--tpu")
-    private val highMem by option("--high-mem").flag()
+    override fun help(context: Context): String = "Create a Colab session."
+
+    private val session by option("--session").required().help("Colab session id.")
+    private val gpu by option("--gpu").help("Colab GPU type (forwarded to the colab CLI).")
+    private val tpu by option("--tpu").help("Colab TPU type (forwarded to the colab CLI).")
+    private val highMem by option("--high-mem").flag().help("Request a high-memory Colab runtime.")
 
     override fun run() {
         val command = mutableListOf("new", "-s", session)
@@ -73,7 +80,9 @@ class RemoteColabNewCommand : CliktCommand(name = "new") {
 
 /** `remote colab exec --session <s> -- <command…>` */
 class RemoteColabExecCommand : CliktCommand(name = "exec") {
-    private val session by option("--session").required()
+    override fun help(context: Context): String = "Execute a command in a Colab session."
+
+    private val session by option("--session").required().help("Colab session id.")
     private val args: List<String> by argument().multiple()
 
     override fun run() {
@@ -87,7 +96,9 @@ class RemoteColabExecCommand : CliktCommand(name = "exec") {
 
 /** `remote colab upload --session <s> --local <zip> --remote <path>` */
 class RemoteColabUploadCommand : CliktCommand(name = "upload") {
-    private val session by option("--session").required()
+    override fun help(context: Context): String = "Upload files to a Colab session."
+
+    private val session by option("--session").required().help("Colab session id.")
     private val local by option("--local").required()
     private val remote by option("--remote").required()
 
@@ -105,7 +116,9 @@ class RemoteColabUploadCommand : CliktCommand(name = "upload") {
 
 /** `remote colab download --session <s> --remote <path> --local <path>` */
 class RemoteColabDownloadCommand : CliktCommand(name = "download") {
-    private val session by option("--session").required()
+    override fun help(context: Context): String = "Download results from a Colab session."
+
+    private val session by option("--session").required().help("Colab session id.")
     private val remote by option("--remote").required()
     private val local by option("--local").required()
 
@@ -124,7 +137,9 @@ class RemoteColabDownloadCommand : CliktCommand(name = "download") {
 
 /** `remote colab stop --session <s>` */
 class RemoteColabStopCommand : CliktCommand(name = "stop") {
-    private val session by option("--session").required()
+    override fun help(context: Context): String = "Stop a Colab session."
+
+    private val session by option("--session").required().help("Colab session id.")
 
     override fun run() {
         checked(colabCli().stop(session), "colab stop")
@@ -134,7 +149,9 @@ class RemoteColabStopCommand : CliktCommand(name = "stop") {
 
 /** `remote colab status --session <s>` — pass-through to the binary. */
 class RemoteColabStatusCommand : CliktCommand(name = "status") {
-    private val session by option("--session").required()
+    override fun help(context: Context): String = "Report Colab session status."
+
+    private val session by option("--session").required().help("Colab session id.")
 
     override fun run() {
         checked(colabCli().run(listOf("status", "-s", session)), "colab status")
@@ -143,6 +160,8 @@ class RemoteColabStatusCommand : CliktCommand(name = "status") {
 
 /** `remote colab usage` — pass-through to the binary. */
 class RemoteColabUsageCommand : CliktCommand(name = "usage") {
+    override fun help(context: Context): String = "Report Colab quota usage."
+
     override fun run() {
         checked(colabCli().run(listOf("usage")), "colab usage")
     }
@@ -155,10 +174,12 @@ class RemoteColabUsageCommand : CliktCommand(name = "usage") {
  * `jobs/<id>/`. Ids are `job-<session>-<n>` by next free index.
  */
 class RemoteColabRunCommand : CliktCommand(name = "run") {
-    private val session by option("--session").required()
-    private val gpu by option("--gpu")
-    private val tpu by option("--tpu")
-    private val highMem by option("--high-mem").flag()
+    override fun help(context: Context): String = "Run a render job on Colab end to end."
+
+    private val session by option("--session").required().help("Colab session id.")
+    private val gpu by option("--gpu").help("Colab GPU type (forwarded to the colab CLI).")
+    private val tpu by option("--tpu").help("Colab TPU type (forwarded to the colab CLI).")
+    private val highMem by option("--high-mem").flag().help("Request a high-memory Colab runtime.")
     private val keep by option("--keep").flag()
     private val inputs: List<String> by option("--input").multiple()
     private val timeout by option("--timeout").int().default(3600)
@@ -230,11 +251,15 @@ class RemoteColabRunCommand : CliktCommand(name = "run") {
 
 /** `job` command group (§10.1): persisted job records. */
 class JobCommand : CliktCommand(name = "job") {
+    override fun help(context: Context): String = "Persisted job records: list, show, logs and cancel."
+
     override fun run() = Unit
 }
 
 /** `job list [--json]` */
 class JobListCommand : CliktCommand(name = "list") {
+    override fun help(context: Context): String = "List persisted job records."
+
     private val jsonFlag by option("--json").flag()
 
     override fun run() {
@@ -255,6 +280,8 @@ class JobListCommand : CliktCommand(name = "list") {
 
 /** `job show <id> [--json]` */
 class JobShowCommand : CliktCommand(name = "show") {
+    override fun help(context: Context): String = "Show one job record."
+
     private val id by argument("id")
     private val jsonFlag by option("--json").flag()
 
@@ -270,6 +297,8 @@ class JobShowCommand : CliktCommand(name = "show") {
 
 /** `job logs <id>` */
 class JobLogsCommand : CliktCommand(name = "logs") {
+    override fun help(context: Context): String = "Show one job log."
+
     private val id by argument("id")
 
     override fun run() {
@@ -285,6 +314,8 @@ class JobLogsCommand : CliktCommand(name = "logs") {
 
 /** `job cancel <id>` — marks the persisted record cancelled. */
 class JobCancelCommand : CliktCommand(name = "cancel") {
+    override fun help(context: Context): String = "Cancel a persisted job record."
+
     private val id by argument("id")
 
     override fun run() {

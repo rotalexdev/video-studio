@@ -1,6 +1,7 @@
 package com.rotalex.videostudio.cli
 
 import com.github.ajalt.clikt.core.CliktCommand
+import com.github.ajalt.clikt.core.Context
 import com.github.ajalt.clikt.parameters.options.flag
 import com.github.ajalt.clikt.parameters.options.option
 import com.github.ajalt.clikt.parameters.types.path
@@ -14,6 +15,8 @@ import kotlinx.serialization.json.Json
  * Informative by definition: the gate always passes.
  */
 class UsageCommand : CliktCommand(name = "usage") {
+    override fun help(context: Context): String = "Platform usage stock tracker measured from disk (T45)."
+
     private val legacy by option("--legacy").path()
     private val gate by option("--gate").flag()
     private val json by option("--json").flag()

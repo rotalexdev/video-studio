@@ -1,6 +1,7 @@
 package com.rotalex.videostudio.cli
 
 import com.github.ajalt.clikt.core.CliktCommand
+import com.github.ajalt.clikt.core.Context
 import com.github.ajalt.clikt.core.main
 import com.github.ajalt.clikt.core.subcommands
 
@@ -159,5 +160,7 @@ fun videoStudioRoot(): CliktCommand {
 }
 
 class VideoStudioCommand : CliktCommand(name = "video-studio") {
+    override fun help(context: Context): String = "Video pipeline CLI: accounts, scripts, rendering and studio."
+
     override fun run() = Unit
 }

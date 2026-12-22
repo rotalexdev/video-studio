@@ -1,6 +1,7 @@
 package com.rotalex.videostudio.cli
 
 import com.github.ajalt.clikt.core.CliktCommand
+import com.github.ajalt.clikt.core.Context
 import com.github.ajalt.clikt.core.ProgramResult
 import com.github.ajalt.clikt.parameters.options.flag
 import com.github.ajalt.clikt.parameters.options.option
@@ -31,6 +32,8 @@ data class DoctorReport(
 )
 
 class DoctorCommand : CliktCommand(name = "doctor") {
+    override fun help(context: Context): String = "Environment diagnostics D1-D8 with exit-coded checks."
+
     private val json by option("--json").flag()
     private val gate by option("--gate").flag()
     private val legacy by option("--legacy").path()
