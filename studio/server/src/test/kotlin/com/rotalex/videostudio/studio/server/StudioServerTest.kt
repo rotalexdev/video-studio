@@ -139,6 +139,57 @@ class StudioServerTest {
     }
 
     @Test
+    fun `spa fallback serves the shell only for deep client routes`() =
+        testApplication {
+            val assets = temp.resolve("dist")
+            Files.createDirectories(assets)
+            Files.writeString(assets.resolve("index.html"), "<html>shell-marker</html>")
+            Files.writeString(assets.resolve("webApp.js"), "bundle-marker")
+            Files.writeString(temp.resolve("secret.txt"), "secret-marker")
+            application {
+                registerStudioRoutes(ProjectStore(temp.resolve("projects")), assetsDir = assets)
+            }
+
+            val deep = client.get("/projects/123")
+            assertEquals(HttpStatusCode.OK, deep.status)
+            assertTrue(deep.bodyAsText().contains("shell-marker"), "deep link must serve the shell")
+            assertTrue(deep.headers["Content-Security-Policy"] != null, "fallback needs the CSP header")
+            assertEquals("nosniff", deep.headers["X-Content-Type-Options"])
+
+            val api = client.get("/api/does-not-exist")
+            assertEquals(HttpStatusCode.NotFound, api.status)
+            assertTrue(!api.bodyAsText().contains("shell-marker"), "api paths must never serve the shell")
+
+            val missingJs = client.get("/missing.js")
+            assertEquals(HttpStatusCode.NotFound, missingJs.status)
+            assertTrue(!missingJs.bodyAsText().contains("shell-marker"), "file-like paths must never serve the shell")
+
+            val missingCss = client.get("/assets/missing.css")
+            assertEquals(HttpStatusCode.NotFound, missingCss.status)
+            assertTrue(!missingCss.bodyAsText().contains("shell-marker"))
+
+            val traversal = client.get("/../secret.txt")
+            assertEquals(HttpStatusCode.NotFound, traversal.status)
+            val traversalBody = traversal.bodyAsText()
+            assertTrue(!traversalBody.contains("secret-marker"), "traversal must not serve the secret")
+            assertTrue(!traversalBody.contains("shell-marker"), "traversal must not serve the shell")
+
+            val encodedTraversal = client.get("/%2e%2e%2fsecret")
+            assertEquals(HttpStatusCode.NotFound, encodedTraversal.status)
+            val encodedBody = encodedTraversal.bodyAsText()
+            assertTrue(!encodedBody.contains("secret-marker"), "encoded traversal must not serve the secret")
+            assertTrue(!encodedBody.contains("shell-marker"), "encoded traversal must not serve the shell")
+
+            val bundle = client.get("/webApp.js")
+            assertEquals(HttpStatusCode.OK, bundle.status)
+            assertTrue(bundle.bodyAsText().contains("bundle-marker"))
+
+            val post = client.post("/projects/123")
+            assertEquals(HttpStatusCode.NotFound, post.status)
+            assertTrue(!post.bodyAsText().contains("shell-marker"), "only GET falls back to the shell")
+        }
+
+    @Test
     fun `serves i18n resources and rejects unknown languages`() = testApplication {
         application {
             registerStudioRoutes(ProjectStore(temp.resolve("projects")))

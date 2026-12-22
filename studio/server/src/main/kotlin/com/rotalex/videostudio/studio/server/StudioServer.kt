@@ -249,24 +249,34 @@ private fun Application.registerStudioRoutesImpl(
             // from its own directory and under /assets/ here. API
             // routes are registered with literal prefixes and win
             // over this wildcard; unknown api/ paths stay JSON 404.
+            // Unknown GET client routes fall back to the shell
+            // (idea 45, see isSpaFallbackPath); file-like paths
+            // and traversal stay JSON 404.
             get("/{path...}") {
                 val relative = call.parameters.getAll("path")
                     ?.joinToString("/")
                     .orEmpty()
                 val root = assetsDir.toAbsolutePath().normalize()
                 val target = root.resolve(relative).normalize()
+                val index = assetsDir.resolve("index.html")
                 if (
-                    relative.isEmpty() ||
-                    !target.startsWith(root) ||
-                    !Files.isRegularFile(target)
+                    relative.isNotEmpty() &&
+                    target.startsWith(root) &&
+                    Files.isRegularFile(target)
                 ) {
+                    call.respondFile(target.toFile())
+                } else if (
+                    target.startsWith(root) &&
+                    isSpaFallbackPath(relative) &&
+                    Files.isRegularFile(index)
+                ) {
+                    call.respondFile(index.toFile())
+                } else {
                     call.respondText(
                         json.encodeToString(ApiError("asset not found: $relative")),
                         ContentType.Application.Json,
                         HttpStatusCode.NotFound,
                     )
-                } else {
-                    call.respondFile(target.toFile())
                 }
             }
         }
@@ -510,6 +520,31 @@ private fun Application.registerStudioRoutesImpl(
             }
         }
     }
+}
+
+/**
+ * SPA-fallback eligibility for the root wildcard (idea 45): a
+ * client route, not an API path and not a file-like request.
+ * File-like means any dot in the last segment: bundlers emit
+ * arbitrary extensions, so an allowlist would misroute missing
+ * `.wasm`/`.map` files to the shell; client routes are dot-free
+ * segment names by convention. Encoded or plain traversal
+ * segments are never eligible.
+ */
+private fun isSpaFallbackPath(relative: String): Boolean {
+    if (relative.isEmpty()) return false
+    val segments = relative.split('/')
+    val apiPath = segments.firstOrNull() == "api"
+    val traversal =
+        segments.any { segment ->
+            segment == ".." ||
+                segment.contains('\\') ||
+                segment.contains("%2e", ignoreCase = true) ||
+                segment.contains("%2f", ignoreCase = true) ||
+                segment.contains("%5c", ignoreCase = true)
+        }
+    val fileLike = segments.lastOrNull()?.contains('.') == true
+    return !apiPath && !traversal && !fileLike
 }
 
 /**
