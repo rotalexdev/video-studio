@@ -1,6 +1,7 @@
 package com.rotalex.videostudio.cli
 
 import com.github.ajalt.clikt.core.CliktCommand
+import com.github.ajalt.clikt.core.Context
 import com.github.ajalt.clikt.core.ProgramResult
 import com.github.ajalt.clikt.core.subcommands
 import com.github.ajalt.clikt.parameters.options.default
@@ -25,6 +26,8 @@ import kotlinx.serialization.json.Json
 
 /** `verify` command group (legacy T12/T40/T41 home). */
 class VerifyCommand : CliktCommand(name = "verify") {
+    override fun help(context: Context): String = "Verify claims, sources and handles."
+
     override fun run() = Unit
 }
 
@@ -42,11 +45,16 @@ fun verifyCommand(): VerifyCommand =
  * `--gate` exits 1 when any claim has no source.
  */
 class VerifyClaimsCommand : CliktCommand(name = "claims") {
+    override fun help(context: Context): String = "Corroborate numeric claims against web sources (T12)."
+
     private val legacy by option("--legacy").path()
     private val slug by option("--slug")
     private val nuevo by option("--nuevo").path()
         .help("Verify one new script file instead of the matrix")
-    private val maxClaims by option("--max").int().default(ClaimVerifier.DEFAULT_MAX_CLAIMS)
+    private val maxClaims by option("--max")
+        .int()
+        .default(ClaimVerifier.DEFAULT_MAX_CLAIMS)
+        .help("Maximum number of claims to verify.")
     private val gate by option("--gate").flag()
     private val json by option("--json").flag()
 
@@ -160,6 +168,8 @@ class VerifyClaimsCommand : CliktCommand(name = "claims") {
  * network failures warn `V2`. `--gate` exits 1 on dead sources.
  */
 class VerifySourcesCommand : CliktCommand(name = "sources") {
+    override fun help(context: Context): String = "Live-source link-rot probe over verification reports (T40)."
+
     private val legacy by option("--legacy").path()
     private val gate by option("--gate").flag()
     private val timeout by option("--timeout").int().default(LiveSourceChecker.DEFAULT_TIMEOUT_SECONDS)
@@ -222,6 +232,8 @@ class VerifySourcesCommand : CliktCommand(name = "sources") {
  * evidence. `--gate` fails only on missing handles (`H1`).
  */
 class VerifyHandlesCommand : CliktCommand(name = "handles") {
+    override fun help(context: Context): String = "Planned-handle availability probe per platform (T41)."
+
     private val legacy by option("--legacy").path()
     private val gate by option("--gate").flag()
     private val timeout by option("--timeout").int().default(HandleChecker.DEFAULT_TIMEOUT_SECONDS)

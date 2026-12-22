@@ -1,6 +1,7 @@
 package com.rotalex.videostudio.cli
 
 import com.github.ajalt.clikt.core.CliktCommand
+import com.github.ajalt.clikt.core.Context
 import com.github.ajalt.clikt.core.ProgramResult
 import com.github.ajalt.clikt.parameters.options.flag
 import com.github.ajalt.clikt.parameters.options.help
@@ -26,6 +27,8 @@ import kotlinx.serialization.json.Json
  * workspace/payload directory.
  */
 class TuiCommand : CliktCommand(name = "tui") {
+    override fun help(context: Context): String = "Terminal dashboard (Mosaic, with Mordant fallback)."
+
     private val legacy by option("--legacy").path()
     private val noTui by option("--no-tui").flag()
     private val json by option("--json").flag()

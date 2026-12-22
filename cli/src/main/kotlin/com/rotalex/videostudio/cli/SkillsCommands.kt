@@ -1,6 +1,7 @@
 package com.rotalex.videostudio.cli
 
 import com.github.ajalt.clikt.core.CliktCommand
+import com.github.ajalt.clikt.core.Context
 import com.github.ajalt.clikt.core.ProgramResult
 import com.github.ajalt.clikt.core.subcommands
 import com.github.ajalt.clikt.parameters.options.flag
@@ -16,6 +17,8 @@ import kotlinx.serialization.json.Json
 
 /** `skills` command group (legacy check_zips / restore_skills home). */
 class SkillsCommand : CliktCommand(name = "skills") {
+    override fun help(context: Context): String = "Check and restore skill bundles: check and restore."
+
     override fun run() = Unit
 }
 
@@ -24,6 +27,8 @@ fun skillsCommand(): SkillsCommand =
 
 /** `package` command group (legacy armar_zip home). */
 class PackageCommand : CliktCommand(name = "package") {
+    override fun help(context: Context): String = "Build the todo-en-uno package bundle."
+
     override fun run() = Unit
 }
 
@@ -36,6 +41,8 @@ private const val DIFF_PREVIEW = 12
  * `skills/<skill>/` by content hash and reports the drift.
  */
 class SkillsCheckCommand : CliktCommand(name = "check") {
+    override fun help(context: Context): String = "Compare skill zips against skills/ dirs by hash (T21 utilities)."
+
     private val legacy by option("--legacy").path()
     private val json by option("--json").flag()
 
@@ -93,6 +100,8 @@ class SkillsCheckCommand : CliktCommand(name = "check") {
  * first (fixed timestamps, preserved entry order).
  */
 class SkillsRestoreCommand : CliktCommand(name = "restore") {
+    override fun help(context: Context): String = "Restore skills/ dirs from authoritative zips (T21 utilities)."
+
     private val legacy by option("--legacy").path()
     private val checkOnly by option("--check").flag()
     private val buildName by option("--build")
@@ -151,6 +160,8 @@ class SkillsRestoreCommand : CliktCommand(name = "restore") {
  * (LEEME first, legacy roots, legacy exclusions, CRC-verified).
  */
 class PackageBundleCommand : CliktCommand(name = "bundle") {
+    override fun help(context: Context): String = "Build the deterministic todo-en-uno payload zip with exclusions."
+
     private val legacy by option("--legacy").path()
     private val json by option("--json").flag()
 

@@ -1,6 +1,7 @@
 package com.rotalex.videostudio.cli
 
 import com.github.ajalt.clikt.core.CliktCommand
+import com.github.ajalt.clikt.core.Context
 import com.github.ajalt.clikt.core.ProgramResult
 import com.github.ajalt.clikt.parameters.options.flag
 import com.github.ajalt.clikt.parameters.options.help
@@ -30,6 +31,8 @@ import kotlinx.serialization.json.Json
  * findings.
  */
 class CampaignCommand : CliktCommand(name = "campaign") {
+    override fun help(context: Context): String = "Weekly campaigns over the calendar plan with bio CTA (T42)."
+
     private val legacy by option("--legacy").path()
     private val desde by option("--desde")
         .help("Monday of the campaign week (YYYY-MM-DD); other weekdays re-anchor with a C2 aviso")

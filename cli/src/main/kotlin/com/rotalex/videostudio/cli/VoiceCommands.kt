@@ -1,6 +1,7 @@
 package com.rotalex.videostudio.cli
 
 import com.github.ajalt.clikt.core.CliktCommand
+import com.github.ajalt.clikt.core.Context
 import com.github.ajalt.clikt.core.ProgramResult
 import com.github.ajalt.clikt.parameters.arguments.argument
 import com.github.ajalt.clikt.parameters.options.default
@@ -28,10 +29,14 @@ import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 
 class VoiceCommand : CliktCommand(name = "voice") {
+    override fun help(context: Context): String = "Voice profiles: list, show, test, check and probe."
+
     override fun run() = Unit
 }
 
 class VoiceListCommand : CliktCommand(name = "list") {
+    override fun help(context: Context): String = "List voice profiles."
+
     private val json by option("--json").flag()
 
     override fun run() {
@@ -47,6 +52,8 @@ class VoiceListCommand : CliktCommand(name = "list") {
 }
 
 class VoiceShowCommand : CliktCommand(name = "show") {
+    override fun help(context: Context): String = "Show one voice profile."
+
     private val id by argument("id")
     private val json by option("--json").flag()
 
@@ -71,6 +78,8 @@ class VoiceShowCommand : CliktCommand(name = "show") {
 }
 
 class VoiceTestCommand : CliktCommand(name = "test") {
+    override fun help(context: Context): String = "Voice fingerprint test via TTS+ASR (T18)."
+
     private val id by argument("id")
     private val json by option("--json").flag()
 
@@ -111,6 +120,8 @@ private fun voiceprintAccounts(
  * `--gate` exits 1 on FAIL findings.
  */
 class VoiceCheckCommand : CliktCommand(name = "check") {
+    override fun help(context: Context): String = "Per-account voice fingerprint consistency V1-V4 (T18)."
+
     private val legacy by option("--legacy").path()
     private val gate by option("--gate").flag()
     private val json by option("--json").flag()
@@ -185,6 +196,8 @@ class VoiceCheckCommand : CliktCommand(name = "check") {
  * the informative transcription round-trip.
  */
 class VoiceProbeCommand : CliktCommand(name = "probe") {
+    override fun help(context: Context): String = "Live fingerprint probe: duration band and ASR round-trip (T18)."
+
     private val legacy by option("--legacy").path()
     private val asr by option("--asr").flag()
     private val delay by option("--delay").int().default(8000)

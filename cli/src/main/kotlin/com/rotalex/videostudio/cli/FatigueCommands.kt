@@ -1,6 +1,7 @@
 package com.rotalex.videostudio.cli
 
 import com.github.ajalt.clikt.core.CliktCommand
+import com.github.ajalt.clikt.core.Context
 import com.github.ajalt.clikt.core.ProgramResult
 import com.github.ajalt.clikt.parameters.options.flag
 import com.github.ajalt.clikt.parameters.options.help
@@ -18,6 +19,8 @@ import kotlinx.serialization.json.Json
 
 /** `format` command group (legacy T43 home). */
 class FormatCommand : CliktCommand(name = "format") {
+    override fun help(context: Context): String = "Format checks over the visible plan (fatigue)."
+
     override fun run() = Unit
 }
 
@@ -28,6 +31,8 @@ class FormatCommand : CliktCommand(name = "format") {
  * advice. `--gate` exits 1 on FAIL findings.
  */
 class FatigueCommand : CliktCommand(name = "fatigue") {
+    override fun help(context: Context): String = "Format repetition detector over the visible plan (T43)."
+
     private val legacy by option("--legacy").path()
     private val racha by option("--racha").int()
         .help("Consecutive same-style slots that count as a long streak (default 3)")

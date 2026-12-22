@@ -1,9 +1,11 @@
 package com.rotalex.videostudio.cli
 
 import com.github.ajalt.clikt.core.CliktCommand
+import com.github.ajalt.clikt.core.Context
 import com.github.ajalt.clikt.core.ProgramResult
 import com.github.ajalt.clikt.parameters.options.default
 import com.github.ajalt.clikt.parameters.options.flag
+import com.github.ajalt.clikt.parameters.options.help
 import com.github.ajalt.clikt.parameters.options.option
 import com.github.ajalt.clikt.parameters.types.int
 import com.github.ajalt.clikt.parameters.types.path
@@ -29,6 +31,8 @@ import kotlinx.coroutines.runBlocking
  * answers JSON 404.
  */
 open class ServeCommand(name: String = "serve") : CliktCommand(name = name) {
+    override fun help(context: Context): String = "Serve the studio backend."
+
     private val port by option("--port").int().default(StudioServer.DEFAULT_PORT)
     private val token by option("--token")
     private val public by option("--public").flag()
@@ -37,10 +41,10 @@ open class ServeCommand(name: String = "serve") : CliktCommand(name = name) {
     private val rateLimitIp by option("--rate-limit-ip").int().default(RateLimitConfig().perIpPerMinute)
     private val rateLimitToken by option("--rate-limit-token").int().default(RateLimitConfig().perTokenPerMinute)
     private val rateLimitAuth by option("--rate-limit-auth").int().default(RateLimitConfig().failedAuthPerMinute)
-    private val trustProxy by option("--trust-proxy").flag()
-    private val tunnel by option("--tunnel")
-    private val tunnelName by option("--tunnel-name")
-    private val webAssets by option("--web-assets").path()
+    private val trustProxy by option("--trust-proxy").flag().help("Trust a proxy that overwrites X-Forwarded-For.")
+    private val tunnel by option("--tunnel").help("Cloudflare tunnel mode: quick or named.")
+    private val tunnelName by option("--tunnel-name").help("Name of the named Cloudflare tunnel.")
+    private val webAssets by option("--web-assets").path().help("Web shell assets directory.")
     private val colab by option("--colab").flag()
 
     override fun run() {
@@ -146,4 +150,6 @@ open class ServeCommand(name: String = "serve") : CliktCommand(name = name) {
  * `studio serve` — same server as the top-level `serve` command,
  * grouped under `studio` per the §10.1 command tree.
  */
-class StudioServeCommand : ServeCommand("serve")
+class StudioServeCommand : ServeCommand("serve") {
+    override fun help(context: Context): String = "Serve the studio backend (studio group)."
+}

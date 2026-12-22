@@ -1,9 +1,11 @@
 package com.rotalex.videostudio.cli
 
 import com.github.ajalt.clikt.core.CliktCommand
+import com.github.ajalt.clikt.core.Context
 import com.github.ajalt.clikt.core.ProgramResult
 import com.github.ajalt.clikt.parameters.arguments.argument
 import com.github.ajalt.clikt.parameters.options.flag
+import com.github.ajalt.clikt.parameters.options.help
 import com.github.ajalt.clikt.parameters.options.option
 import com.github.ajalt.clikt.parameters.options.required
 import com.github.ajalt.clikt.parameters.types.double
@@ -35,11 +37,15 @@ import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 
 class AudioCommand : CliktCommand(name = "audio") {
+    override fun help(context: Context): String = "Audio catalog, TTS, ASR, alignment, benchmark and diagnostics."
+
     override fun run() = Unit
 }
 
 class AudioModelsCommand : CliktCommand(name = "models") {
-    private val catalog by option("--catalog").path()
+    override fun help(context: Context): String = "List the curated audio model catalog."
+
+    private val catalog by option("--catalog").path().help("Path to the audio model catalog file.")
     private val json by option("--json").flag()
 
     override fun run() {
@@ -85,19 +91,21 @@ private data class AudioTtsOutput(
 )
 
 class AudioTtsCommand : CliktCommand(name = "tts") {
-    private val voice by option("--voice").required()
+    override fun help(context: Context): String = "Synthesize speech through a configured provider."
+
+    private val voice by option("--voice").required().help("Voice profile name.")
     private val text by option("--text").required()
     private val out by option("--out").path().required()
-    private val provider by option("--provider")
-    private val baseUrl by option("--base-url")
-    private val model by option("--model")
-    private val apiKeyEnv by option("--api-key-env")
-    private val family by option("--family")
-    private val modelPath by option("--model-path").path()
-    private val backend by option("--backend")
+    private val provider by option("--provider").help("Audio provider name.")
+    private val baseUrl by option("--base-url").help("Audio provider base URL.")
+    private val model by option("--model").help("Audio model name.")
+    private val apiKeyEnv by option("--api-key-env").help("Name of the env var holding the provider API key.")
+    private val family by option("--family").help("Audio model family name.")
+    private val modelPath by option("--model-path").path().help("Path to the audio model file.")
+    private val backend by option("--backend").help("Audio backend name.")
     private val threads by option("--threads").int()
-    private val seed by option("--seed").int()
-    private val speed by option("--speed").double()
+    private val seed by option("--seed").int().help("Random seed for synthesis.")
+    private val speed by option("--speed").double().help("Speech speed multiplier.")
     private val cacheDir by option("--cache-dir").path()
     private val noCache by option("--no-cache").flag()
     private val json by option("--json").flag()
@@ -172,7 +180,9 @@ private data class AudioDoctorOutput(
 )
 
 class AudioDoctorCommand : CliktCommand(name = "doctor") {
-    private val catalog by option("--catalog").path()
+    override fun help(context: Context): String = "Audio subsystem diagnostics."
+
+    private val catalog by option("--catalog").path().help("Path to the audio model catalog file.")
     private val json by option("--json").flag()
 
     override fun run() {
@@ -233,9 +243,11 @@ class AudioDoctorCommand : CliktCommand(name = "doctor") {
 }
 
 class AudioInstallCommand : CliktCommand(name = "install") {
+    override fun help(context: Context): String = "Install audio.cpp models."
+
     private val packageId by argument("package")
-    private val modelsRoot by option("--models-root").path().required()
-    private val specPath by option("--spec").path()
+    private val modelsRoot by option("--models-root").path().required().help("Models root directory.")
+    private val specPath by option("--spec").path().help("Path to a model install spec JSON file.")
     private val json by option("--json").flag()
 
     override fun run() {
@@ -276,15 +288,17 @@ class AudioInstallCommand : CliktCommand(name = "install") {
 }
 
 class AudioAsrCommand : CliktCommand(name = "asr") {
+    override fun help(context: Context): String = "Transcribe audio (ASR)."
+
     private val input by argument("input").path()
-    private val provider by option("--provider").required()
-    private val family by option("--family")
-    private val modelPath by option("--model-path").path()
-    private val backend by option("--backend")
+    private val provider by option("--provider").required().help("Audio provider name.")
+    private val family by option("--family").help("Audio model family name.")
+    private val modelPath by option("--model-path").path().help("Path to the audio model file.")
+    private val backend by option("--backend").help("Audio backend name.")
     private val threads by option("--threads").int()
-    private val baseUrl by option("--base-url")
-    private val model by option("--model")
-    private val apiKeyEnv by option("--api-key-env")
+    private val baseUrl by option("--base-url").help("Audio provider base URL.")
+    private val model by option("--model").help("Audio model name.")
+    private val apiKeyEnv by option("--api-key-env").help("Name of the env var holding the provider API key.")
     private val language by option("--language")
     private val json by option("--json").flag()
 
@@ -332,19 +346,21 @@ class AudioAsrCommand : CliktCommand(name = "asr") {
 }
 
 class AudioBenchCommand : CliktCommand(name = "bench") {
-    private val provider by option("--provider")
-    private val voice by option("--voice").required()
+    override fun help(context: Context): String = "Benchmark audio providers locally."
+
+    private val provider by option("--provider").help("Audio provider name.")
+    private val voice by option("--voice").required().help("Voice profile name.")
     private val text by option("--text").required()
     private val runsOption by option("--runs").int()
-    private val family by option("--family")
-    private val modelPath by option("--model-path").path()
-    private val backend by option("--backend")
+    private val family by option("--family").help("Audio model family name.")
+    private val modelPath by option("--model-path").path().help("Path to the audio model file.")
+    private val backend by option("--backend").help("Audio backend name.")
     private val threads by option("--threads").int()
-    private val baseUrl by option("--base-url")
-    private val model by option("--model")
-    private val apiKeyEnv by option("--api-key-env")
-    private val seed by option("--seed").int()
-    private val speed by option("--speed").double()
+    private val baseUrl by option("--base-url").help("Audio provider base URL.")
+    private val model by option("--model").help("Audio model name.")
+    private val apiKeyEnv by option("--api-key-env").help("Name of the env var holding the provider API key.")
+    private val seed by option("--seed").int().help("Random seed for synthesis.")
+    private val speed by option("--speed").double().help("Speech speed multiplier.")
     private val json by option("--json").flag()
 
     override fun run() {
@@ -405,11 +421,13 @@ class AudioBenchCommand : CliktCommand(name = "bench") {
 }
 
 class AudioAlignCommand : CliktCommand(name = "align") {
+    override fun help(context: Context): String = "Word-level alignment with forced alignment."
+
     private val input by argument("input").path()
-    private val provider by option("--provider").required()
+    private val provider by option("--provider").required().help("Audio provider name.")
     private val text by option("--text").required()
-    private val model by option("--model")
-    private val baseUrl by option("--base-url")
+    private val model by option("--model").help("Audio model name.")
+    private val baseUrl by option("--base-url").help("Audio provider base URL.")
     private val language by option("--language")
     private val json by option("--json").flag()
 

@@ -1,6 +1,7 @@
 package com.rotalex.videostudio.cli
 
 import com.github.ajalt.clikt.core.CliktCommand
+import com.github.ajalt.clikt.core.Context
 import com.github.ajalt.clikt.core.ProgramResult
 import com.github.ajalt.clikt.core.subcommands
 import com.github.ajalt.clikt.parameters.arguments.argument
@@ -22,6 +23,8 @@ import kotlinx.serialization.json.Json
 
 /** `dub` command group (T36 plan; T10 build lands as a sibling). */
 class DubCommand : CliktCommand(name = "dub") {
+    override fun help(context: Context): String = "Plan and build dubs: plan and build."
+
     override fun run() = Unit
 }
 
@@ -33,6 +36,8 @@ fun dubCommand(): DubCommand = DubCommand().subcommands(DubPlanCommand(), DubBui
  * already-dubbed set in `guiones-dub/`. Informative gate (always OK).
  */
 class DubPlanCommand : CliktCommand(name = "plan") {
+    override fun help(context: Context): String = "Dub planner: which slugs to dub into which languages (T36)."
+
     private val legacy by option("--legacy").path()
     private val umbral by option("--umbral").default("P50")
         .help("Score threshold: P50, P75 or an explicit numeric minimum")
@@ -89,6 +94,8 @@ class DubPlanCommand : CliktCommand(name = "plan") {
  * pending voice); overflow risks print as warnings.
  */
 class DubBuildCommand : CliktCommand(name = "build") {
+    override fun help(context: Context): String = "Assemble a dub script from a reviewed translation JSON (T10)."
+
     private val textosFile by argument("textos").path()
     private val legacy by option("--legacy").path()
     private val json by option("--json").flag()

@@ -1,8 +1,10 @@
 package com.rotalex.videostudio.cli
 
 import com.github.ajalt.clikt.core.CliktCommand
+import com.github.ajalt.clikt.core.Context
 import com.github.ajalt.clikt.core.ProgramResult
 import com.github.ajalt.clikt.parameters.options.flag
+import com.github.ajalt.clikt.parameters.options.help
 import com.github.ajalt.clikt.parameters.options.option
 import com.github.ajalt.clikt.parameters.types.path
 import com.rotalex.videostudio.core.accounts.FileAccountStore
@@ -23,8 +25,10 @@ import kotlinx.serialization.json.Json
  * `--gate` exits 1 on P1/P2 failures over the written sheets.
  */
 class PlaybookCommand : CliktCommand(name = "playbook") {
+    override fun help(context: Context): String = "Per-account comment playbooks with templates and golden rules (T24)."
+
     private val legacy by option("--legacy").path()
-    private val escribir by option("--escribir").flag()
+    private val escribir by option("--escribir").flag().help("Write the playbook file(s) to disk.")
     private val gate by option("--gate").flag()
     private val json by option("--json").flag()
 

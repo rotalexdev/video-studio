@@ -1,10 +1,12 @@
 package com.rotalex.videostudio.cli
 
 import com.github.ajalt.clikt.core.CliktCommand
+import com.github.ajalt.clikt.core.Context
 import com.github.ajalt.clikt.core.ProgramResult
 import com.github.ajalt.clikt.core.subcommands
 import com.github.ajalt.clikt.parameters.options.default
 import com.github.ajalt.clikt.parameters.options.flag
+import com.github.ajalt.clikt.parameters.options.help
 import com.github.ajalt.clikt.parameters.options.option
 import com.github.ajalt.clikt.parameters.types.double
 import com.github.ajalt.clikt.parameters.types.path
@@ -25,6 +27,8 @@ import kotlinx.serialization.json.Json
 
 /** `radar` command group (legacy T33 home; T9/T11 metrics land as siblings). */
 class RadarCommand : CliktCommand(name = "radar") {
+    override fun help(context: Context): String = "Radar: route ideas, metrics and topics."
+
     override fun run() = Unit
 }
 
@@ -38,11 +42,14 @@ fun radarCommand(): RadarCommand =
  * findings (missing/broken radar snapshot, broken series files).
  */
 class RadarRouteCommand : CliktCommand(name = "route") {
+    override fun help(context: Context): String = "Route radar ideas to series episodes or script reinforcements (T33)."
+
     private val legacy by option("--legacy").path()
     private val epThreshold by option("--ep-threshold").double()
         .default(IdeaRouter.DEFAULT_EP_THRESHOLD)
     private val refThreshold by option("--ref-threshold").double()
         .default(IdeaRouter.DEFAULT_REF_THRESHOLD)
+        .help("Reference threshold value.")
     private val gate by option("--gate").flag()
     private val json by option("--json").flag()
 
@@ -138,6 +145,8 @@ class RadarRouteCommand : CliktCommand(name = "route") {
  * real data). Missing/empty metrics exit 1 with guidance.
  */
 class RadarMetricsCommand : CliktCommand(name = "metrics") {
+    override fun help(context: Context): String = "Metrics radar: per-slug performance scores and recommendations (T9)."
+
     private val legacy by option("--legacy").path()
     private val init by option("--init").flag()
     private val demo by option("--demo").flag()
@@ -254,9 +263,11 @@ class RadarMetricsCommand : CliktCommand(name = "metrics") {
  * report from the cached snapshot without searching.
  */
 class RadarTopicsCommand : CliktCommand(name = "topics") {
+    override fun help(context: Context): String = "Topic radar: ranked ideas and raw briefs per account (T11)."
+
     private val legacy by option("--legacy").path()
-    private val sinBriefs by option("--sin-briefs").flag()
-    private val regenerar by option("--regenerar").flag()
+    private val sinBriefs by option("--sin-briefs").flag().help("Skip the raw briefs per account.")
+    private val regenerar by option("--regenerar").flag().help("Rebuild today's report from cache.")
     private val gate by option("--gate").flag()
     private val json by option("--json").flag()
 

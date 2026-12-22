@@ -1,6 +1,7 @@
 package com.rotalex.videostudio.cli
 
 import com.github.ajalt.clikt.core.CliktCommand
+import com.github.ajalt.clikt.core.Context
 import com.github.ajalt.clikt.core.ProgramResult
 import com.github.ajalt.clikt.parameters.options.flag
 import com.github.ajalt.clikt.parameters.options.option
@@ -11,6 +12,8 @@ import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 
 class StatusCommand : CliktCommand(name = "status") {
+    override fun help(context: Context): String = "Tanda status: up-to-date vs pending scripts by sha."
+
     private val legacy by option("--legacy").path()
     private val json by option("--json").flag()
 

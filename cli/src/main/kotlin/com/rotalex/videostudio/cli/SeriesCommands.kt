@@ -1,6 +1,7 @@
 package com.rotalex.videostudio.cli
 
 import com.github.ajalt.clikt.core.CliktCommand
+import com.github.ajalt.clikt.core.Context
 import com.github.ajalt.clikt.core.ProgramResult
 import com.github.ajalt.clikt.parameters.options.flag
 import com.github.ajalt.clikt.parameters.options.help
@@ -23,6 +24,8 @@ import kotlinx.serialization.json.Json
  * `--gate` exits 1 on any FAIL finding.
  */
 class SeriesCommand : CliktCommand(name = "series") {
+    override fun help(context: Context): String = "Series plan with disk-derived episode states and G1-G5 gates (T16)."
+
     private val legacy by option("--legacy").path()
     private val nuevo by option("--nuevo").path()
         .help("New script file to match against the series episodes")

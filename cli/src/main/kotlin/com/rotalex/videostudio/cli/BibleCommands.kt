@@ -1,6 +1,7 @@
 package com.rotalex.videostudio.cli
 
 import com.github.ajalt.clikt.core.CliktCommand
+import com.github.ajalt.clikt.core.Context
 import com.github.ajalt.clikt.core.ProgramResult
 import com.github.ajalt.clikt.parameters.arguments.argument
 import com.github.ajalt.clikt.parameters.options.flag
@@ -16,10 +17,14 @@ import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 
 class BibleCommand : CliktCommand(name = "bible") {
+    override fun help(context: Context): String = "Lint scripts against account bibles."
+
     override fun run() = Unit
 }
 
 class BibleLintCommand : CliktCommand(name = "lint") {
+    override fun help(context: Context): String = "Lint scripts against their account bibles (T14)."
+
     private val path by argument("path").path()
     private val account by option("--account")
     private val gate by option("--gate").flag()

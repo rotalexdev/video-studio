@@ -1,6 +1,7 @@
 package com.rotalex.videostudio.cli
 
 import com.github.ajalt.clikt.core.CliktCommand
+import com.github.ajalt.clikt.core.Context
 import com.github.ajalt.clikt.core.ProgramResult
 import com.github.ajalt.clikt.parameters.options.flag
 import com.github.ajalt.clikt.parameters.options.help
@@ -26,6 +27,8 @@ import kotlinx.serialization.json.Json
  * vault. `--gate` exits 1 on FAIL findings (B1/B2/B3/B5).
  */
 class VaultCommand : CliktCommand(name = "vault") {
+    override fun help(context: Context): String = "Vault: reuse check for hooks, CTAs and claims (T21)."
+
     private val legacy by option("--legacy").path()
     private val planFlag by option("--plan").flag()
     private val nuevo by option("--nuevo").path()
