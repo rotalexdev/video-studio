@@ -15,18 +15,17 @@ import com.rotalex.videostudio.core.data.Workspace
 import com.rotalex.videostudio.core.domain.WordLintReport
 import com.rotalex.videostudio.core.domain.AdaptationFinding
 import com.rotalex.videostudio.core.engine.ab.AbHookPlanner
-import com.rotalex.videostudio.core.engine.ab.HookBibleInput
 import com.rotalex.videostudio.core.engine.ab.HookScriptInput
 import com.rotalex.videostudio.core.engine.adapt.AccountAdapter
 import com.rotalex.videostudio.core.engine.collision.CollisionChecker
 import com.rotalex.videostudio.core.engine.collision.CollisionScriptInput
-import com.rotalex.videostudio.core.engine.identity.IdentityChecker
 import com.rotalex.videostudio.core.engine.vault.VaultBuilder
 import com.rotalex.videostudio.core.engine.vault.VaultScriptInput
 import java.time.LocalDate
 import com.rotalex.videostudio.core.engine.script.BibleLintService
 import com.rotalex.videostudio.core.engine.script.LegacyScriptReader
 import com.rotalex.videostudio.core.engine.script.ScriptValidator
+import com.rotalex.videostudio.core.engine.script.ScriptWorkspaceContext
 import com.rotalex.videostudio.core.engine.script.WordFilter
 import com.rotalex.videostudio.core.engine.script.WordListLoader
 import java.nio.file.Files
@@ -200,19 +199,9 @@ class ScriptAbCommand : CliktCommand(name = "ab") {
 
         val wordList = words?.let { WordListLoader().load(it) } ?: WordListLoader().loadBundled()
         val planner = AbHookPlanner(wordList)
-        val store = FileAccountStore(Workspace.detect().root)
-        fun bibleOf(account: String): HookBibleInput =
-            planner.readLegacyBible(payload, account)
-                ?: store.get(account)?.bible?.let { bible ->
-                    HookBibleInput(
-                        forbiddenPhrases = bible.forbiddenPhrases,
-                        avoidedVocab = bible.avoidedVocab,
-                        maxWords = bible.maxWords,
-                    )
-                }
-                ?: HookBibleInput()
+        val context = ScriptWorkspaceContext(payload, FileAccountStore(Workspace.detect().root))
 
-        val report = planner.report(inputs, ::bibleOf)
+        val report = planner.report(inputs, context::bibleOf)
 
         val escribirSpec = escribir
         if (escribirSpec != null) {
@@ -325,30 +314,18 @@ class ScriptAdaptCommand : CliktCommand(name = "adapt") {
             throw ProgramResult(5)
         }
 
-        val store = FileAccountStore(Workspace.detect().root)
+        val context = ScriptWorkspaceContext(payload, FileAccountStore(Workspace.detect().root))
         val accounts = try {
-            IdentityChecker().readLegacyAccounts(payload)?.map { it.id }
+            context.accountIds()
         } catch (error: Exception) {
             echo("Could not read legacy cuentas.yml: ${error.message}")
             throw ProgramResult(5)
-        } ?: store.list().map { it.id }
+        }
 
         val wordList = words?.let { WordListLoader().load(it) } ?: WordListLoader().loadBundled()
         val adapter = AccountAdapter(wordList)
-        val abPlanner = AbHookPlanner(wordList)
-        fun bibleOf(account: String): HookBibleInput =
-            abPlanner.readLegacyBible(payload, account)
-                ?: store.get(account)?.bible?.let { bible ->
-                    HookBibleInput(
-                        forbiddenPhrases = bible.forbiddenPhrases,
-                        avoidedVocab = bible.avoidedVocab,
-                        maxWords = bible.maxWords,
-                    )
-                }
-                ?: HookBibleInput()
 
-        val manualFile = fabrica.resolve("boveda").resolve("manual.yml")
-        val manualText = if (Files.isRegularFile(manualFile)) Files.readString(manualFile) else null
+        val manualText = context.vaultManualText()
         val (vaultItems, vaultFindings) = VaultBuilder().build(
             inputs.map { VaultScriptInput(it.slug, it.account, it.script) },
             manualText,
@@ -374,7 +351,7 @@ class ScriptAdaptCommand : CliktCommand(name = "adapt") {
             findings += vaultFindings.map { finding ->
                 AdaptationFinding(finding.severity, finding.rule, finding.detail)
             }
-            val bible = bibleOf(destination)
+            val bible = context.bibleOf(destination)
             val reviews = adapter.reviewBeats(source.script, destination, bible)
             val cta = adapter.ctaOfDestination(vaultItems, destination)
             if (cta == null) {
@@ -425,7 +402,7 @@ class ScriptAdaptCommand : CliktCommand(name = "adapt") {
             }
         }
 
-        val feasibility = adapter.feasibility(inputs, accounts, vaultItems, ::bibleOf)
+        val feasibility = adapter.feasibility(inputs, accounts, vaultItems, context::bibleOf)
         val report = adapter.report(feasibility, writtenFiles, findings)
         val summary = report.summary
 
