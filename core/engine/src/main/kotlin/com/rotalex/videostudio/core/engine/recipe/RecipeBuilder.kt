@@ -48,8 +48,9 @@ object RecipeBuilder {
         if (script.duration != null && entry.durationS != null && script.duration != entry.durationS) {
             conflicts += "durationS: script ${script.duration} vs manifest ${entry.durationS} (script wins)"
         }
-        if (script.voiceWpm != null && entry.voiceWpm != null && script.voiceWpm.toDouble() != entry.voiceWpm) {
-            conflicts += "voiceWpm: script ${script.voiceWpm} vs manifest ${entry.voiceWpm} (script wins)"
+        val scriptWpm = script.voiceWpm
+        if (scriptWpm != null && entry.voiceWpm != null && scriptWpm.toDouble() != entry.voiceWpm) {
+            conflicts += "voiceWpm: script $scriptWpm vs manifest ${entry.voiceWpm} (script wins)"
         }
         val firstBeat = script.beats.firstOrNull()
         val hookText = firstBeat?.let { it.onText.ifBlank { it.voice }.trim() }?.takeIf { it.isNotEmpty() }
