@@ -1,6 +1,10 @@
 package com.rotalex.videostudio.studio.server
 
 import com.rotalex.videostudio.core.accounts.FileAccountStore
+import com.rotalex.videostudio.core.domain.AbReport
+import com.rotalex.videostudio.core.domain.AdaptationReport
+import com.rotalex.videostudio.core.domain.CollisionReport
+import com.rotalex.videostudio.core.domain.ScriptValidation
 import com.rotalex.videostudio.core.domain.WordLintReport
 import com.rotalex.videostudio.core.domain.ports.AccountStore
 import com.rotalex.videostudio.core.engine.ab.AbHookPlanner
@@ -270,4 +274,59 @@ private fun Route.adaptScriptRoute(
             call.respondScriptError(json, error)
         }
     }
+}
+
+/**
+ * OpenAPI descriptors for the script routes: validate/lint/
+ * collision always, `ab`/`adapt` only with a workspace root
+ * (mirrors the registration condition).
+ */
+internal fun scriptRouteDescriptors(includeWorkspace: Boolean): List<ApiRouteDescriptor> {
+    val always =
+        listOf(
+            ApiRouteDescriptor(
+                method = "POST",
+                path = "/api/scripts/validate",
+                summary = "Validate script content",
+                request = ScriptValidateRequest.serializer(),
+                response = ScriptValidation.serializer(),
+                errors = mapOf(HttpStatusCode.BadRequest to "Bad Request"),
+            ),
+            ApiRouteDescriptor(
+                method = "POST",
+                path = "/api/scripts/lint",
+                summary = "Lint named script contents",
+                request = ScriptSetRequest.serializer(),
+                response = WordLintReport.serializer(),
+                errors = mapOf(HttpStatusCode.BadRequest to "Bad Request"),
+            ),
+            ApiRouteDescriptor(
+                method = "POST",
+                path = "/api/scripts/collision",
+                summary = "Pairwise topic collisions",
+                request = ScriptCollisionRequest.serializer(),
+                response = CollisionReport.serializer(),
+                errors = mapOf(HttpStatusCode.BadRequest to "Bad Request"),
+            ),
+        )
+    if (!includeWorkspace) return always
+    return always +
+        listOf(
+            ApiRouteDescriptor(
+                method = "POST",
+                path = "/api/scripts/ab",
+                summary = "Propose A/B hook variants",
+                request = ScriptSetRequest.serializer(),
+                response = AbReport.serializer(),
+                errors = mapOf(HttpStatusCode.BadRequest to "Bad Request"),
+            ),
+            ApiRouteDescriptor(
+                method = "POST",
+                path = "/api/scripts/adapt",
+                summary = "Cross-account feasibility matrix",
+                request = ScriptSetRequest.serializer(),
+                response = AdaptationReport.serializer(),
+                errors = mapOf(HttpStatusCode.BadRequest to "Bad Request"),
+            ),
+        )
 }

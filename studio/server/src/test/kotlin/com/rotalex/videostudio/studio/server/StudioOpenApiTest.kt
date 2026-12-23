@@ -1,0 +1,239 @@
+package com.rotalex.videostudio.studio.server
+
+import com.rotalex.videostudio.core.accounts.FileAccountStore
+import io.ktor.client.request.get
+import io.ktor.client.request.header
+import io.ktor.client.statement.bodyAsText
+import io.ktor.http.HttpStatusCode
+import io.ktor.server.routing.CompositeRouteSelector
+import io.ktor.server.routing.HttpMethodRouteSelector
+import io.ktor.server.routing.PathSegmentSelector
+import io.ktor.server.routing.PathSegmentTailcardRouteSelector
+import io.ktor.server.routing.Route
+import io.ktor.server.routing.RouteSelector
+import io.ktor.server.routing.Routing
+import io.ktor.server.testing.testApplication
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
+import org.junit.jupiter.api.AfterEach
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.io.TempDir
+import java.nio.file.Files
+import java.nio.file.Path
+import kotlin.test.assertEquals
+import kotlin.test.assertNotNull
+import kotlin.test.assertTrue
+
+class StudioOpenApiTest {
+    @TempDir
+    lateinit var temp: Path
+
+    private val services = mutableListOf<JobService>()
+
+    @AfterEach
+    fun stopServices() {
+        services.forEach { it.close() }
+        services.clear()
+    }
+
+    private class QuickRunner : RenderRunner {
+        override fun run(
+            spec: RenderSpec,
+            packageDir: Path,
+            onProgress: (Double, String) -> Unit,
+        ): List<String> {
+            Files.createDirectories(packageDir)
+            return emptyList()
+        }
+    }
+
+    private fun collectRoutes(
+        route: Route,
+        prefix: String,
+        out: MutableList<Pair<String, String>>,
+    ) {
+        var path = prefix
+        var method: String? = null
+        val selectors: List<RouteSelector> =
+            when (val selector = route.selector) {
+                is CompositeRouteSelector -> selector.parts
+                else -> listOf(selector)
+            }
+        for (part in selectors) {
+            when (part) {
+                is HttpMethodRouteSelector -> method = part.method.value
+                is PathSegmentSelector -> path += "/" + part.prefix + part.name + part.suffix
+                is PathSegmentTailcardRouteSelector ->
+                    path += "/" + part.prefix + "{" + part.name + "...}" + part.suffix
+                else -> Unit
+            }
+        }
+        if (method != null) {
+            out += method to path
+        }
+        route.children.forEach { collectRoutes(it, path, out) }
+    }
+
+    private fun ApplicationTestBuilder.fullApp(options: StudioRouteOptions = StudioRouteOptions()) {
+        val assets = temp.resolve("dist")
+        Files.createDirectories(assets)
+        Files.writeString(assets.resolve("index.html"), "<html>shell</html>")
+        val jobs = JobService(temp, QuickRunner(), pollMillis = 5)
+        services += jobs
+        application {
+            registerStudioRoutes(
+                ProjectStore(temp.resolve("projects")),
+                authToken = "secret",
+                assetsDir = assets,
+                jobs = jobs,
+                workspaceRoot = temp,
+                accountStore = FileAccountStore(temp),
+                options = options,
+            )
+        }
+    }
+
+    @Test
+    fun `generated spec matches the real routing tree in both directions`() {
+        testApplication {
+            fullApp()
+            val routing = application.pluginOrNull(Routing)
+            assertNotNull(routing, "routing plugin must be installed")
+            val walked = mutableListOf<Pair<String, String>>()
+            collectRoutes(routing.root, "", walked)
+            val apiRoutes =
+                walked
+                    .filter { it.second.startsWith("/api/") }
+                    .toSet()
+
+            val response =
+                client.get("/api/openapi.json") {
+                    header(STUDIO_TOKEN_HEADER, "secret")
+                }
+            assertEquals(HttpStatusCode.OK, response.status)
+            val spec = Json.parseToJsonElement(response.bodyAsText()).jsonObject
+            assertEquals("3.1.0", spec["openapi"]?.jsonPrimitive?.contentOrNull)
+            assertTrue(
+                spec["info"]
+                    ?.jsonObject
+                    ?.get("title")
+                    ?.jsonPrimitive
+                    ?.contentOrNull
+                    .orEmpty()
+                    .contains("video-studio"),
+                "info title",
+            )
+
+            val paths = spec.getValue("paths").jsonObject
+            val specRoutes =
+                paths
+                    .flatMap { (path, methods) ->
+                        methods.jsonObject.keys.map { method -> method.uppercase() to path }
+                    }.toSet()
+            val missing = apiRoutes - specRoutes
+            val extra = specRoutes - apiRoutes
+            assertTrue(missing.isEmpty() && extra.isEmpty(), "missing from spec: $missing; not routed: $extra")
+
+            for ((path, methods) in paths) {
+                for ((method, operation) in methods.jsonObject) {
+                    val op = operation.jsonObject
+                    val summary = op["summary"]?.jsonPrimitive?.contentOrNull.orEmpty()
+                    assertTrue(summary.isNotBlank(), "missing summary for $method $path")
+                    val responses = op["responses"]?.jsonObject
+                    assertTrue(!responses.isNullOrEmpty(), "missing responses for $method $path")
+                }
+            }
+        }
+    }
+
+    @Test
+    fun `spec route requires the session token`() {
+        testApplication {
+            fullApp()
+
+            assertEquals(HttpStatusCode.Unauthorized, client.get("/api/openapi.json").status)
+            assertEquals(
+                HttpStatusCode.Unauthorized,
+                client.get("/api/openapi.json") { header(STUDIO_TOKEN_HEADER, "wrong") }.status,
+            )
+        }
+    }
+
+    @Test
+    fun `rate limit applies to the spec route`() {
+        testApplication {
+            fullApp(
+                options =
+                    StudioRouteOptions(
+                        rateLimit =
+                            RateLimitConfig(
+                                perIpPerMinute = 1,
+                                perTokenPerMinute = 100,
+                                failedAuthPerMinute = 100,
+                            ),
+                    ),
+            )
+
+            val first = client.get("/api/openapi.json") { header(STUDIO_TOKEN_HEADER, "secret") }
+            assertEquals(HttpStatusCode.OK, first.status)
+            val second = client.get("/api/openapi.json") { header(STUDIO_TOKEN_HEADER, "secret") }
+            assertEquals(HttpStatusCode.TooManyRequests, second.status)
+        }
+    }
+
+    @Test
+    fun `spot schemas match their DTO fields`() {
+        testApplication {
+            fullApp()
+            val response =
+                client.get("/api/openapi.json") {
+                    header(STUDIO_TOKEN_HEADER, "secret")
+                }
+            assertEquals(HttpStatusCode.OK, response.status)
+            val spec = Json.parseToJsonElement(response.bodyAsText()).jsonObject
+            val schemas =
+                spec
+                    .getValue("components")
+                    .jsonObject
+                    .getValue("schemas")
+                    .jsonObject
+
+            fun propertyNames(schemaName: String): Set<String> {
+                val properties =
+                    schemas
+                        .getValue(schemaName)
+                        .jsonObject
+                        .getValue("properties")
+                        .jsonObject
+                return properties.keys
+            }
+
+            assertEquals(setOf("stages", "strict", "resume"), propertyNames("PipelineRunRequest"))
+            assertEquals(
+                setOf("scripts", "nuevo", "warningThreshold", "clashThreshold"),
+                propertyNames("ScriptCollisionRequest"),
+            )
+            assertEquals(
+                setOf(
+                    "text",
+                    "voiceId",
+                    "voice",
+                    "provider",
+                    "model",
+                    "baseUrl",
+                    "family",
+                    "modelPath",
+                    "apiKeyEnv",
+                    "speed",
+                    "seed",
+                    "format",
+                    "sampleRate",
+                ),
+                propertyNames("TtsApiRequest"),
+            )
+            assertEquals(setOf("error"), propertyNames("ApiError"))
+        }
+    }
+}

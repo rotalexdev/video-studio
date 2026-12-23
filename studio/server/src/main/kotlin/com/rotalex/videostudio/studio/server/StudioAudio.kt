@@ -23,6 +23,7 @@ import io.ktor.server.routing.post
 import java.nio.file.Path
 import java.util.Base64
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.decodeFromString
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
@@ -262,3 +263,36 @@ fun Route.studioAudioRoutes(
         call.respondText(json.encodeToString(result), ContentType.Application.Json)
     }
 }
+
+/** OpenAPI descriptors for the audio routes. */
+internal val audioRouteDescriptors =
+    listOf(
+        ApiRouteDescriptor(
+            method = "GET",
+            path = "/api/audio/models",
+            summary = "Audio model catalog",
+            response = AudioCatalog.serializer(),
+        ),
+        ApiRouteDescriptor(
+            method = "GET",
+            path = "/api/audio/voices",
+            summary = "List voice profiles",
+            response = ListSerializer(VoiceProfile.serializer()),
+        ),
+        ApiRouteDescriptor(
+            method = "POST",
+            path = "/api/audio/tts",
+            summary = "Synthesize speech",
+            request = TtsApiRequest.serializer(),
+            response = TtsApiResponse.serializer(),
+            errors = mapOf(HttpStatusCode.BadRequest to "Bad Request"),
+        ),
+        ApiRouteDescriptor(
+            method = "POST",
+            path = "/api/audio/asr",
+            summary = "Transcribe audio",
+            request = AsrApiRequest.serializer(),
+            response = AsrResult.serializer(),
+            errors = mapOf(HttpStatusCode.BadRequest to "Bad Request"),
+        ),
+    )

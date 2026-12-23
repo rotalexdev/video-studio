@@ -1,6 +1,11 @@
 package com.rotalex.videostudio.studio.server
 
 import com.rotalex.videostudio.core.accounts.FileAccountStore
+import com.rotalex.videostudio.core.domain.PipelinePlanReport
+import com.rotalex.videostudio.core.domain.PipelineRunReport
+import com.rotalex.videostudio.core.domain.RadarReport
+import com.rotalex.videostudio.core.domain.RadarTopicsReport
+import com.rotalex.videostudio.core.domain.RoutingReport
 import com.rotalex.videostudio.core.domain.ports.AccountStore
 import com.rotalex.videostudio.core.engine.pipeline.PipelinePlanner
 import com.rotalex.videostudio.core.engine.radar.MetricsRadar
@@ -241,3 +246,81 @@ private fun Route.radarTopicsRoute(
         }
     }
 }
+
+/**
+ * OpenAPI descriptors for the pipeline/radar routes; the run
+ * route only when a job service is registered (mirrors the
+ * registration condition).
+ */
+internal val pipelineRadarAlwaysDescriptors =
+    listOf(
+        ApiRouteDescriptor(
+            method = "POST",
+            path = "/api/pipeline/plan",
+            summary = "Pipeline dry-run plan",
+            request = PipelinePlanRequest.serializer(),
+            response = PipelinePlanReport.serializer(),
+            errors = mapOf(HttpStatusCode.BadRequest to "Bad Request"),
+        ),
+        ApiRouteDescriptor(
+            method = "GET",
+            path = "/api/pipeline/report",
+            summary = "Last stored pipeline execution report",
+            response = PipelineRunReport.serializer(),
+            errors =
+                mapOf(
+                    HttpStatusCode.NotFound to "Not Found",
+                    HttpStatusCode.InternalServerError to "Internal Server Error",
+                ),
+        ),
+        ApiRouteDescriptor(
+            method = "GET",
+            path = "/api/radar/route",
+            summary = "Route latest radar ideas",
+            response = RoutingReport.serializer(),
+            queryParams =
+                listOf(
+                    ApiQueryParam("epThreshold", "number"),
+                    ApiQueryParam("refThreshold", "number"),
+                ),
+            errors = mapOf(HttpStatusCode.BadRequest to "Bad Request"),
+        ),
+        ApiRouteDescriptor(
+            method = "GET",
+            path = "/api/radar/metrics",
+            summary = "Metrics radar report",
+            response = RadarReport.serializer(),
+            errors = mapOf(HttpStatusCode.NotFound to "Not Found"),
+        ),
+        ApiRouteDescriptor(
+            method = "GET",
+            path = "/api/radar/topics",
+            summary = "Latest dated radar topics snapshot",
+            response = RadarTopicsReport.serializer(),
+            errors =
+                mapOf(
+                    HttpStatusCode.NotFound to "Not Found",
+                    HttpStatusCode.InternalServerError to "Internal Server Error",
+                ),
+        ),
+    )
+
+internal val pipelineRunRouteDescriptor =
+    ApiRouteDescriptor(
+        method = "POST",
+        path = "/api/pipeline/run",
+        summary = "Enqueue pipeline execution job",
+        request = PipelineRunRequest.serializer(),
+        response = StudioJob.serializer(),
+        successStatus = HttpStatusCode.Accepted,
+        successDescription = "Accepted",
+        errors =
+            mapOf(
+                HttpStatusCode.BadRequest to "Bad Request",
+                HttpStatusCode.Conflict to "Conflict",
+                HttpStatusCode.ServiceUnavailable to "Job queue full",
+            ),
+    )
+
+internal fun pipelineRadarRouteDescriptors(includeRun: Boolean): List<ApiRouteDescriptor> =
+    if (includeRun) pipelineRadarAlwaysDescriptors + pipelineRunRouteDescriptor else pipelineRadarAlwaysDescriptors

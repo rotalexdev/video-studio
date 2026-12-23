@@ -599,6 +599,13 @@ the metrics report over `fabrica-guiones/metricas/metricas.csv`
 older fallback). No endpoint writes files, synthesizes
 metrics, or regenerates snapshots; briefs exist only in the
 rendered markdown, so topics has no `--sin-briefs` equivalent.
+The whole API surface is described by the generated OpenAPI
+3.1 document at `GET /api/openapi.json` (token required):
+built from route descriptors co-located with registration
+plus the real DTOs' serialization descriptors, with a
+conformance test that walks the actual routing tree in both
+directions — no hand-maintained spec file, no Swagger UI,
+nothing external.
 
 `--draft` density/size
 defaults mirror `render video`. Tunnel support and engine copies

@@ -1,0 +1,139 @@
+package com.rotalex.videostudio.studio.server
+
+import kotlinx.serialization.KSerializer
+import kotlinx.serialization.descriptors.PrimitiveKind
+import kotlinx.serialization.descriptors.SerialDescriptor
+import kotlinx.serialization.descriptors.SerialKind
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.buildJsonArray
+import kotlinx.serialization.json.buildJsonObject
+
+/**
+ * Builds JSON schemas from kotlinx serialization descriptors
+ * of the real DTOs, registering named types once into
+ * [components] so recursive types terminate on their `$ref`.
+ */
+internal class OpenApiSchemaGenerator {
+    val components = linkedMapOf<String, JsonObject>()
+    private val componentBySerialName = mutableMapOf<String, String>()
+
+    fun schemaFor(serializer: KSerializer<*>): JsonElement =
+        withNullable(schemaForDescriptor(serializer.descriptor), serializer.descriptor.isNullable)
+
+    private fun schemaForDescriptor(descriptor: SerialDescriptor): JsonElement =
+        when (val kind = descriptor.kind) {
+            is PrimitiveKind -> primitiveSchema(kind)
+            SerialKind.ENUM ->
+                buildJsonObject {
+                    put("type", "string")
+                    put(
+                        "enum",
+                        JsonArray(
+                            (0 until descriptor.elementsCount).map { JsonPrimitive(descriptor.getElementName(it)) },
+                        ),
+                    )
+                }
+            SerialKind.LIST ->
+                buildJsonObject {
+                    put("type", "array")
+                    val element = descriptor.getElementDescriptor(0)
+                    put("items", withNullable(schemaForDescriptor(element), element.isNullable))
+                }
+            SerialKind.MAP ->
+                buildJsonObject {
+                    put("type", "object")
+                    val value = descriptor.getElementDescriptor(1)
+                    put("additionalProperties", withNullable(schemaForDescriptor(value), value.isNullable))
+                }
+            SerialKind.POLYMORPHIC -> JsonObject(emptyMap())
+            else -> if (descriptor.elementsCount > 0) refSchemaFor(descriptor) else JsonObject(emptyMap())
+        }
+
+    private fun primitiveSchema(kind: PrimitiveKind): JsonObject =
+        when (kind) {
+            PrimitiveKind.STRING, PrimitiveKind.CHAR -> buildJsonObject { put("type", "string") }
+            PrimitiveKind.BOOLEAN -> buildJsonObject { put("type", "boolean") }
+            PrimitiveKind.BYTE, PrimitiveKind.SHORT, PrimitiveKind.INT ->
+                buildJsonObject {
+                    put("type", "integer")
+                    put("format", "int32")
+                }
+            PrimitiveKind.LONG ->
+                buildJsonObject {
+                    put("type", "integer")
+                    put("format", "int64")
+                }
+            PrimitiveKind.FLOAT ->
+                buildJsonObject {
+                    put("type", "number")
+                    put("format", "float")
+                }
+            PrimitiveKind.DOUBLE ->
+                buildJsonObject {
+                    put("type", "number")
+                    put("format", "double")
+                }
+        }
+
+    private fun refSchemaFor(descriptor: SerialDescriptor): JsonElement {
+        val serialName = descriptor.serialName
+        componentBySerialName[serialName]?.let { return refSchema(it) }
+        val baseName = serialName.substringAfterLast('.').ifBlank { "Schema" }
+        var name = baseName
+        var counter = 2
+        while (components.containsKey(name)) {
+            name = "$baseName$counter"
+            counter++
+        }
+        componentBySerialName[serialName] = name
+        components[name] = JsonObject(emptyMap())
+        components[name] = objectSchema(descriptor)
+        return refSchema(name)
+    }
+
+    fun refSchema(name: String): JsonElement =
+        buildJsonObject {
+            put("\$ref", "#/components/schemas/$name")
+        }
+
+    private fun objectSchema(descriptor: SerialDescriptor): JsonObject {
+        val properties = linkedMapOf<String, JsonElement>()
+        val required = mutableListOf<String>()
+        for (index in 0 until descriptor.elementsCount) {
+            val element = descriptor.getElementDescriptor(index)
+            val elementName = descriptor.getElementName(index)
+            properties[elementName] = withNullable(schemaForDescriptor(element), element.isNullable)
+            if (!descriptor.isElementOptional(index) && !element.isNullable) {
+                required += elementName
+            }
+        }
+        return buildJsonObject {
+            put("type", "object")
+            put("properties", JsonObject(properties))
+            if (required.isNotEmpty()) {
+                put("required", JsonArray(required.map { JsonPrimitive(it) }))
+            }
+        }
+    }
+
+    private fun withNullable(
+        schema: JsonElement,
+        nullable: Boolean,
+    ): JsonElement =
+        if (!nullable) {
+            schema
+        } else {
+            buildJsonObject {
+                put(
+                    "anyOf",
+                    buildJsonArray {
+                        add(schema)
+                        add(buildJsonObject { put("type", "null") })
+                    },
+                )
+            }
+        }
+}
