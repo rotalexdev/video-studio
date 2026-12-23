@@ -695,6 +695,11 @@ Persistence: `projects/<id>.json` on disk; debounced autosave; undo/redo history
 | POST | `/api/accounts/{id}/validate` | Validate account |
 | POST | `/api/accounts/import` | Import bundle |
 | GET | `/api/accounts/{id}/export` | Export bundle |
+| POST | `/api/scripts/validate` | Validate script content (report as data) |
+| POST | `/api/scripts/lint` | Word/bible lint over named script contents |
+| POST | `/api/scripts/ab` | A/B hook variants (workspace read-only) |
+| POST | `/api/scripts/adapt` | Cross-account feasibility matrix (read-only) |
+| POST | `/api/scripts/collision` | Pairwise topic collisions (no report files) |
 
 ### 14.6 Auth and tunnel
 
@@ -702,6 +707,7 @@ Persistence: `projects/<id>.json` on disk; debounced autosave; undo/redo history
 - Rate limiting (fixed 60s windows): per-IP `--rate-limit-ip` (600/min), per-token `--rate-limit-token` (1200/min, keyed by SHA-256 of the presented token), failed-auth `--rate-limit-auth` (30/min per IP; exhausted budget answers `429` instead of `401`, valid tokens never blocked by it). Over-limit: `429` + `Retry-After`. Exempt: health, shell, static assets, i18n. Client IP is the connection remote address unless `--trust-proxy` (first `X-Forwarded-For` entry if present and parseable, else the remote address; later entries are never scanned); behind the tunnel without proxy trust the per-IP bucket is a shared loopback bucket. There is no off switch; 0 is a configuration error.
 - Default bind `127.0.0.1`; `--public` enables the tunnel and requires the token.
 - Jobs: the waiting queue is bounded (`--max-queued-jobs`, default 32; over-cap submits get `503` and persist nothing, and a server restart re-enqueues persisted queued jobs even over the cap). Cancelling is cooperative: a queued job never runs; a running job stops at its next progress report or when its blocking render call returns — a runner stuck in one long call that never reports progress keeps its slot until it returns, with state already reading `cancelled`.
+- Scripts API (idea 47, delivered): content-in only (no client paths), stateless (writes nothing), gate-as-data (200 with the CLI `--json` report shapes); malformed input, unknown fields, empty/duplicate sets (cap 200) and out-of-range thresholds answer `400` naming the field. `ab`/`adapt` resolve bibles, accounts and the vault manual read-only from the server workspace via `ScriptWorkspaceContext`, register only with a workspace root, and reject non-id account values with `400`. Variant/draft writes, collision report files and captions lint stay CLI-only.
 - Cloudflare quick tunnel: `cloudflared tunnel --url http://127.0.0.1:<port> --no-autoupdate`; parses `https://*.trycloudflare.com`; prints it and stores it in `jobs/<id>/tunnel.json`.
 - Named tunnel: `--tunnel-name` + credentials outside the repo.
 - The tunnel closes on exit; the token rotates per session.

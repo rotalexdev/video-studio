@@ -9,7 +9,6 @@ import com.github.ajalt.clikt.parameters.types.path
 import com.rotalex.videostudio.core.accounts.FileAccountStore
 import com.rotalex.videostudio.core.data.Workspace
 import com.rotalex.videostudio.core.domain.PipelineRunReport
-import com.rotalex.videostudio.core.engine.ab.HookBibleInput
 import com.rotalex.videostudio.core.engine.audio.AudioQaAnalyzer
 import com.rotalex.videostudio.core.engine.board.BoardBuilder
 import com.rotalex.videostudio.core.engine.calendar.CalendarPlanner
@@ -21,7 +20,6 @@ import com.rotalex.videostudio.core.engine.doctor.ReferenceDoctor
 import com.rotalex.videostudio.core.engine.dub.DubPlanner
 import com.rotalex.videostudio.core.engine.fatigue.CalendarRead
 import com.rotalex.videostudio.core.engine.fatigue.FormatFatigueAnalyzer
-import com.rotalex.videostudio.core.engine.identity.IdentityChecker
 import com.rotalex.videostudio.core.engine.livesources.HandleChecker
 import com.rotalex.videostudio.core.engine.livesources.JdkHttpFetcher
 import com.rotalex.videostudio.core.engine.livesources.LiveSourceChecker
@@ -38,6 +36,7 @@ import com.rotalex.videostudio.core.engine.router.IdeaRouter
 import com.rotalex.videostudio.core.engine.router.ScriptDestination
 import com.rotalex.videostudio.core.engine.script.BibleLintService
 import com.rotalex.videostudio.core.engine.script.LegacyScriptReader
+import com.rotalex.videostudio.core.engine.script.ScriptWorkspaceContext
 import com.rotalex.videostudio.core.engine.script.WordFilter
 import com.rotalex.videostudio.core.engine.script.WordListLoader
 import com.rotalex.videostudio.core.engine.series.SeriesPlanner
@@ -204,22 +203,10 @@ private object PipelineStepWiring {
     fun build(payload: Path, legacy: Path?): Map<String, PipelineStepExecutor> {
         val fabrica = payload.resolve("fabrica-guiones")
         val store = FileAccountStore(Workspace.detect().root)
+        val context = ScriptWorkspaceContext(payload, store)
         val wordList = WordListLoader().loadBundled()
         val scripts = loadScripts(fabrica)
         val searchProvider = ProcessSearchProvider()
-
-        fun bibleOf(account: String): HookBibleInput {
-            val planner = com.rotalex.videostudio.core.engine.ab.AbHookPlanner(wordList)
-            return planner.readLegacyBible(payload, account)
-                ?: store.get(account)?.bible?.let { bible ->
-                    HookBibleInput(
-                        forbiddenPhrases = bible.forbiddenPhrases,
-                        avoidedVocab = bible.avoidedVocab,
-                        maxWords = bible.maxWords,
-                    )
-                }
-                ?: HookBibleInput()
-        }
 
         val calendarAccounts = try {
             CalendarPlanner.legacyAccounts(payload)
@@ -271,18 +258,13 @@ private object PipelineStepWiring {
                 )
             },
             "boveda" to PipelineStepExecutor {
-                val manualFile = fabrica.resolve("boveda").resolve("manual.yml")
-                val manualText = if (Files.isRegularFile(manualFile)) {
-                    Files.readString(manualFile)
-                } else {
-                    null
-                }
+                val manualText = context.vaultManualText()
                 val (items, manualFindings) = VaultBuilder().build(
                     scripts.map { VaultScriptInput(it.slug, it.account, it.script) },
                     manualText,
                 )
                 val accountIds = try {
-                    IdentityChecker().readLegacyAccounts(payload)?.map { it.id }
+                    context.accountIds()
                 } catch (error: Exception) {
                     null
                 } ?: store.list().map { it.id }

@@ -292,6 +292,13 @@ private fun Application.registerStudioRoutesImpl(
 
         studioAudioRoutes(audio ?: StudioAudioServices.defaults(), authToken, json)
 
+        studioScriptRoutes(
+            workspaceRoot = workspaceRoot,
+            accountStore = accountStore,
+            authToken = authToken,
+            json = json,
+        )
+
         workspaceRoot?.let { root ->
             studioExportRoutes(root, accountStore, authToken, json)
         }

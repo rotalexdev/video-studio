@@ -558,6 +558,22 @@ queued job never runs; a running job stops at its next progress
 report or when its blocking render call returns — a runner stuck
 in one long call that never reports progress keeps its slot
 until it returns, with the state already reading `cancelled`.
+
+Script analysis runs behind the same token and rate limits:
+`POST /api/scripts/validate` (`{content, name?}`),
+`POST /api/scripts/lint`, `POST /api/scripts/ab`,
+`POST /api/scripts/adapt` and `POST /api/scripts/collision`
+(`{scripts:[{name, content}], nuevo?, warningThreshold?, clashThreshold?}`)
+take script YAML as content — never filesystem paths — and
+answer the same reports as the CLI `--json` modes (`200` even
+when checks fail; `400` only for malformed input, unknown
+fields, empty or duplicate sets over the 200-entry cap, or
+out-of-range thresholds; `413` over the 1 MiB body cap). They
+write nothing: variant drafts, adapted scripts, collision
+report files and captions lint stay CLI-only. `ab`/`adapt`
+read bibles and accounts read-only from the server workspace
+and exist only when one is configured.
+
 `--draft` density/size
 defaults mirror `render video`. Tunnel support and engine copies
 land in later Phase 4 units.
