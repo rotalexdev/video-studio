@@ -57,6 +57,12 @@ fun videoStudioRoot(): CliktCommand {
     val vault = VaultCommand()
     val bio = BioCommand()
     val broll = BrollCommand()
+    val recipe =
+        RecipeCommand().subcommands(
+            RecipeBuildCommand(),
+            RecipeShowCommand(),
+            RecipeListCommand(),
+        )
     val dub = dubCommand()
     val skills = skillsCommand()
     val packageGroup = packageCommand()
@@ -136,6 +142,7 @@ fun videoStudioRoot(): CliktCommand {
         vault,
         bio,
         broll,
+        recipe,
         dub,
         skills,
         packageGroup,
