@@ -3,6 +3,7 @@ package com.rotalex.videostudio.studio.server
 import com.rotalex.videostudio.core.accounts.FileAccountStore
 import com.rotalex.videostudio.core.domain.ports.AccountStore
 import com.rotalex.videostudio.core.engine.pipeline.PipelinePlanner
+import com.rotalex.videostudio.core.engine.radar.MetricsRadar
 import com.rotalex.videostudio.core.engine.router.IdeaRouter
 import io.ktor.http.ContentType
 import io.ktor.http.HttpStatusCode
