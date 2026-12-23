@@ -30,7 +30,7 @@ import java.nio.file.Path
 /** Maximum number of scripts accepted in one script-set request. */
 const val MAX_SCRIPT_SET_ENTRIES: Int = 200
 
-private val strictScriptJson =
+internal val strictScriptJson =
     Json {
         ignoreUnknownKeys = false
         encodeDefaults = true
@@ -103,7 +103,7 @@ fun Route.studioScriptRoutes(
 }
 
 @Suppress("RedundantSuspendModifier") // respondText is suspend; same precedent as decideStudioRateLimit
-private suspend fun ApplicationCall.respondScriptError(
+internal suspend fun ApplicationCall.respondScriptError(
     json: Json,
     error: Exception,
 ) {

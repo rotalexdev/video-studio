@@ -300,6 +300,10 @@ private fun Application.registerStudioRoutesImpl(
         )
 
         workspaceRoot?.let { root ->
+            studioPipelineRadarRoutes(root, accountStore, authToken, json)
+        }
+
+        workspaceRoot?.let { root ->
             studioExportRoutes(root, accountStore, authToken, json)
         }
 
