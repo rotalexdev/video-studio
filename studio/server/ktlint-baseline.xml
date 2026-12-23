@@ -298,7 +298,6 @@
         <error line="530" column="127" source="standard:argument-list-wrapping" />
         <error line="530" column="141" source="standard:max-line-length" />
         <error line="530" column="152" source="standard:argument-list-wrapping" />
-        <error line="583" column="20" source="standard:multiline-expression-wrapping" />
     </file>
     <file name="src/main/kotlin/com/rotalex/videostudio/studio/server/StudioTheme.kt">
         <error line="15" column="34" source="standard:class-signature" />
