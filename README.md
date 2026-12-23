@@ -599,6 +599,17 @@ the metrics report over `fabrica-guiones/metricas/metricas.csv`
 older fallback). No endpoint writes files, synthesizes
 metrics, or regenerates snapshots; briefs exist only in the
 rendered markdown, so topics has no `--sin-briefs` equivalent.
+Each finished package also carries a typed per-video recipe
+(`recipe.json` beside its manifest, built by
+`video-studio recipe build [<slug>|--all]`, shown with
+`recipe show` and listed with `recipe list`): script beats,
+hook text, voice and provenance with a schema version, where
+absent data stays `null` and script/manifest conflicts are
+reported rather than silently resolved (the build `--gate`
+exits 1 on conflicts). The same store is read-only over the
+API at `GET /api/recipes` and `GET /api/recipes/{slug}`
+(`?account=` disambiguates a slug shared by several accounts).
+
 The whole API surface is described by the generated OpenAPI
 3.1 document at `GET /api/openapi.json` (token required):
 built from route descriptors co-located with registration
