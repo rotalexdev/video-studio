@@ -128,6 +128,7 @@ class StudioScriptsTest {
             stream
                 .filter { Files.isRegularFile(it) }
                 .sorted()
+                .toList()
                 .associate { root.relativize(it).toString() to Files.size(it) }
         }
     }
