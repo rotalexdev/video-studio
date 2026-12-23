@@ -307,7 +307,7 @@ private fun Application.registerStudioRoutesImpl(
         val openApiDescriptors = mutableListOf<ApiRouteDescriptor>()
         openApiDescriptors +=
             studioCoreRouteDescriptors(
-                includeJobs = jobService != null && workspaceRoot != null,
+                includeJobs = jobs != null && workspaceRoot != null,
             )
         if (accountStore != null) openApiDescriptors += accountRouteDescriptors
         openApiDescriptors += themeRouteDescriptors
