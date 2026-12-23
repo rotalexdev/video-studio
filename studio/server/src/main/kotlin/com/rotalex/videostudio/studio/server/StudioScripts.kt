@@ -102,6 +102,7 @@ fun Route.studioScriptRoutes(
     }
 }
 
+@Suppress("RedundantSuspendModifier") // respondText is suspend; same precedent as decideStudioRateLimit
 private suspend fun ApplicationCall.respondScriptError(
     json: Json,
     error: Exception,
@@ -119,6 +120,7 @@ private suspend fun ApplicationCall.respondScriptError(
     )
 }
 
+@Suppress("UnreachableCode") // detekt false positive after checkStudioToken in routing lambdas (see baseline-main entries)
 private fun Route.validateScriptRoute(
     authToken: String?,
     json: Json,
@@ -142,6 +144,7 @@ private fun Route.validateScriptRoute(
     }
 }
 
+@Suppress("UnreachableCode") // detekt false positive after checkStudioToken in routing lambdas (see baseline-main entries)
 private fun Route.lintScriptRoute(
     authToken: String?,
     json: Json,
@@ -164,6 +167,7 @@ private fun Route.lintScriptRoute(
     }
 }
 
+@Suppress("UnreachableCode") // detekt false positive after checkStudioToken in routing lambdas (see baseline-main entries)
 private fun Route.collisionScriptRoute(
     authToken: String?,
     json: Json,
@@ -198,6 +202,7 @@ private fun Route.collisionScriptRoute(
     }
 }
 
+@Suppress("UnreachableCode") // detekt false positive after checkStudioToken in routing lambdas (see baseline-main entries)
 private fun Route.abScriptRoute(
     context: ScriptWorkspaceContext,
     authToken: String?,
@@ -228,6 +233,7 @@ private fun Route.abScriptRoute(
     }
 }
 
+@Suppress("UnreachableCode") // detekt false positive after checkStudioToken in routing lambdas (see baseline-main entries)
 private fun Route.adaptScriptRoute(
     context: ScriptWorkspaceContext,
     authToken: String?,
