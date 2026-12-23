@@ -574,6 +574,25 @@ report files and captions lint stay CLI-only. `ab`/`adapt`
 read bibles and accounts read-only from the server workspace
 and exist only when one is configured.
 
+Pipeline and radar stay read-only behind the same guard:
+`POST /api/pipeline/plan` (`{stage}`, one of `pipeline`,
+`pre-render`, `daily`, `weekly`, `all`) answers the dry-run
+plan report with the store account count (`200` even with zero
+accounts); `GET /api/pipeline/report` returns the last stored
+execution report (`404` when absent, `500` when corrupt or
+over 5 MiB). Pipeline execution itself is CLI-only until
+idea 50. `GET /api/radar/route` (`epThreshold`/`refThreshold`
+query params, defaults from `IdeaRouter`) routes the latest
+snapshot read-only — a missing snapshot rides the report's
+FAIL findings with `200`. `GET /api/radar/metrics` answers
+the metrics report over `fabrica-guiones/metricas/metricas.csv`
+(`404` with the `--init` guidance when missing or empty), and
+`GET /api/radar/topics` returns the newest dated snapshot
+(`404` when none, `500` when the latest is corrupt — never an
+older fallback). No endpoint writes files, synthesizes
+metrics, or regenerates snapshots; briefs exist only in the
+rendered markdown, so topics has no `--sin-briefs` equivalent.
+
 `--draft` density/size
 defaults mirror `render video`. Tunnel support and engine copies
 land in later Phase 4 units.

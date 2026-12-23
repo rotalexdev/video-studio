@@ -700,6 +700,11 @@ Persistence: `projects/<id>.json` on disk; debounced autosave; undo/redo history
 | POST | `/api/scripts/ab` | A/B hook variants (workspace read-only) |
 | POST | `/api/scripts/adapt` | Cross-account feasibility matrix (read-only) |
 | POST | `/api/scripts/collision` | Pairwise topic collisions (no report files) |
+| POST | `/api/pipeline/plan` | Pipeline dry-run plan (`stage` selection) |
+| GET | `/api/pipeline/report` | Last stored pipeline execution report |
+| GET | `/api/radar/route` | Route latest radar ideas (`epThreshold`/`refThreshold`) |
+| GET | `/api/radar/metrics` | Metrics radar over `metricas.csv` |
+| GET | `/api/radar/topics` | Latest dated radar topics snapshot |
 
 ### 14.6 Auth and tunnel
 
@@ -708,6 +713,7 @@ Persistence: `projects/<id>.json` on disk; debounced autosave; undo/redo history
 - Default bind `127.0.0.1`; `--public` enables the tunnel and requires the token.
 - Jobs: the waiting queue is bounded (`--max-queued-jobs`, default 32; over-cap submits get `503` and persist nothing, and a server restart re-enqueues persisted queued jobs even over the cap). Cancelling is cooperative: a queued job never runs; a running job stops at its next progress report or when its blocking render call returns — a runner stuck in one long call that never reports progress keeps its slot until it returns, with state already reading `cancelled`.
 - Scripts API (idea 47, delivered): content-in only (no client paths), stateless (writes nothing), gate-as-data (200 with the CLI `--json` report shapes); malformed input, unknown fields, empty/duplicate sets (cap 200) and out-of-range thresholds answer `400` naming the field. `ab`/`adapt` resolve bibles, accounts and the vault manual read-only from the server workspace via `ScriptWorkspaceContext`, register only with a workspace root, and reject non-id account values with `400`. Variant/draft writes, collision report files and captions lint stay CLI-only.
+- Pipeline/radar API (idea 48, delivered): read-only only — the pipeline plan (`POST /api/pipeline/plan`, `pipeline` maps to `[pre-render, daily]`, zero accounts still answers 200 with `accounts: 0`) and the last stored report (`GET /api/pipeline/report`, 404 when absent, 500 when corrupt or over 5 MiB), plus radar route/metrics/topics over the workspace (missing metrics or snapshot answers 404 with the CLI guidance; a missing route snapshot rides the report's own FAIL findings with 200). Pipeline execution stays CLI-only until idea 50; no endpoint writes files, synthesizes metrics, or regenerates snapshots. Briefs exist only in the rendered markdown, so topics has no `--sin-briefs` equivalent.
 - Cloudflare quick tunnel: `cloudflared tunnel --url http://127.0.0.1:<port> --no-autoupdate`; parses `https://*.trycloudflare.com`; prints it and stores it in `jobs/<id>/tunnel.json`.
 - Named tunnel: `--tunnel-name` + credentials outside the repo.
 - The tunnel closes on exit; the token rotates per session.
