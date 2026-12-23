@@ -1,5 +1,6 @@
 package com.rotalex.videostudio.studio.server
 
+import com.rotalex.videostudio.core.domain.ThemeTokens
 import com.rotalex.videostudio.core.engine.render.ThemeTokensLoader
 import io.ktor.http.ContentType
 import io.ktor.http.HttpStatusCode
@@ -49,3 +50,21 @@ fun Route.studioThemeRoutes(
         call.respondText(json.encodeToString(tokens), ContentType.Application.Json)
     }
 }
+
+/** OpenAPI descriptors for the theme routes. */
+internal val themeRouteDescriptors =
+    listOf(
+        ApiRouteDescriptor(
+            method = "GET",
+            path = "/api/theme",
+            summary = "List bundled theme accounts",
+            response = ThemeAccounts.serializer(),
+        ),
+        ApiRouteDescriptor(
+            method = "GET",
+            path = "/api/theme/{account}",
+            summary = "Bundled theme tokens for an account",
+            response = ThemeTokens.serializer(),
+            errors = mapOf(HttpStatusCode.NotFound to "Not Found"),
+        ),
+    )

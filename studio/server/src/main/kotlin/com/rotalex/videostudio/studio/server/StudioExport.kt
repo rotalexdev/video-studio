@@ -176,3 +176,17 @@ fun Route.studioExportRoutes(
         call.respondBytes(zipBytes, ContentType.Application.Zip)
     }
 }
+
+/** OpenAPI descriptors for the export route. */
+internal val exportRouteDescriptors =
+    listOf(
+        ApiRouteDescriptor(
+            method = "POST",
+            path = "/api/export",
+            summary = "Build publish kit zip",
+            request = ExportRequest.serializer(),
+            responseKind = ApiResponseKind.BINARY,
+            binaryMediaType = "application/zip",
+            errors = mapOf(HttpStatusCode.BadRequest to "Bad Request"),
+        ),
+    )

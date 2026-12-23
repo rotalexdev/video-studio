@@ -1,6 +1,8 @@
 package com.rotalex.videostudio.studio.server
 
+import com.rotalex.videostudio.core.domain.Account
 import com.rotalex.videostudio.core.domain.AccountBundle
+import com.rotalex.videostudio.core.domain.AccountValidation
 import com.rotalex.videostudio.core.domain.ports.AccountStore
 import io.ktor.http.ContentType
 import io.ktor.http.HttpHeaders
@@ -16,6 +18,7 @@ import io.ktor.server.routing.delete
 import io.ktor.server.routing.get
 import io.ktor.server.routing.post
 import io.ktor.server.routing.put
+import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.decodeFromString
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
@@ -195,3 +198,77 @@ fun Route.studioAccountRoutes(
         call.respondBytes(bytes, ContentType.Application.Zip)
     }
 }
+
+/** OpenAPI descriptors for the account routes. */
+internal val accountRouteDescriptors =
+    listOf(
+        ApiRouteDescriptor(
+            method = "GET",
+            path = "/api/accounts",
+            summary = "List accounts",
+            response = ListSerializer(Account.serializer()),
+        ),
+        ApiRouteDescriptor(
+            method = "POST",
+            path = "/api/accounts",
+            summary = "Create account",
+            request = AccountBundle.serializer(),
+            response = AccountBundle.serializer(),
+            successStatus = HttpStatusCode.Created,
+            successDescription = "Created",
+            errors =
+                mapOf(
+                    HttpStatusCode.BadRequest to "Bad Request",
+                    HttpStatusCode.Conflict to "Account already exists",
+                ),
+        ),
+        ApiRouteDescriptor(
+            method = "POST",
+            path = "/api/accounts/import",
+            summary = "Import account bundle",
+            requestBinary = true,
+            response = AccountBundle.serializer(),
+            successStatus = HttpStatusCode.Created,
+            successDescription = "Created",
+            queryParams = listOf(ApiQueryParam("force", "boolean")),
+            errors = mapOf(HttpStatusCode.BadRequest to "Bad Request"),
+        ),
+        ApiRouteDescriptor(
+            method = "GET",
+            path = "/api/accounts/{id}",
+            summary = "Get account bundle",
+            response = AccountBundle.serializer(),
+            errors = mapOf(HttpStatusCode.BadRequest to "Bad Request", HttpStatusCode.NotFound to "Not Found"),
+        ),
+        ApiRouteDescriptor(
+            method = "PUT",
+            path = "/api/accounts/{id}",
+            summary = "Update account",
+            request = AccountBundle.serializer(),
+            response = AccountBundle.serializer(),
+            errors = mapOf(HttpStatusCode.BadRequest to "Bad Request", HttpStatusCode.NotFound to "Not Found"),
+        ),
+        ApiRouteDescriptor(
+            method = "DELETE",
+            path = "/api/accounts/{id}",
+            summary = "Delete account",
+            successStatus = HttpStatusCode.NoContent,
+            successDescription = "No Content",
+            errors = mapOf(HttpStatusCode.BadRequest to "Bad Request", HttpStatusCode.NotFound to "Not Found"),
+        ),
+        ApiRouteDescriptor(
+            method = "POST",
+            path = "/api/accounts/{id}/validate",
+            summary = "Validate account",
+            response = AccountValidation.serializer(),
+            errors = mapOf(HttpStatusCode.BadRequest to "Bad Request", HttpStatusCode.NotFound to "Not Found"),
+        ),
+        ApiRouteDescriptor(
+            method = "GET",
+            path = "/api/accounts/{id}/export",
+            summary = "Export account bundle",
+            responseKind = ApiResponseKind.BINARY,
+            binaryMediaType = "application/zip",
+            errors = mapOf(HttpStatusCode.NotFound to "Not Found"),
+        ),
+    )

@@ -32,6 +32,7 @@ import java.security.MessageDigest
 import java.security.SecureRandom
 import kotlinx.coroutines.flow.collect
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.decodeFromString
 import kotlinx.serialization.json.Json
 
@@ -302,6 +303,22 @@ private fun Application.registerStudioRoutesImpl(
         workspaceRoot?.let { root ->
             studioPipelineRadarRoutes(root, accountStore, jobs, authToken, json)
         }
+
+        val openApiDescriptors = mutableListOf<ApiRouteDescriptor>()
+        openApiDescriptors +=
+            studioCoreRouteDescriptors(
+                includeJobs = jobs != null && workspaceRoot != null,
+            )
+        if (accountStore != null) openApiDescriptors += accountRouteDescriptors
+        openApiDescriptors += themeRouteDescriptors
+        openApiDescriptors += audioRouteDescriptors
+        if (workspaceRoot != null) openApiDescriptors += exportRouteDescriptors
+        openApiDescriptors += scriptRouteDescriptors(includeWorkspace = workspaceRoot != null)
+        if (workspaceRoot != null) {
+            openApiDescriptors += pipelineRadarRouteDescriptors(includeRun = jobs != null)
+        }
+        openApiDescriptors += openApiRouteDescriptor
+        studioOpenApiRoutes(openApiDescriptors, authToken, json)
 
         workspaceRoot?.let { root ->
             studioExportRoutes(root, accountStore, authToken, json)
@@ -610,3 +627,115 @@ class StudioServer(
         const val DEFAULT_HOST = "127.0.0.1"
     }
 }
+
+/**
+ * OpenAPI descriptors for the routes registered inline in
+ * [registerStudioRoutesImpl]: health and projects always, the
+ * render/jobs surface only when a job service and workspace
+ * root are configured (mirrors the registration condition).
+ */
+internal val studioAlwaysRouteDescriptors =
+    listOf(
+        ApiRouteDescriptor(
+            method = "GET",
+            path = "/api/health",
+            summary = "Service health",
+            response = Health.serializer(),
+            requiresAuth = false,
+        ),
+        ApiRouteDescriptor(
+            method = "GET",
+            path = "/api/projects",
+            summary = "List projects",
+            response = ListSerializer(StudioProject.serializer()),
+        ),
+        ApiRouteDescriptor(
+            method = "POST",
+            path = "/api/projects",
+            summary = "Create project",
+            request = StudioProjectDraft.serializer(),
+            response = StudioProject.serializer(),
+            successStatus = HttpStatusCode.Created,
+            successDescription = "Created",
+            errors = mapOf(HttpStatusCode.BadRequest to "Bad Request"),
+        ),
+        ApiRouteDescriptor(
+            method = "GET",
+            path = "/api/projects/{id}",
+            summary = "Get project",
+            response = StudioProject.serializer(),
+            errors = mapOf(HttpStatusCode.BadRequest to "Bad Request", HttpStatusCode.NotFound to "Not Found"),
+        ),
+        ApiRouteDescriptor(
+            method = "PUT",
+            path = "/api/projects/{id}",
+            summary = "Save project",
+            request = StudioProjectDraft.serializer(),
+            response = StudioProject.serializer(),
+            errors = mapOf(HttpStatusCode.BadRequest to "Bad Request", HttpStatusCode.NotFound to "Not Found"),
+        ),
+        ApiRouteDescriptor(
+            method = "DELETE",
+            path = "/api/projects/{id}",
+            summary = "Delete project",
+            successStatus = HttpStatusCode.NoContent,
+            successDescription = "No Content",
+            errors = mapOf(HttpStatusCode.BadRequest to "Bad Request", HttpStatusCode.NotFound to "Not Found"),
+        ),
+    )
+
+internal val studioJobRouteDescriptors =
+    listOf(
+        ApiRouteDescriptor(
+            method = "POST",
+            path = "/api/render",
+            summary = "Enqueue render job",
+            request = RenderRequest.serializer(),
+            response = StudioJob.serializer(),
+            successStatus = HttpStatusCode.Accepted,
+            successDescription = "Accepted",
+            errors =
+                mapOf(
+                    HttpStatusCode.BadRequest to "Bad Request",
+                    HttpStatusCode.ServiceUnavailable to "Job queue full",
+                ),
+        ),
+        ApiRouteDescriptor(
+            method = "GET",
+            path = "/api/jobs",
+            summary = "List jobs",
+            response = ListSerializer(StudioJob.serializer()),
+            queryParams = listOf(ApiQueryParam("status"), ApiQueryParam("limit", "integer")),
+        ),
+        ApiRouteDescriptor(
+            method = "POST",
+            path = "/api/jobs/{id}/cancel",
+            summary = "Cancel job",
+            response = StudioJob.serializer(),
+            errors = mapOf(HttpStatusCode.BadRequest to "Bad Request", HttpStatusCode.NotFound to "Not Found"),
+        ),
+        ApiRouteDescriptor(
+            method = "GET",
+            path = "/api/jobs/{id}",
+            summary = "Get job status",
+            response = StudioJob.serializer(),
+            errors = mapOf(HttpStatusCode.BadRequest to "Bad Request", HttpStatusCode.NotFound to "Not Found"),
+        ),
+        ApiRouteDescriptor(
+            method = "GET",
+            path = "/api/jobs/{id}/events",
+            summary = "Job progress event stream",
+            responseKind = ApiResponseKind.EVENT_STREAM,
+            errors = mapOf(HttpStatusCode.BadRequest to "Bad Request", HttpStatusCode.NotFound to "Not Found"),
+        ),
+        ApiRouteDescriptor(
+            method = "GET",
+            path = "/api/jobs/{id}/artifacts/{path...}",
+            summary = "Download job artifact",
+            responseKind = ApiResponseKind.BINARY,
+            errors = mapOf(HttpStatusCode.BadRequest to "Bad Request", HttpStatusCode.NotFound to "Not Found"),
+        ),
+    )
+
+internal fun studioCoreRouteDescriptors(includeJobs: Boolean): List<ApiRouteDescriptor> =
+    if (includeJobs) studioAlwaysRouteDescriptors + studioJobRouteDescriptors else studioAlwaysRouteDescriptors
