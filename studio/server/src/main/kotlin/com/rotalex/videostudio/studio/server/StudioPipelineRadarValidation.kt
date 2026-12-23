@@ -86,6 +86,7 @@ internal fun thresholdQuery(
     return value
 }
 
+@Suppress("UnreachableCode") // detekt false positive after Files.list try-assign
 internal fun scriptDestinations(workspaceRoot: Path): List<ScriptDestination> {
     val guionesDir = workspaceRoot.resolve("fabrica-guiones").resolve("guiones")
     if (!Files.isDirectory(guionesDir)) return emptyList()
@@ -104,7 +105,8 @@ internal fun scriptDestinations(workspaceRoot: Path): List<ScriptDestination> {
         }
     return files.mapNotNull { file ->
         val script = runCatching { reader.read(file) }.getOrNull() ?: return@mapNotNull null
-        val hook = script.beats.firstOrNull()?.voice ?: ""
+        val firstBeat = script.beats.firstOrNull()
+        val hook = firstBeat?.voice.orEmpty()
         ScriptDestination(
             slug = BibleLintService.slugOf(file.fileName.toString()),
             account = script.account,
@@ -128,6 +130,7 @@ internal fun readMetricRows(csvFile: Path): List<RadarMetricRow> {
     }
 }
 
+@Suppress("UnreachableCode") // detekt false positive after Files.list try-assign
 internal fun latestRadarSnapshot(workspaceRoot: Path): Path? {
     val radarDir = workspaceRoot.resolve("fabrica-guiones").resolve("radar")
     if (!Files.isDirectory(radarDir)) return null
