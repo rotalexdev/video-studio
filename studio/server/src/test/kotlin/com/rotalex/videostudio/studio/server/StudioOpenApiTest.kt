@@ -58,6 +58,7 @@ class StudioOpenApiTest {
             else -> listOf(selector)
         }
 
+    @Suppress("UnreachableCode") // detekt false positive in routing-tree walks
     private fun collectRoutes(root: RoutingNode): Set<Pair<String, String>> =
         root
             .getAllRoutes()
@@ -114,6 +115,10 @@ class StudioOpenApiTest {
                     accountStore = FileAccountStore(temp),
                 )
             }
+            assertEquals(
+                HttpStatusCode.OK,
+                client.get("/api/health") { header(STUDIO_TOKEN_HEADER, "secret") }.status,
+            )
             val apiRoutes = collectRoutes(assertNotNull(capturedApp).routingRoot)
 
             val response =

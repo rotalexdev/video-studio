@@ -71,6 +71,7 @@ internal class OpenApiGenerator(
     private val schemas = OpenApiSchemaGenerator()
 
     fun generate(): JsonObject {
+        schemas.schemaFor(ApiError.serializer())
         val paths =
             descriptors
                 .groupBy { it.path }
