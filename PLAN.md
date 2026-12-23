@@ -703,6 +703,8 @@ Persistence: `projects/<id>.json` on disk; debounced autosave; undo/redo history
 | POST | `/api/pipeline/plan` | Pipeline dry-run plan (`stage` selection) |
 | POST | `/api/pipeline/run` | Enqueue pipeline execution job (`503` when the waiting queue is full, `409` with zero accounts) |
 | GET | `/api/openapi.json` | Generated OpenAPI 3.1 spec (conformance-tested against the routing tree) |
+| GET | `/api/recipes` | List stored per-video recipes (sorted by account, slug) |
+| GET | `/api/recipes/{slug}` | One stored recipe (`?account=` disambiguates shared slugs) |
 | GET | `/api/pipeline/report` | Last stored pipeline execution report |
 | GET | `/api/radar/route` | Route latest radar ideas (`epThreshold`/`refThreshold`) |
 | GET | `/api/radar/metrics` | Metrics radar over `metricas.csv` |
