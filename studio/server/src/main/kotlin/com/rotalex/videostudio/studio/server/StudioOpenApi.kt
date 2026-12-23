@@ -82,15 +82,15 @@ internal class OpenApiGenerator(
                     JsonObject(operations)
                 }
         return buildJsonObject {
-            put("openapi", "3.1.0")
+            put("openapi", JsonPrimitive("3.1.0"))
             put(
                 "info",
                 buildJsonObject {
-                    put("title", "video-studio studio API")
-                    put("version", studioVersion())
+                    put("title", JsonPrimitive("video-studio studio API"))
+                    put("version", JsonPrimitive(studioVersion()))
                 },
             )
-            put("servers", buildJsonArray { add(buildJsonObject { put("url", "/") }) })
+            put("servers", buildJsonArray { add(buildJsonObject { put("url", JsonPrimitive("/")) }) })
             put(
                 "security",
                 buildJsonArray { add(buildJsonObject { put("StudioToken", buildJsonArray {}) }) },
@@ -106,9 +106,9 @@ internal class OpenApiGenerator(
                             put(
                                 "StudioToken",
                                 buildJsonObject {
-                                    put("type", "apiKey")
-                                    put("in", "header")
-                                    put("name", STUDIO_TOKEN_HEADER)
+                                    put("type", JsonPrimitive("apiKey"))
+                                    put("in", JsonPrimitive("header"))
+                                    put("name", JsonPrimitive(STUDIO_TOKEN_HEADER))
                                 },
                             )
                         },
@@ -121,7 +121,7 @@ internal class OpenApiGenerator(
 
     private fun operation(descriptor: ApiRouteDescriptor): JsonObject =
         buildJsonObject {
-            put("summary", descriptor.summary)
+            put("summary", JsonPrimitive(descriptor.summary))
             if (!descriptor.requiresAuth) {
                 put("security", JsonArray(emptyList()))
             }
@@ -141,18 +141,18 @@ internal class OpenApiGenerator(
                 val optional = raw.endsWith("?")
                 val name = raw.removeSuffix("...").removeSuffix("?")
                 buildJsonObject {
-                    put("name", name)
-                    put("in", "path")
-                    put("required", !tailcard && !optional)
-                    put("schema", buildJsonObject { put("type", "string") })
+                    put("name", JsonPrimitive(name))
+                    put("in", JsonPrimitive("path"))
+                    put("required", JsonPrimitive(!tailcard && !optional))
+                    put("schema", buildJsonObject { put("type", JsonPrimitive("string")) })
                 }
             }
         val queryParams =
             descriptor.queryParams.map { param ->
                 buildJsonObject {
-                    put("name", param.name)
-                    put("in", "query")
-                    put("required", false)
+                    put("name", JsonPrimitive(param.name))
+                    put("in", JsonPrimitive("query"))
+                    put("required", JsonPrimitive(false))
                     put("schema", buildJsonObject { put("type", param.type) })
                 }
             }
@@ -163,7 +163,7 @@ internal class OpenApiGenerator(
         when {
             descriptor.request != null ->
                 buildJsonObject {
-                    put("required", true)
+                    put("required", JsonPrimitive(true))
                     put(
                         "content",
                         buildJsonObject {
@@ -176,7 +176,7 @@ internal class OpenApiGenerator(
                 }
             descriptor.requestBinary ->
                 buildJsonObject {
-                    put("required", true)
+                    put("required", JsonPrimitive(true))
                     put(
                         "content",
                         buildJsonObject {
@@ -186,8 +186,8 @@ internal class OpenApiGenerator(
                                     put(
                                         "schema",
                                         buildJsonObject {
-                                            put("type", "string")
-                                            put("format", "binary")
+                                            put("type", JsonPrimitive("string"))
+                                            put("format", JsonPrimitive("binary"))
                                         },
                                     )
                                 },
@@ -211,7 +211,7 @@ internal class OpenApiGenerator(
         for ((code, description) in descriptor.errors) {
             responses[code.value] = STANDARD_ERRORS[code.value]?.let { errorRef(it) }
                 ?: buildJsonObject {
-                    put("description", description)
+                    put("description", JsonPrimitive(description))
                     put("content", errorContent())
                 }
         }
@@ -220,7 +220,7 @@ internal class OpenApiGenerator(
 
     private fun successResponse(descriptor: ApiRouteDescriptor): JsonObject =
         buildJsonObject {
-            put("description", descriptor.successDescription)
+            put("description", JsonPrimitive(descriptor.successDescription))
             when (descriptor.responseKind) {
                 ApiResponseKind.EVENT_STREAM ->
                     put(
@@ -229,7 +229,7 @@ internal class OpenApiGenerator(
                             put(
                                 "text/event-stream",
                                 buildJsonObject {
-                                    put("schema", buildJsonObject { put("type", "string") })
+                                    put("schema", buildJsonObject { put("type", JsonPrimitive("string")) })
                                 },
                             )
                         },
@@ -244,8 +244,8 @@ internal class OpenApiGenerator(
                                     put(
                                         "schema",
                                         buildJsonObject {
-                                            put("type", "string")
-                                            put("format", "binary")
+                                            put("type", JsonPrimitive("string"))
+                                            put("format", JsonPrimitive("binary"))
                                         },
                                     )
                                 },
@@ -258,7 +258,7 @@ internal class OpenApiGenerator(
                             ?: if (descriptor.successStatus == HttpStatusCode.NoContent) {
                                 null
                             } else {
-                                buildJsonObject { put("type", "object") }
+                                buildJsonObject { put("type", JsonPrimitive("object")) }
                             }
                     if (schema != null) {
                         put(
@@ -274,7 +274,7 @@ internal class OpenApiGenerator(
 
     private fun errorRef(name: String): JsonElement =
         buildJsonObject {
-            put("\$ref", "#/components/responses/$name")
+            put("\$ref", JsonPrimitive("#/components/responses/$name"))
         }
 
     private fun errorContent(): JsonObject =
@@ -291,7 +291,7 @@ internal class OpenApiGenerator(
             STANDARD_ERRORS.entries.sortedBy { it.key }.associate { (code, name) ->
                 name to
                     buildJsonObject {
-                        put("description", STANDARD_DESCRIPTIONS.getValue(code))
+                        put("description", JsonPrimitive(STANDARD_DESCRIPTIONS.getValue(code)))
                         put("content", errorContent())
                     }
             },

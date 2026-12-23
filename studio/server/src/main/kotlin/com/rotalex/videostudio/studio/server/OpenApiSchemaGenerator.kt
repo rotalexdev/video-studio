@@ -1,9 +1,12 @@
 package com.rotalex.videostudio.studio.server
 
+import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.KSerializer
+import kotlinx.serialization.descriptors.PolymorphicKind
 import kotlinx.serialization.descriptors.PrimitiveKind
 import kotlinx.serialization.descriptors.SerialDescriptor
 import kotlinx.serialization.descriptors.SerialKind
+import kotlinx.serialization.descriptors.StructureKind
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
@@ -16,6 +19,7 @@ import kotlinx.serialization.json.buildJsonObject
  * of the real DTOs, registering named types once into
  * [components] so recursive types terminate on their `$ref`.
  */
+@OptIn(ExperimentalSerializationApi::class)
 internal class OpenApiSchemaGenerator {
     val components = linkedMapOf<String, JsonObject>()
     private val componentBySerialName = mutableMapOf<String, String>()
@@ -28,7 +32,7 @@ internal class OpenApiSchemaGenerator {
             is PrimitiveKind -> primitiveSchema(kind)
             SerialKind.ENUM ->
                 buildJsonObject {
-                    put("type", "string")
+                    put("type", JsonPrimitive("string"))
                     put(
                         "enum",
                         JsonArray(
@@ -36,45 +40,45 @@ internal class OpenApiSchemaGenerator {
                         ),
                     )
                 }
-            SerialKind.LIST ->
+            StructureKind.LIST ->
                 buildJsonObject {
-                    put("type", "array")
+                    put("type", JsonPrimitive("array"))
                     val element = descriptor.getElementDescriptor(0)
                     put("items", withNullable(schemaForDescriptor(element), element.isNullable))
                 }
-            SerialKind.MAP ->
+            StructureKind.MAP ->
                 buildJsonObject {
-                    put("type", "object")
+                    put("type", JsonPrimitive("object"))
                     val value = descriptor.getElementDescriptor(1)
                     put("additionalProperties", withNullable(schemaForDescriptor(value), value.isNullable))
                 }
-            SerialKind.POLYMORPHIC -> JsonObject(emptyMap())
+            is PolymorphicKind -> JsonObject(emptyMap())
             else -> if (descriptor.elementsCount > 0) refSchemaFor(descriptor) else JsonObject(emptyMap())
         }
 
     private fun primitiveSchema(kind: PrimitiveKind): JsonObject =
         when (kind) {
-            PrimitiveKind.STRING, PrimitiveKind.CHAR -> buildJsonObject { put("type", "string") }
-            PrimitiveKind.BOOLEAN -> buildJsonObject { put("type", "boolean") }
+            PrimitiveKind.STRING, PrimitiveKind.CHAR -> buildJsonObject { put("type", JsonPrimitive("string")) }
+            PrimitiveKind.BOOLEAN -> buildJsonObject { put("type", JsonPrimitive("boolean")) }
             PrimitiveKind.BYTE, PrimitiveKind.SHORT, PrimitiveKind.INT ->
                 buildJsonObject {
-                    put("type", "integer")
-                    put("format", "int32")
+                    put("type", JsonPrimitive("integer"))
+                    put("format", JsonPrimitive("int32"))
                 }
             PrimitiveKind.LONG ->
                 buildJsonObject {
-                    put("type", "integer")
-                    put("format", "int64")
+                    put("type", JsonPrimitive("integer"))
+                    put("format", JsonPrimitive("int64"))
                 }
             PrimitiveKind.FLOAT ->
                 buildJsonObject {
-                    put("type", "number")
-                    put("format", "float")
+                    put("type", JsonPrimitive("number"))
+                    put("format", JsonPrimitive("float"))
                 }
             PrimitiveKind.DOUBLE ->
                 buildJsonObject {
-                    put("type", "number")
-                    put("format", "double")
+                    put("type", JsonPrimitive("number"))
+                    put("format", JsonPrimitive("double"))
                 }
         }
 
@@ -96,7 +100,7 @@ internal class OpenApiSchemaGenerator {
 
     fun refSchema(name: String): JsonElement =
         buildJsonObject {
-            put("\$ref", "#/components/schemas/$name")
+            put("\$ref", JsonPrimitive("#/components/schemas/$name"))
         }
 
     private fun objectSchema(descriptor: SerialDescriptor): JsonObject {
@@ -111,7 +115,7 @@ internal class OpenApiSchemaGenerator {
             }
         }
         return buildJsonObject {
-            put("type", "object")
+            put("type", JsonPrimitive("object"))
             put("properties", JsonObject(properties))
             if (required.isNotEmpty()) {
                 put("required", JsonArray(required.map { JsonPrimitive(it) }))
@@ -131,7 +135,7 @@ internal class OpenApiSchemaGenerator {
                     "anyOf",
                     buildJsonArray {
                         add(schema)
-                        add(buildJsonObject { put("type", "null") })
+                        add(buildJsonObject { put("type", JsonPrimitive("null")) })
                     },
                 )
             }
