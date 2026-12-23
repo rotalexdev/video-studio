@@ -580,8 +580,15 @@ Pipeline and radar stay read-only behind the same guard:
 plan report with the store account count (`200` even with zero
 accounts); `GET /api/pipeline/report` returns the last stored
 execution report (`404` when absent, `500` when corrupt or
-over 5 MiB). Pipeline execution itself is CLI-only until
-idea 50. `GET /api/radar/route` (`epThreshold`/`refThreshold`
+over 5 MiB). Pipeline execution itself runs as an async job since idea 50:
+`POST /api/pipeline/run` (`{stages, strict, resume}`) answers
+`202` with the queued job (`409` before enqueueing when no
+accounts are configured, `503` when the waiting queue is
+full) and progress/cancel follow the render jobs above —
+cancel is cooperative between steps, a step blocked in a
+network call is not interrupted mid-step, and the stored
+report is written only when a run completes uncancelled.
+`GET /api/radar/route` (`epThreshold`/`refThreshold`
 query params, defaults from `IdeaRouter`) routes the latest
 snapshot read-only — a missing snapshot rides the report's
 FAIL findings with `200`. `GET /api/radar/metrics` answers

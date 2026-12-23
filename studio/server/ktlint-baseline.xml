@@ -81,36 +81,35 @@
     </file>
     <file name="src/main/kotlin/com/rotalex/videostudio/studio/server/StudioJobs.kt">
         <error line="3" column="1" source="standard:import-ordering" />
-        <error line="134" column="17" source="standard:function-signature" />
-        <error line="134" column="38" source="standard:function-signature" />
-        <error line="134" column="60" source="standard:function-signature" />
-        <error line="154" column="32" source="standard:function-signature" />
-        <error line="154" column="53" source="standard:function-signature" />
-        <error line="154" column="68" source="standard:function-signature" />
-        <error line="154" column="81" source="standard:function-signature" />
-        <error line="179" column="22" source="standard:chain-method-continuation" />
-        <error line="179" column="35" source="standard:chain-method-continuation" />
-        <error line="179" column="46" source="standard:chain-method-continuation" />
-        <error line="179" column="63" source="standard:chain-method-continuation" />
-        <error line="188" column="24" source="standard:multiline-expression-wrapping" />
-        <error line="231" column="19" source="standard:multiline-expression-wrapping" />
-        <error line="306" column="33" source="standard:multiline-expression-wrapping" />
-        <error line="331" column="32" source="standard:multiline-expression-wrapping" />
-        <error line="337" column="29" source="standard:multiline-expression-wrapping" />
-        <error line="397" column="19" source="standard:multiline-expression-wrapping" />
-        <error line="430" column="47" source="standard:function-signature" />
-        <error line="430" column="47" source="standard:multiline-expression-wrapping" />
-        <error line="447" column="18" source="standard:function-signature" />
-        <error line="447" column="30" source="standard:function-signature" />
-        <error line="447" column="42" source="standard:function-signature" />
-        <error line="469" column="39" source="standard:function-signature" />
-        <error line="469" column="51" source="standard:function-signature" />
-        <error line="469" column="86" source="standard:function-signature" />
-        <error line="494" column="33" source="standard:function-signature" />
-        <error line="494" column="45" source="standard:function-signature" />
-        <error line="494" column="80" source="standard:function-signature" />
-        <error line="523" column="47" source="standard:function-signature" />
-        <error line="523" column="47" source="standard:multiline-expression-wrapping" />
+        <error line="152" column="17" source="standard:function-signature" />
+        <error line="152" column="38" source="standard:function-signature" />
+        <error line="152" column="60" source="standard:function-signature" />
+        <error line="172" column="32" source="standard:function-signature" />
+        <error line="172" column="53" source="standard:function-signature" />
+        <error line="172" column="68" source="standard:function-signature" />
+        <error line="172" column="81" source="standard:function-signature" />
+        <error line="197" column="22" source="standard:chain-method-continuation" />
+        <error line="197" column="35" source="standard:chain-method-continuation" />
+        <error line="197" column="46" source="standard:chain-method-continuation" />
+        <error line="197" column="63" source="standard:chain-method-continuation" />
+        <error line="208" column="24" source="standard:multiline-expression-wrapping" />
+        <error line="356" column="33" source="standard:multiline-expression-wrapping" />
+        <error line="389" column="32" source="standard:multiline-expression-wrapping" />
+        <error line="395" column="29" source="standard:multiline-expression-wrapping" />
+        <error line="530" column="19" source="standard:multiline-expression-wrapping" />
+        <error line="563" column="47" source="standard:function-signature" />
+        <error line="563" column="47" source="standard:multiline-expression-wrapping" />
+        <error line="580" column="18" source="standard:function-signature" />
+        <error line="580" column="30" source="standard:function-signature" />
+        <error line="580" column="42" source="standard:function-signature" />
+        <error line="602" column="39" source="standard:function-signature" />
+        <error line="602" column="51" source="standard:function-signature" />
+        <error line="602" column="86" source="standard:function-signature" />
+        <error line="627" column="33" source="standard:function-signature" />
+        <error line="627" column="45" source="standard:function-signature" />
+        <error line="627" column="80" source="standard:function-signature" />
+        <error line="656" column="47" source="standard:function-signature" />
+        <error line="656" column="47" source="standard:multiline-expression-wrapping" />
     </file>
     <file name="src/main/kotlin/com/rotalex/videostudio/studio/server/StudioServer.kt">
         <error line="3" column="1" source="standard:import-ordering" />

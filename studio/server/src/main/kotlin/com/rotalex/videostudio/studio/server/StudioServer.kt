@@ -300,7 +300,7 @@ private fun Application.registerStudioRoutesImpl(
         )
 
         workspaceRoot?.let { root ->
-            studioPipelineRadarRoutes(root, accountStore, authToken, json)
+            studioPipelineRadarRoutes(root, accountStore, jobs, authToken, json)
         }
 
         workspaceRoot?.let { root ->
@@ -580,14 +580,15 @@ class StudioServer(
     fun start() {
         requireTokenForHost(host, authToken)
         val store = ProjectStore(workspaceRoot.resolve("projects"))
+        val accounts = FileAccountStore(workspaceRoot)
         val jobs = JobService(
             workspaceRoot,
             LocalRenderRunner(workspaceRoot),
             concurrency = jobConcurrency,
             remoteRunner = if (colabEnabled) ColabRenderRunner(workspaceRoot) else null,
             maxQueuedJobs = maxQueuedJobs,
+            pipelineAccountStore = accounts,
         )
-        val accounts = FileAccountStore(workspaceRoot)
         val audio = StudioAudioServices.defaults(workspaceRoot.resolve("cache").resolve("audio"))
         embeddedServer(CIO, port = port, host = host) {
             registerStudioRoutes(

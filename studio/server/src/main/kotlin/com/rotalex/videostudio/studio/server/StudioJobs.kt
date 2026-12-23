@@ -1,5 +1,13 @@
 package com.rotalex.videostudio.studio.server
 
+import com.rotalex.videostudio.core.accounts.FileAccountStore
+import com.rotalex.videostudio.core.domain.ports.AccountStore
+import com.rotalex.videostudio.core.engine.pipeline.PipelinePlanner
+import com.rotalex.videostudio.core.engine.pipeline.PipelineRunner
+import com.rotalex.videostudio.core.engine.pipeline.PipelineStepEvent
+import com.rotalex.videostudio.core.engine.pipeline.PipelineStepExecutor
+import com.rotalex.videostudio.core.engine.pipeline.PipelineStepWiring
+
 import java.nio.file.Files
 import java.nio.file.Path
 import java.nio.file.StandardCopyOption
@@ -41,6 +49,14 @@ data class StudioJob(
     val target: String = "local",
     /** Epoch millis when the job was submitted; 0 for legacy records. */
     val createdAt: Long = 0,
+    /** Job kind: [KIND_RENDER] for legacy records, [KIND_PIPELINE] for pipeline runs. */
+    val kind: String = KIND_RENDER,
+    /** Pipeline stages as submitted, for kind=pipeline jobs. */
+    val stages: List<String> = emptyList(),
+    /** Pipeline strict mode, for kind=pipeline jobs. */
+    val strict: Boolean = false,
+    /** Pipeline resume mode, for kind=pipeline jobs. */
+    val resume: Boolean = false,
 ) {
     val terminal: Boolean
         get() = status == DONE || status == FAILED || status == CANCELLED
@@ -51,6 +67,8 @@ data class StudioJob(
         const val DONE = "done"
         const val FAILED = "failed"
         const val CANCELLED = "cancelled"
+        const val KIND_RENDER = "render"
+        const val KIND_PIPELINE = "pipeline"
     }
 }
 
@@ -181,6 +199,8 @@ class JobService(
     private val maxQueuedJobs: Int = DEFAULT_MAX_QUEUED_JOBS,
     private val clock: () -> Long = System::currentTimeMillis,
     private val beforeRunningTransition: (() -> Unit)? = null,
+    private val pipelineExecutors: (() -> Map<String, PipelineStepExecutor>)? = null,
+    private val pipelineAccountStore: AccountStore? = null,
 ) : AutoCloseable {
     private val supervisor = SupervisorJob()
     private val scope = CoroutineScope(supervisor + Dispatchers.Default)
@@ -228,28 +248,58 @@ class JobService(
      */
     fun submit(spec: RenderSpec): StudioJob {
         val id = idFactory()
-        val job = StudioJob(
-            id = id,
-            slug = spec.slug,
-            status = StudioJob.QUEUED,
-            script = spec.script.toString(),
-            narration = spec.narration.toString(),
-            draft = spec.draft,
-            themeAccount = spec.themeAccount,
-            chunkSize = spec.chunkSize,
-            density = spec.density,
-            target = spec.target,
-            createdAt = clock(),
-        )
+        val job =
+            StudioJob(
+                id = id,
+                slug = spec.slug,
+                status = StudioJob.QUEUED,
+                script = spec.script.toString(),
+                narration = spec.narration.toString(),
+                draft = spec.draft,
+                themeAccount = spec.themeAccount,
+                chunkSize = spec.chunkSize,
+                density = spec.density,
+                target = spec.target,
+                createdAt = clock(),
+            )
+        admit(job)
+        return job
+    }
+
+    /**
+     * Admits one pipeline job under the same atomic admission
+     * as [submit]: the queue cap rejects with
+     * [QueueFullException] before anything is persisted.
+     */
+    fun submitPipeline(
+        stages: List<String>,
+        strict: Boolean,
+        resume: Boolean,
+    ): StudioJob {
+        val job =
+            StudioJob(
+                id = idFactory(),
+                slug = "pipeline",
+                status = StudioJob.QUEUED,
+                kind = StudioJob.KIND_PIPELINE,
+                stages = stages,
+                strict = strict,
+                resume = resume,
+                createdAt = clock(),
+            )
+        admit(job)
+        return job
+    }
+
+    private fun admit(job: StudioJob) {
         synchronized(stateLock) {
             if (waiting.size >= maxQueuedJobs) {
                 throw QueueFullException(queued = waiting.size, max = maxQueuedJobs)
             }
             save(job)
-            waiting += id
+            waiting += job.id
         }
         queue.trySend(job)
-        return job
     }
 
     /**
@@ -313,6 +363,14 @@ class JobService(
         }
 
     private fun runJob(job: StudioJob) {
+        if (job.kind == StudioJob.KIND_PIPELINE) {
+            runPipelineJob(job)
+        } else {
+            runRenderJob(job)
+        }
+    }
+
+    private fun runRenderJob(job: StudioJob) {
         val id = job.id
         val spec = job.toSpec()
         if (spec == null) {
@@ -366,6 +424,81 @@ class JobService(
                 )
             }
         }
+    }
+
+    private fun runPipelineJob(job: StudioJob) {
+        val id = job.id
+        try {
+            beforeRunningTransition?.invoke()
+            if (!markRunningUnlessCancelled(id)) return
+            val executors =
+                pipelineExecutors?.invoke()
+                    ?: PipelineStepWiring.build(
+                        workspaceRoot,
+                        pipelineAccountStore ?: FileAccountStore(workspaceRoot),
+                    )
+            val total = PipelinePlanner().plan(job.stages).size
+            val hook = pipelineStepHook(id, total)
+            val resumeTools =
+                if (job.resume) {
+                    PipelineStepWiring.readResumeTools(workspaceRoot)
+                } else {
+                    emptySet()
+                }
+            val report =
+                PipelineRunner(executors).run(
+                    job.stages,
+                    strict = job.strict,
+                    resumePassedTools = resumeTools,
+                    stepHook = hook,
+                )
+            if (get(id)?.status == StudioJob.CANCELLED) return
+            PipelineStepWiring.writeReport(workspaceRoot, report)
+            val artifacts = copyPipelineReportArtifact(id)
+            updateUnlessCancelled(id) {
+                it.copy(
+                    status = StudioJob.DONE,
+                    progress = 1.0,
+                    message = if (report.failures == 0) "done" else "done: ${report.failures} failed",
+                    artifacts = artifacts,
+                )
+            }
+        } catch (cancelled: JobCancelledException) {
+            check(cancelled.message.orEmpty().contains(id)) { "cancelled job mismatch" }
+        } catch (error: Throwable) {
+            updateUnlessCancelled(id) {
+                it.copy(
+                    status = StudioJob.FAILED,
+                    message = "failed",
+                    error = error.message ?: error::class.simpleName,
+                )
+            }
+        }
+    }
+
+    private fun pipelineStepHook(
+        id: String,
+        total: Int,
+    ): (PipelineStepEvent) -> Unit =
+        { event ->
+            if (event.outcome == null && get(id)?.status == StudioJob.CANCELLED) {
+                throw JobCancelledException(id)
+            }
+            val doneSteps = if (event.outcome == null) event.index else event.index + 1
+            updateIfRunning(id) {
+                it.copy(
+                    progress = if (total == 0) 1.0 else doneSteps.toDouble() / total,
+                    message = "${event.stage}/${event.tool}",
+                )
+            }
+        }
+
+    private fun copyPipelineReportArtifact(id: String): List<String> {
+        val source = workspaceRoot.resolve("fabrica-guiones").resolve("reportes").resolve("pipeline.json")
+        val packageDir = jobDir(id).resolve("package")
+        Files.createDirectories(packageDir)
+        Files.copy(source, packageDir.resolve("pipeline.json"), StandardCopyOption.REPLACE_EXISTING)
+        return listOf("pipeline.json")
     }
 
     private fun StudioJob.toSpec(): RenderSpec? {
