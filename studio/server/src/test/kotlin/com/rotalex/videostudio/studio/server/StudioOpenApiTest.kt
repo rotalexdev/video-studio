@@ -149,14 +149,18 @@ class StudioOpenApiTest {
             val extra = specRoutes - apiRoutes
             assertTrue(missing.isEmpty() && extra.isEmpty(), "missing from spec: $missing; not routed: $extra")
 
-            for ((path, methods) in paths) {
-                for ((method, operation) in methods.jsonObject) {
-                    val op = operation.jsonObject
-                    val summary = op["summary"]?.jsonPrimitive?.contentOrNull.orEmpty()
-                    assertTrue(summary.isNotBlank(), "missing summary for $method $path")
-                    val responses = op["responses"]?.jsonObject
-                    assertTrue(!responses.isNullOrEmpty(), "missing responses for $method $path")
-                }
+            assertEveryOperationDocumented(paths)
+        }
+    }
+
+    private fun assertEveryOperationDocumented(paths: Map<String, kotlinx.serialization.json.JsonElement>) {
+        for ((path, methods) in paths) {
+            for ((method, operation) in methods.jsonObject) {
+                val op = operation.jsonObject
+                val summary = op["summary"]?.jsonPrimitive?.contentOrNull.orEmpty()
+                assertTrue(summary.isNotBlank(), "missing summary for $method $path")
+                val responses = op["responses"]?.jsonObject
+                assertTrue(!responses.isNullOrEmpty(), "missing responses for $method $path")
             }
         }
     }
