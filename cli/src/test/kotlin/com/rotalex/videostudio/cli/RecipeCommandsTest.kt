@@ -110,6 +110,6 @@ class RecipeCommandsTest {
         assertEquals(0, RecipeBuildCommand({ temp }).test("demo-folder").statusCode)
         val listed = RecipeListCommand({ temp }).test("--json")
         assertEquals(0, listed.statusCode)
-        assertTrue(listed.stdout.contains("riqueza_mental/demo-folder"), listed.stdout)
+        assertTrue(listed.stdout.contains("\"slug\": \"demo-folder\""), listed.stdout)
     }
 }

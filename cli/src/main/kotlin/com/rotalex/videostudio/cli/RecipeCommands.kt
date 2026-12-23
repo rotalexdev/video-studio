@@ -140,9 +140,10 @@ class RecipeBuildCommand(
 class RecipeShowCommand(
     private val workspaceRoot: () -> Path = { Workspace.detect().root },
 ) : CliktCommand(name = "show") {
-    override fun help(context: Context): String = "Show the stored recipe for a slug."
+    override fun help(context: Context): String = "Show the stored recipe; --gate exits 1 if incomplete."
 
     private val slug by argument("slug")
+    private val gate by option("--gate").flag()
     private val json by option("--json").flag()
 
     override fun run() {
@@ -182,6 +183,9 @@ class RecipeShowCommand(
             echo("duration: ${recipe.durationS ?: "(unknown)"}s · voice: ${recipe.voiceId ?: "(unknown)"}")
             echo("beats: ${recipe.beats.size} · engine: ${recipe.engineVersion}")
         }
+        if (gate && (recipe.hookText == null || recipe.voiceId == null)) {
+            throw ProgramResult(1)
+        }
     }
 }
 
@@ -189,8 +193,9 @@ class RecipeShowCommand(
 class RecipeListCommand(
     private val workspaceRoot: () -> Path = { Workspace.detect().root },
 ) : CliktCommand(name = "list") {
-    override fun help(context: Context): String = "List stored recipes sorted by account and slug."
+    override fun help(context: Context): String = "List stored recipes; --gate exits 1 when none are stored."
 
+    private val gate by option("--gate").flag()
     private val json by option("--json").flag()
 
     override fun run() {
@@ -216,6 +221,9 @@ class RecipeListCommand(
             recipes.forEach { recipe ->
                 echo("${recipe.account}/${recipe.slug} — ${recipe.style} — ${recipe.topic}")
             }
+        }
+        if (gate && recipes.isEmpty()) {
+            throw ProgramResult(1)
         }
     }
 }
