@@ -120,7 +120,7 @@ private suspend fun ApplicationCall.respondScriptError(
     )
 }
 
-@Suppress("UnreachableCode") // detekt false positive after checkStudioToken in routing lambdas (see baseline-main entries)
+@Suppress("UnreachableCode") // detekt false positive after checkStudioToken in routing lambdas
 private fun Route.validateScriptRoute(
     authToken: String?,
     json: Json,
@@ -144,7 +144,7 @@ private fun Route.validateScriptRoute(
     }
 }
 
-@Suppress("UnreachableCode") // detekt false positive after checkStudioToken in routing lambdas (see baseline-main entries)
+@Suppress("UnreachableCode") // detekt false positive after checkStudioToken in routing lambdas
 private fun Route.lintScriptRoute(
     authToken: String?,
     json: Json,
@@ -167,7 +167,7 @@ private fun Route.lintScriptRoute(
     }
 }
 
-@Suppress("UnreachableCode") // detekt false positive after checkStudioToken in routing lambdas (see baseline-main entries)
+@Suppress("UnreachableCode") // detekt false positive after checkStudioToken in routing lambdas
 private fun Route.collisionScriptRoute(
     authToken: String?,
     json: Json,
@@ -202,7 +202,7 @@ private fun Route.collisionScriptRoute(
     }
 }
 
-@Suppress("UnreachableCode") // detekt false positive after checkStudioToken in routing lambdas (see baseline-main entries)
+@Suppress("UnreachableCode") // detekt false positive after checkStudioToken in routing lambdas
 private fun Route.abScriptRoute(
     context: ScriptWorkspaceContext,
     authToken: String?,
@@ -233,7 +233,7 @@ private fun Route.abScriptRoute(
     }
 }
 
-@Suppress("UnreachableCode") // detekt false positive after checkStudioToken in routing lambdas (see baseline-main entries)
+@Suppress("UnreachableCode") // detekt false positive after checkStudioToken in routing lambdas
 private fun Route.adaptScriptRoute(
     context: ScriptWorkspaceContext,
     authToken: String?,
