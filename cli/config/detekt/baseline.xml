@@ -12,7 +12,6 @@
     <ID>CyclomaticComplexMethod:DoctorCommand.kt$DoctorCommand$override fun run()</ID>
     <ID>CyclomaticComplexMethod:IdentityCommands.kt$IdentityCommand$override fun run()</ID>
     <ID>CyclomaticComplexMethod:MediaKitCommands.kt$MediaKitCommand$override fun run()</ID>
-    <ID>CyclomaticComplexMethod:PipelineCommands.kt$PipelineStepWiring$fun build(payload: Path, legacy: Path?): Map&lt;String, PipelineStepExecutor&gt;</ID>
     <ID>CyclomaticComplexMethod:PlaybookCommands.kt$PlaybookCommand$override fun run()</ID>
     <ID>CyclomaticComplexMethod:RetentionCommands.kt$RetentionCommand$override fun run()</ID>
     <ID>CyclomaticComplexMethod:RouterCommands.kt$RadarRouteCommand$override fun run()</ID>
@@ -34,7 +33,6 @@
     <ID>LongMethod:Main.kt$fun videoStudioRoot(): CliktCommand</ID>
     <ID>LongMethod:MediaKitCommands.kt$MediaKitCommand$override fun run()</ID>
     <ID>LongMethod:PacingCommands.kt$PacingCommand$override fun run()</ID>
-    <ID>LongMethod:PipelineCommands.kt$PipelineStepWiring$fun build(payload: Path, legacy: Path?): Map&lt;String, PipelineStepExecutor&gt;</ID>
     <ID>LongMethod:PlaybookCommands.kt$PlaybookCommand$override fun run()</ID>
     <ID>LongMethod:RetentionCommands.kt$RetentionCommand$override fun run()</ID>
     <ID>LongMethod:RouterCommands.kt$RadarRouteCommand$override fun run()</ID>
@@ -88,7 +86,6 @@
     <ID>MagicNumber:PipelineCommands.kt$BasePipelineCommand$1000.0</ID>
     <ID>MagicNumber:PipelineCommands.kt$BasePipelineCommand$5</ID>
     <ID>MagicNumber:PipelineCommands.kt$BasePipelineCommand$80</ID>
-    <ID>MagicNumber:PipelineCommands.kt$PipelineStepWiring$3</ID>
     <ID>MagicNumber:PlaybookCommands.kt$PlaybookCommand$5</ID>
     <ID>MagicNumber:PostersCommands.kt$CoversBuildCommand$4</ID>
     <ID>MagicNumber:PostersCommands.kt$CoversBuildCommand$5</ID>
@@ -185,10 +182,6 @@
     <ID>MaxLineLength:AudioCommands.kt$AudioModelsCommand$echo("${role.role}: default=${role.defaultCandidate} candidates=${role.candidates.joinToString(", ")}$suffix")</ID>
     <ID>MaxLineLength:DoctorCommand.kt$DoctorCommand$echo("No accounts configured. Use `init`, `account add &lt;id&gt;`, `account import &lt;file.zip&gt;`, or `account import --legacy &lt;path&gt;`.")</ID>
     <ID>MaxLineLength:DubCommands.kt$DubBuildCommand$echo("[ok] $outPath · ${base.beats.size} beats · language ${texts.language} · base sha ${baseSha.take(12)}")</ID>
-    <ID>MaxLineLength:PipelineCommands.kt$PipelineStepWiring$CalendarRead.Missing -&gt; StepVerdict(false, analyzer.missingCalendarReport().findings.single().detail)</ID>
-    <ID>MaxLineLength:PipelineCommands.kt$PipelineStepWiring$StepVerdict(report.summary.fails == 0, "${report.summary.accounts} accounts, ${report.summary.slots} slots")</ID>
-    <ID>MaxLineLength:PipelineCommands.kt$PipelineStepWiring$StepVerdict(report.summary.fails == 0, "${report.summary.analyzed} analyzed, ${report.summary.fails} fails")</ID>
-    <ID>MaxLineLength:PipelineCommands.kt$PipelineStepWiring$StepVerdict(report.summary.fails == 0, "${report.summary.rows} rows, ${report.summary.suggestions} suggestions")</ID>
     <ID>MaxLineLength:ScriptCommands.kt$ScriptLintCommand$echo(Json { prettyPrint = true; encodeDefaults = true }.encodeToString(WordLintReport(findings, wordList.entries.size)))</ID>
     <ID>MaxLineLength:ServeCommand.kt$ServeCommand$*</ID>
     <ID>MaxLineLength:TuiCommands.kt$TuiCommand$.</ID>
@@ -199,9 +192,7 @@
     <ID>NestedBlockDepth:PipelineCommands.kt$BasePipelineCommand$private fun printExecution(report: PipelineRunReport)</ID>
     <ID>NestedBlockDepth:RetentionCommands.kt$RetentionCommand$override fun run()</ID>
     <ID>NestedBlockDepth:VerifyCommands.kt$VerifyClaimsCommand$override fun run()</ID>
-    <ID>ReturnCount:PipelineCommands.kt$PipelineStepWiring$fun readResumeTools(payload: Path): Set&lt;String&gt;</ID>
     <ID>ReturnCount:RouterCommands.kt$RadarMetricsCommand$override fun run()</ID>
-    <ID>SwallowedException:PipelineCommands.kt$PipelineStepWiring$error: Exception</ID>
     <ID>SwallowedException:RouterCommands.kt$RadarTopicsCommand$error: Exception</ID>
     <ID>TooGenericExceptionCaught:AudioCommands.kt$AudioInstallCommand$error: Exception</ID>
     <ID>TooGenericExceptionCaught:BioCommands.kt$BioCommand$error: Exception</ID>
@@ -209,7 +200,6 @@
     <ID>TooGenericExceptionCaught:CampaignCommands.kt$CampaignCommand$error: Exception</ID>
     <ID>TooGenericExceptionCaught:IdentityCommands.kt$IdentityCommand$error: Exception</ID>
     <ID>TooGenericExceptionCaught:MediaKitCommands.kt$MediaKitCommand$error: Exception</ID>
-    <ID>TooGenericExceptionCaught:PipelineCommands.kt$PipelineStepWiring$error: Exception</ID>
     <ID>TooGenericExceptionCaught:PlaybookCommands.kt$PlaybookCommand$error: Exception</ID>
     <ID>TooGenericExceptionCaught:RemoteCommands.kt$RemoteColabDownloadCommand$error: Exception</ID>
     <ID>TooGenericExceptionCaught:RenderCommands.kt$PublishKitCommand$error: Exception</ID>
@@ -235,11 +225,6 @@
     <ID>UnreachableCode:PacingCommands.kt$PacingCommand$val report = PacingAnalyzer(store).analyzeAll( selected, PacingAnalyzer.wpmByAccount(payload), )</ID>
     <ID>UnreachableCode:PacingCommands.kt$PacingCommand$val selected = if (slug == null) { scripts } else { scripts.filter { it.first == slug } }</ID>
     <ID>UnreachableCode:PacingCommands.kt$PacingCommand$val store = FileAccountStore(Workspace.detect().root)</ID>
-    <ID>UnreachableCode:PipelineCommands.kt$PipelineStepWiring$LoadedScript( slug = BibleLintService.slugOf(file.fileName.toString()), fileName = file.fileName.toString(), account = script.account, sha256 = ManifestIndex.sha256Hex(file), script = script, )</ID>
-    <ID>UnreachableCode:PipelineCommands.kt$PipelineStepWiring$planner.readLegacyBible(payload, account) ?: store.get(account)?.bible?.let { bible -&gt; HookBibleInput( forbiddenPhrases = bible.forbiddenPhrases, avoidedVocab = bible.avoidedVocab, maxWords = bible.maxWords, ) } ?: HookBibleInput()</ID>
-    <ID>UnreachableCode:PipelineCommands.kt$PipelineStepWiring$return report.steps.filter { it.status == "PASSED" }.map { it.tool }.toSet()</ID>
-    <ID>UnreachableCode:PipelineCommands.kt$PipelineStepWiring$val report = runCatching { Json { ignoreUnknownKeys = true } .decodeFromString&lt;PipelineRunReport&gt;(Files.readString(file)) }.getOrNull() ?: return emptySet()</ID>
-    <ID>UnreachableCode:PipelineCommands.kt$PipelineStepWiring$val script = runCatching { reader.read(file) }.getOrNull() ?: return@mapNotNull null</ID>
     <ID>UnreachableCode:PlaybookCommands.kt$PlaybookCommand$try { identity.readLegacyAccounts(payload)?.map { account -&gt; PlaybookAccountInput(id = account.id, personality = account.personality) } } catch (error: Exception) { echo("Could not read legacy cuentas.yml: ${error.message}") throw ProgramResult(5) } ?: FileAccountStore(Workspace.detect().root).list().map { account -&gt; PlaybookAccountInput(id = account.id, personality = account.personality ?: "") }</ID>
     <ID>UnreachableCode:RenderCommands.kt$PublishKitCommand$try { val manifest = Json.parseToJsonElement( Files.readString(packageDir.resolve("manifest.json")), ) as? JsonObject ((manifest?.get("timeline") as? JsonObject)?.get("duracion_s") as? JsonPrimitive) ?.doubleOrNull } catch (error: Exception) { echo("Unreadable manifest in $packageDir: ${error.message}") throw ProgramResult(1) } ?: run { echo("Manifest has no timeline.duracion_s: $packageDir") throw ProgramResult(1) }</ID>
     <ID>UnreachableCode:RouterCommands.kt$RadarRouteCommand$ScriptDestination( slug = BibleLintService.slugOf(file.fileName.toString()), account = script.account, topic = script.topic, tokens = SeriesPlanner.contentTokens("${script.topic} $hook").toSet(), )</ID>
@@ -294,8 +279,6 @@
     <ID>UseOrEmpty:IdentityCommands.kt$IdentityCommand$account.publication?.schedule ?: ""</ID>
     <ID>UseOrEmpty:MediaKitCommands.kt$MediaKitCommand$account.publication?.captionTone ?: ""</ID>
     <ID>UseOrEmpty:MediaKitCommands.kt$MediaKitCommand$account.publication?.schedule ?: ""</ID>
-    <ID>UseOrEmpty:PipelineCommands.kt$PipelineStepWiring$account.publication?.schedule ?: ""</ID>
-    <ID>UseOrEmpty:PipelineCommands.kt$PipelineStepWiring$input.script.beats.firstOrNull()?.voice ?: ""</ID>
     <ID>UseOrEmpty:RouterCommands.kt$RadarRouteCommand$script.beats.firstOrNull()?.voice ?: ""</ID>
   </CurrentIssues>
 </SmellBaseline>

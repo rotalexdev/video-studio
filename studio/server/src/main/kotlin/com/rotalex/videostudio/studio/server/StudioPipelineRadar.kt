@@ -6,8 +6,10 @@ import com.rotalex.videostudio.core.engine.pipeline.PipelinePlanner
 import com.rotalex.videostudio.core.engine.radar.MetricsRadar
 import com.rotalex.videostudio.core.engine.router.IdeaRouter
 import io.ktor.http.ContentType
+import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
 import io.ktor.server.application.call
+import io.ktor.server.response.header
 import io.ktor.server.response.respondText
 import io.ktor.server.routing.Route
 import io.ktor.server.routing.get
@@ -34,6 +36,17 @@ data class PipelinePlanRequest(
 )
 
 /**
+ * The `POST /api/pipeline/run` body: stage selections mirroring
+ * the CLI subcommands, plus the strict/resume modes. No paths.
+ */
+@Serializable
+data class PipelineRunRequest(
+    val stages: List<String>,
+    val strict: Boolean = false,
+    val resume: Boolean = false,
+)
+
+/**
  * Pipeline and radar read API (idea 48): the pipeline plan
  * (dry-run), the last stored execution report, and read-only
  * radar route/metrics/topics over the server workspace. Pipeline
@@ -44,6 +57,7 @@ data class PipelinePlanRequest(
 fun Route.studioPipelineRadarRoutes(
     workspaceRoot: Path,
     accountStore: AccountStore?,
+    jobs: JobService?,
     authToken: String?,
     json: Json,
 ) {
@@ -53,6 +67,48 @@ fun Route.studioPipelineRadarRoutes(
     radarRouteRoute(workspaceRoot, authToken, json)
     radarMetricsRoute(workspaceRoot, authToken, json)
     radarTopicsRoute(workspaceRoot, authToken, json)
+    if (jobs != null) {
+        pipelineRunRoute(store, jobs, authToken, json)
+    }
+}
+
+@Suppress("UnreachableCode") // detekt false positive after checkStudioToken in routing lambdas
+private fun Route.pipelineRunRoute(
+    accountStore: AccountStore,
+    jobs: JobService,
+    authToken: String?,
+    json: Json,
+) {
+    post("/api/pipeline/run") {
+        if (!call.checkStudioToken(authToken, json)) return@post
+        try {
+            val bodyText = call.receiveTextLimited(MAX_JSON_BODY_BYTES) ?: return@post
+            val request = strictScriptJson.decodeFromString<PipelineRunRequest>(bodyText)
+            val stages = expandedStages(request.stages)
+            if (readAccountCount(accountStore) == 0) {
+                throw ScriptApiException(
+                    HttpStatusCode.Conflict,
+                    "No accounts configured. Use `account add <id>` or `account import <file.zip>`.",
+                )
+            }
+            val job =
+                try {
+                    jobs.submitPipeline(stages, request.strict, request.resume)
+                } catch (error: QueueFullException) {
+                    call.response.header(HttpHeaders.RetryAfter, QUEUE_FULL_RETRY_AFTER_SECONDS.toString())
+                    throw ScriptApiException(HttpStatusCode.ServiceUnavailable, error.message.orEmpty(), error)
+                }
+            call.respondText(
+                json.encodeToString(job),
+                ContentType.Application.Json,
+                HttpStatusCode.Accepted,
+            )
+        } catch (error: ScriptApiException) {
+            call.respondScriptError(json, error)
+        } catch (error: SerializationException) {
+            call.respondScriptError(json, error)
+        }
+    }
 }
 
 @Suppress("UnreachableCode") // detekt false positive after checkStudioToken in routing lambdas

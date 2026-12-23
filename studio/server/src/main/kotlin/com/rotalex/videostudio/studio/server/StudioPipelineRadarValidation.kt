@@ -164,3 +164,11 @@ internal fun readRadarTopicsReport(
         throw ScriptApiException(HttpStatusCode.InternalServerError, "radar snapshot is unreadable", error)
     }
 }
+
+internal fun expandedStages(stages: List<String>): List<String> {
+    val expanded = stages.flatMap { pipelineStagesFor(it) }
+    if (expanded.isEmpty()) {
+        throw ScriptApiException(HttpStatusCode.BadRequest, "stages must not be empty")
+    }
+    return expanded
+}
