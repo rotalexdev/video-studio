@@ -5,13 +5,15 @@ import io.ktor.client.request.get
 import io.ktor.client.request.header
 import io.ktor.client.statement.bodyAsText
 import io.ktor.http.HttpStatusCode
+import io.ktor.server.application.Application
 import io.ktor.server.routing.CompositeRouteSelector
 import io.ktor.server.routing.HttpMethodRouteSelector
-import io.ktor.server.routing.PathSegmentSelector
-import io.ktor.server.routing.PathSegmentTailcardRouteSelector
-import io.ktor.server.routing.Route
 import io.ktor.server.routing.RouteSelector
-import io.ktor.server.routing.Routing
+import io.ktor.server.routing.RoutingNode
+import io.ktor.server.routing.getAllRoutes
+import io.ktor.server.routing.path
+import io.ktor.server.routing.routingRoot
+import io.ktor.server.testing.ApplicationTestBuilder
 import io.ktor.server.testing.testApplication
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.contentOrNull
@@ -49,32 +51,29 @@ class StudioOpenApiTest {
         }
     }
 
-    private fun collectRoutes(
-        route: Route,
-        prefix: String,
-        out: MutableList<Pair<String, String>>,
-    ) {
-        var path = prefix
-        var method: String? = null
-        val selectors: List<RouteSelector> =
-            when (val selector = route.selector) {
-                is CompositeRouteSelector -> selector.parts
-                else -> listOf(selector)
-            }
-        for (part in selectors) {
-            when (part) {
-                is HttpMethodRouteSelector -> method = part.method.value
-                is PathSegmentSelector -> path += "/" + part.prefix + part.name + part.suffix
-                is PathSegmentTailcardRouteSelector ->
-                    path += "/" + part.prefix + "{" + part.name + "...}" + part.suffix
-                else -> Unit
-            }
+    private fun selectorParts(selector: RouteSelector?): List<RouteSelector> =
+        when (selector) {
+            null -> emptyList()
+            is CompositeRouteSelector -> selector.subSelectors().flatMap { selectorParts(it) }
+            else -> listOf(selector)
         }
-        if (method != null) {
-            out += method to path
-        }
-        route.children.forEach { collectRoutes(it, path, out) }
-    }
+
+    private fun collectRoutes(root: RoutingNode): Set<Pair<String, String>> =
+        root
+            .getAllRoutes()
+            .mapNotNull { node ->
+                val method =
+                    generateSequence(node) { it.parent }
+                        .flatMap { ancestor -> selectorParts(ancestor.selector) }
+                        .filterIsInstance<HttpMethodRouteSelector>()
+                        .firstOrNull()
+                        ?.method
+                        ?.value
+                        ?.uppercase()
+                        ?: return@mapNotNull null
+                val path = node.path
+                if (path.startsWith("/api/")) method to path else null
+            }.toSet()
 
     private fun ApplicationTestBuilder.fullApp(options: StudioRouteOptions = StudioRouteOptions()) {
         val assets = temp.resolve("dist")
@@ -97,16 +96,25 @@ class StudioOpenApiTest {
 
     @Test
     fun `generated spec matches the real routing tree in both directions`() {
+        var capturedApp: Application? = null
         testApplication {
-            fullApp()
-            val routing = application.pluginOrNull(Routing)
-            assertNotNull(routing, "routing plugin must be installed")
-            val walked = mutableListOf<Pair<String, String>>()
-            collectRoutes(routing.root, "", walked)
-            val apiRoutes =
-                walked
-                    .filter { it.second.startsWith("/api/") }
-                    .toSet()
+            val assets = temp.resolve("dist")
+            Files.createDirectories(assets)
+            Files.writeString(assets.resolve("index.html"), "<html>shell</html>")
+            val jobs = JobService(temp, QuickRunner(), pollMillis = 5)
+            services += jobs
+            application {
+                capturedApp = this
+                registerStudioRoutes(
+                    ProjectStore(temp.resolve("projects")),
+                    authToken = "secret",
+                    assetsDir = assets,
+                    jobs = jobs,
+                    workspaceRoot = temp,
+                    accountStore = FileAccountStore(temp),
+                )
+            }
+            val apiRoutes = collectRoutes(assertNotNull(capturedApp).routingRoot)
 
             val response =
                 client.get("/api/openapi.json") {
