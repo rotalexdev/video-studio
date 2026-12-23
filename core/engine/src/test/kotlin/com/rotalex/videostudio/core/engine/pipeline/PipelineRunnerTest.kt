@@ -2,7 +2,7 @@ package com.rotalex.videostudio.core.engine.pipeline
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertThrows
+import kotlin.test.assertFailsWith
 import kotlin.test.assertTrue
 
 class PipelineRunnerTest {
@@ -156,7 +156,7 @@ class PipelineRunnerTest {
             }
         val runner = PipelineRunner(executors, clock())
 
-        assertThrows<IllegalStateException> {
+        assertFailsWith<IllegalStateException> {
             runner.run(listOf("pre-render")) { event ->
                 if (event.outcome == null && event.index == 1) check(false) { "cancelled" }
             }

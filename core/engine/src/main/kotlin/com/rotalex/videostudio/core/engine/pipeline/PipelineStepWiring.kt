@@ -72,7 +72,7 @@ object PipelineStepWiring {
                 ?: store.list().map { account ->
                     com.rotalex.videostudio.core.domain.CalendarAccountInput(
                         account = account.id,
-                        schedule = account.publication?.schedule ?: "",
+                        schedule = account.publication?.schedule.orEmpty(),
                     )
                 }
         val calendarScripts =
@@ -259,10 +259,8 @@ object PipelineStepWiring {
                 PipelineStepExecutor {
                     val destinations =
                         scripts.map { input ->
-                            val hook =
-                                input.script.beats
-                                    .firstOrNull()
-                                    ?.voice ?: ""
+                            val firstBeat = input.script.beats.firstOrNull()
+                            val hook = firstBeat?.voice.orEmpty()
                             ScriptDestination(
                                 slug = input.slug,
                                 account = input.account,
