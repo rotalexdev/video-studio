@@ -72,7 +72,9 @@ class StudioOpenApiTest {
                         ?.value
                         ?.uppercase()
                         ?: return@mapNotNull null
-                val path = node.path
+                // Ktor's RoutePathFormat renders tailcards as {...} without the
+                // parameter name; the spec keeps the real {path...} name.
+                val path = node.path.replace("{...}", "{path...}")
                 if (path.startsWith("/api/")) method to path else null
             }.toSet()
 
