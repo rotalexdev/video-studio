@@ -63,6 +63,10 @@ fun videoStudioRoot(): CliktCommand {
             RecipeShowCommand(),
             RecipeListCommand(),
         )
+    val learn =
+        LearnCommand().subcommands(
+            LearnEvaluateCommand(),
+        )
     val dub = dubCommand()
     val skills = skillsCommand()
     val packageGroup = packageCommand()
@@ -143,6 +147,7 @@ fun videoStudioRoot(): CliktCommand {
         bio,
         broll,
         recipe,
+        learn,
         dub,
         skills,
         packageGroup,
