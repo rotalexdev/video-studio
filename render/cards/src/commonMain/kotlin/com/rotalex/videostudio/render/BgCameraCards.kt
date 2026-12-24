@@ -262,3 +262,50 @@ fun OrbitDriftCard(value: String, label: String, phase: Float = 1f, palette: Car
         }
     }
 }
+
+@Suppress("FunctionNaming", "ktlint:standard:function-naming")
+@Composable
+fun FlowFieldCard(
+    params: FlowFieldParams,
+    phase: Float = 1f,
+    palette: CardPalette = CardPalette.Default,
+) {
+    val density = params.density.coerceIn(0, FlowField.MAX_PARTICLES)
+    val step = FlowField.stepsAt(phase)
+    val table = Noise.permTable(params.seed)
+    Box(modifier = Modifier.fillMaxSize().background(palette.bg)) {
+        Canvas(modifier = Modifier.fillMaxSize()) {
+            val strokeWidth = FlowField.STROKE_DP.dp.toPx()
+            val headRadius = FlowField.HEAD_RADIUS_DP.dp.toPx()
+            var index = 0
+            while (index < density) {
+                val trail = FlowField.trailAt(params.seed, table, index, params.scale, params.speed, step)
+                val color = if (trail.useAccent) palette.accent else palette.muted
+                val points = trail.points
+                val count = points.size / 2
+                var segment = 0
+                while (segment < count - 1) {
+                    val fraction = (segment + 1).toFloat() / FlowField.TRAIL_SEGMENTS.toFloat()
+                    val alpha =
+                        (FlowField.TRAIL_ALPHA_MIN + FlowField.TRAIL_ALPHA_SPAN * fraction) * trail.fadeIn
+                    val current = segment * 2
+                    val next = current + 2
+                    drawLine(
+                        color = color.copy(alpha = alpha),
+                        start = Offset(points[current] * size.width, points[current + 1] * size.height),
+                        end = Offset(points[next] * size.width, points[next + 1] * size.height),
+                        strokeWidth = strokeWidth,
+                    )
+                    segment++
+                }
+                val headIndex = (count - 1) * 2
+                drawCircle(
+                    color = color.copy(alpha = FlowField.HEAD_ALPHA * trail.fadeIn),
+                    radius = headRadius,
+                    center = Offset(points[headIndex] * size.width, points[headIndex + 1] * size.height),
+                )
+                index++
+            }
+        }
+    }
+}

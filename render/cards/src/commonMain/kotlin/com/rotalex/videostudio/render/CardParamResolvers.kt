@@ -8,6 +8,7 @@ package com.rotalex.videostudio.render
  * dispatch file silently degrade to stand-ins in golden renders
  * (probe-proven; see `docs/fastcompose-api-probe.md`).
  */
+@Suppress("TooManyFunctions")
 internal object CardParamResolvers {
     /**
      * Typed-first precedence helpers (§4.3): present typed value or
@@ -204,4 +205,39 @@ internal object CardParamResolvers {
     private const val POLL_DEFAULT_1: Int = 38
     private const val POLL_DEFAULT_2: Int = 27
     private const val POLL_DEFAULT_3: Int = 35
+
+    private fun typedFloat(
+        cue: SceneCue,
+        name: String,
+    ): Float? =
+        when (cue.params[name]?.kind) {
+            "float" -> cue.params[name]?.floatValue
+            else -> null
+        }
+
+    /**
+     * Pure `bg/flow-field` parameter resolution (§4.3 precedence:
+     * typed -> legacy `|params:` -> hardcoded default), clamped to
+     * the declared ranges. Mirrored inline by the registry dispatch.
+     */
+    internal fun resolveFlowField(
+        cue: SceneCue,
+        params: Map<String, String>,
+    ): FlowFieldParams {
+        val seed =
+            typedInt(cue, "seed")?.toLong()
+                ?: params["seed"]?.toLongOrNull() ?: FlowField.DEFAULT_SEED
+        val density =
+            (typedInt(cue, "density") ?: params["density"]?.toIntOrNull() ?: FlowField.DEFAULT_DENSITY)
+                .coerceIn(ZERO_INT, FlowField.MAX_PARTICLES)
+        val scale =
+            (typedFloat(cue, "scale") ?: params["scale"]?.toFloatOrNull() ?: FlowField.DEFAULT_SCALE)
+                .coerceIn(FlowField.MIN_SCALE, FlowField.MAX_SCALE)
+        val speed =
+            (typedFloat(cue, "speed") ?: params["speed"]?.toFloatOrNull() ?: FlowField.DEFAULT_SPEED)
+                .coerceIn(FlowField.MIN_SPEED, FlowField.MAX_SPEED)
+        return FlowFieldParams(seed = seed, density = density, scale = scale, speed = speed)
+    }
+
+    private const val ZERO_INT: Int = 0
 }

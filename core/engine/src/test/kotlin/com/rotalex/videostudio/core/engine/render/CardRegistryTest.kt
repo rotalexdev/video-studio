@@ -1,6 +1,7 @@
 package com.rotalex.videostudio.core.engine.render
 
 import com.rotalex.videostudio.core.domain.CardParamValue
+import com.rotalex.videostudio.core.domain.ParamType
 import com.rotalex.videostudio.core.domain.Scene
 import com.rotalex.videostudio.core.domain.SceneCue
 import org.junit.jupiter.api.Test
@@ -10,10 +11,10 @@ import kotlin.test.assertTrue
 
 class CardRegistryTest {
     @Test
-    fun `registry carries the 85 cards across eight categories`() {
-        assertEquals(85, CardRegistry.specs.size)
+    fun `registry carries the 86 cards across eight categories`() {
+        assertEquals(86, CardRegistry.specs.size)
         assertEquals(
-            85,
+            86,
             CardRegistry.specs
                 .map { it.id }
                 .toSet()
@@ -159,7 +160,7 @@ class CardRegistryTest {
 
     @Test
     fun `every spec carries description suggested duration and preview`() {
-        assertEquals(85, CardRegistry.specs.size)
+        assertEquals(86, CardRegistry.specs.size)
         for (spec in CardRegistry.specs) {
             assertTrue(spec.description.isNotBlank(), spec.id)
             assertTrue(
@@ -311,5 +312,52 @@ class CardRegistryTest {
                 cue("narrative/definition-card").copy(stack = listOf("emphasis/hand-circle")),
             )
         assertTrue(quietStack.none { it.message.contains("overlay-safe") }, "$quietStack")
+    }
+
+    @Test
+    fun flowFieldSpecDeclaresBoundedTypedParams() {
+        val spec =
+            CardRegistry.find("bg/flow-field") ?: throw AssertionError("missing bg/flow-field spec")
+        assertEquals("bg", spec.category)
+        assertEquals(listOf("seed", "density", "scale", "speed"), spec.params.map { it.name })
+        assertEquals(ParamType.INT, spec.params[0].type)
+        assertEquals(ParamType.INT, spec.params[1].type)
+        assertEquals(ParamType.FLOAT, spec.params[2].type)
+        assertEquals(ParamType.FLOAT, spec.params[3].type)
+        assertEquals(0.0, spec.params[1].min)
+        assertEquals(500.0, spec.params[1].max)
+        assertEquals(0.25, spec.params[2].min)
+        assertEquals(4.0, spec.params[2].max)
+        assertEquals(0.1, spec.params[3].min)
+        assertEquals(3.0, spec.params[3].max)
+        assertTrue(!spec.overlaySafe, "bg/flow-field is an opaque background, not overlay-safe")
+        assertEquals(setOf("seed", "density", "scale", "speed"), spec.previewParams.keys)
+    }
+
+    @Test
+    fun flowFieldValidationRejectsOutOfRangeTypedParams() {
+        fun flowCue(params: Map<String, CardParamValue>): SceneCue =
+            cue(onScreen = "bg/flow-field", onText = "", frames = 0..89, cardParams = params)
+
+        val overDensity = errorsOf(flowCue(mapOf("density" to CardParamValue.IntValue(501))))
+        assertTrue(overDensity.any { it.message.contains("density") }, "$overDensity")
+        val overScale = errorsOf(flowCue(mapOf("scale" to CardParamValue.FloatValue(9f))))
+        assertTrue(overScale.any { it.message.contains("scale") }, "$overScale")
+        val underSpeed = errorsOf(flowCue(mapOf("speed" to CardParamValue.FloatValue(-1f))))
+        assertTrue(underSpeed.any { it.message.contains("speed") }, "$underSpeed")
+        val wrongSeedType = errorsOf(flowCue(mapOf("seed" to CardParamValue.Text("x"))))
+        assertTrue(wrongSeedType.any { it.message.contains("seed") }, "$wrongSeedType")
+        val valid =
+            errorsOf(
+                flowCue(
+                    mapOf(
+                        "seed" to CardParamValue.IntValue(7),
+                        "density" to CardParamValue.IntValue(150),
+                        "scale" to CardParamValue.FloatValue(1.6f),
+                        "speed" to CardParamValue.FloatValue(1f),
+                    ),
+                ),
+            )
+        assertTrue(valid.isEmpty(), "$valid")
     }
 }

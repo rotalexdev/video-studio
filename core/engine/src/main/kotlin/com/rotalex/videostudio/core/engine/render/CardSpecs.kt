@@ -9,7 +9,7 @@ import com.rotalex.videostudio.core.domain.ParamSpec
 import com.rotalex.videostudio.core.domain.ParamType
 
 /**
- * The 85 rendered card specifications with v2 metadata
+ * The 86 rendered card specifications with v2 metadata
  * (descriptions, suggested durations, preview examples, schemas
  * for the migrated sample set). This is a declarative data table:
  * its numbers are durations and percentages, hence the file-level
@@ -91,6 +91,51 @@ internal val CARD_SPECS: List<CardSpec> =
             text = false,
             description = "Breathing vignette background.",
             suggestedDurationS = 3.0,
+        ),
+        spec(
+            id = "bg/flow-field",
+            category = "bg",
+            text = false,
+            description = "Particle trails flowing through an evolving simplex-noise field.",
+            suggestedDurationS = 3.0,
+            previewParams =
+                mapOf(
+                    "seed" to CardParamValue.IntValue(7),
+                    "density" to CardParamValue.IntValue(120),
+                    "scale" to CardParamValue.FloatValue(1.6f),
+                    "speed" to CardParamValue.FloatValue(1f),
+                ),
+            params =
+                listOf(
+                    ParamSpec(
+                        name = "seed",
+                        type = ParamType.INT,
+                        description = "Field seed, 0..1000000.",
+                        min = 0.0,
+                        max = 1000000.0,
+                    ),
+                    ParamSpec(
+                        name = "density",
+                        type = ParamType.INT,
+                        description = "Particle count, 0..500 (0 renders an empty field).",
+                        min = 0.0,
+                        max = 500.0,
+                    ),
+                    ParamSpec(
+                        name = "scale",
+                        type = ParamType.FLOAT,
+                        description = "Field frequency scale, 0.25..4.0.",
+                        min = 0.25,
+                        max = 4.0,
+                    ),
+                    ParamSpec(
+                        name = "speed",
+                        type = ParamType.FLOAT,
+                        description = "Particle speed multiplier, 0.1..3.0.",
+                        min = 0.1,
+                        max = 3.0,
+                    ),
+                ),
         ),
         spec(
             id = "camera/slow-push",

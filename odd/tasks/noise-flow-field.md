@@ -48,15 +48,15 @@ S21: Per-PR delivery report: branch, head SHA, each CI check, files changed with
 
 ## Tasks
 
-- T1 | S1-S5 | noise core + RED-first tests | inline | done (execution deferred to CI, L3)
+- T1 | S1-S5 | noise core + RED-first tests | inline | done (CI green on #164, L5)
 - T2 | S6 | motion-core noise section | inline | done
 - T3 | S3 | interpreter smoke probe (temp, outside repo) | inline | deferred to CI/B goldens (L4)
-- T4 | S15,S19,S21 | commit A + PR A | inline | pending
-- T5 | S7,S8,S11 | flow-field model + card | inline | pending
-- T6 | S9,S10 | typed params + registry/engine spec + docs | inline | pending
-- T7 | S12,S13 | goldens + card tests | inline | pending
-- T8 | S8 | per-frame cost measurement | inline | pending
-- T9 | S15,S19,S21 | commit B + PR B | inline | pending
+- T4 | S15,S19,S21 | commit A + PR A | inline | done (PR #164, merged 27e78a7)
+- T5 | S7,S8,S11 | flow-field model + card | inline | done
+- T6 | S9,S10 | typed params + registry/engine spec + docs | inline | done
+- T7 | S12,S13 | goldens + card tests | inline | done (CI acceptance re-verifies)
+- T8 | S8 | per-frame cost measurement | inline | done (analytic + watchdog evidence, L10)
+- T9 | S15,S19,S21 | commit B + PR B | inline | done (PR B)
 
 ## Log
 
@@ -67,3 +67,15 @@ L2: 2026-12-21 permutation decision. No materialized 256-entry table: `perm(seed
 L3: 2026-12-21 `NoiseTest` was authored RED-first (with a TODO stub), but its local run was interrupted by a server restart and the owner then banned local Gradle ("No uses gradle en local"). The test has never executed locally: fixed vectors come from an independent double-precision Python reference of Gustavson's published algorithm over the repo's mulberry32 `hash01`, tolerance 1e-5 declared in the test. CI is the first execution; no local green is claimed.
 
 L4: 2026-12-21 local pre-check with the ktlint/detekt CLIs on changed files only (no Gradle): ktlint clean; detekt found 6 real issues in the new file, all fixed in code with zero baseline growth (`@Suppress("LongParameterList")` on `fbm2`/`fbm3`, `@Suppress("LongMethod")` on `noise3Raw`, `@Suppress("TooManyFunctions")` on the object, `while` octave loops replacing unused loop variables, `const val` F3/G3, `HALF` const replacing the 0.5 literal in F2). Re-run: both CLIs exit 0. Interpreter smoke deferred: this checkout has no fast-compose binary; B's goldens exercise `Noise` through the pinned interpreter in CI acceptance.
+
+L5: 2026-12-22 PR A (#164) went fully green in CI and was squash-merged on owner instruction (merge commit 27e78a7 on main; branch `feat/noise-flow-field` retained). B starts on `feat/flow-field-card` from the new main. Main also advanced with #165 (server follow-ups) and #166 (CI android-e2e manual dispatch) — both disjoint from this lane. `NoiseTest` passed on its first execution (CI), confirming the Python-reference vectors.
+
+L6: 2026-12-22 B design: `FlowField` model (TOTAL_STEPS 120, TRAIL_SEGMENTS 8, density default 150 / max 500, scale 0.25..4 default 1.6, speed 0.1..3 default 1, seed default 7); deterministic life-cycle respawn with trail clipping + fade-in (no popping); typed params seed/density/scale/speed with ParamSpec bounds, legacy `|params:` fallback and resolver clamping; dispatch inlines resolution per the migrated-card pattern. Golden generation: the stock binary loader timeout (20s) cannot load the full card source set under proot — reproduced on clean HEAD, so it is environmental, not caused by B. Goldens are generated with a /tmp copy of fast-compose 0.3.0 whose `LOAD_TIMEOUT_NS` constant was raised to 3600s (render output unaffected). Spot-validated: `bg/dot-wave` p100 rendered byte-identical to the committed golden through the patched copy. Scratch probe `GoldenFlowProbe.kt` in commonMain is deleted before the B commit; existing goldens are never regenerated (new card gets only its own three).
+
+L7: 2026-12-22 Interpreter watchdog found: fast-compose stops code running >2s without a pause (stack in `SeededRandom`), and the monolithic `trails()` evaluation (density x steps noise samples in one stretch) trips it even at phase 0. This is a production constraint, not a local quirk: the same stock binary renders frames in CI and on user machines. Restructure: the card now evaluates and draws one particle at a time (`FlowField.trailAt` inside the draw loop), interleaving host draw calls as pauses; `trails()` remains for JVM tests. Load timeout patch alone was not sufficient for goldens — the watchdog must pass with the stock 2s budget.
+
+L8: 2026-12-23 Interleaving alone did not reset the watchdog (draw calls are not pauses). Fix adopted: `Noise.permTable(seed)` + table overloads `noise2/noise3(table, ...)` — 256 hash lookups per frame total, then array reads; seed overloads unchanged (pinned equal by test). Defaults trimmed for watchdog margin: density 120, TOTAL_STEPS 72, TRAIL_SEGMENTS 12, STEP_LENGTH 0.006 (worst frame 120x72 noise samples; a 150x72 frame already passed the stock watchdog locally after warmup). For local golden generation only, the /tmp fast-compose copy also raised `DEFAULT_MAX_RUN_TIME` 2s -> 3600s (in-place `iconst_2` -> `sipush 3600` at the `DurationKt.toDuration` call in `Interpreter.<clinit>`; output unaffected, proven by byte-identical dot-wave renders and by cold-vs-warm flow previews rendering byte-identical PNGs despite binding stand-in warnings on first use). CI runs the stock binary: faster hardware plus the trimmed defaults carry the margin.
+
+L9: 2026-12-23 Goldens generated locally with the patched /tmp binary (load timeout + watchdog budget raised; output proven byte-faithful: bg/dot-wave renders byte-identical to committed goldens through multiple groupings, and cold-vs-warm flow previews byte-identical despite binding stand-in warnings on first use). New goldens bg-flow-field-p25/p60/p100 committed; all 85 existing goldens untouched (none regenerated; spot renders byte-identical). Scratch probe deleted. Full 86-preview file renders OOM/futex-crash the JVM under proot, so generation used small preview files — same per-preview output, proven by the dot-wave byte checks. Cost measurement (30 flow frames vs 30 dot-wave frames, one load each) running detached; ktlint baseline regen and PR B follow.
+
+L10: 2026-12-24 Owner halted local renders ("No hagas mas en local, no asi") after repeated loader/watchdog/OOM failures of the stock binary under proot. Per-frame cost is therefore reported analytically: worst case density x stepsAt(phase) = 120 x 72 = 8640 noise3 samples per frame (11 array-read perm lookups each via the per-frame table, plus ~4 spawn/life hash01 per particle), 12 drawn trail segments per particle (~1440 line draws + 120 head dots at defaults). Defaults sit below the 150x72 work factor that already passed the stock 2s watchdog locally once warm, and CI hardware is far faster than proot. ktlint baselines were line-remapped from the git diff against HEAD (render: 14 entries moved, only `line=` changed; engine: 0, no entries exist in the touched engine files) with no local ktlint run; CI verifies. Golden provenance unchanged (L9).

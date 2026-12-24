@@ -123,7 +123,12 @@ functions of their inputs, no per-sample arrays, interpreter-safe
   chunk-invariant by construction.
 - **Cost**: 6 hash lookups per 2D sample and 11 per 3D sample,
   times the octave count for fBm (each lookup is one mulberry32
-  step). No per-sample allocation.
+  step). No per-sample allocation. Hot loops should build
+  `permTable(seed)` once (256 hash lookups per frame) and use the
+  table overloads — pure array reads per sample — because the
+  interpreter stops code running over 2 seconds without a pause,
+  and per-sample hashing blows that budget (`bg/flow-field` does
+  exactly this).
 - **Intended uses**: organic fields that evolve smoothly over a
   cue — sample `noise3` with phase on the z axis, or offset the
   coordinates by phase — plus card-scale jitter and textures.

@@ -20,7 +20,7 @@ data class CardMeta(
 )
 
 /**
- * Maps each of the 85 card ids (§13.9) to its `@Composable`.
+ * Maps each of the 86 card ids (§13.9) to its `@Composable`.
  *
  * Dispatch reads parameters from the cue's `onText`: structured text
  * uses `|` segments (and `:` inside a segment); plain text falls back
@@ -82,6 +82,7 @@ object CardRegistry {
             "bg/diagonal-stripes",
             "bg/dot-wave",
             "bg/vignette-breathe",
+            "bg/flow-field",
             "camera/pan-right",
             "camera/tilt-rise",
             "camera/focus-in",
@@ -153,7 +154,7 @@ object CardRegistry {
             )
         }
 
-    // 85-branch dispatch table: length/complexity are inherent to the
+    // 86-branch dispatch table: length/complexity are inherent to the
     // registry shape (previously carried in the detekt baseline).
     @Suppress("LongMethod", "CyclomaticComplexMethod", "LongParameterList")
     @Composable
@@ -867,6 +868,46 @@ object CardRegistry {
 
                 "bg/vignette-breathe" -> {
                     VignetteBreatheCard(palette = palette, phase = phase)
+                }
+
+                "bg/flow-field" -> {
+                    val typedSeed =
+                        when (cue.params["seed"]?.kind) {
+                            "int" -> cue.params["seed"]?.intValue?.toLong()
+                            else -> null
+                        }
+                    val typedDensity =
+                        when (cue.params["density"]?.kind) {
+                            "int" -> cue.params["density"]?.intValue
+                            else -> null
+                        }
+                    val typedScale =
+                        when (cue.params["scale"]?.kind) {
+                            "float" -> cue.params["scale"]?.floatValue
+                            else -> null
+                        }
+                    val typedSpeed =
+                        when (cue.params["speed"]?.kind) {
+                            "float" -> cue.params["speed"]?.floatValue
+                            else -> null
+                        }
+                    FlowFieldCard(
+                        params =
+                            FlowFieldParams(
+                                seed = typedSeed ?: params["seed"]?.toLongOrNull() ?: FlowField.DEFAULT_SEED,
+                                density =
+                                    (typedDensity ?: params["density"]?.toIntOrNull() ?: FlowField.DEFAULT_DENSITY)
+                                        .coerceIn(0, FlowField.MAX_PARTICLES),
+                                scale =
+                                    (typedScale ?: params["scale"]?.toFloatOrNull() ?: FlowField.DEFAULT_SCALE)
+                                        .coerceIn(FlowField.MIN_SCALE, FlowField.MAX_SCALE),
+                                speed =
+                                    (typedSpeed ?: params["speed"]?.toFloatOrNull() ?: FlowField.DEFAULT_SPEED)
+                                        .coerceIn(FlowField.MIN_SPEED, FlowField.MAX_SPEED),
+                            ),
+                        palette = palette,
+                        phase = phase,
+                    )
                 }
 
                 "camera/pan-right" -> {
