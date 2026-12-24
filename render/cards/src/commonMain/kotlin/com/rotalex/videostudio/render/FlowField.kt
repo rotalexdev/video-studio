@@ -8,7 +8,7 @@ import kotlin.math.sin
  * Resolved `bg/flow-field` parameters (typed -> legacy -> default,
  * see `CardParamResolvers.resolveFlowField`).
  */
-internal data class FlowFieldParams(
+data class FlowFieldParams(
     val seed: Long,
     val density: Int,
     val scale: Float,
