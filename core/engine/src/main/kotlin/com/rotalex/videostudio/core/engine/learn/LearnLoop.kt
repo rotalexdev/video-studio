@@ -264,8 +264,6 @@ object LearnLoop {
         }
     }
 
-    private fun round3(value: Double): Double = round(value * PER_1K) / PER_1K
-
     const val VERDICT_PROMOTE: String = "promote"
     const val VERDICT_KEEP: String = "keep"
     const val VERDICT_KILL: String = "kill"
@@ -275,6 +273,9 @@ object LearnLoop {
 }
 
 private const val PER_1K: Double = 1000.0
+
+private fun round3(value: Double): Double = round(value * PER_1K) / PER_1K
+
 private const val SHORT_BUCKET_MAX: Double = 20.0
 private const val MEDIUM_BUCKET_MAX: Double = 45.0
 private val DIMENSIONS = listOf("hookText", "preset", "voiceId", "musicTrack", "durationBucket")
