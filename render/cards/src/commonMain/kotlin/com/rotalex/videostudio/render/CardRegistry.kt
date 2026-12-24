@@ -167,6 +167,11 @@ object CardRegistry {
         timing: CueTiming = CueTiming.Preview,
     ) {
         val (text, params) = CardText.parseParams(cue.onText)
+        // Warm seed/noise bindings on the first card of a render
+        // process: resolving them inside bg/flow-field's first
+        // evaluation can exceed the interpreter's per-chunk budget.
+        // Pure call, result discarded; no visual effect.
+        Noise.permTable(0L)
         // Fixed design size (270x480dp): fillMaxSize here
         // forwards unbounded height from scrollable parents
         // (editor preview) into the card subtree and crashes
