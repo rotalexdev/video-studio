@@ -16,6 +16,10 @@ data class RadarMetricRow(
     val shares: Int = 0,
     val retentionPct: Double = 0.0,
     val source: String = "",
+    /** Saves (`guardados` column); null when the CSV has no such column. */
+    val guardados: Int? = null,
+    /** Followers gained (`seguidores` column); null when the column is absent. */
+    val seguidores: Int? = null,
 )
 
 /**

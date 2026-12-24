@@ -303,6 +303,7 @@ private fun Application.registerStudioRoutesImpl(
         workspaceRoot?.let { root ->
             studioPipelineRadarRoutes(root, accountStore, jobs, authToken, json)
             studioRecipeRoutes(root, authToken, json)
+            studioLearnRoutes(root, authToken, json)
         }
 
         val openApiDescriptors = mutableListOf<ApiRouteDescriptor>()
@@ -318,6 +319,7 @@ private fun Application.registerStudioRoutesImpl(
         if (workspaceRoot != null) {
             openApiDescriptors += pipelineRadarRouteDescriptors(includeRun = jobs != null)
             openApiDescriptors += recipeRouteDescriptors
+            openApiDescriptors += learnRouteDescriptors
         }
         openApiDescriptors += openApiRouteDescriptor
         studioOpenApiRoutes(openApiDescriptors, authToken, json)

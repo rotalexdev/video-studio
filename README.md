@@ -610,6 +610,24 @@ exits 1 on conflicts). The same store is read-only over the
 API at `GET /api/recipes` and `GET /api/recipes/{slug}`
 (`?account=` disambiguates a slug shared by several accounts).
 
+Stored recipes close the script-metrics loop (`learn
+evaluate`): metric rows — with optional `guardados` and
+`seguidores` CSV columns, absent column meaning an absent
+signal, never a zero — join to recipes by `(account, slug)`,
+take views-weighted retention and per-1k-views rates, and are
+judged by the workspace decision rules in
+`fabrica-guiones/reglas-decision.json` (documented defaults
+when absent; a malformed file is an error naming the field,
+never a silent fallback). The report carries
+`promote`/`keep`/`kill`/`insufficient-data` verdicts,
+one-variable comparisons between same-account recipes
+(`attributable` with deltas, or `confounded` listing every
+differing dimension), and hook proposals written to
+`fabrica-guiones/propuestas-hooks.json` for human review —
+`GET /api/learn/report` serves the same computation
+read-only, and every payload carries `"applied": false`:
+nothing here publishes, schedules, or edits scripts.
+
 The whole API surface is described by the generated OpenAPI
 3.1 document at `GET /api/openapi.json` (token required):
 built from route descriptors co-located with registration

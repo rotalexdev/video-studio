@@ -195,6 +195,7 @@ object ManualInventory {
             "recipe build" to "Build a recipe by slug or --all; --gate exits 1 on conflicts.",
             "recipe show" to "Show the stored recipe; --gate exits 1 if incomplete.",
             "recipe list" to "List stored recipes; --gate exits 1 when none are stored.",
+            "learn evaluate" to "Evaluate recipes against metrics; --gate exits 1 without proposals.",
             "remote colab new" to "Create a Colab session.",
             "remote colab exec" to "Execute a command in a Colab session.",
             "remote colab upload" to "Upload files to a Colab session.",
