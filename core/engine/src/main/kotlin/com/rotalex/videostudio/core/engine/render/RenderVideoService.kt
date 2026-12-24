@@ -2,15 +2,23 @@ package com.rotalex.videostudio.core.engine.render
 
 import com.rotalex.videostudio.core.domain.FrameChunk
 import com.rotalex.videostudio.core.domain.FramePlan
+import com.rotalex.videostudio.core.domain.RenderBinaryIdentity
+import com.rotalex.videostudio.core.domain.RenderChunkTiming
+import com.rotalex.videostudio.core.domain.RenderInstrumentation
+import com.rotalex.videostudio.core.domain.RenderStageTiming
 import com.rotalex.videostudio.core.domain.RenderVideoOutcome
 import com.rotalex.videostudio.core.domain.Scene
 import com.rotalex.videostudio.core.domain.SceneCue
 import com.rotalex.videostudio.core.domain.Script
+import com.rotalex.videostudio.core.engine.audio.WavAnalyzer
+import com.rotalex.videostudio.core.engine.audio.sha256Hex
+import com.rotalex.videostudio.core.engine.script.ScriptValidator
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import java.nio.file.Files
 import java.nio.file.Path
 import java.util.Locale
+import kotlin.math.abs
 
 /**
  * One end-to-end render request.
@@ -27,20 +35,64 @@ data class RenderVideoRequest(
     val resume: Boolean = false,
 )
 
+/** Planner/generator collaborators of [RenderVideoService], bundled to keep its constructor seam small. */
+data class RenderPipelineParts(
+    val framePlanner: FramePlanner = FramePlanner(),
+    val chunkPlanner: ChunkPlanner = ChunkPlanner(),
+    val framesGenerator: FramesGenerator = FramesGenerator(),
+    val assembler: FrameAssembler = FrameAssembler(),
+)
+
+/**
+ * Injectable seams of [RenderVideoService] (strict-engine Phase 1):
+ * card-source identity, declared font directories and the lock
+ * clock/pid probes. Production defaults read the classpath card
+ * sources, the declared font dirs and the real process pid.
+ */
+data class RenderSeams(
+    val cardSourcesHash: () -> String? = { CardSources.contentHash() },
+    val fontDirs: List<Path> = defaultRenderFontDirs(),
+    val lockPid: () -> Long = { ProcessHandle.current().pid() },
+    val lockNowMs: () -> Long = { System.currentTimeMillis() },
+    val pidAlive: (Long) -> Boolean = { pid -> ProcessHandle.of(pid).isPresent },
+)
+
+private data class StageTimings(
+    val planMs: Long,
+    val generateMs: Long,
+    val fastComposeMs: Long,
+    val assembleMs: Long,
+    val ffmpegMs: Long,
+    val qaMs: Long,
+)
+
+private data class InstrumentationInputs(
+    val timings: StageTimings,
+    val chunkTimings: List<RenderChunkTiming>,
+    val resumableCount: Int,
+    val totalChunks: Int,
+    val narrationDurationS: Double,
+    val plannedDurationS: Double,
+)
+
 /**
  * Runs the whole Phase 3 chain in order: frame plan, generated chunk
  * sources, fast-compose renders (sequential per chunk), assembly,
  * ffmpeg encode, and QA — writing every artifact under the package
  * directory, including `render_report.json`.
+ *
+ * Strict-engine Phase 1 hardening: pre-render coverage and
+ * narration-duration validation (no silent `-shortest` pairs), a
+ * complete per-chunk resume key with recorded PNG hashes, chunk
+ * directories cleaned before re-rendering, an atomic pid/age lock,
+ * and versioned stage/chunk instrumentation in the QA report.
  */
 class RenderVideoService(
     private val fastCompose: FastComposeRunner,
     private val encoder: FfmpegEncoder,
     private val qa: RenderQa,
-    private val framePlanner: FramePlanner = FramePlanner(),
-    private val chunkPlanner: ChunkPlanner = ChunkPlanner(),
-    private val framesGenerator: FramesGenerator = FramesGenerator(),
-    private val assembler: FrameAssembler = FrameAssembler(),
+    private val parts: RenderPipelineParts = RenderPipelineParts(),
+    private val seams: RenderSeams = RenderSeams(),
 ) {
     constructor(workspaceRoot: Path) : this(
         fastCompose = FastComposeRunner(workspaceRoot = workspaceRoot),
@@ -49,15 +101,19 @@ class RenderVideoService(
     )
 
     fun renderVideo(req: RenderVideoRequest): RenderVideoOutcome {
+        val totalStart = System.nanoTime()
         require(Files.isRegularFile(req.narrationWav)) {
             "Narration file not found: ${req.narrationWav}"
         }
+        val planStart = System.nanoTime()
         // Production validation (contract v2, §4.6): plan first, then
         // validate the whole script before any package/lock work.
         // Any ERROR fails loud with the full list; nothing is written.
-        val planned = framePlanner.plan(req.script, slug = req.slug)
+        val planned = parts.framePlanner.plan(req.script, slug = req.slug)
         val plannedScene = planned.toDomainScene(req.script, req.themeAccount)
-        val issues = CardRegistry.validateSceneStructured(plannedScene) + zeroFrameIssues(req.script, planned.fps)
+        val issues =
+            CardRegistry.validateSceneStructured(plannedScene) +
+                zeroFrameIssues(req.script, planned.fps)
         val errors = issues.filter { it.severity == Severity.ERROR }
         require(errors.isEmpty()) {
             "Script validation failed:\n" + errors.joinToString("\n") { it.message }
@@ -66,16 +122,21 @@ class RenderVideoService(
             issues
                 .filter { it.severity == Severity.WARNING }
                 .map { it.message }
+                .toMutableList()
+        val (narrationDurationS, plannedDurationS) = validateNarration(req, planned)
+        val planMs = elapsedMs(planStart)
+
         Files.createDirectories(req.packageDir)
         val lockPath = req.packageDir.resolve("render.lock")
-        check(!Files.exists(lockPath)) {
-            "Render already in progress (lock exists): $lockPath"
-        }
-        Files.writeString(lockPath, req.slug + "\n")
+        val acquisition =
+            RenderLock.acquire(lockPath, req.slug, seams.lockPid(), seams.lockNowMs(), seams.pidAlive)
+        acquisition.recoveredWarning?.let { validationWarnings += it }
         try {
+            val generateStart = System.nanoTime()
             val plan = planned
-            val chunks = chunkPlanner.plan(plan.totalFrames, chunkSize = req.chunkSize)
+            val chunks = parts.chunkPlanner.plan(plan.totalFrames, chunkSize = req.chunkSize)
             val framesDir = req.packageDir.resolve("frames")
+            val (sizeWidth, sizeHeight) = parseSize(req.size)
 
             val resolvedThemeAccount =
                 req.themeAccount ?: req.script.account
@@ -84,14 +145,15 @@ class RenderVideoService(
                     ThemeTokensLoader().loadBundled(resolvedThemeAccount),
                 )
             val files =
-                framesGenerator.generateAll(
+                parts.framesGenerator.generateAll(
                     plan,
                     chunks,
                     account = req.script.account,
                     themeAccount = resolvedThemeAccount,
                     themeRoles = themeRoles,
                 )
-            val resumable = resumableChunks(files, chunks, framesDir, req.resume)
+            val factorsByChunk = chunkFactors(files, chunks, req, sizeWidth, sizeHeight)
+            val resumable = resumableChunks(files, chunks, framesDir, req.resume, factorsByChunk)
             for ((relativePath, content) in files) {
                 val target = framesDir.resolve(relativePath)
                 Files.createDirectories(target.parent)
@@ -105,28 +167,62 @@ class RenderVideoService(
                 } else {
                     emptyList()
                 }
+            val generateMs = elapsedMs(generateStart)
+
             val sources = mutableListOf<Pair<FrameChunk, Path>>()
+            val chunkTimings = mutableListOf<RenderChunkTiming>()
+            val fastComposeStart = System.nanoTime()
             for (chunk in chunks) {
                 val chunkDirName = String.format(Locale.ROOT, "chunk-%03d", chunk.index)
                 val chunkDir = framesDir.resolve(chunkDirName)
-                if (chunk.index !in resumable) {
-                    fastCompose.render(
-                        framesFile = chunkDir.resolve("Frames.kt"),
-                        outputDir = chunkDir,
-                        chunk = chunk,
-                        density = req.density,
-                        size = req.size,
-                        sourceRoots = sourceRoots,
-                    )
+                if (chunk.index in resumable) {
+                    chunkTimings +=
+                        RenderChunkTiming(
+                            chunkIndex = chunk.index,
+                            durationMs = 0,
+                            attempts = 0,
+                            pngCount = chunk.frameCount,
+                            pngBytes = chunkPngBytes(chunkDir),
+                            cacheHit = true,
+                        )
+                } else {
+                    ChunkResumeStore.cleanForRender(chunkDir)
+                    val chunkStart = System.nanoTime()
+                    val result =
+                        fastCompose.render(
+                            framesFile = chunkDir.resolve("Frames.kt"),
+                            outputDir = chunkDir,
+                            chunk = chunk,
+                            density = req.density,
+                            size = req.size,
+                            sourceRoots = sourceRoots,
+                        )
+                    writeChunkMetadata(chunkDir, factorsByChunk.getValue(chunk.index), result.files)
+                    chunkTimings +=
+                        RenderChunkTiming(
+                            chunkIndex = chunk.index,
+                            durationMs = elapsedMs(chunkStart),
+                            attempts = result.attempts,
+                            pngCount = result.pngCount,
+                            pngBytes = chunkPngBytes(chunkDir),
+                            cacheHit = false,
+                        )
                 }
                 sources += chunk to chunkDir
             }
+            val fastComposeMs = elapsedMs(fastComposeStart)
 
-            val assembled = assembler.assembleAll(sources, framesDir)
+            val assembleStart = System.nanoTime()
+            val assembled = parts.assembler.assembleAll(sources, framesDir)
+            val assembleMs = elapsedMs(assembleStart)
+
             val output = req.packageDir.resolve("render.mp4")
+            val ffmpegStart = System.nanoTime()
             val encode = encoder.encode(framesDir, req.narrationWav, output)
-            val (sizeWidth, sizeHeight) = parseSize(req.size)
-            val report =
+            val ffmpegMs = elapsedMs(ffmpegStart)
+
+            val qaStart = System.nanoTime()
+            val verified =
                 qa
                     .verify(
                         mp4 = output,
@@ -136,6 +232,29 @@ class RenderVideoService(
                         expectedWidth = sizeWidth * req.density,
                         expectedHeight = sizeHeight * req.density,
                     ).copy(warnings = validationWarnings)
+            val qaMs = elapsedMs(qaStart)
+            val instrumentation =
+                buildInstrumentation(
+                    totalStart = totalStart,
+                    inputs =
+                        InstrumentationInputs(
+                            timings =
+                                StageTimings(
+                                    planMs = planMs,
+                                    generateMs = generateMs,
+                                    fastComposeMs = fastComposeMs,
+                                    assembleMs = assembleMs,
+                                    ffmpegMs = ffmpegMs,
+                                    qaMs = qaMs,
+                                ),
+                            chunkTimings = chunkTimings,
+                            resumableCount = resumable.size,
+                            totalChunks = chunks.size,
+                            narrationDurationS = narrationDurationS,
+                            plannedDurationS = plannedDurationS,
+                        ),
+                )
+            val report = verified.copy(instrumentation = instrumentation)
             val reportJson =
                 Json {
                     prettyPrint = true
@@ -157,33 +276,95 @@ class RenderVideoService(
     }
 
     /**
-     * Chunks reusable on resume: generated `Frames.kt` content matches
-     * the file already on disk and the PNG count is complete. Checked
-     * before sources are rewritten; the assembler revalidates counts.
+     * Complete resume-key factors per chunk (strict-engine Phase
+     * 1): `Frames.kt` hash plus density/size geometry, card source
+     * hash, fast-compose binary hash and declared font identity —
+     * computed once per render and shared by every chunk.
+     */
+    private fun chunkFactors(
+        files: Map<String, String>,
+        chunks: List<FrameChunk>,
+        req: RenderVideoRequest,
+        sizeWidth: Int,
+        sizeHeight: Int,
+    ): Map<Int, ResumeKeyFactors> {
+        val cardHash = seams.cardSourcesHash() ?: "none"
+        val binaryHash = binarySha256(fastCompose.resolveBinary())
+        val fontsHash = ChunkResumeStore.fontsSha256(seams.fontDirs)
+        return chunks.associate { chunk ->
+            val dirName = String.format(Locale.ROOT, "chunk-%03d", chunk.index)
+            val generated = files[dirName + "/Frames.kt"]
+            chunk.index to
+                ResumeKeyFactors(
+                    framesSha256 = sha256Hex((generated ?: "").encodeToByteArray()),
+                    density = req.density,
+                    size = req.size,
+                    width = sizeWidth * req.density,
+                    height = sizeHeight * req.density,
+                    cardSourcesSha256 = cardHash,
+                    binarySha256 = binaryHash,
+                    fontsSha256 = fontsHash,
+                )
+        }
+    }
+
+    /**
+     * Chunks reusable on resume: complete key factors match and
+     * every recorded PNG still hashes correctly at the expected
+     * dimensions (legacy directories without metadata fall back
+     * to Frames.kt equality + count + dimensions). Checked
+     * before sources are rewritten; the assembler revalidates.
      */
     private fun resumableChunks(
         files: Map<String, String>,
         chunks: List<FrameChunk>,
         framesDir: Path,
         resume: Boolean,
+        factorsByChunk: Map<Int, ResumeKeyFactors>,
     ): Set<Int> {
         if (!resume) return emptySet()
-        val resumable = mutableSetOf<Int>()
-        for (chunk in chunks) {
-            val dirName = String.format(Locale.ROOT, "chunk-%03d", chunk.index)
-            val chunkDir = framesDir.resolve(dirName)
-            val existing = chunkDir.resolve("Frames.kt")
-            val generated = files["$dirName/Frames.kt"]
-            if (
-                generated != null &&
-                Files.isRegularFile(existing) &&
-                Files.readString(existing) == generated &&
-                pngCount(chunkDir) == chunk.frameCount
-            ) {
-                resumable += chunk.index
-            }
-        }
-        return resumable
+        return chunks
+            .filter { chunk ->
+                val dirName = String.format(Locale.ROOT, "chunk-%03d", chunk.index)
+                ChunkResumeStore.isResumable(
+                    dir = framesDir.resolve(dirName),
+                    generatedFrames = files["$dirName/Frames.kt"],
+                    factors = factorsByChunk.getValue(chunk.index),
+                    frameCount = chunk.frameCount,
+                )
+            }.map { it.index }
+            .toSet()
+    }
+
+    private fun buildInstrumentation(
+        totalStart: Long,
+        inputs: InstrumentationInputs,
+    ): RenderInstrumentation {
+        val timings = inputs.timings
+        val stages =
+            listOf(
+                RenderStageTiming("plan", timings.planMs),
+                RenderStageTiming("generate", timings.generateMs),
+                RenderStageTiming("fastCompose", timings.fastComposeMs),
+                RenderStageTiming("assemble", timings.assembleMs),
+                RenderStageTiming("ffmpeg", timings.ffmpegMs),
+                RenderStageTiming("qa", timings.qaMs),
+            )
+        return RenderInstrumentation(
+            totalMs = elapsedMs(totalStart),
+            stages = stages,
+            chunks = inputs.chunkTimings,
+            binaries =
+                listOf(
+                    binaryIdentity("fast-compose", fastCompose.resolveBinary()),
+                    binaryIdentity("ffmpeg", encoder.binaryPath()),
+                ),
+            cacheHits = inputs.resumableCount,
+            cacheMisses = inputs.totalChunks - inputs.resumableCount,
+            narrationDurationS = inputs.narrationDurationS,
+            plannedDurationS = inputs.plannedDurationS,
+            audioDeltaS = abs(inputs.narrationDurationS - inputs.plannedDurationS),
+        )
     }
 
     /**
@@ -197,7 +378,7 @@ class RenderVideoService(
         script: Script,
         fps: Int,
     ): List<ValidationIssue> {
-        val counts = framePlanner.plannedBeatFrameCounts(script)
+        val counts = parts.framePlanner.plannedBeatFrameCounts(script)
         return script.beats.mapIndexedNotNull { index, beat ->
             if ((counts.getOrElse(index) { 0 }) <= 0) {
                 ValidationIssue(
@@ -222,18 +403,6 @@ class RenderVideoService(
         }
         return width!! to height!!
     }
-
-    private fun pngCount(dir: Path): Int =
-        if (!Files.isDirectory(dir)) {
-            0
-        } else {
-            Files.list(dir).use { stream ->
-                stream
-                    .filter { Files.isRegularFile(it) && it.fileName.toString().endsWith(".png") }
-                    .count()
-                    .toInt()
-            }
-        }
 
     /**
      * Domain scene view of a plan for validation: consecutive frame
@@ -289,3 +458,116 @@ class RenderVideoService(
         )
     }
 }
+
+/** Pre-render narration/planned tolerance; mirrors the QA audio-duration threshold. */
+private const val AUDIO_TOLERANCE_S: Double = 0.2
+
+private const val NANOS_PER_MS: Long = 1_000_000L
+
+private fun elapsedMs(startNs: Long): Long = (System.nanoTime() - startNs) / NANOS_PER_MS
+
+private fun formatSeconds(value: Double): String = String.format(Locale.ROOT, "%.3fs", value)
+
+/**
+ * Declared font directories for the resume key: `FAST_COMPOSE_FONTS`
+ * when set, plus the user font dirs. Empty/absent dirs hash as
+ * `none` — system fonts are not scanned wholesale (Phase 6 pins
+ * bundled fonts instead).
+ */
+internal fun defaultRenderFontDirs(): List<Path> {
+    val dirs = mutableListOf<Path>()
+    System
+        .getenv("FAST_COMPOSE_FONTS")
+        ?.takeIf { it.isNotBlank() }
+        ?.let { dirs += Path.of(it) }
+    val home = System.getProperty("user.home")?.takeIf { it.isNotBlank() }
+    if (home != null) {
+        dirs += Path.of(home, ".fonts")
+        dirs += Path.of(home, ".local", "share", "fonts")
+    }
+    return dirs
+}
+
+/**
+ * Pre-render audio validation (strict-engine Phase 1): temporal
+ * coverage must hold and the narration WAV must match the
+ * planned duration within the QA audio-duration tolerance —
+ * before any expensive rendering, never discovered by silent
+ * truncation at encode time.
+ */
+private fun validateNarration(
+    req: RenderVideoRequest,
+    planned: FramePlan,
+): Pair<Double, Double> {
+    val coverage =
+        ScriptValidator()
+            .validate(req.script)
+            .checks
+            .firstOrNull { it.id == "cobertura" }
+    require(coverage?.ok == true) {
+        "Temporal coverage validation failed: " +
+            (coverage?.detail ?: "no coverage check for style '${req.script.style}'")
+    }
+    val narrationDurationS =
+        try {
+            WavAnalyzer().analyze(req.narrationWav).durationS
+        } catch (error: IllegalArgumentException) {
+            throw IllegalArgumentException(
+                "Narration WAV unreadable: ${req.narrationWav} (${error.message})",
+                error,
+            )
+        }
+    val plannedDurationS = planned.totalFrames.toDouble() / planned.fps
+    val deltaS = abs(narrationDurationS - plannedDurationS)
+    require(deltaS <= AUDIO_TOLERANCE_S) {
+        "Narration duration ${formatSeconds(narrationDurationS)} does not match planned " +
+            "duration ${formatSeconds(plannedDurationS)} (tolerance ${AUDIO_TOLERANCE_S}s); " +
+            "re-synthesize the narration for this script before rendering"
+    }
+    return narrationDurationS to plannedDurationS
+}
+
+private fun writeChunkMetadata(
+    chunkDir: Path,
+    factors: ResumeKeyFactors,
+    renderedFiles: List<String>,
+) {
+    ChunkResumeStore.write(
+        chunkDir,
+        ChunkResumeMetadata(
+            framesSha256 = factors.framesSha256,
+            density = factors.density,
+            size = factors.size,
+            width = factors.width,
+            height = factors.height,
+            cardSourcesSha256 = factors.cardSourcesSha256,
+            binarySha256 = factors.binarySha256,
+            fontsSha256 = factors.fontsSha256,
+            pngs = ChunkResumeStore.pngEntries(chunkDir, renderedFiles),
+        ),
+    )
+}
+
+private fun chunkPngBytes(chunkDir: Path): Long = ChunkResumeStore.pngFiles(chunkDir).sumOf { Files.size(it) }
+
+private fun binarySha256(path: Path?): String =
+    if (path != null && Files.isRegularFile(path)) {
+        sha256Hex(Files.readAllBytes(path))
+    } else {
+        "missing:$path"
+    }
+
+private fun binaryIdentity(
+    name: String,
+    path: Path?,
+): RenderBinaryIdentity =
+    RenderBinaryIdentity(
+        name = name,
+        path = path?.toString() ?: "unresolved",
+        sha256 =
+            if (path != null && Files.isRegularFile(path)) {
+                sha256Hex(Files.readAllBytes(path))
+            } else {
+                null
+            },
+    )

@@ -79,7 +79,6 @@ class FfmpegEncoderTest {
                 "-c:a", "aac",
                 "-b:a", "192k",
                 "-ar", "48000",
-                "-shortest",
                 "-movflags", "+faststart",
                 output.toString(),
             ),

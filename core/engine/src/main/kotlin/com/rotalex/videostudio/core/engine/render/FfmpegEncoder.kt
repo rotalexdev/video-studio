@@ -11,6 +11,10 @@ import java.nio.file.Path
  * Single-pass ffmpeg encoder (PLAN §13.7): `%05d.png` frames plus the
  * narration WAV become one H.264/AAC MP4 (`yuv420p` mandatory, 48 kHz
  * AAC). A dry run returns the exact command without executing it.
+ *
+ * No `-shortest` (strict-engine Phase 1): a narration/video duration
+ * mismatch must surface as an explicit pre-render or QA error, never
+ * as silent truncation of either stream.
  */
 class FfmpegEncoder(
     binary: Path? = locateDefaultBinary(),
@@ -21,6 +25,9 @@ class FfmpegEncoder(
 ) {
     private val resolvedBinary: Path? = binary
     private val commandRunner: CommandRunner = runner ?: ProcessCommandRunner(timeoutSeconds)
+
+    /** Resolved encoder binary for render instrumentation; null when unresolved. */
+    fun binaryPath(): Path? = resolvedBinary
 
     fun encode(
         framesDir: Path,
@@ -44,7 +51,6 @@ class FfmpegEncoder(
             "-c:a", "aac",
             "-b:a", "192k",
             "-ar", "48000",
-            "-shortest",
             "-movflags", "+faststart",
             output.toString(),
         )
