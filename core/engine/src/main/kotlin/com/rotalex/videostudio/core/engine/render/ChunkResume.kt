@@ -184,7 +184,7 @@ object ChunkResumeStore {
 }
 
 private fun ChunkResumeMetadata.matches(factors: ResumeKeyFactors): Boolean =
-    schemaVersion == SCHEMA_VERSION &&
+    schemaVersion == ChunkResumeMetadata.SCHEMA_VERSION &&
         framesSha256 == factors.framesSha256 &&
         density == factors.density &&
         size == factors.size &&

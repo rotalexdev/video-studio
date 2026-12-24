@@ -479,11 +479,11 @@ internal fun defaultRenderFontDirs(): List<Path> {
     System
         .getenv("FAST_COMPOSE_FONTS")
         ?.takeIf { it.isNotBlank() }
-        ?.let { dirs += Path.of(it) }
+        ?.let { dirs.add(Path.of(it)) }
     val home = System.getProperty("user.home")?.takeIf { it.isNotBlank() }
     if (home != null) {
-        dirs += Path.of(home, ".fonts")
-        dirs += Path.of(home, ".local", "share", "fonts")
+        dirs.add(Path.of(home, ".fonts"))
+        dirs.add(Path.of(home, ".local", "share", "fonts"))
     }
     return dirs
 }
