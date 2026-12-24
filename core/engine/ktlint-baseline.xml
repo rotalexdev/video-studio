@@ -947,26 +947,26 @@
         <error line="30" column="20" source="standard:function-signature" />
         <error line="30" column="39" source="standard:function-signature" />
         <error line="30" column="51" source="standard:function-signature" />
-        <error line="45" column="21" source="standard:multiline-expression-wrapping" />
-        <error line="60" column="60" source="standard:function-signature" />
-        <error line="63" column="66" source="standard:function-signature" />
-        <error line="96" column="21" source="standard:multiline-expression-wrapping" />
-        <error line="96" column="35" source="standard:chain-method-continuation" />
-        <error line="104" column="35" source="standard:multiline-expression-wrapping" />
-        <error line="118" column="22" source="standard:multiline-expression-wrapping" />
-        <error line="118" column="41" source="standard:chain-method-continuation" />
-        <error line="148" column="25" source="standard:multiline-expression-wrapping" />
-        <error line="179" column="32" source="standard:multiline-expression-wrapping" />
-        <error line="185" column="31" source="standard:multiline-expression-wrapping" />
-        <error line="186" column="22" source="standard:argument-list-wrapping" />
-        <error line="186" column="30" source="standard:argument-list-wrapping" />
-        <error line="186" column="44" source="standard:argument-list-wrapping" />
-        <error line="186" column="53" source="standard:argument-list-wrapping" />
-        <error line="186" column="62" source="standard:argument-list-wrapping" />
-        <error line="187" column="28" source="standard:argument-list-wrapping" />
-        <error line="187" column="45" source="standard:argument-list-wrapping" />
-        <error line="190" column="29" source="standard:multiline-expression-wrapping" />
-        <error line="196" column="47" source="standard:multiline-expression-wrapping" />
+        <error line="57" column="21" source="standard:multiline-expression-wrapping" />
+        <error line="74" column="60" source="standard:function-signature" />
+        <error line="77" column="66" source="standard:function-signature" />
+        <error line="110" column="21" source="standard:multiline-expression-wrapping" />
+        <error line="110" column="35" source="standard:chain-method-continuation" />
+        <error line="118" column="35" source="standard:multiline-expression-wrapping" />
+        <error line="132" column="22" source="standard:multiline-expression-wrapping" />
+        <error line="132" column="41" source="standard:chain-method-continuation" />
+        <error line="162" column="25" source="standard:multiline-expression-wrapping" />
+        <error line="193" column="32" source="standard:multiline-expression-wrapping" />
+        <error line="199" column="31" source="standard:multiline-expression-wrapping" />
+        <error line="200" column="22" source="standard:argument-list-wrapping" />
+        <error line="200" column="30" source="standard:argument-list-wrapping" />
+        <error line="200" column="44" source="standard:argument-list-wrapping" />
+        <error line="200" column="53" source="standard:argument-list-wrapping" />
+        <error line="200" column="62" source="standard:argument-list-wrapping" />
+        <error line="201" column="28" source="standard:argument-list-wrapping" />
+        <error line="201" column="45" source="standard:argument-list-wrapping" />
+        <error line="204" column="29" source="standard:multiline-expression-wrapping" />
+        <error line="210" column="47" source="standard:multiline-expression-wrapping" />
     </file>
     <file name="src/main/kotlin/com/rotalex/videostudio/core/engine/render/CaptionsBuilder.kt">
         <error line="32" column="35" source="standard:chain-method-continuation" />

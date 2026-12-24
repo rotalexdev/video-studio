@@ -42,6 +42,18 @@ class MetricsRadar {
             val comments = parseIntOrNullSkipping(column(cells, "comentarios")) ?: continue
             val shares = parseIntOrNullSkipping(column(cells, "compartidos")) ?: continue
             val retention = parseDoubleOrNullSkipping(column(cells, "retencion_pct")) ?: continue
+            val saves =
+                if ("guardados" in header) {
+                    parseIntOrNullSkipping(column(cells, "guardados")) ?: continue
+                } else {
+                    null
+                }
+            val followers =
+                if ("seguidores" in header) {
+                    parseIntOrNullSkipping(column(cells, "seguidores")) ?: continue
+                } else {
+                    null
+                }
             rows += RadarMetricRow(
                 date = column(cells, "fecha"),
                 slug = slug,
@@ -52,6 +64,8 @@ class MetricsRadar {
                 shares = shares,
                 retentionPct = retention,
                 source = column(cells, "fuente"),
+                guardados = saves,
+                seguidores = followers,
             )
         }
         return rows
