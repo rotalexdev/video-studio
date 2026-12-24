@@ -421,7 +421,7 @@ class StrictRenderPhase1Test {
             instrumentation["stages"]?.jsonArray.orEmpty().map {
                 it.jsonObject["stage"]
                     ?.jsonPrimitive
-                    ?.contentOrNull()
+                    ?.contentOrNull
                     .orEmpty()
             }
         assertEquals(listOf("plan", "generate", "fastCompose", "assemble", "ffmpeg", "qa"), stageNames)
@@ -440,7 +440,7 @@ class StrictRenderPhase1Test {
             instrumentation["binaries"]?.jsonArray.orEmpty().map {
                 it.jsonObject["name"]
                     ?.jsonPrimitive
-                    ?.contentOrNull()
+                    ?.contentOrNull
                     .orEmpty()
             }
         assertEquals(listOf("fast-compose", "ffmpeg"), binaryNames)
