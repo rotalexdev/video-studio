@@ -2,6 +2,9 @@ name: golden-gen (temporary)
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - feat/flow-field-card
 
 jobs:
   golden-gen:
