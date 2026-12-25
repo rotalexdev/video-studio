@@ -296,7 +296,7 @@ class RenderVideoService(
             val generated = files[dirName + "/Frames.kt"]
             chunk.index to
                 ResumeKeyFactors(
-                    framesSha256 = sha256Hex((generated ?: "").encodeToByteArray()),
+                    framesSha256 = sha256Hex(generated.orEmpty().encodeToByteArray()),
                     density = req.density,
                     size = req.size,
                     width = sizeWidth * req.density,
