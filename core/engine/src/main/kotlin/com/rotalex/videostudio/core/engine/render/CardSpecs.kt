@@ -101,7 +101,7 @@ internal val CARD_SPECS: List<CardSpec> =
             previewParams =
                 mapOf(
                     "seed" to CardParamValue.IntValue(7),
-                    "density" to CardParamValue.IntValue(120),
+                    "density" to CardParamValue.IntValue(72),
                     "scale" to CardParamValue.FloatValue(1.6f),
                     "speed" to CardParamValue.FloatValue(1f),
                 ),

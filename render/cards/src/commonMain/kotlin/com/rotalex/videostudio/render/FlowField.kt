@@ -52,7 +52,7 @@ internal object FlowField {
     const val MAX_PARTICLES: Int = 500
 
     /** Default particle count when no parameter is supplied. */
-    const val DEFAULT_DENSITY: Int = 120
+    const val DEFAULT_DENSITY: Int = 72
 
     /** Default field seed when no parameter is supplied. */
     const val DEFAULT_SEED: Long = 7L
@@ -76,7 +76,7 @@ internal object FlowField {
     const val DEFAULT_SPEED: Float = 1f
 
     /** Fixed simulation steps spanning a whole cue (phase 0..1). */
-    const val TOTAL_STEPS: Int = 72
+    const val TOTAL_STEPS: Int = 48
 
     /** Drawn trail segments per particle (points = segments + 1). */
     const val TRAIL_SEGMENTS: Int = 12
@@ -88,7 +88,7 @@ internal object FlowField {
     const val LIFE_SPAN_STEPS: Int = 54
 
     /** Unit-canvas distance travelled per step at speed 1. */
-    const val STEP_LENGTH: Double = 0.006
+    const val STEP_LENGTH: Double = 0.008
 
     /** Noise-space frequency per unit canvas coordinate at scale 1. */
     const val BASE_FREQ: Double = 2.6
@@ -215,16 +215,17 @@ internal object FlowField {
             points += x.toFloat()
             points += y.toFloat()
         }
+        val freqScale = scale * BASE_FREQ
+        val zStep = Z_EVOLVE / TOTAL_STEPS.toDouble()
+        var z = (step - age).toDouble() * zStep
         var t = ZERO_INT
         while (t < age) {
-            val globalStep = step - age + t
-            val z = Z_EVOLVE * globalStep.toDouble() / TOTAL_STEPS.toDouble()
             val field =
                 Noise
                     .noise3(
                         table,
-                        (x * scale * BASE_FREQ).toFloat(),
-                        (y * scale * BASE_FREQ).toFloat(),
+                        (x * freqScale).toFloat(),
+                        (y * freqScale).toFloat(),
                         z.toFloat(),
                     ).toDouble()
             val angle = field * PI
@@ -235,6 +236,7 @@ internal object FlowField {
                 points += x.toFloat()
                 points += y.toFloat()
             }
+            z += zStep
             t++
         }
         val fadeIn = ((age + 1).toFloat() / FADE_IN_STEPS).coerceAtMost(1f)
