@@ -186,6 +186,7 @@ class RenderBenchTest {
         )
         assertTrue(measured.groupBy { it.chunkSize }.values.all { it.size == 5 })
         assertEquals(1, measured.map { it.correctnessHash }.distinct().size)
+        assertEquals(true, report.correct)
         assertEquals(123_456L, measured.first().peakRssBytes)
         assertTrue(measured.first().diskBytes > 0)
         assertTrue(measured.first().writeAmplification > 0.0)
@@ -197,15 +198,13 @@ class RenderBenchTest {
     }
 
     @Test
-    fun `correctness hash mismatch across repetitions fails the bench`() {
+    fun `correctness hash mismatch across repetitions marks the report incorrect`() {
         val stub = ScriptedRunner(corruptAfterRenders = 4)
 
-        val error =
-            assertFailsWith<IllegalStateException> {
-                bench(stub).run(config(listOf(BenchFixtures.fixture("W5"))) { listOf(120) })
-            }
+        val report = bench(stub).run(config(listOf(BenchFixtures.fixture("W5"))) { listOf(120) })
 
-        assertTrue(error.message.orEmpty().contains("correctness hash mismatch"), error.message)
+        assertEquals(false, report.correct)
+        assertTrue(report.runs.size > 1)
     }
 
     @Test

@@ -85,6 +85,10 @@ class RenderBenchCommand(
                 throw ProgramResult(BENCH_EXIT_ERROR)
             }
         writeReports(outDir, report)
+        if (!report.correct) {
+            echo("[error] correctness hash mismatch across repetitions of a fixture+chunk configuration")
+            throw ProgramResult(1)
+        }
         writeBaseline?.let { baselinePath ->
             val baseline = RenderBenchBaselineDeriver.derive(report, generatedBy = "bench render CLI run")
             Files.createDirectories(baselinePath.parent ?: Path.of("."))

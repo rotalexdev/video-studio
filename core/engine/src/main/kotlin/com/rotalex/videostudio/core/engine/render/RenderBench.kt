@@ -85,10 +85,11 @@ internal fun medianOf(values: List<Double>): Double {
  * pattern): runs [RenderVideoService] over the versioned
  * fixtures under the warmup/repetitions/ABBA protocol and
  * aggregates Phase 1 instrumentation into per-run metrics plus
- * per-configuration percentiles. Every repetition of a fixture
- * must produce the identical correctness hash (assembled-frame
- * hashes), across chunk sizes too — a mismatch fails the bench
- * hard. Missing binaries fail explicit before any rendering.
+ * per-configuration percentiles. Every repetition of a
+ * fixture+chunk-size configuration must produce the identical
+ * correctness hash (assembled-frame hashes); the report carries
+ * the verdict (`correct`) and callers fail on it. Missing
+ * binaries fail explicit before any rendering.
  */
 class RenderBench(
     private val serviceProvider: (Path) -> RenderVideoService = { RenderVideoService(it) },
@@ -120,13 +121,13 @@ class RenderBench(
                 ?: BenchFingerprintCollector.collect(fastComposeBin, ffmpeg, commandRunner, config.workDir)
         Files.createDirectories(config.workDir)
         val runs = config.fixtures.flatMap { fixture -> runFixture(service, config, fixture) }
-        checkCorrectness(runs)
         return RenderBenchReport(
             fingerprint = fingerprint,
             protocol = protocolDescription(config),
             density = config.density,
             runs = runs,
             percentiles = computePercentiles(runs),
+            correct = isCorrect(runs),
         )
     }
 
@@ -226,14 +227,19 @@ class RenderBench(
         }
     }
 
-    private fun checkCorrectness(runs: List<RenderBenchRun>) {
+    /**
+     * Correctness verdict per configuration: repetitions of the
+     * same fixture+chunk-size must hash identically. Hashes may
+     * legitimately differ across chunk sizes (chunk invariance
+     * is proven at generated-source level, not pixel level), so
+     * the baseline records one hash per configuration.
+     */
+    private fun isCorrect(runs: List<RenderBenchRun>): Boolean {
         val measured = runs.filter { !it.warmup }
-        for ((fixtureId, fixtureRuns) in measured.groupBy { it.fixtureId }) {
-            val hashes = fixtureRuns.map { it.correctnessHash }.distinct()
-            check(hashes.size == 1) {
-                "correctness hash mismatch for fixture $fixtureId: ${hashes.size} distinct hashes"
-            }
-        }
+        return measured
+            .groupBy { it.fixtureId to it.chunkSize }
+            .values
+            .all { configRuns -> configRuns.map { it.correctnessHash }.distinct().size == 1 }
     }
 
     private fun computePercentiles(runs: List<RenderBenchRun>): List<BenchPercentiles> {

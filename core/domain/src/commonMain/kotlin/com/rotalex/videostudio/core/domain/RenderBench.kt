@@ -92,6 +92,13 @@ data class RenderBenchReport(
     val density: Int,
     val runs: List<RenderBenchRun>,
     val percentiles: List<BenchPercentiles>,
+    /**
+     * Correctness verdict: every repetition of the same
+     * fixture+chunk-size configuration produced one identical
+     * correctness hash. False fails the bench (exit 1) after the
+     * report is written — evidence first, verdict in the code.
+     */
+    val correct: Boolean = true,
 ) {
     companion object {
         const val SCHEMA_VERSION: Int = 1

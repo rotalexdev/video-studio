@@ -136,6 +136,21 @@ class BenchCommandsTest {
     }
 
     @Test
+    fun `incorrect report still writes evidence and exits 1`() {
+        val out = temp.resolve("bench-out")
+        val incorrect =
+            RenderBenchCommand(
+                workspaceRoot = { temp },
+                benchRunner = { fakeReport().copy(correct = false) },
+            )
+        val result = incorrect.test("--fixture W15 --chunk-size 120 --out ${argPath(out)}")
+
+        assertEquals(1, result.statusCode)
+        assertTrue(result.stdout.contains("correctness hash mismatch"), result.stdout)
+        assertTrue(Files.isRegularFile(out.resolve("render-bench.json")), "evidence must be written")
+    }
+
+    @Test
     fun `missing binaries fail explicit with exit 1`() {
         val failing =
             RenderBenchCommand(
