@@ -222,7 +222,7 @@ private fun hasValidPngHeader(bytes: ByteArray?): Boolean =
         String(bytes, PNG_IHDR_TYPE_OFFSET, PNG_IHDR_TYPE_SIZE, Charsets.US_ASCII) == "IHDR"
 
 /** IHDR dimensions of a PNG file, or null when unreadable/truncated. */
-private fun pngDimensionsOrNull(path: Path): Pair<Int, Int>? {
+internal fun pngDimensionsOrNull(path: Path): Pair<Int, Int>? {
     val bytes = runCatching { Files.readAllBytes(path) }.getOrNull()
     return if (bytes == null || !hasValidPngHeader(bytes)) {
         null

@@ -55,6 +55,13 @@ data class RenderSeams(
     val lockPid: () -> Long = { ProcessHandle.current().pid() },
     val lockNowMs: () -> Long = { System.currentTimeMillis() },
     val pidAlive: (Long) -> Boolean = { pid -> ProcessHandle.of(pid).isPresent },
+    /** Content-cache root provider (Phase 3); null disables the shared CAS. */
+    val contentCacheDir: () -> Path? = { null },
+    val cacheQuotaBytes: Long = ChunkContentCache.DEFAULT_QUOTA_BYTES,
+    val engineVersion: () -> String = { ChunkCacheVersions.ENGINE },
+    val presetAbiVersion: () -> Int = { ChunkCacheVersions.PRESET_ABI },
+    val chunkSeed: () -> String = { ChunkCacheVersions.SEED },
+    val encoderConfigLabel: () -> String? = { null },
 )
 
 private data class StageTimings(
@@ -64,6 +71,20 @@ private data class StageTimings(
     val assembleMs: Long,
     val ffmpegMs: Long,
     val qaMs: Long,
+)
+
+private data class ChunkKeyContext(
+    val key: String,
+    val inputs: ChunkKeyInputs,
+)
+
+private data class ChunkRenderContext(
+    val plan: FramePlan,
+    val req: RenderVideoRequest,
+    val themeSha: String,
+    val sizeWidth: Int,
+    val sizeHeight: Int,
+    val sourceRoots: List<Path>,
 )
 
 private data class InstrumentationInputs(
@@ -98,7 +119,12 @@ class RenderVideoService(
         fastCompose = FastComposeRunner(workspaceRoot = workspaceRoot),
         encoder = FfmpegEncoder(),
         qa = RenderQa(),
+        seams = RenderSeams(contentCacheDir = { workspaceRoot.resolve("cache").resolve("renders") }),
     )
+
+    private val contentCache: ChunkContentCache? by lazy {
+        seams.contentCacheDir()?.let { ChunkContentCache(it, seams.cacheQuotaBytes) }
+    }
 
     /** Resolved fast-compose binary (bench fingerprinting); null when none resolves. */
     fun fastComposeBinary(): Path? = fastCompose.resolveBinary()
@@ -155,6 +181,13 @@ class RenderVideoService(
                     themeAccount = resolvedThemeAccount,
                     themeRoles = themeRoles,
                 )
+            val themeSha =
+                sha256Hex(
+                    themeRoles.entries
+                        .sortedBy { it.key }
+                        .joinToString("\n") { "${it.key}=${it.value}" }
+                        .encodeToByteArray(),
+                )
             val factorsByChunk = chunkFactors(files, chunks, req, sizeWidth, sizeHeight)
             val resumable = resumableChunks(files, chunks, framesDir, req.resume, factorsByChunk)
             for ((relativePath, content) in files) {
@@ -189,27 +222,17 @@ class RenderVideoService(
                             cacheHit = true,
                         )
                 } else {
-                    ChunkResumeStore.cleanForRender(chunkDir)
-                    val chunkStart = System.nanoTime()
-                    val result =
-                        fastCompose.render(
-                            framesFile = chunkDir.resolve("Frames.kt"),
-                            outputDir = chunkDir,
-                            chunk = chunk,
-                            density = req.density,
-                            size = req.size,
+                    val context =
+                        ChunkRenderContext(
+                            plan = plan,
+                            req = req,
+                            themeSha = themeSha,
+                            sizeWidth = sizeWidth,
+                            sizeHeight = sizeHeight,
                             sourceRoots = sourceRoots,
                         )
-                    writeChunkMetadata(chunkDir, factorsByChunk.getValue(chunk.index), result.files)
                     chunkTimings +=
-                        RenderChunkTiming(
-                            chunkIndex = chunk.index,
-                            durationMs = elapsedMs(chunkStart),
-                            attempts = result.attempts,
-                            pngCount = result.pngCount,
-                            pngBytes = chunkPngBytes(chunkDir),
-                            cacheHit = false,
-                        )
+                        renderOrReuseChunk(context, chunk, chunkDir, factorsByChunk.getValue(chunk.index))
                 }
                 sources += chunk to chunkDir
             }
@@ -276,6 +299,92 @@ class RenderVideoService(
         } finally {
             Files.deleteIfExists(lockPath)
         }
+    }
+
+    /**
+     * Renders one chunk or reuses it from the content cache
+     * (Phase 3): pin, clean, materialize on a verified hit,
+     * otherwise render, record Phase 1 metadata and store into
+     * the CAS — all under the pin, always unpinned after.
+     */
+    private fun renderOrReuseChunk(
+        context: ChunkRenderContext,
+        chunk: FrameChunk,
+        chunkDir: Path,
+        factors: ResumeKeyFactors,
+    ): RenderChunkTiming {
+        val req = context.req
+        val width = context.sizeWidth * req.density
+        val height = context.sizeHeight * req.density
+        val irSha = ChunkIrBuilder.sha256(ChunkIrBuilder.irFor(context.plan, chunk))
+        val inputs =
+            ChunkKeyInputs(
+                irSha256 = irSha,
+                themeSha256 = context.themeSha,
+                cardSourcesSha256 = factors.cardSourcesSha256,
+                binarySha256 = factors.binarySha256,
+                fontsSha256 = factors.fontsSha256,
+                width = width,
+                height = height,
+                fpsRational = "${context.plan.fps}/1",
+                seed = seams.chunkSeed(),
+                engineVersion = seams.engineVersion(),
+                presetAbiVersion = seams.presetAbiVersion(),
+                encoderConfig = seams.encoderConfigLabel(),
+            )
+        val key = ChunkKeys.compute(inputs)
+        val cache = contentCache
+        cache?.pin(key)
+        try {
+            ChunkResumeStore.cleanForRender(chunkDir)
+            val hit = cache?.materialize(key, chunkDir, width, height)
+            return if (hit != null) {
+                writeResumeFromManifest(chunkDir, hit)
+                RenderChunkTiming(
+                    chunkIndex = chunk.index,
+                    durationMs = 0,
+                    attempts = 0,
+                    pngCount = chunk.frameCount,
+                    pngBytes = chunkPngBytes(chunkDir),
+                    cacheHit = true,
+                )
+            } else {
+                renderAndStore(context, chunk, chunkDir, factors, ChunkKeyContext(key, inputs))
+            }
+        } finally {
+            cache?.unpin(key)
+        }
+    }
+
+    private fun renderAndStore(
+        context: ChunkRenderContext,
+        chunk: FrameChunk,
+        chunkDir: Path,
+        factors: ResumeKeyFactors,
+        keyContext: ChunkKeyContext,
+    ): RenderChunkTiming {
+        val req = context.req
+        val chunkStart = System.nanoTime()
+        val result =
+            fastCompose.render(
+                framesFile = chunkDir.resolve("Frames.kt"),
+                outputDir = chunkDir,
+                chunk = chunk,
+                density = req.density,
+                size = req.size,
+                sourceRoots = context.sourceRoots,
+            )
+        val entries = ChunkResumeStore.pngEntries(chunkDir, result.files)
+        writeChunkMetadata(chunkDir, factors, entries)
+        contentCache?.put(chunkManifest(keyContext.key, keyContext.inputs, factors, entries), chunkDir)
+        return RenderChunkTiming(
+            chunkIndex = chunk.index,
+            durationMs = elapsedMs(chunkStart),
+            attempts = result.attempts,
+            pngCount = result.pngCount,
+            pngBytes = chunkPngBytes(chunkDir),
+            cacheHit = false,
+        )
     }
 
     /**
@@ -533,7 +642,7 @@ private fun validateNarration(
 private fun writeChunkMetadata(
     chunkDir: Path,
     factors: ResumeKeyFactors,
-    renderedFiles: List<String>,
+    pngs: List<ResumePngEntry>,
 ) {
     ChunkResumeStore.write(
         chunkDir,
@@ -546,7 +655,28 @@ private fun writeChunkMetadata(
             cardSourcesSha256 = factors.cardSourcesSha256,
             binarySha256 = factors.binarySha256,
             fontsSha256 = factors.fontsSha256,
-            pngs = ChunkResumeStore.pngEntries(chunkDir, renderedFiles),
+            pngs = pngs,
+        ),
+    )
+}
+
+/** Rebuilds package-local Phase 1 resume metadata from a verified CAS manifest. */
+private fun writeResumeFromManifest(
+    chunkDir: Path,
+    manifest: ChunkCacheManifest,
+) {
+    ChunkResumeStore.write(
+        chunkDir,
+        ChunkResumeMetadata(
+            framesSha256 = manifest.framesSha256,
+            density = manifest.density,
+            size = manifest.size,
+            width = manifest.width,
+            height = manifest.height,
+            cardSourcesSha256 = manifest.cardSourcesSha256,
+            binarySha256 = manifest.binarySha256,
+            fontsSha256 = manifest.fontsSha256,
+            pngs = manifest.pngs,
         ),
     )
 }
