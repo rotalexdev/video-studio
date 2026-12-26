@@ -152,7 +152,7 @@ class FlowFieldTest {
     ) {
         assertEquals(expected.size, actual.size)
         for (index in expected.indices) {
-            assertEquals(expected[index].points, actual[index].points, "trail $index points")
+            assertTrue(expected[index].points.contentEquals(actual[index].points), "trail $index points")
             assertEquals(expected[index].fadeIn, actual[index].fadeIn, 0f, "trail $index fadeIn")
             assertEquals(expected[index].useAccent, actual[index].useAccent, "trail $index role")
         }

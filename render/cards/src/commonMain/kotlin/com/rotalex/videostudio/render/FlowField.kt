@@ -23,7 +23,7 @@ data class FlowFieldParams(
  * the accent role (otherwise muted).
  */
 internal data class FlowTrail(
-    val points: List<Float>,
+    val points: FloatArray,
     val fadeIn: Float,
     val useAccent: Boolean,
 )
@@ -52,7 +52,7 @@ internal object FlowField {
     const val MAX_PARTICLES: Int = 500
 
     /** Default particle count when no parameter is supplied. */
-    const val DEFAULT_DENSITY: Int = 72
+    const val DEFAULT_DENSITY: Int = 56
 
     /** Default field seed when no parameter is supplied. */
     const val DEFAULT_SEED: Long = 7L
@@ -76,7 +76,7 @@ internal object FlowField {
     const val DEFAULT_SPEED: Float = 1f
 
     /** Fixed simulation steps spanning a whole cue (phase 0..1). */
-    const val TOTAL_STEPS: Int = 48
+    const val TOTAL_STEPS: Int = 40
 
     /** Drawn trail segments per particle (points = segments + 1). */
     const val TRAIL_SEGMENTS: Int = 12
@@ -88,7 +88,7 @@ internal object FlowField {
     const val LIFE_SPAN_STEPS: Int = 54
 
     /** Unit-canvas distance travelled per step at speed 1. */
-    const val STEP_LENGTH: Double = 0.008
+    const val STEP_LENGTH: Double = 0.009
 
     /** Noise-space frequency per unit canvas coordinate at scale 1. */
     const val BASE_FREQ: Double = 2.6
@@ -210,10 +210,13 @@ internal object FlowField {
         val spawnBase = base + CH_SPAWN_BASE + cycle * 2
         var x = SPAWN_MARGIN + POSITION_SPAN * SeededRandom.hash01(seed, spawnBase).toDouble()
         var y = SPAWN_MARGIN + POSITION_SPAN * SeededRandom.hash01(seed, spawnBase + 1).toDouble()
-        val points = mutableListOf<Float>()
+        val pointCount = if (age <= TRAIL_SEGMENTS) age + 1 else TRAIL_SEGMENTS + 1
+        val points = FloatArray(pointCount * 2)
+        var pointIndex = ZERO_INT
         if (age <= TRAIL_SEGMENTS) {
-            points += x.toFloat()
-            points += y.toFloat()
+            points[pointIndex] = x.toFloat()
+            points[pointIndex + 1] = y.toFloat()
+            pointIndex += 2
         }
         val freqScale = scale * BASE_FREQ
         val zStep = Z_EVOLVE / TOTAL_STEPS.toDouble()
@@ -233,8 +236,9 @@ internal object FlowField {
             x += cos(angle) * length
             y += sin(angle) * length
             if (t + 1 >= age - TRAIL_SEGMENTS) {
-                points += x.toFloat()
-                points += y.toFloat()
+                points[pointIndex] = x.toFloat()
+                points[pointIndex + 1] = y.toFloat()
+                pointIndex += 2
             }
             z += zStep
             t++
