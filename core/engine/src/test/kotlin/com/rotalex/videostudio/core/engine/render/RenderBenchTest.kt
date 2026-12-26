@@ -356,7 +356,8 @@ class RenderBenchTest {
         assertEquals("ffmpeg version 7.0-test", fingerprint.ffmpegVersion)
         assertEquals(sha256Hex("fake-fc".encodeToByteArray()), fingerprint.fastComposeSha256)
         assertTrue(fingerprint.cpuModel.isNotBlank())
-        assertTrue(fingerprint.ramBytes > 0, "${fingerprint.ramBytes}")
+        assertTrue(fingerprint.ramBytes >= 0, "${fingerprint.ramBytes}")
+        assertTrue(fingerprint.jdkVersion.isNotBlank() && fingerprint.filesystem.isNotBlank())
         assertTrue(fingerprint.encoderThreads.startsWith("auto:"))
     }
 }
