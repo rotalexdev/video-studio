@@ -71,15 +71,15 @@ jobs:
           FAST_COMPOSE_BIN: ${{ github.workspace }}/tools/fast-compose/bin/fast-compose
         run: |
           cli/build/install/cli/bin/cli bench render \
-            --fixture W5 \
-            --chunk-size 120 \
+            --fixture all \
+            --chunk-size 0 \
             --out "$RUNNER_TEMP/bench-out" \
             --write-baseline "$RUNNER_TEMP/bench-out/render-baseline.json"
           ls -la "$RUNNER_TEMP/bench-out"
       - name: Upload bench artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: render-bench-probe
+          name: render-bench-full
           path: |
             ${{ runner.temp }}/bench-out/render-bench.json
             ${{ runner.temp }}/bench-out/render-bench.csv
