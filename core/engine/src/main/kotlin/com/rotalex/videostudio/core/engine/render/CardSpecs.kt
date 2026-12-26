@@ -117,9 +117,9 @@ internal val CARD_SPECS: List<CardSpec> =
                     ParamSpec(
                         name = "density",
                         type = ParamType.INT,
-                        description = "Particle count, 0..500 (0 renders an empty field).",
+                        description = "Particle count, 0..100 (0 renders an empty field).",
                         min = 0.0,
-                        max = 500.0,
+                        max = 100.0,
                     ),
                     ParamSpec(
                         name = "scale",

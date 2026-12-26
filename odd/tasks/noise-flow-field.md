@@ -91,3 +91,5 @@ L14: 2026-12-24 Acceptance still flaked on the watchdog in CI (p60 at 72x48) eve
 L15: 2026-12-26 CI generation v2 (run 51885360965) succeeded; artifact re-verified: all 255 existing goldens byte-identical again, new flow-field PNGs (density 56 / steps 40 render) taken from it, temporary workflow deleted in the same commit. Final PR CI is the arbiter for the watchdog margin.
 
 L16: 2026-12-26 Acceptance green on both runs at the L14 defaults; builds then failed only on detekt `LongMethod` (65>60) for `FlowFieldCard` after the color-cache block. Suppressed on the function (same annotation as the naming suppressions; no behavior or pixel change, goldens untouched).
+
+L17: 2026-12-26 Owner-directed close-out: `density` ParamSpec max lowered 500 -> 100 with edge tests (101 rejected, 100 accepted; model safety clamp MAX_PARTICLES stays 500 behind production validation). Branch then rebased onto current main (38d1e2f, includes engine phase 1 #176; overlap limited to engine ktlint baseline), baselines re-remapped from the new base if shifted, full CI re-run on the exact head, then squash-merge on green per owner instruction. No deferred items, no tests removed.
