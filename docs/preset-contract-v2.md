@@ -124,7 +124,7 @@ The render side mirrors only what frame rendering needs:
 windows Float, `overlaySafe`), parity-tested against the
 engine specs.
 
-### Migrated sample set (exactly these 5)
+### Migrated sample set (7 cards)
 
 | Card | Schema | Duration bounds |
 |---|---|---|
@@ -133,6 +133,8 @@ engine specs.
 | `narrative/poll-chips` | `options: PAIRS` 2..4, `title: TEXT` | 1.0–10.0s |
 | `text/keyword-pop` | `keyword: TEXT` (required when typed params are used), `context: TEXT` | 0.5–6.0s |
 | `transition/flip-reveal` | `front: TEXT`, `back: TEXT` | 0.8–6.0s |
+| `bg/flow-field` | `seed: INT 0..1000000`, `density: INT 0..100`, `scale: FLOAT 0.25..4`, `speed: FLOAT 0.1..3` | — |
+| `bg/liquid-waves` | `seed: INT 0..1000000`, `level: FLOAT 0..1`, `layers: INT 1..4`, `speed: FLOAT 0.1..3`, `amplitude: FLOAT 0..0.15` | — |
 
 All other cards keep empty schemas and full legacy tolerance.
 

@@ -18,6 +18,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.font.FontWeight
@@ -331,6 +332,38 @@ fun FlowFieldCard(
                     center = Offset(points[headIndex] * size.width, points[headIndex + 1] * size.height),
                 )
                 index++
+            }
+        }
+    }
+}
+
+@Suppress("FunctionNaming", "ktlint:standard:function-naming")
+@Composable
+fun LiquidWavesCard(
+    params: LiquidParams,
+    phase: Float = 1f,
+    palette: CardPalette = CardPalette.Default,
+) {
+    val layers = params.layers.coerceIn(1, LiquidWaves.MAX_LAYERS)
+    Box(modifier = Modifier.fillMaxSize().background(palette.bg)) {
+        Canvas(modifier = Modifier.fillMaxSize()) {
+            var layer = 0
+            while (layer < layers) {
+                val points = LiquidWaves.layerPoints(params, layer, phase)
+                val alphaFraction = if (layers <= 1) 1f else layer.toFloat() / (layers - 1).toFloat()
+                val alpha =
+                    LiquidWaves.BACK_ALPHA + (LiquidWaves.FRONT_ALPHA - LiquidWaves.BACK_ALPHA) * alphaFraction
+                val path = Path()
+                path.moveTo(0f, size.height)
+                var index = 0
+                while (index < points.size) {
+                    path.lineTo(points[index] * size.width, points[index + 1] * size.height)
+                    index += 2
+                }
+                path.lineTo(size.width, size.height)
+                path.close()
+                drawPath(path = path, color = palette.accent.copy(alpha = alpha))
+                layer++
             }
         }
     }

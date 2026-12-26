@@ -11,10 +11,10 @@ import kotlin.test.assertTrue
 
 class CardRegistryTest {
     @Test
-    fun `registry carries the 86 cards across eight categories`() {
-        assertEquals(86, CardRegistry.specs.size)
+    fun `registry carries the 87 cards across eight categories`() {
+        assertEquals(87, CardRegistry.specs.size)
         assertEquals(
-            86,
+            87,
             CardRegistry.specs
                 .map { it.id }
                 .toSet()
@@ -160,7 +160,7 @@ class CardRegistryTest {
 
     @Test
     fun `every spec carries description suggested duration and preview`() {
-        assertEquals(86, CardRegistry.specs.size)
+        assertEquals(87, CardRegistry.specs.size)
         for (spec in CardRegistry.specs) {
             assertTrue(spec.description.isNotBlank(), spec.id)
             assertTrue(
@@ -363,5 +363,40 @@ class CardRegistryTest {
                 ),
             )
         assertTrue(valid.isEmpty(), "$valid")
+    }
+
+    @Test
+    fun liquidWavesSpecDeclaresBoundedTypedParams() {
+        val spec =
+            CardRegistry.find("bg/liquid-waves") ?: throw AssertionError("missing bg/liquid-waves spec")
+        assertEquals("bg", spec.category)
+        assertEquals(listOf("seed", "level", "layers", "speed", "amplitude"), spec.params.map { it.name })
+        assertEquals(ParamType.INT, spec.params[0].type)
+        assertEquals(ParamType.FLOAT, spec.params[1].type)
+        assertEquals(ParamType.INT, spec.params[2].type)
+        assertEquals(0.0, spec.params[1].min)
+        assertEquals(1.0, spec.params[1].max)
+        assertEquals(1.0, spec.params[2].min)
+        assertEquals(4.0, spec.params[2].max)
+        assertEquals(0.15, spec.params[4].max)
+        assertTrue(!spec.overlaySafe, "bg/liquid-waves is an opaque background, not overlay-safe")
+        assertEquals(setOf("seed", "level", "layers", "speed", "amplitude"), spec.previewParams.keys)
+    }
+
+    @Test
+    fun liquidWavesValidationEdges() {
+        fun liquidCue(params: Map<String, CardParamValue>): SceneCue =
+            cue(onScreen = "bg/liquid-waves", onText = "", frames = 0..89, cardParams = params)
+
+        val levelOver = errorsOf(liquidCue(mapOf("level" to CardParamValue.FloatValue(1.01f))))
+        assertTrue(levelOver.any { it.message.contains("level") }, "$levelOver")
+        val levelEdge = errorsOf(liquidCue(mapOf("level" to CardParamValue.FloatValue(1f))))
+        assertTrue(levelEdge.isEmpty(), "$levelEdge")
+        val layersOver = errorsOf(liquidCue(mapOf("layers" to CardParamValue.IntValue(5))))
+        assertTrue(layersOver.any { it.message.contains("layers") }, "$layersOver")
+        val layersEdge = errorsOf(liquidCue(mapOf("layers" to CardParamValue.IntValue(4))))
+        assertTrue(layersEdge.isEmpty(), "$layersEdge")
+        val amplitudeUnder = errorsOf(liquidCue(mapOf("amplitude" to CardParamValue.FloatValue(-0.1f))))
+        assertTrue(amplitudeUnder.any { it.message.contains("amplitude") }, "$amplitudeUnder")
     }
 }
