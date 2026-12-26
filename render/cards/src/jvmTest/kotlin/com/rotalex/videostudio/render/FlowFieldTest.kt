@@ -106,6 +106,14 @@ class FlowFieldTest {
     }
 
     @Test
+    fun legacyDensityClampsToParamMax() {
+        val bare = flowFieldCue(emptyMap())
+        val resolved = CardParamResolvers.resolveFlowField(bare, mapOf("density" to "500"))
+        assertEquals(100, resolved.density)
+        assertEquals(FlowField.MAX_PARTICLES, resolved.density)
+    }
+
+    @Test
     fun previewParamsMatchModelDefaults() {
         val spec =
             com.rotalex.videostudio.core.engine.render.CardRegistry
