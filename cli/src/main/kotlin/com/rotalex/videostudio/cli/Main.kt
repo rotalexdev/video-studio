@@ -67,6 +67,10 @@ fun videoStudioRoot(): CliktCommand {
         LearnCommand().subcommands(
             LearnEvaluateCommand(),
         )
+    val bench =
+        BenchCommand().subcommands(
+            RenderBenchCommand(),
+        )
     val dub = dubCommand()
     val skills = skillsCommand()
     val packageGroup = packageCommand()
@@ -148,6 +152,7 @@ fun videoStudioRoot(): CliktCommand {
         broll,
         recipe,
         learn,
+        bench,
         dub,
         skills,
         packageGroup,

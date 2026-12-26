@@ -100,6 +100,9 @@ class RenderVideoService(
         qa = RenderQa(),
     )
 
+    /** Resolved fast-compose binary (bench fingerprinting); null when none resolves. */
+    fun fastComposeBinary(): Path? = fastCompose.resolveBinary()
+
     fun renderVideo(req: RenderVideoRequest): RenderVideoOutcome {
         val totalStart = System.nanoTime()
         require(Files.isRegularFile(req.narrationWav)) {

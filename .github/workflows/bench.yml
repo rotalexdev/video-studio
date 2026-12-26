@@ -1,0 +1,83 @@
+name: bench
+
+# Strict-engine Phase 2: manual render benchmark. Never runs on
+# push/PR and never commits anything back — it uploads the report
+# JSON/CSV as an artifact; a human commits bench/render-baseline.json
+# deliberately from a chosen run (visible diff in that PR).
+on:
+  workflow_dispatch:
+    inputs:
+      fixture:
+        description: "Fixture: W5, W15, W45 or all (protocol repetitions apply)"
+        required: true
+        default: "all"
+      chunkSize:
+        description: "Chunk size (0 = protocol matrix: 120 for W5/W45, ABBA 60/120/240 for W15)"
+        required: true
+        default: "0"
+
+jobs:
+  render-bench:
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Cache fast-compose 0.3.0
+        id: cache-fast-compose
+        uses: actions/cache@v4
+        with:
+          path: tools/fast-compose
+          key: fast-compose-0.3.0-linux-x64-ed1ddfec55f7531a1c52c5e2a5155f2e26b8aeb38597949d95557f42b6561db2-v2
+      - name: Download fast-compose 0.3.0 (sha256 pinned)
+        if: steps.cache-fast-compose.outputs.cache-hit != 'true'
+        run: |
+          set -euo pipefail
+          ZIP=/tmp/fast-compose-0.3.0-linux-x64.zip
+          curl -fL -o "$ZIP" https://github.com/fast-compose/compose-cli/releases/download/v0.3.0/fast-compose-0.3.0-linux-x64.zip
+          echo "ed1ddfec55f7531a1c52c5e2a5155f2e26b8aeb38597949d95557f42b6561db2  $ZIP" | sha256sum -c -
+          rm -rf /tmp/fast-compose-extract && mkdir -p /tmp/fast-compose-extract
+          unzip -q "$ZIP" -d /tmp/fast-compose-extract
+          BIN_DIR="$(find /tmp/fast-compose-extract -type d -name bin | head -n 1)"
+          test -n "$BIN_DIR"
+          APP_DIR="$(dirname "$BIN_DIR")"
+          mkdir -p tools/fast-compose
+          cp -a "$APP_DIR/." tools/fast-compose/
+          chmod +x tools/fast-compose/bin/fast-compose
+      - name: Install ffmpeg
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg
+      - name: Verify fast-compose, ffmpeg and ffprobe
+        run: |
+          chmod +x tools/fast-compose/bin/fast-compose
+          tools/fast-compose/bin/fast-compose version
+          which ffmpeg ffprobe
+          ffmpeg -version | head -n 1
+      - name: Build CLI distribution
+        run: |
+          chmod +x gradlew
+          ./gradlew :cli:installDist
+      - name: Run render bench
+        env:
+          FAST_COMPOSE_BIN: ${{ github.workspace }}/tools/fast-compose/bin/fast-compose
+        run: |
+          cli/build/install/cli/bin/cli bench render \
+            --fixture "${{ inputs.fixture }}" \
+            --chunk-size "${{ inputs.chunkSize }}" \
+            --out "$RUNNER_TEMP/bench-out" \
+            --write-baseline "$RUNNER_TEMP/bench-out/render-baseline.json"
+          ls -la "$RUNNER_TEMP/bench-out"
+      - name: Upload bench artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: render-bench-${{ inputs.fixture }}-c${{ inputs.chunkSize }}
+          path: |
+            ${{ runner.temp }}/bench-out/render-bench.json
+            ${{ runner.temp }}/bench-out/render-bench.csv
+            ${{ runner.temp }}/bench-out/render-baseline.json
+          if-no-files-found: error
