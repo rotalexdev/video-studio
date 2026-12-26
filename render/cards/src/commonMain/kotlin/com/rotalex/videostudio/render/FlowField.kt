@@ -49,7 +49,7 @@ internal data class FlowTrail(
  */
 internal object FlowField {
     /** Maximum particle count accepted by the `density` parameter. */
-    const val MAX_PARTICLES: Int = 500
+    const val MAX_PARTICLES: Int = 100
 
     /** Default particle count when no parameter is supplied. */
     const val DEFAULT_DENSITY: Int = 56
