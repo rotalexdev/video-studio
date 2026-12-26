@@ -170,6 +170,7 @@ class ChunkSchedulerTest {
             unit("chunk-000", 0, 60) {
                 attempts++
                 check(false) { "always fails" }
+                error("unreachable")
             }
 
         val error =
