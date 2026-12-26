@@ -612,6 +612,12 @@ ffmpeg -y -framerate 30 -i frames/%05d.png -i narration.wav \
 - Blobs are individual PNGs content-addressed by sha256 (`blobs/<hh>/<sha>`); chunk manifests reference them, so identical PNGs are stored once and an already-valid chunk is never rewritten (early cutoff). Writes are temp+rename; reads verify size, sha256 and IHDR dimensions — corruption evicts and misses.
 - Quota (default 2 GiB) with LRU eviction by manifest mtime, pinning for in-flight chunks, and GC from live manifests (unpinned non-live chunks and orphan blobs are collected). Editing one beat re-renders only chunks whose IR changed (its own chunk plus boundary neighbours whose crossfade context changed); the final assembled hash after an edit must equal a clean render's.
 
+### 13.8d Scheduler (Phase 4)
+
+- Chunks run in parallel on separate pools (render = fast-compose processes, cache I/O = resumable/CAS materialization; encode stays a later phase on the calling thread). In-flight work is bounded by bytes, not task count: a chunk reserves `frames × w×h×4 × 2` (chunk + assembled copies) before starting; reservations release only when the chunk is assembled in order, so the reorder window toward the encoder is budget-bounded and the earliest pending chunk stays critical-path first. A single chunk always progresses even if its reservation exceeds the budget.
+- Adaptive splitting: a chunk slower than the threshold splits the next unstarted large chunk into halves (own dirs/keys, assembled by global frame index). Transient render failures retry within a per-job attempt budget (`FastComposeRunner` attempts).
+- Real cancellation: `RenderVideoService.requestCancel()` / seam polling stops scheduling and interrupts in-flight renders (`ProcessCommandRunner` destroys the child process on interrupt); studio jobs map it to `JobCancelledException` via the spec's `jobId`. Parallelism 1 (default in tests) keeps the exact sequential Phase 1–3 path.
+
 ### 13.9 Cards (35)
 
 | Category | Cards |
