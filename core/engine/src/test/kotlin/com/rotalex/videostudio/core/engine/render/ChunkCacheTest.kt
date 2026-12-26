@@ -189,7 +189,7 @@ class ChunkCacheTest {
                         .take(2),
                 ).resolve(manifest.pngs.single().sha256)
         val bytes = Files.readAllBytes(blob)
-        bytes[40] = (bytes[40].toInt() xor 0xFF).toByte()
+        bytes[35] = (bytes[35].toInt() xor 0xFF).toByte()
         Files.write(blob, bytes)
 
         assertNull(cache.get("key-one", 1080, 1920))

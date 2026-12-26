@@ -340,6 +340,8 @@ class ChunkContentCache(
         }
     }
 
+    // detekt false positive: the elvis-break victim path is reachable whenever over quota.
+    @Suppress("UnreachableCode")
     private fun evictIfNeeded(protectedKey: String) {
         var guard = 0
         while (totalBytes() > quotaBytes && guard++ <= MAX_EVICTION_ROUNDS) {
@@ -389,9 +391,11 @@ class ChunkContentCache(
             stream
                 .filter { Files.isDirectory(it) }
                 .flatMap { hh ->
-                    Files.list(hh).use { inner ->
-                        inner.filter { Files.isDirectory(it) }.map { it.fileName.toString() }
-                    }
+                    val keys =
+                        Files.list(hh).use { inner ->
+                            inner.filter { Files.isDirectory(it) }.map { it.fileName.toString() }.toList()
+                        }
+                    keys.stream()
                 }.toList()
         }
     }
