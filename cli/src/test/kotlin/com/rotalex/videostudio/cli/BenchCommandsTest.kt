@@ -113,9 +113,10 @@ class BenchCommandsTest {
     @Test
     fun `write-baseline derives the committed baseline file`() {
         val baselinePath = temp.resolve("bench").resolve("render-baseline.json")
+        val outArg = argPath(temp.resolve("bench-out"))
         val result =
             command().test(
-                "--fixture W15 --chunk-size 120 --out ${argPath(temp.resolve("bench-out"))} --write-baseline ${argPath(baselinePath)}",
+                "--fixture W15 --chunk-size 120 --out $outArg --write-baseline ${argPath(baselinePath)}",
             )
 
         assertEquals(0, result.statusCode)
