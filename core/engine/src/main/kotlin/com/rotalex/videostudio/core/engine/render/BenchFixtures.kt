@@ -19,7 +19,7 @@ data class BenchFixture(
     val script: Script,
 ) {
     /** Planned frames at the fixed 30 fps plan rate. */
-    val frames: Int = (durationS * FPS).toInt()
+    val frames: Int = (durationS * BenchFixtures.FPS).toInt()
 }
 
 /**
@@ -73,7 +73,7 @@ object BenchFixtures {
         buffer.putShort(1)
         buffer.putInt(SAMPLE_RATE)
         buffer.putInt(SAMPLE_RATE * 2)
-        buffer.putShort(BITS_PER_SAMPLE / BYTE_TO_BITS)
+        buffer.putShort(BYTES_PER_SAMPLE)
         buffer.putShort(BITS_PER_SAMPLE)
         buffer.put("data".encodeToByteArray())
         buffer.putInt(dataSize)
@@ -127,7 +127,7 @@ object BenchFixtures {
     private const val RIFF_CHUNK_MARGIN: Int = 36
     private const val FMT_CHUNK_SIZE: Int = 16
     private const val BITS_PER_SAMPLE: Short = 16
-    private const val BYTE_TO_BITS: Int = 8
+    private const val BYTES_PER_SAMPLE: Short = 2
     private const val BEAT_SECONDS: Double = 2.0
     private const val WAV_HEADER_BYTES: Int = 44
     private const val AMPLITUDE: Int = 12_000
