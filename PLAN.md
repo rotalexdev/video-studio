@@ -606,6 +606,12 @@ ffmpeg -y -framerate 30 -i frames/%05d.png -i narration.wav \
 - Before any rendering: temporal coverage must hold, and the narration WAV duration must match the planned duration within 0.2 s — mismatches fail loud with nothing written.
 - `render.lock` is atomic (`createFile`) with `pid` + start epoch; a dead-pid or over-24h lock is recovered with a reported warning, a live one aborts untouched.
 
+### 13.8c Content cache (Phase 3)
+
+- Shared action cache + CAS under `<workspace>/cache/renders/` (CLI/server wiring; deletable entire — a miss only costs a re-render). Chunk key = sha256 of canonical IR for the range (frames in range + adjacent prev/next cue descriptors, exactly what the renderer consults) + theme hash + card-source hash + fast-compose binary hash + declared font identity + resolution + rational fps + pixel format + seed + engine/preset-ABI versions + encoder label (`png` for PNG chunks). Every factor changing changes the key.
+- Blobs are individual PNGs content-addressed by sha256 (`blobs/<hh>/<sha>`); chunk manifests reference them, so identical PNGs are stored once and an already-valid chunk is never rewritten (early cutoff). Writes are temp+rename; reads verify size, sha256 and IHDR dimensions — corruption evicts and misses.
+- Quota (default 2 GiB) with LRU eviction by manifest mtime, pinning for in-flight chunks, and GC from live manifests (unpinned non-live chunks and orphan blobs are collected). Editing one beat re-renders only chunks whose IR changed (its own chunk plus boundary neighbours whose crossfade context changed); the final assembled hash after an edit must equal a clean render's.
+
 ### 13.9 Cards (35)
 
 | Category | Cards |
