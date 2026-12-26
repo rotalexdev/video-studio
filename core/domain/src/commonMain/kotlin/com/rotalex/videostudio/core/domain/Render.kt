@@ -66,6 +66,8 @@ data class FastComposeResult(
     val width: Int,
     val height: Int,
     val files: List<String>,
+    /** Attempts the binary needed (1 = first try); additive, strict-engine Phase 1. */
+    val attempts: Int = 1,
 )
 
 /**
@@ -97,6 +99,64 @@ data class FfmpegResult(
 )
 
 /**
+ * Wall-clock time of one render stage (strict-engine Phase 1
+ * instrumentation): `plan`, `generate`, `fastCompose`, `assemble`,
+ * `ffmpeg`, `qa`.
+ */
+@Serializable
+data class RenderStageTiming(
+    val stage: String,
+    val durationMs: Long,
+)
+
+/**
+ * Wall-clock and output size of one chunk's fast-compose step.
+ * `attempts` is 0 on a resume cache hit (no binary run).
+ */
+@Serializable
+data class RenderChunkTiming(
+    val chunkIndex: Int,
+    val durationMs: Long,
+    val attempts: Int,
+    val pngCount: Int,
+    val pngBytes: Long,
+    val cacheHit: Boolean,
+)
+
+/** Identity of one external binary used by a render (sha256 is its version identity). */
+@Serializable
+data class RenderBinaryIdentity(
+    val name: String,
+    val path: String,
+    val sha256: String? = null,
+)
+
+/**
+ * Versioned render instrumentation embedded in
+ * `render_report.json`: per-stage and per-chunk wall times,
+ * binary identities, PNG bytes, cache hits/misses and the
+ * pre-render audio comparison. Additive (strict-engine Phase 1);
+ * old reports decode with `instrumentation = null`.
+ */
+@Serializable
+data class RenderInstrumentation(
+    val schemaVersion: Int = SCHEMA_VERSION,
+    val totalMs: Long,
+    val stages: List<RenderStageTiming>,
+    val chunks: List<RenderChunkTiming>,
+    val binaries: List<RenderBinaryIdentity>,
+    val cacheHits: Int,
+    val cacheMisses: Int,
+    val narrationDurationS: Double,
+    val plannedDurationS: Double,
+    val audioDeltaS: Double,
+) {
+    companion object {
+        const val SCHEMA_VERSION: Int = 1
+    }
+}
+
+/**
  * One render QA check.
  */
 @Serializable
@@ -125,6 +185,8 @@ data class RenderQaReport(
     val items: List<RenderQaItem>,
     /** Non-fatal script validation warnings (additive, contract v2). */
     val warnings: List<String> = emptyList(),
+    /** Stage/chunk timings and binary identities (additive, strict-engine Phase 1). */
+    val instrumentation: RenderInstrumentation? = null,
 )
 
 /**

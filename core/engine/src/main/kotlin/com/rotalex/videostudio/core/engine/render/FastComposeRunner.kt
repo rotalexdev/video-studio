@@ -73,7 +73,9 @@ class FastComposeRunner(
         val (expectedWidth, expectedHeight) = expectedDimensions(size, density)
 
         var lastFailure: IllegalStateException? = null
+        var attempts = 0
         repeat(maxAttempts.coerceAtLeast(1)) {
+            attempts++
             val outcome = commandRunner.run(command)
             Files.writeString(
                 outputDir.resolve("fast-compose.log"),
@@ -113,6 +115,7 @@ class FastComposeRunner(
                 width = expectedWidth,
                 height = expectedHeight,
                 files = pngs.map { it.fileName.toString() },
+                attempts = attempts,
             )
         }
         throw lastFailure ?: IllegalStateException("fast-compose render failed")

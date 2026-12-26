@@ -584,12 +584,13 @@ Generates one Kotlin file per chunk with:
 ```
 ffmpeg -y -framerate 30 -i frames/%05d.png -i narration.wav \
   -c:v libx264 -preset medium -crf 18 -pix_fmt yuv420p -g 60 \
-  -c:a aac -b:a 192k -ar 48000 -shortest -movflags +faststart \
+  -c:a aac -b:a 192k -ar 48000 -movflags +faststart \
   render.mp4
 ```
 
 - `-g 60` (2 s GOP) as in the legacy.
 - `yuv420p` is mandatory for compatibility.
+- No `-shortest` (strict-engine Phase 1): duration mismatches are explicit pre-render/QA errors, never silent truncation.
 - 48 kHz AAC audio; the internal WAV is 24 kHz and is resampled at mux time.
 - `--dry-run` prints the command without executing it.
 
@@ -597,7 +598,13 @@ ffmpeg -y -framerate 30 -i frames/%05d.png -i narration.wav \
 
 - `ffprobe -v error -print_format json -show_format -show_streams render.mp4`.
 - Verifies: duration ≈ `narration.wav`, 30 fps, 1080×1920, `yuv420p`, AAC audio stream, full decode (`ffmpeg -v error -i render.mp4 -f null -`).
-- Writes `render_report.json` with `tool`, `version`, `slug`, `frames`, `durationS`, `fps`, `resolution`, `videoCodec`, `audioCodec`, `sha256`, `gate`, `items[]`.
+- Writes `render_report.json` with `tool`, `version`, `slug`, `frames`, `durationS`, `fps`, `resolution`, `videoCodec`, `audioCodec`, `sha256`, `gate`, `items[]`, plus the versioned Phase 1 `instrumentation` block (per-stage and per-chunk wall times with fast-compose attempts, binary identities, PNG bytes, cache hits/misses, narration-vs-planned durations).
+
+### 13.8b Strict resume and pre-render validation (Phase 1)
+
+- Resume key per chunk (`frames/chunk-NNN/resume.json`): `Frames.kt` hash + density/size geometry + card-source hash + fast-compose binary hash + declared font identity. Reuse also revalidates every recorded PNG by sha256 and IHDR dimensions; truncated/corrupt PNGs re-render. Draft PNGs never satisfy a final resume; card/font/binary changes invalidate at identical dimensions. Chunk directories are cleaned before re-rendering.
+- Before any rendering: temporal coverage must hold, and the narration WAV duration must match the planned duration within 0.2 s — mismatches fail loud with nothing written.
+- `render.lock` is atomic (`createFile`) with `pid` + start epoch; a dead-pid or over-24h lock is recovered with a reported warning, a live one aborts untouched.
 
 ### 13.9 Cards (35)
 

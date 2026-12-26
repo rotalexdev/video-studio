@@ -2,13 +2,9 @@ package com.rotalex.videostudio.core.engine.render
 
 import com.rotalex.videostudio.core.domain.Beat
 import com.rotalex.videostudio.core.domain.Script
-import com.rotalex.videostudio.core.domain.TtsRequest
 import com.rotalex.videostudio.core.engine.audio.CommandOutcome
 import com.rotalex.videostudio.core.engine.audio.CommandRunner
-import com.rotalex.videostudio.core.engine.audio.MockProvider
-import com.rotalex.videostudio.core.engine.audio.VoiceProfileLoader
 import com.rotalex.videostudio.core.engine.audio.WavAnalyzer
-import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
@@ -118,14 +114,32 @@ class RenderVideoServiceTest {
         )
 
     private fun narration(): Pair<Path, Double> {
-        val voice = VoiceProfileLoader().loadBundled().first()
-        val bytes =
-            runBlocking {
-                MockProvider(listOf(voice))
-                    .synthesize(
-                        TtsRequest(text = "uno dos tres cuatro cinco seis", voice = voice),
-                    ).audio
-            }
+        // Exact-duration narration for script() (strict-engine
+        // Phase 1 pre-render validation): the mock TTS word-rate
+        // duration never matched the authored script duration.
+        val sampleRate = 24_000
+        val durationS = script().duration ?: 4.0
+        val samples = (durationS * sampleRate).toInt()
+        val dataSize = samples * 2
+        val buffer = ByteBuffer.allocate(44 + dataSize).order(ByteOrder.LITTLE_ENDIAN)
+        buffer.put("RIFF".encodeToByteArray())
+        buffer.putInt(36 + dataSize)
+        buffer.put("WAVE".encodeToByteArray())
+        buffer.put("fmt ".encodeToByteArray())
+        buffer.putInt(16)
+        buffer.putShort(1)
+        buffer.putShort(1)
+        buffer.putInt(sampleRate)
+        buffer.putInt(sampleRate * 2)
+        buffer.putShort(2)
+        buffer.putShort(16)
+        buffer.put("data".encodeToByteArray())
+        buffer.putInt(dataSize)
+        for (index in 0 until samples) {
+            val value = (12_000 * kotlin.math.sin(2.0 * kotlin.math.PI * 220.0 * index / sampleRate)).toInt()
+            buffer.putShort(value.toShort())
+        }
+        val bytes = buffer.array()
         val path = temp.resolve("narration.wav")
         Files.write(path, bytes)
         return path to WavAnalyzer().analyzeBytes(bytes).durationS

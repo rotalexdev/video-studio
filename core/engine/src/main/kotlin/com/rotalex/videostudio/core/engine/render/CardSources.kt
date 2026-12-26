@@ -4,6 +4,7 @@ import java.net.JarURLConnection
 import java.nio.file.Files
 import java.nio.file.Path
 import java.nio.file.StandardCopyOption
+import java.security.MessageDigest
 import java.util.jar.JarFile
 
 /**
@@ -18,6 +19,67 @@ import java.util.jar.JarFile
 internal object CardSources {
 
     private const val ROOT = "render-cards-sources"
+
+    /**
+     * SHA-256 over every bundled card source (relative path + bytes,
+     * sorted), or null when no sources are on the classpath. This is
+     * the card-code factor of the strict-engine Phase 1 resume key:
+     * computed from the classpath truth, never from an extracted
+     * directory that a previous run may have written.
+     */
+    fun contentHash(): String? {
+        val loader = CardSources::class.java.classLoader
+        val entries = mutableListOf<Pair<String, ByteArray>>()
+        for (url in loader.getResources(ROOT).toList()) {
+            when (url.protocol) {
+                "file" -> collectFromDirectory(Path.of(url.toURI()), entries)
+                "jar" -> collectFromJar(url.toString(), entries)
+            }
+        }
+        return if (entries.isEmpty()) {
+            null
+        } else {
+            val digest = MessageDigest.getInstance("SHA-256")
+            for ((relative, bytes) in entries.sortedBy { it.first }) {
+                digest.update(relative.toByteArray(Charsets.UTF_8))
+                digest.update(0)
+                digest.update(bytes)
+            }
+            digest.digest().joinToString("") { "%02x".format(it) }
+        }
+    }
+
+    private fun collectFromDirectory(
+        sourceRoot: Path,
+        entries: MutableList<Pair<String, ByteArray>>,
+    ) {
+        if (!Files.isDirectory(sourceRoot)) return
+        Files.walk(sourceRoot).use { stream ->
+            stream
+                .filter { Files.isRegularFile(it) && it.fileName.toString().endsWith(".kt") }
+                .forEach { source ->
+                    entries += sourceRoot.relativize(source).toString() to Files.readAllBytes(source)
+                }
+        }
+    }
+
+    private fun collectFromJar(
+        jarUrl: String,
+        entries: MutableList<Pair<String, ByteArray>>,
+    ) {
+        val connection = JarConnectionFactory.connect(jarUrl)
+        val jarPath = Path.of(connection.jarFileURL.toURI())
+        JarFile(jarPath.toFile()).use { jar ->
+            val jarEntries = jar.entries()
+            while (jarEntries.hasMoreElements()) {
+                val entry = jarEntries.nextElement()
+                val name = entry.name
+                if (!name.startsWith("$ROOT/") || !name.endsWith(".kt")) continue
+                val bytes = jar.getInputStream(entry).use { it.readBytes() }
+                entries += name.removePrefix("$ROOT/") to bytes
+            }
+        }
+    }
 
     fun extractTo(targetDir: Path): Boolean {
         val loader = CardSources::class.java.classLoader
