@@ -3,12 +3,11 @@ package com.rotalex.videostudio.cli
 import com.github.ajalt.clikt.core.CliktCommand
 import com.github.ajalt.clikt.core.Context
 import com.github.ajalt.clikt.core.ProgramResult
-import com.github.ajalt.clikt.parameters.options.choice
 import com.github.ajalt.clikt.parameters.options.default
 import com.github.ajalt.clikt.parameters.options.flag
-import com.github.ajalt.clikt.parameters.options.int
 import com.github.ajalt.clikt.parameters.options.option
-import com.github.ajalt.clikt.parameters.options.path
+import com.github.ajalt.clikt.parameters.types.int
+import com.github.ajalt.clikt.parameters.types.path
 import com.rotalex.videostudio.core.data.Workspace
 import com.rotalex.videostudio.core.domain.RenderBenchReport
 import com.rotalex.videostudio.core.engine.render.BenchFixtures
@@ -26,6 +25,7 @@ private const val DEFAULT_DENSITY: Int = 4
 private const val CHUNK_SMALL: Int = 60
 private const val CHUNK_MEDIUM: Int = 120
 private const val CHUNK_LARGE: Int = 240
+private val FIXTURES: Set<String> = setOf("W5", "W15", "W45", "all")
 
 class BenchCommand : CliktCommand(name = "bench") {
     override fun help(context: Context): String = "Benchmark harnesses: measured baselines per fingerprint."
@@ -48,7 +48,7 @@ class RenderBenchCommand(
 ) : CliktCommand(name = "render") {
     override fun help(context: Context): String = "Benchmark the render pipeline; writes JSON and long CSV reports."
 
-    private val fixture by option("--fixture").choice("W5", "W15", "W45", "all").default("all")
+    private val fixture by option("--fixture").help("Fixture: W5, W15, W45 or all.").default("all")
     private val chunkSize by option("--chunk-size")
         .int()
         .help("Chunk size, or 0 for the protocol matrix.")
@@ -59,6 +59,10 @@ class RenderBenchCommand(
     private val json by option("--json").flag()
 
     override fun run() {
+        if (fixture !in FIXTURES) {
+            echo("Unknown fixture: $fixture (expected W5, W15, W45 or all)")
+            throw ProgramResult(BENCH_EXIT_ERROR)
+        }
         val payload = workspaceRoot()
         val outDir = out ?: payload.resolve("bench-out")
         val config =
