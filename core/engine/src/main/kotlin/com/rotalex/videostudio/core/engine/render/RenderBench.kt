@@ -304,7 +304,7 @@ object RenderBenchCsv {
             format(run.fps),
             format(run.rtf),
             run.correctnessHash,
-            run.peakRssBytes?.toString() ?: "",
+            run.peakRssBytes?.toString().orEmpty(),
             format(run.diskBytesPerFrame),
             format(run.writeAmplification),
         ).joinToString(",")
@@ -331,7 +331,7 @@ object RenderBenchCsv {
             format(run.fps),
             format(run.rtf),
             run.correctnessHash,
-            run.peakRssBytes?.toString() ?: "",
+            run.peakRssBytes?.toString().orEmpty(),
             format(run.diskBytesPerFrame),
             format(run.writeAmplification),
         ).joinToString(",")
