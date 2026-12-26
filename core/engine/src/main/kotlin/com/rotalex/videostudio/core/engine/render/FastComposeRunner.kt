@@ -8,12 +8,12 @@ import com.rotalex.videostudio.core.engine.audio.BinaryLocator
 import com.rotalex.videostudio.core.engine.audio.CommandRunner
 import com.rotalex.videostudio.core.engine.audio.ProcessCommandRunner
 import com.rotalex.videostudio.core.engine.audio.sha256Hex
-import java.nio.file.Files
-import java.nio.file.Path
-import java.util.Locale
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
+import java.nio.file.Files
+import java.nio.file.Path
+import java.util.Locale
 
 /**
  * Runs one chunk through the fast-compose binary and validates its
@@ -39,9 +39,19 @@ class FastComposeRunner(
             return Path.of(envFastComposeBin)
         }
         BinaryLocator.locate("fast-compose", pathEntries = pathEntries)?.let { return it }
-        val toolsBin = workspaceRoot.resolve("tools").resolve("fast-compose").resolve("bin").resolve("fast-compose")
+        val toolsBin =
+            workspaceRoot
+                .resolve("tools")
+                .resolve("fast-compose")
+                .resolve("bin")
+                .resolve("fast-compose")
         if (toolsBin.isExecutableFile()) return toolsBin
-        val toolsExe = workspaceRoot.resolve("tools").resolve("fast-compose").resolve("bin").resolve("fast-compose.exe")
+        val toolsExe =
+            workspaceRoot
+                .resolve("tools")
+                .resolve("fast-compose")
+                .resolve("bin")
+                .resolve("fast-compose.exe")
         return toolsExe.takeIf { it.isExecutableFile() }
     }
 
@@ -54,22 +64,28 @@ class FastComposeRunner(
         sourceRoots: List<Path> = emptyList(),
     ): FastComposeResult {
         require(Files.isRegularFile(framesFile)) { "Frames file not found: $framesFile" }
-        val binary = resolveBinary()
-            ?: throw IllegalStateException(
-                "fast-compose binary not found on PATH, FAST_COMPOSE_BIN, " +
-                    "or tools/fast-compose/bin/fast-compose",
-            )
+        val binary =
+            resolveBinary()
+                ?: throw IllegalStateException(
+                    "fast-compose binary not found on PATH, FAST_COMPOSE_BIN, " +
+                        "or tools/fast-compose/bin/fast-compose",
+                )
         Files.createDirectories(outputDir)
-        val command = listOf(
-            binary.toString(),
-            "render",
-            framesFile.toString(),
-            "-o", outputDir.toString(),
-            "--density", density.toString(),
-            "--size", size,
-            "--wait", "0",
-            "--no-progress",
-        ) + sourceRoots.flatMap { listOf("--source-root", it.toString()) } + listOf("--json")
+        val command =
+            listOf(
+                binary.toString(),
+                "render",
+                framesFile.toString(),
+                "-o",
+                outputDir.toString(),
+                "--density",
+                density.toString(),
+                "--size",
+                size,
+                "--wait",
+                "0",
+                "--no-progress",
+            ) + sourceRoots.flatMap { listOf("--source-root", it.toString()) } + listOf("--json")
         val (expectedWidth, expectedHeight) = expectedDimensions(size, density)
 
         var lastFailure: IllegalStateException? = null
@@ -83,9 +99,10 @@ class FastComposeRunner(
             )
             if (outcome.exitCode != 0) {
                 val detail = outcome.stderr.ifBlank { outcome.stdout }.trim()
-                lastFailure = IllegalStateException(
-                    "fast-compose render failed (exit ${outcome.exitCode}): ${detail.take(200)}",
-                )
+                lastFailure =
+                    IllegalStateException(
+                        "fast-compose render failed (exit ${outcome.exitCode}): ${detail.take(200)}",
+                    )
                 return@repeat
             }
             try {
@@ -134,11 +151,13 @@ class FastComposeRunner(
     private fun pngSize(path: Path): Pair<Int, Int> {
         val bytes = Files.readAllBytes(path)
         val signature = byteArrayOf(137.toByte(), 80, 78, 71, 13, 10, 26, 10)
-        if (bytes.size < 24 || !signature.indices.all { bytes[it] == signature[it] } ||
+        if (bytes.size < 24 ||
+            !signature.indices.all { bytes[it] == signature[it] } ||
             String(bytes, 12, 4, Charsets.US_ASCII) != "IHDR"
         ) {
             throw IllegalStateException("invalid PNG: ${path.fileName}")
         }
+
         fun beInt(offset: Int): Int =
             ((bytes[offset].toInt() and 0xFF) shl 24) or
                 ((bytes[offset + 1].toInt() and 0xFF) shl 16) or
@@ -147,7 +166,10 @@ class FastComposeRunner(
         return beInt(16) to beInt(20)
     }
 
-    private fun expectedDimensions(size: String, density: Int): Pair<Int, Int> {
+    private fun expectedDimensions(
+        size: String,
+        density: Int,
+    ): Pair<Int, Int> {
         val parts = size.split("x")
         require(parts.size == 2) { "Invalid size: $size (expected WxH)" }
         val width = parts[0].toIntOrNull()
@@ -156,8 +178,7 @@ class FastComposeRunner(
         return (width * density) to (height * density)
     }
 
-    private fun Path.isExecutableFile(): Boolean =
-        Files.isRegularFile(this) && Files.isExecutable(this)
+    private fun Path.isExecutableFile(): Boolean = Files.isRegularFile(this) && Files.isExecutable(this)
 }
 
 /**
@@ -174,16 +195,17 @@ class FrameAssembler {
     ): List<AssembledFrame> {
         val planned = linkedMapOf<Int, Path>()
         for ((chunk, dir) in sources) {
-            val pngs = if (Files.isDirectory(dir)) {
-                Files.list(dir).use { stream ->
-                    stream
-                        .filter { Files.isRegularFile(it) && it.fileName.toString().endsWith(".png") }
-                        .sorted()
-                        .toList()
+            val pngs =
+                if (Files.isDirectory(dir)) {
+                    Files.list(dir).use { stream ->
+                        stream
+                            .filter { Files.isRegularFile(it) && it.fileName.toString().endsWith(".png") }
+                            .sorted()
+                            .toList()
+                    }
+                } else {
+                    emptyList()
                 }
-            } else {
-                emptyList()
-            }
             if (pngs.size != chunk.frameCount) {
                 throw IllegalStateException(
                     "chunk ${chunk.index}: expected ${chunk.frameCount} PNGs, found ${pngs.size} in $dir",
@@ -208,16 +230,78 @@ class FrameAssembler {
         }
 
         Files.createDirectories(framesDir)
-        val entries = sortedFrames.map { frame ->
-            val source = planned.getValue(frame)
-            val bytes = Files.readAllBytes(source)
+        val entries =
+            sortedFrames.map { frame ->
+                val source = planned.getValue(frame)
+                val bytes = Files.readAllBytes(source)
+                val name = String.format(Locale.ROOT, "%05d.png", frame)
+                Files.write(framesDir.resolve(name), bytes)
+                AssembledFrame(frame = frame, name = name, sha256 = sha256Hex(bytes))
+            }
+        return writeIndex(entries, framesDir)
+    }
+
+    /**
+     * Assembles one chunk into the continuous layout (Phase 4
+     * parallel path): validates its PNG count, copies each frame
+     * to `%05d.png` by global frame index, and returns entries
+     * without writing the index (see [writeIndex]).
+     */
+    fun assembleChunk(
+        chunk: FrameChunk,
+        dir: Path,
+        framesDir: Path,
+    ): List<AssembledFrame> {
+        val pngs =
+            if (Files.isDirectory(dir)) {
+                Files.list(dir).use { stream ->
+                    stream
+                        .filter { Files.isRegularFile(it) && it.fileName.toString().endsWith(".png") }
+                        .sorted()
+                        .toList()
+                }
+            } else {
+                emptyList()
+            }
+        if (pngs.size != chunk.frameCount) {
+            throw IllegalStateException(
+                "chunk ${chunk.index}: expected ${chunk.frameCount} PNGs, found ${pngs.size} in $dir",
+            )
+        }
+        Files.createDirectories(framesDir)
+        return pngs.mapIndexed { offset, file ->
+            val frame = chunk.startFrame + offset
+            val bytes = Files.readAllBytes(file)
             val name = String.format(Locale.ROOT, "%05d.png", frame)
             Files.write(framesDir.resolve(name), bytes)
             AssembledFrame(frame = frame, name = name, sha256 = sha256Hex(bytes))
         }
-        val indexJson = Json { prettyPrint = true; encodeDefaults = true }
-            .encodeToString(FrameIndex(entries))
+    }
+
+    /**
+     * Validates the full assembled set (unique, contiguous frames),
+     * writes `frames/index.json`, and returns entries sorted by frame.
+     */
+    fun writeIndex(
+        entries: List<AssembledFrame>,
+        framesDir: Path,
+    ): List<AssembledFrame> {
+        val sorted = entries.sortedBy { it.frame }
+        if (sorted.isNotEmpty()) {
+            val expected = sorted.first().frame
+            for ((position, entry) in sorted.withIndex()) {
+                if (entry.frame != expected + position) {
+                    throw IllegalStateException("missing frame ${expected + position}")
+                }
+            }
+        }
+        Files.createDirectories(framesDir)
+        val indexJson =
+            Json {
+                prettyPrint = true
+                encodeDefaults = true
+            }.encodeToString(FrameIndex(sorted))
         Files.writeString(framesDir.resolve("index.json"), indexJson + "\n")
-        return entries
+        return sorted
     }
 }

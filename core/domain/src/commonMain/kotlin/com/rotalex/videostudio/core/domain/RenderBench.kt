@@ -12,6 +12,8 @@ import kotlinx.serialization.Serializable
 data class BenchFingerprint(
     val cpuModel: String,
     val ramBytes: Long,
+    /** Swap total in bytes (0 when unknown/absent); parallelism baselines require swap = 0. */
+    val swapBytes: Long = 0,
     val filesystem: String,
     val kernel: String,
     val jdkVersion: String,
