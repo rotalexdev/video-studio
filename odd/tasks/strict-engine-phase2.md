@@ -1,0 +1,27 @@
+# Strict render engine — Phase 2: benchmark baseline
+
+Branch: `feat/strict-engine-phase2` from `main` @ `38d1e2f`. Delivery: one PR, squash, empty body. Test runner: CI `./gradlew build` only (no local Gradle per owner rule); local checks are ktlint/detekt CLIs. Baseline measurement: GitHub Actions `workflow_dispatch` (owner chose CI over this 3 GB/no-ffmpeg machine, which cannot reproduce PLAN's 4.9 GB RSS claim); the resulting JSON is committed deliberately in this PR, never auto-updated.
+
+## Specs
+
+- S1 Harness reusing the `AudioBench` pattern (engine class + injectable ticker/seams + domain DTOs + CLI sibling `bench render`); no new dependency. Fixtures W5/W15/W45 versioned with hash, synthetic exact-duration WAV, no TTS/network, transitions crossing chunk boundaries 60/120/240.
+- S2 Metrics: wall per stage/chunk (from Phase 1 instrumentation), throughput fps and RTF, p50/p95/p99 ms-per-frame per chunk with declared method and n (no p99 of totals, no p99 below n=100), peak RSS of the process tree, disk bytes/frame and write amplification, correctness hash every run.
+- S3 Protocol: warmup, W5/W15 ×5, W45 ×3, ABBA order across chunk sizes 60/120/240, full hardware fingerprint (CPU, RAM, disk/fs, kernel, JDK, fast-compose sha256, ffmpeg version+build, x264 threads, heap). Fingerprint change = new baseline, not regression.
+- S4 Output JSON with `schemaVersion` per run + derived long CSV; baseline JSON versioned per fingerprint at `bench/render-baseline.json`, updated only by deliberate PR with visible diff.
+- S5 First baseline measured via CI dispatch; contrast PLAN claims (120 frames = 109 s, 4.9 GB RSS, ~5 GB/chunk at PLAN.md:553,632-633) with measurement and correct PLAN to measured truth with the run beside each claim.
+- S6 No CI performance gate this phase. Correctness gate hard (hash mismatch across repetitions of a fixture fails the bench); missing binaries in bench mode = explicit failure, never a green skip.
+
+## Tasks
+
+- T1 (S1) Bench DTOs in core/domain + fixture builder (W5/W15/W45, hash, exact WAV). Route: inline. Risk: none (additive).
+- T2 (S2,S3) `RenderBench` harness: protocol (warmup/reps/ABBA), per-run metrics from Phase 1 instrumentation, percentiles (nearest-rank, p99 only n>=100), RSS sampler over the process tree, disk/amplification accounting, correctness-hash gate, fingerprint collector (missing binary = explicit failure). Route: inline.
+- T3 (S4) CLI `bench render` (group+leaf, NO_GATE_OK measurement reporter, CommandTreeTest 124->126) writing JSON + long CSV; `--write-baseline` derives `bench/render-baseline.json`; tests for fixtures/harness/percentiles/ABBA/baseline derivation/CLI. Route: inline.
+- T4 (S4,S5) `.github/workflows/bench.yml` (workflow_dispatch only, fast-compose 0.3.0 sha-pinned like acceptance, installDist, artifact upload). Dispatch on the PR branch, download artifact, commit measured baseline JSON + PLAN corrections citing the run. Route: inline.
+- T5 Close: CI green on exact head, squash merge, per-item audit report. Risk: none (workflow is manual-dispatch only; no gate added).
+
+## Log
+
+- L1 (2026-12-23, user verbatim, Phase 2 excerpt): "Harness reusing the `AudioBench` pattern, opt-in Gradle task or `bench render` CLI sibling; no new dependency. Fixtures W5/W15/W45 versioned with hash, synthetic exact-duration WAV, no TTS/network, transitions crossing chunk boundaries 60/120/240. Metrics: wall per stage/chunk, throughput fps and RTF, p50/p95/p99 ms-per-frame per chunk with method and n (no p99 of total with small n), peak RSS of the process tree, disk bytes/frame and write amplification, correctness hash every run. Protocol: warmup, W5/W15 ×5, W45 ×3, ABBA order, full hardware fingerprint (CPU, RAM, disk/fs, kernel, JDK, fast-compose sha256, ffmpeg pinned or version+build recorded, x264 threads, heap). Fingerprint change = new baseline, not regression. Output JSON with `schemaVersion` per run + derived long CSV; baseline JSON versioned per fingerprint, updated only by deliberate PR with visible diff, never auto-updated. First baseline on the reference machine; contrast PLAN claims (120 frames = 109 s, 4.9 GB RSS, ~5 GB/chunk) with measurement and correct PLAN to measured truth with the run beside each claim. No CI performance gate in this phase. Correctness gate hard; missing binaries in bench mode = explicit failure, not green skip."
+- L2 (2026-12-26): This machine cannot be the reference machine (3 GB RAM, PRoot kernel, ffmpeg/ffprobe absent from PATH; PLAN claims 4.9 GB RSS/chunk) and measuring needs local Gradle, barred by owner rule. Asked with evidence; owner chose CI workflow_dispatch. Baseline JSON will come from that dispatch run on this PR branch and be committed deliberately (never auto-updated by the workflow).
+- L3 (2026-12-26): Design: `bench render` CLI sibling mirroring `audio bench` (ManualGenerator NO_GATE_OK `measurement reporter` precedent at ManualGenerator.kt:170); harness consumes Phase 1 instrumentation (stages/chunks/attempts/PNG bytes) instead of re-timing; correctness hash = sha256 over concatenated per-frame assembled hashes (comparable across chunk sizes by chunk invariance); percentiles nearest-rank over chunk samples per fixture+chunk config, p99 null below n=100. Protocol matrix default: chunk 120 for W5/W45, ABBA 60/120/240 for W15, all overridable via CLI flags for manual dispatches.
+- Next: implement T1-T3, local ktlint/detekt, push, PR, dispatch bench workflow, commit baseline + PLAN corrections, merge on green.

@@ -168,6 +168,7 @@ class ManualGenerator {
             "audio models" to "read-only catalog listing",
             "audio install" to "installer (exit 5 on invalid input)",
             "audio bench" to "measurement reporter",
+            "bench render" to "measurement reporter",
             "voice list" to "read-only listing",
             "voice show" to "read-only listing",
             "serve" to "long-running server surface",

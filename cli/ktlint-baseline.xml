@@ -225,16 +225,16 @@
         <error line="23" column="19" source="standard:multiline-expression-wrapping" />
         <error line="34" column="18" source="standard:multiline-expression-wrapping" />
         <error line="41" column="17" source="standard:multiline-expression-wrapping" />
-        <error line="75" column="17" source="standard:multiline-expression-wrapping" />
-        <error line="84" column="18" source="standard:multiline-expression-wrapping" />
-        <error line="92" column="20" source="standard:multiline-expression-wrapping" />
-        <error line="95" column="19" source="standard:multiline-expression-wrapping" />
-        <error line="98" column="18" source="standard:multiline-expression-wrapping" />
-        <error line="101" column="19" source="standard:multiline-expression-wrapping" />
-        <error line="104" column="17" source="standard:multiline-expression-wrapping" />
-        <error line="111" column="14" source="standard:multiline-expression-wrapping" />
-        <error line="114" column="20" source="standard:multiline-expression-wrapping" />
-        <error line="120" column="18" source="standard:multiline-expression-wrapping" />
+        <error line="79" column="17" source="standard:multiline-expression-wrapping" />
+        <error line="88" column="18" source="standard:multiline-expression-wrapping" />
+        <error line="96" column="20" source="standard:multiline-expression-wrapping" />
+        <error line="99" column="19" source="standard:multiline-expression-wrapping" />
+        <error line="102" column="18" source="standard:multiline-expression-wrapping" />
+        <error line="105" column="19" source="standard:multiline-expression-wrapping" />
+        <error line="108" column="17" source="standard:multiline-expression-wrapping" />
+        <error line="115" column="14" source="standard:multiline-expression-wrapping" />
+        <error line="118" column="20" source="standard:multiline-expression-wrapping" />
+        <error line="124" column="18" source="standard:multiline-expression-wrapping" />
     </file>
     <file name="src/main/kotlin/com/rotalex/videostudio/cli/ManualCommands.kt">
         <error line="1" column="1" source="standard:filename" />
