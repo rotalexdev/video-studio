@@ -20,7 +20,7 @@ data class CardMeta(
 )
 
 /**
- * Maps each of the 86 card ids (§13.9) to its `@Composable`.
+ * Maps each of the 87 card ids (§13.9) to its `@Composable`.
  *
  * Dispatch reads parameters from the cue's `onText`: structured text
  * uses `|` segments (and `:` inside a segment); plain text falls back
@@ -83,6 +83,7 @@ object CardRegistry {
             "bg/dot-wave",
             "bg/vignette-breathe",
             "bg/flow-field",
+            "bg/liquid-waves",
             "camera/pan-right",
             "camera/tilt-rise",
             "camera/focus-in",
@@ -154,7 +155,7 @@ object CardRegistry {
             )
         }
 
-    // 86-branch dispatch table: length/complexity are inherent to the
+    // 87-branch dispatch table: length/complexity are inherent to the
     // registry shape (previously carried in the detekt baseline).
     @Suppress("LongMethod", "CyclomaticComplexMethod", "LongParameterList")
     @Composable
@@ -909,6 +910,55 @@ object CardRegistry {
                                 speed =
                                     (typedSpeed ?: params["speed"]?.toFloatOrNull() ?: FlowField.DEFAULT_SPEED)
                                         .coerceIn(FlowField.MIN_SPEED, FlowField.MAX_SPEED),
+                            ),
+                        palette = palette,
+                        phase = phase,
+                    )
+                }
+
+                "bg/liquid-waves" -> {
+                    val typedSeed =
+                        when (cue.params["seed"]?.kind) {
+                            "int" -> cue.params["seed"]?.intValue?.toLong()
+                            else -> null
+                        }
+                    val typedLevel =
+                        when (cue.params["level"]?.kind) {
+                            "float" -> cue.params["level"]?.floatValue
+                            else -> null
+                        }
+                    val typedLayers =
+                        when (cue.params["layers"]?.kind) {
+                            "int" -> cue.params["layers"]?.intValue
+                            else -> null
+                        }
+                    val typedSpeed =
+                        when (cue.params["speed"]?.kind) {
+                            "float" -> cue.params["speed"]?.floatValue
+                            else -> null
+                        }
+                    val typedAmplitude =
+                        when (cue.params["amplitude"]?.kind) {
+                            "float" -> cue.params["amplitude"]?.floatValue
+                            else -> null
+                        }
+                    LiquidWavesCard(
+                        params =
+                            LiquidParams(
+                                seed = typedSeed ?: params["seed"]?.toLongOrNull() ?: LiquidWaves.DEFAULT_SEED,
+                                level =
+                                    (typedLevel ?: params["level"]?.toFloatOrNull() ?: LiquidWaves.DEFAULT_LEVEL)
+                                        .coerceIn(LiquidWaves.MIN_LEVEL, LiquidWaves.MAX_LEVEL),
+                                layers =
+                                    (typedLayers ?: params["layers"]?.toIntOrNull() ?: LiquidWaves.DEFAULT_LAYERS)
+                                        .coerceIn(1, LiquidWaves.MAX_LAYERS),
+                                speed =
+                                    (typedSpeed ?: params["speed"]?.toFloatOrNull() ?: LiquidWaves.DEFAULT_SPEED)
+                                        .coerceIn(LiquidWaves.MIN_SPEED, LiquidWaves.MAX_SPEED),
+                                amplitude =
+                                    (typedAmplitude ?: params["amplitude"]?.toFloatOrNull()
+                                        ?: LiquidWaves.DEFAULT_AMPLITUDE)
+                                        .coerceIn(LiquidWaves.MIN_AMPLITUDE, LiquidWaves.MAX_AMPLITUDE),
                             ),
                         palette = palette,
                         phase = phase,

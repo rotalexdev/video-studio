@@ -239,5 +239,32 @@ internal object CardParamResolvers {
         return FlowFieldParams(seed = seed, density = density, scale = scale, speed = speed)
     }
 
+    /**
+     * Pure `bg/liquid-waves` parameter resolution (§4.3 precedence:
+     * typed -> legacy `|params:` -> hardcoded default), clamped to
+     * the declared ranges. Mirrored inline by the registry dispatch.
+     */
+    internal fun resolveLiquidWaves(
+        cue: SceneCue,
+        params: Map<String, String>,
+    ): LiquidParams {
+        val seed =
+            typedInt(cue, "seed")?.toLong()
+                ?: params["seed"]?.toLongOrNull() ?: LiquidWaves.DEFAULT_SEED
+        val level =
+            (typedFloat(cue, "level") ?: params["level"]?.toFloatOrNull() ?: LiquidWaves.DEFAULT_LEVEL)
+                .coerceIn(LiquidWaves.MIN_LEVEL, LiquidWaves.MAX_LEVEL)
+        val layers =
+            (typedInt(cue, "layers") ?: params["layers"]?.toIntOrNull() ?: LiquidWaves.DEFAULT_LAYERS)
+                .coerceIn(1, LiquidWaves.MAX_LAYERS)
+        val speed =
+            (typedFloat(cue, "speed") ?: params["speed"]?.toFloatOrNull() ?: LiquidWaves.DEFAULT_SPEED)
+                .coerceIn(LiquidWaves.MIN_SPEED, LiquidWaves.MAX_SPEED)
+        val amplitude =
+            (typedFloat(cue, "amplitude") ?: params["amplitude"]?.toFloatOrNull() ?: LiquidWaves.DEFAULT_AMPLITUDE)
+                .coerceIn(LiquidWaves.MIN_AMPLITUDE, LiquidWaves.MAX_AMPLITUDE)
+        return LiquidParams(seed = seed, level = level, layers = layers, speed = speed, amplitude = amplitude)
+    }
+
     private const val ZERO_INT: Int = 0
 }

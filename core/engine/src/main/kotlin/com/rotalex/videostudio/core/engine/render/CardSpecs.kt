@@ -9,7 +9,7 @@ import com.rotalex.videostudio.core.domain.ParamSpec
 import com.rotalex.videostudio.core.domain.ParamType
 
 /**
- * The 86 rendered card specifications with v2 metadata
+ * The 87 rendered card specifications with v2 metadata
  * (descriptions, suggested durations, preview examples, schemas
  * for the migrated sample set). This is a declarative data table:
  * its numbers are durations and percentages, hence the file-level
@@ -892,6 +892,59 @@ internal val CARD_SPECS: List<CardSpec> =
                         name = "back",
                         type = ParamType.TEXT,
                         description = "Back face value (for example 92%).",
+                    ),
+                ),
+        ),
+        spec(
+            id = "bg/liquid-waves",
+            category = "bg",
+            text = false,
+            description = "Layered sine and noise waves filling to a liquid level.",
+            suggestedDurationS = 3.0,
+            previewParams =
+                mapOf(
+                    "seed" to CardParamValue.IntValue(7),
+                    "level" to CardParamValue.FloatValue(0.62f),
+                    "layers" to CardParamValue.IntValue(3),
+                    "speed" to CardParamValue.FloatValue(1f),
+                    "amplitude" to CardParamValue.FloatValue(0.05f),
+                ),
+            params =
+                listOf(
+                    ParamSpec(
+                        name = "seed",
+                        type = ParamType.INT,
+                        description = "Wave field seed, 0..1000000.",
+                        min = 0.0,
+                        max = 1000000.0,
+                    ),
+                    ParamSpec(
+                        name = "level",
+                        type = ParamType.FLOAT,
+                        description = "Liquid fill fraction, 0..1.",
+                        min = 0.0,
+                        max = 1.0,
+                    ),
+                    ParamSpec(
+                        name = "layers",
+                        type = ParamType.INT,
+                        description = "Wave layers, 1..4.",
+                        min = 1.0,
+                        max = 4.0,
+                    ),
+                    ParamSpec(
+                        name = "speed",
+                        type = ParamType.FLOAT,
+                        description = "Wave motion speed, 0.1..3.0.",
+                        min = 0.1,
+                        max = 3.0,
+                    ),
+                    ParamSpec(
+                        name = "amplitude",
+                        type = ParamType.FLOAT,
+                        description = "Wave height in canvas fraction, 0..0.15.",
+                        min = 0.0,
+                        max = 0.15,
                     ),
                 ),
         ),

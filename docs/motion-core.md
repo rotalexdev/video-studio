@@ -140,6 +140,25 @@ functions of their inputs, no per-sample arrays, interpreter-safe
   large coordinates lose fractional precision. Seeds are
   uniformity inputs, not secrets.
 
+## Liquid waves (`bg/liquid-waves`)
+
+`LiquidWaves.kt` — layered sine-plus-noise surface waves over a
+liquid level that rises to its target fraction with
+`Motion.springSoft`, starting at `MIN_VISIBLE_FILL` of the target
+so frame 0 is already composed. Pure function of
+(params, layer, phase, x): chunk-invariant by construction, no
+simulation state between frames.
+
+- **Params**: `seed` (int), `level` 0..1, `layers` 1..4, `speed`
+  0.1..3, `amplitude` 0..0.15 (canvas fraction). Typed ->
+  legacy -> default, clamped identically in production
+  validation and the resolver.
+- **Cost**: at most 4 layers x 41 surface samples (`POINTS_PER_LAYER`)
+  = 164 sine+noise evaluations per frame, 4 closed-path fills.
+- **Limits**: the surface is one sine plus a simplex perturbation;
+  no splash, foam, or fluid simulation. Layers share one level;
+  per-layer fill differs only by the fixed `LAYER_FILL_STEP`.
+
 ## Scope note
 
 No existing card was migrated to this core in the task that
