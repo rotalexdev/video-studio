@@ -24,11 +24,11 @@ S9: Delivery: subject-only conventional commits, empty PR bodies, branches never
 
 ## Tasks
 
-- A1 | S2,S3 | LiquidWaves model + RED tests | inline | pending
-- A2 | S1,S2 | card + dispatch + resolver | inline | pending
-- A3 | S2,S5 | engine spec append + count updates + PLAN row + docs | inline | pending
-- A4 | S4,S5 | goldens via CI generation + cost evidence | inline | pending
-- A5 | S8,S9 | commit A + PR A, CI green on exact head | inline | pending
+- A1 | S2,S3 | LiquidWaves model + RED tests | inline | done
+- A2 | S1,S2 | card + dispatch + resolver | inline | done
+- A3 | S2,S5 | engine spec append + count updates + PLAN row + docs | inline | done
+- A4 | S4,S5 | goldens via CI generation + cost evidence | inline | done
+- A5 | S8,S9 | commit A + PR A, CI green on exact head | inline | in progress
 - B1 | S6,S7 | parallax-motes model + card + resolver | inline | pending
 - B2 | S6,S7 | spec/registry/docs/goldens for B | inline | pending
 - B3 | S8,S9 | commit B + PR B, CI green, merge sequence | inline | pending
@@ -38,3 +38,5 @@ S9: Delivery: subject-only conventional commits, empty PR bodies, branches never
 L1: 2026-12-26 Owner batch-9 prompt: two sequential PRs (waves then parallax+motes), new branch from main per PR, B rebases on A; verified base main @513c3ce (actual main head at branch time e7527c2 with #179). Lane originally said render/cards + card docs only, never core/engine/render/, but registry parity (PresetContractTest count + CardModuleTest ids==engine specs, both still on main) makes an engine CardSpecs entry mandatory for green CI.
 
 L2: 2026-12-26 Owner approved bounded exception: touch only CardSpecs.kt (append-only entry at list end — already the plan for A) + count asserts in engine CardRegistryTest; never pipeline files (ChunkResume/RenderLock/RenderVideoService) or engine logic. PLAN.md has no idea rows by keyword/number; its only card table is the historical §13.9 (35) — this batch appends its card ids to the bg row there, nothing else.
+
+L3: 2026-12-26 PR A code complete: LiquidWaves model (springSoft level ease from MIN_VISIBLE_FILL, sine+noise2 surfaces, 41 points/layer cap), card + inline dispatch + resolver with both-edge clamp tests, engine spec appended at list end (bounded exception), counts 86->87 everywhere, PLAN bg row appended, motion-core section + preset-contract migrated rows added. Goldens generated in CI (run 51954924956): all 258 existing goldens byte-identical in the artifact, 3 liquid-waves PNGs taken from it, temporary workflow deleted in the same commit. Cost bound: <=164 surface samples/frame (4 layers x 41), closed paths only.
