@@ -264,7 +264,7 @@ fun OrbitDriftCard(value: String, label: String, phase: Float = 1f, palette: Car
     }
 }
 
-@Suppress("FunctionNaming", "ktlint:standard:function-naming")
+@Suppress("FunctionNaming", "ktlint:standard:function-naming", "LongMethod")
 @Composable
 fun FlowFieldCard(
     params: FlowFieldParams,
