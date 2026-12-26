@@ -71,6 +71,8 @@ class BenchCommandsTest {
                 ),
         )
 
+    private fun argPath(path: Path): String = path.toString().replace('\\', '/')
+
     private fun command(): RenderBenchCommand =
         RenderBenchCommand(
             workspaceRoot = { temp },
@@ -83,7 +85,7 @@ class BenchCommandsTest {
     @Test
     fun `render writes json and csv reports under out`() {
         val out = temp.resolve("bench-out")
-        val result = command().test("--fixture W15 --chunk-size 120 --out $out")
+        val result = command().test("--fixture W15 --chunk-size 120 --out ${argPath(out)}")
 
         assertEquals(0, result.statusCode)
         assertTrue(result.stdout.contains("runs: 1"), result.stdout)
@@ -99,7 +101,7 @@ class BenchCommandsTest {
 
     @Test
     fun `protocol matrix defaults chunk sizes per fixture`() {
-        val result = command().test("--out ${temp.resolve("bench-out")}")
+        val result = command().test("--out ${argPath(temp.resolve("bench-out"))}")
 
         assertEquals(0, result.statusCode)
         assertEquals(listOf("W5", "W15", "W45"), captured?.fixtures?.map { it.id })
@@ -113,7 +115,7 @@ class BenchCommandsTest {
         val baselinePath = temp.resolve("bench").resolve("render-baseline.json")
         val result =
             command().test(
-                "--fixture W15 --chunk-size 120 --out ${temp.resolve("bench-out")} --write-baseline $baselinePath",
+                "--fixture W15 --chunk-size 120 --out ${argPath(temp.resolve("bench-out"))} --write-baseline ${argPath(baselinePath)}",
             )
 
         assertEquals(0, result.statusCode)
@@ -125,7 +127,7 @@ class BenchCommandsTest {
 
     @Test
     fun `json flag prints the full report`() {
-        val result = command().test("--json --out ${temp.resolve("bench-out")}")
+        val result = command().test("--json --out ${argPath(temp.resolve("bench-out"))}")
 
         assertEquals(0, result.statusCode)
         assertTrue(result.stdout.contains("\"schemaVersion\": 1"), result.stdout)
