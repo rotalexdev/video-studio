@@ -17,6 +17,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.font.FontWeight
@@ -258,6 +259,78 @@ fun OrbitDriftCard(value: String, label: String, phase: Float = 1f, palette: Car
                     fontWeight = FontWeight.Bold,
                     textAlign = TextAlign.Center,
                 )
+            }
+        }
+    }
+}
+
+@Suppress("FunctionNaming", "ktlint:standard:function-naming", "LongMethod")
+@Composable
+fun FlowFieldCard(
+    params: FlowFieldParams,
+    phase: Float = 1f,
+    palette: CardPalette = CardPalette.Default,
+) {
+    val density = params.density.coerceIn(0, FlowField.MAX_PARTICLES)
+    val step = FlowField.stepsAt(phase)
+    val table = Noise.permTable(params.seed)
+    Box(modifier = Modifier.fillMaxSize().background(palette.bg)) {
+        Canvas(modifier = Modifier.fillMaxSize()) {
+            val strokeWidth = FlowField.STROKE_DP.dp.toPx()
+            val headRadius = FlowField.HEAD_RADIUS_DP.dp.toPx()
+            val accentSegments = mutableListOf<Color>()
+            val mutedSegments = mutableListOf<Color>()
+            var cacheSegment = 0
+            while (cacheSegment < FlowField.TRAIL_SEGMENTS) {
+                val fraction = (cacheSegment + 1).toFloat() / FlowField.TRAIL_SEGMENTS.toFloat()
+                val segmentAlpha = FlowField.TRAIL_ALPHA_MIN + FlowField.TRAIL_ALPHA_SPAN * fraction
+                accentSegments += palette.accent.copy(alpha = segmentAlpha)
+                mutedSegments += palette.muted.copy(alpha = segmentAlpha)
+                cacheSegment++
+            }
+            val accentHead = palette.accent.copy(alpha = FlowField.HEAD_ALPHA)
+            val mutedHead = palette.muted.copy(alpha = FlowField.HEAD_ALPHA)
+            var index = 0
+            while (index < density) {
+                val trail = FlowField.trailAt(params.seed, table, index, params.scale, params.speed, step)
+                val color = if (trail.useAccent) palette.accent else palette.muted
+                val fullFade = trail.fadeIn >= 1f
+                val points = trail.points
+                val count = points.size / 2
+                var segment = 0
+                while (segment < count - 1) {
+                    val fraction = (segment + 1).toFloat() / FlowField.TRAIL_SEGMENTS.toFloat()
+                    val alpha =
+                        (FlowField.TRAIL_ALPHA_MIN + FlowField.TRAIL_ALPHA_SPAN * fraction) * trail.fadeIn
+                    val current = segment * 2
+                    val next = current + 2
+                    val segmentColor =
+                        if (fullFade) {
+                            if (trail.useAccent) accentSegments[segment] else mutedSegments[segment]
+                        } else {
+                            color.copy(alpha = alpha)
+                        }
+                    drawLine(
+                        color = segmentColor,
+                        start = Offset(points[current] * size.width, points[current + 1] * size.height),
+                        end = Offset(points[next] * size.width, points[next + 1] * size.height),
+                        strokeWidth = strokeWidth,
+                    )
+                    segment++
+                }
+                val headIndex = (count - 1) * 2
+                val headColor =
+                    if (fullFade) {
+                        if (trail.useAccent) accentHead else mutedHead
+                    } else {
+                        color.copy(alpha = FlowField.HEAD_ALPHA * trail.fadeIn)
+                    }
+                drawCircle(
+                    color = headColor,
+                    radius = headRadius,
+                    center = Offset(points[headIndex] * size.width, points[headIndex + 1] * size.height),
+                )
+                index++
             }
         }
     }

@@ -16,13 +16,14 @@ import kotlin.math.sqrt
  * an independent Kotlin implementation written for this repo; no
  * third-party source was copied.
  *
- * Permutation: the 256-entry table is never materialized. Per lookup
- * `perm(seed, i) = (hash01(seed, i mod 256) * 256).toInt()` on
- * [SeededRandom.hash01], so the mapping is a deterministic
+ * Permutation: per lookup, `(hash01(seed, i mod 256) * 256).toInt()`
+ * on [SeededRandom.hash01], so the mapping is a deterministic
  * seed-derived pseudo-permutation that may repeat values. Continuity,
  * range, determinism and seed sensitivity hold; only the reference
  * table's exact gradient distribution does not. Cost per sample: 6
- * hash lookups (2D) or 11 (3D), times the octave count for fBm.
+ * hash lookups (2D) or 11 (3D), times the octave count for fBm — or,
+ * via [permTable] plus the table overloads, one array read per
+ * lookup after 256 hash lookups per table.
  *
  * Ranges: every function returns values hard-clamped to [-1, 1]
  * after the published scaling; dense sweeps land in roughly
@@ -36,7 +37,7 @@ internal object Noise {
         seed: Long,
         x: Float,
         y: Float,
-    ): Float = noise2Raw(seed, x.toDouble(), y.toDouble()).toFloat()
+    ): Float = noise2Raw(seed, null, x.toDouble(), y.toDouble()).toFloat()
 
     /** 3D simplex noise at (x, y, z) for [seed], clamped to [-1, 1]. Pure function of its inputs. */
     fun noise3(
@@ -44,7 +45,42 @@ internal object Noise {
         x: Float,
         y: Float,
         z: Float,
-    ): Float = noise3Raw(seed, x.toDouble(), y.toDouble(), z.toDouble()).toFloat()
+    ): Float = noise3Raw(seed, null, x.toDouble(), y.toDouble(), z.toDouble()).toFloat()
+
+    /**
+     * The 256-entry permutation table for [seed] as hash values in
+     * [0, 1): `permTable(seed)[i]` is `hash01(seed, i)`. Building
+     * it costs 256 hash lookups once; the table overloads below
+     * then evaluate samples with array reads only, which is the
+     * form hot loops (per-frame fields) should use — the
+     * fast-compose interpreter stops code running over 2 seconds
+     * without a pause, and per-sample hash lookups blow that
+     * budget long before arithmetic does. Pure function of [seed].
+     */
+    fun permTable(seed: Long): FloatArray {
+        val table = FloatArray(PERM_SIZE)
+        var index = ZERO_INT
+        while (index < PERM_SIZE) {
+            table[index] = SeededRandom.hash01(seed, index)
+            index++
+        }
+        return table
+    }
+
+    /** 2D simplex noise from a [permTable]: identical outputs to the seed overload for the table's seed. */
+    fun noise2(
+        table: FloatArray,
+        x: Float,
+        y: Float,
+    ): Float = noise2Raw(ZERO_LONG, table, x.toDouble(), y.toDouble()).toFloat()
+
+    /** 3D simplex noise from a [permTable]: identical outputs to the seed overload for the table's seed. */
+    fun noise3(
+        table: FloatArray,
+        x: Float,
+        y: Float,
+        z: Float,
+    ): Float = noise3Raw(ZERO_LONG, table, x.toDouble(), y.toDouble(), z.toDouble()).toFloat()
 
     /**
      * 2D fractal Brownian motion: sum of [noise2] octaves at
@@ -73,7 +109,7 @@ internal object Noise {
         var frequency = ONE
         var octave = ZERO_INT
         while (octave < safeOctaves) {
-            total += noise2Raw(seed, xd * frequency, yd * frequency) * amplitude
+            total += noise2Raw(seed, null, xd * frequency, yd * frequency) * amplitude
             norm += amplitude
             frequency *= safeLacunarity
             amplitude *= safeGain
@@ -108,7 +144,7 @@ internal object Noise {
         var frequency = ONE
         var octave = ZERO_INT
         while (octave < safeOctaves) {
-            total += noise3Raw(seed, xd * frequency, yd * frequency, zd * frequency) * amplitude
+            total += noise3Raw(seed, null, xd * frequency, yd * frequency, zd * frequency) * amplitude
             norm += amplitude
             frequency *= safeLacunarity
             amplitude *= safeGain
@@ -119,6 +155,7 @@ internal object Noise {
 
     private fun noise2Raw(
         seed: Long,
+        table: FloatArray?,
         x: Double,
         y: Double,
     ): Double {
@@ -136,9 +173,9 @@ internal object Noise {
         val y2 = y0 - ONE + TWO * G2
         val ii = wrapIndex(i)
         val jj = wrapIndex(j)
-        val gi0 = perm(seed, ii + perm(seed, jj)) % GRADIENT_COUNT
-        val gi1 = perm(seed, ii + i1 + perm(seed, jj + j1)) % GRADIENT_COUNT
-        val gi2 = perm(seed, ii + ONE_INT + perm(seed, jj + ONE_INT)) % GRADIENT_COUNT
+        val gi0 = perm(seed, table, ii + perm(seed, table, jj)) % GRADIENT_COUNT
+        val gi1 = perm(seed, table, ii + i1 + perm(seed, table, jj + j1)) % GRADIENT_COUNT
+        val gi2 = perm(seed, table, ii + ONE_INT + perm(seed, table, jj + ONE_INT)) % GRADIENT_COUNT
         var sum = ZERO
         var t0 = KERNEL_2D - x0 * x0 - y0 * y0
         if (t0 > ZERO) {
@@ -161,6 +198,7 @@ internal object Noise {
     @Suppress("LongMethod")
     private fun noise3Raw(
         seed: Long,
+        table: FloatArray?,
         x: Double,
         y: Double,
         z: Double,
@@ -236,10 +274,14 @@ internal object Noise {
         val ii = wrapIndex(i)
         val jj = wrapIndex(j)
         val kk = wrapIndex(k)
-        val gi0 = perm(seed, ii + perm(seed, jj + perm(seed, kk))) % GRADIENT_COUNT
-        val gi1 = perm(seed, ii + i1 + perm(seed, jj + j1 + perm(seed, kk + k1))) % GRADIENT_COUNT
-        val gi2 = perm(seed, ii + i2 + perm(seed, jj + j2 + perm(seed, kk + k2))) % GRADIENT_COUNT
-        val gi3 = perm(seed, ii + ONE_INT + perm(seed, jj + ONE_INT + perm(seed, kk + ONE_INT))) % GRADIENT_COUNT
+        val gi0 = perm(seed, table, ii + perm(seed, table, jj + perm(seed, table, kk))) % GRADIENT_COUNT
+        val gi1 =
+            perm(seed, table, ii + i1 + perm(seed, table, jj + j1 + perm(seed, table, kk + k1))) % GRADIENT_COUNT
+        val gi2 =
+            perm(seed, table, ii + i2 + perm(seed, table, jj + j2 + perm(seed, table, kk + k2))) % GRADIENT_COUNT
+        val gi3 =
+            perm(seed, table, ii + ONE_INT + perm(seed, table, jj + ONE_INT + perm(seed, table, kk + ONE_INT))) %
+                GRADIENT_COUNT
         val sum =
             corner3(gi0, x0, y0, z0) +
                 corner3(gi1, x1, y1, z1) +
@@ -274,9 +316,11 @@ internal object Noise {
 
     private fun perm(
         seed: Long,
+        table: FloatArray?,
         index: Int,
     ): Int {
-        val hashed = SeededRandom.hash01(seed, wrapIndex(index))
+        val wrapped = wrapIndex(index)
+        val hashed = table?.get(wrapped) ?: SeededRandom.hash01(seed, wrapped)
         return (hashed * PERM_SCALE).toInt().coerceIn(ZERO_INT, PERM_SIZE - ONE_INT)
     }
 
@@ -309,6 +353,7 @@ internal object Noise {
         }
 
     private const val ZERO_INT: Int = 0
+    private const val ZERO_LONG: Long = 0L
     private const val ONE_INT: Int = 1
     private const val ZERO: Double = 0.0
     private const val ONE: Double = 1.0

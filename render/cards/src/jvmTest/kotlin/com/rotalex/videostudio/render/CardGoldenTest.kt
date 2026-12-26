@@ -79,7 +79,7 @@ class CardGoldenTest {
         outDir.mkdirs()
         val cardSources = moduleDir.resolve("src/commonMain/kotlin").absolutePath
         val domainSources = moduleDir.resolve("../../core/domain/src/commonMain/kotlin").canonicalPath
-        // One source file per phase (85 previews each): a single
+        // One source file per phase (86 previews each): a single
         // 255-preview file renders too slowly / writes too late
         // in the pinned binary, per-phase files do not.
         for (phase in GOLDEN_PHASES) {

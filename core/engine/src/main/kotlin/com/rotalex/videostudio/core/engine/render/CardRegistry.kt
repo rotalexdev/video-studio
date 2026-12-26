@@ -44,12 +44,12 @@ object SimpleSceneRenderer : SceneRenderer {
 }
 
 /**
- * The 85-card registry (PLAN §13.9 categories and ids plus the
+ * The 86-card registry (PLAN §13.9 categories and ids plus the
  * clean-motion additions: gradient drift/pull, gauge, race, stamp,
  * rotating word, line reveal and diagonal wipe, the 37-card
  * expansion across every category, and the 2.5D proof cards:
  * flip reveal, depth extrude and depth stack, plus route-draw
- * and back-pop from the motion-system primitives).
+ * and back-pop from the motion-system primitives, plus flow-field).
  *
  * `textSlots` marks which cards consume on-screen text today; detailed
  * per-card parameters are refined by the card implementation units
