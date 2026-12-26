@@ -31,6 +31,8 @@ data class RenderBenchConfig(
     val density: Int = 4,
     val workspaceRoot: Path,
     val workDir: Path,
+    /** Chunk parallelism under measurement (Phase 4): 1, 2 or 4. */
+    val parallelism: Int = 1,
 )
 
 private const val REPS_W45: Int = 3
@@ -92,7 +94,12 @@ internal fun medianOf(values: List<Double>): Double {
  * binaries fail explicit before any rendering.
  */
 class RenderBench(
-    private val serviceProvider: (Path) -> RenderVideoService = { RenderVideoService(it) },
+    private val serviceProvider: (RenderBenchConfig) -> RenderVideoService = { config ->
+        RenderVideoService(
+            config.workspaceRoot,
+            RenderSeams(maxParallelChunks = { config.parallelism }),
+        )
+    },
     private val ticker: () -> Long = { System.nanoTime() },
     private val rssPeakDuring: ((() -> Unit) -> Long?) = { block -> ProcessTreeMemory.measurePeak(block) },
     private val ffmpegBin: () -> Path? = {
@@ -109,7 +116,7 @@ class RenderBench(
     private val fingerprintProvider: ((Path?, Path?) -> BenchFingerprint)? = null,
 ) {
     fun run(config: RenderBenchConfig): RenderBenchReport {
-        val service = serviceProvider(config.workspaceRoot)
+        val service = serviceProvider(config)
         val fastComposeBin = service.fastComposeBinary()
         check(fastComposeBin != null && Files.isRegularFile(fastComposeBin)) {
             "bench requires a fast-compose binary (FAST_COMPOSE_BIN, PATH or tools/fast-compose/bin/fast-compose)"

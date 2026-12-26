@@ -27,6 +27,8 @@ private const val CHUNK_SMALL: Int = 60
 private const val CHUNK_MEDIUM: Int = 120
 private const val CHUNK_LARGE: Int = 240
 private val FIXTURES: Set<String> = setOf("W5", "W15", "W45", "all")
+private const val MAX_BENCH_PARALLELISM: Int = 4
+private val PARALLELISM_LEVELS: Set<Int> = setOf(1, 2, MAX_BENCH_PARALLELISM)
 
 class BenchCommand : CliktCommand(name = "bench") {
     override fun help(context: Context): String = "Benchmark harnesses: measured baselines per fingerprint."
@@ -55,6 +57,7 @@ class RenderBenchCommand(
         .help("Chunk size, or 0 for the protocol matrix.")
         .default(0)
     private val density by option("--density").int().help("Render density (baseline 4).").default(DEFAULT_DENSITY)
+    private val parallelism by option("--parallelism").int().help("Chunk parallelism: 1, 2 or 4.").default(1)
     private val out by option("--out").path().help("Report output directory.")
     private val writeBaseline by option("--write-baseline").path().help("Also write the derived baseline JSON here.")
     private val json by option("--json").flag()
@@ -64,6 +67,10 @@ class RenderBenchCommand(
             echo("Unknown fixture: $fixture (expected W5, W15, W45 or all)")
             throw ProgramResult(BENCH_EXIT_ERROR)
         }
+        if (parallelism !in PARALLELISM_LEVELS) {
+            echo("Unknown parallelism: $parallelism (expected 1, 2 or 4)")
+            throw ProgramResult(BENCH_EXIT_ERROR)
+        }
         val payload = workspaceRoot()
         val outDir = out ?: payload.resolve("bench-out")
         val config =
@@ -71,6 +78,7 @@ class RenderBenchCommand(
                 fixtures = selectedFixtures(),
                 chunkSizes = { fixtureId -> chunkSizesFor(fixtureId) },
                 density = density,
+                parallelism = parallelism,
                 workspaceRoot = payload,
                 workDir = outDir.resolve("work"),
             )
