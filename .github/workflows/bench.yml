@@ -5,10 +5,6 @@ name: bench
 # JSON/CSV as an artifact; a human commits bench/render-baseline.json
 # deliberately from a chosen run (visible diff in that PR).
 on:
-  # TEMPORARY (Phase 2 baseline measurement): push trigger on this
-  # branch only, removed before merge once the baseline is committed.
-  push:
-    branches: [feat/strict-engine-phase2]
   workflow_dispatch:
     inputs:
       fixture:
@@ -71,15 +67,15 @@ jobs:
           FAST_COMPOSE_BIN: ${{ github.workspace }}/tools/fast-compose/bin/fast-compose
         run: |
           cli/build/install/cli/bin/cli bench render \
-            --fixture all \
-            --chunk-size 0 \
+            --fixture "${{ inputs.fixture }}" \
+            --chunk-size "${{ inputs.chunkSize }}" \
             --out "$RUNNER_TEMP/bench-out" \
             --write-baseline "$RUNNER_TEMP/bench-out/render-baseline.json"
           ls -la "$RUNNER_TEMP/bench-out"
       - name: Upload bench artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: render-bench-full
+          name: render-bench-${{ inputs.fixture }}-c${{ inputs.chunkSize }}
           path: |
             ${{ runner.temp }}/bench-out/render-bench.json
             ${{ runner.temp }}/bench-out/render-bench.csv

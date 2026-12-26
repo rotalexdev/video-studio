@@ -1,0 +1,84 @@
+{
+  "schemaVersion": 1,
+  "fingerprint": {
+    "cpuModel": "AMD EPYC 9V74 80-Core Processor",
+    "ramBytes": 16759398400,
+    "filesystem": "unknown",
+    "kernel": "Linux 7.0.0-1024-azure",
+    "jdkVersion": "21.0.13.1",
+    "fastComposeSha256": "d03f60a12fd1cc102dcdfb240f10a2b05b0eda13df4925c7dda2b75a47801b4b",
+    "ffmpegVersion": "ffmpeg version 8.0.1-3ubuntu2 Copyright (c) 2000-2025 the FFmpeg developers",
+    "encoderThreads": "auto:4",
+    "maxHeapBytes": 4190109696,
+    "osName": "Linux",
+    "osArch": "amd64"
+  },
+  "generatedBy": "GitHub Actions bench run 51930504787 (2026-12-26): https://github.com/rotalexdev/video-studio/actions/runs/51930504787",
+  "configs": [
+    {
+      "fixtureId": "W15",
+      "chunkSize": 120,
+      "repetitions": 5,
+      "medianWallMs": 143710.0,
+      "medianFps": 3.1313061025676707,
+      "medianRtf": 9.580666666666668,
+      "p50MsPerFrame": 299.81666666666666,
+      "p95MsPerFrame": 313.56666666666666,
+      "p99MsPerFrame": null,
+      "correctnessHash": "dae123b63048c5fd7e0d73c6f772af6a009ccbf03dda45c944deaef102bdc4e1",
+      "peakRssBytes": 1021648896
+    },
+    {
+      "fixtureId": "W15",
+      "chunkSize": 240,
+      "repetitions": 5,
+      "medianWallMs": 135789.0,
+      "medianFps": 3.3139650487152865,
+      "medianRtf": 9.0526,
+      "p50MsPerFrame": 284.95238095238096,
+      "p95MsPerFrame": 287.3809523809524,
+      "p99MsPerFrame": null,
+      "correctnessHash": "24a6a19e2ef2f78b299931d6f8085e0cf7794c1c71aead0a94c95c9499877500",
+      "peakRssBytes": 1022709760
+    },
+    {
+      "fixtureId": "W15",
+      "chunkSize": 60,
+      "repetitions": 5,
+      "medianWallMs": 157940.0,
+      "medianFps": 2.849183234139547,
+      "medianRtf": 10.529333333333334,
+      "p50MsPerFrame": 333.68333333333334,
+      "p95MsPerFrame": 385.7,
+      "p99MsPerFrame": null,
+      "correctnessHash": "811889f480b64b9a4f438ca215aaa43717250635a1fddf2412117bebc696a9fc",
+      "peakRssBytes": 1021378560
+    },
+    {
+      "fixtureId": "W45",
+      "chunkSize": 120,
+      "repetitions": 3,
+      "medianWallMs": 428655.0,
+      "medianFps": 3.149385869755398,
+      "medianRtf": 9.525666666666666,
+      "p50MsPerFrame": 299.5416666666667,
+      "p95MsPerFrame": 389.0,
+      "p99MsPerFrame": null,
+      "correctnessHash": "0ebc1d2461e3102bd019b5478e66fd967f5ff43e88e6ac964b046535558c2ad5",
+      "peakRssBytes": 1083756544
+    },
+    {
+      "fixtureId": "W5",
+      "chunkSize": 120,
+      "repetitions": 5,
+      "medianWallMs": 50666.0,
+      "medianFps": 2.9605652705956658,
+      "medianRtf": 10.133199999999999,
+      "p50MsPerFrame": 302.85833333333335,
+      "p95MsPerFrame": 399.56666666666666,
+      "p99MsPerFrame": null,
+      "correctnessHash": "7f3d488b36e4c1cc05224572ea04057b7dbe5e9626830745c0a4a12b2d2eb2ab",
+      "peakRssBytes": 1001283584
+    }
+  ]
+}

@@ -550,9 +550,9 @@ FramePlan → ChunkPlanner → FramesGenerator (Kotlin) → fast-compose → PNG
 ### 13.3 ChunkPlanner
 
 - Default size: 120 frames (range 60–240).
-- Memory budget: ~5 GB per chunk at `--density 4`; do not parallelize chunks on the same machine by default.
+- Memory budget: measured peak RSS ~1.0 GB for the whole render process tree at `--density 4` (Phase 2 baseline, run 51930504787 — the earlier ~5 GB/chunk figure was never measured and is withdrawn); do not parallelize chunks on the same machine by default until Phase 4 budgets bytes in flight.
 - Output: `frames/chunk-000/`, `chunk-001/`, ...
-- Resumable: if the chunk exists, has the expected count, and the hash matches, it is skipped.
+- Resumable: only under the complete Phase 1 resume key (§13.8b) — chunk metadata (`resume.json`) must match on `Frames.kt` hash, density/size, card sources, binary and fonts, and every recorded PNG must revalidate by sha256 and dimensions.
 
 ### 13.4 FramesGenerator
 
@@ -629,8 +629,8 @@ Each card has a `CardSpec` (id, category, parameters, text slots, minimum/maximu
 
 ### 13.11 Performance
 
-- Baseline: 120 frames at 1080×1920 with `--density 4` = 109 s, 4.9 GB RSS, exit 0.
-- 1030 frames ≈ 9 chunks ≈ 16–18 min; the legacy takes ~13 min at final quality. Acceptable; optimize later (controlled parallelism, `--density 3` for draft).
+- Measured baseline (strict-engine Phase 2, `bench/render-baseline.json`): GitHub Actions run 51930504787 (2026-12-26, https://github.com/rotalexdev/video-studio/actions/runs/51930504787) on AMD EPYC 9V74 / 16 GB / Temurin 21.0.13.1, fast-compose sha256 `d03f60a1…01b4b`, ffmpeg 8.0.1. Medians at density 4: W5 (150f, chunk 120) 50.7 s ≈ 3.0 fps; W15 (450f) 143.7 s @120 / 135.8 s @240 / 157.9 s @60 ≈ 2.9–3.3 fps; W45 (1350f, chunk 120) 428.7 s ≈ 3.2 fps (RTF ≈ 9.5). Peak process-tree RSS ≈1.0 GB in every configuration; disk ≈140–155 KB/frame (write amplification ≈52–63× the MP4). The previously recorded claims (120 frames = 109 s, 4.9 GB RSS, ~5 GB/chunk, 1030 frames ≈ 16–18 min) were never measured and are withdrawn: on this fingerprint 120 frames take ≈40 s and 1030 frames ≈5.5 min. Correctness hashes are deterministic per fixture+chunk-size but differ across chunk sizes (pixel-level chunk invariance does not hold; source-level does) — one hash per configuration is recorded in the baseline.
+- Optimize later (Phases 3–5: content cache, scheduler parallelism, measured encode path; `--density 3` for draft).
 - Modes: `--draft` (720×1280, density 3), `--final` (1080×1920, density 4).
 - Do not use `./gradlew clean` to force freshness; use `fast-compose` with `--force` only if freshness fails and document it.
 
