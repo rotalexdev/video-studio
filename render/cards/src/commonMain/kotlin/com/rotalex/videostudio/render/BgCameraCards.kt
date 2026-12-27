@@ -1,3 +1,5 @@
+@file:Suppress("TooManyFunctions")
+
 package com.rotalex.videostudio.render
 
 import androidx.compose.foundation.Canvas

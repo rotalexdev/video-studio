@@ -50,3 +50,5 @@ L6: 2026-12-27 PR A merged (7fbea22), batch 4 style pair sequence repeated. PR B
 L6: 2026-12-27 That format tripped ktlint `Unexpected newline before '.'` (963:41): the `.coerceIn` chain must attach to the closing-paren line. Reformatted to `).coerceIn(...)`; semantics unchanged.
 
 L7: 2026-12-26 PR B goldens generated in CI (run 52039810424): all 261 existing goldens byte-identical in the artifact, 3 parallax-motes PNGs taken from it, temporary workflow deleted in the same commit. Cost bound: <=4 layers x 41 surface samples + <=100 mote positions per frame, hash-only motes.
+
+L8: 2026-12-27 Acceptance green on both runs; builds failed only on detekt file-level `TooManyFunctions` (BgCameraCards.kt reached 11 functions with ParallaxMotesCard). Suppressed at file level (`@file:Suppress`, precedent CardSpecs); no behavior change.
