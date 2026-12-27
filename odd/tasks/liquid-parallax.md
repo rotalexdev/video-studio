@@ -30,7 +30,7 @@ S9: Delivery: subject-only conventional commits, empty PR bodies, branches never
 - A4 | S4,S5 | goldens via CI generation + cost evidence | inline | done
 - A5 | S8,S9 | commit A + PR A, CI green on exact head | inline | in progress
 - B1 | S6,S7 | parallax-motes model + card + resolver | inline | done
-- B2 | S6,S7 | spec/registry/docs/goldens for B | inline | in progress (goldens pending CI generation)
+- B2 | S6,S7 | spec/registry/docs/goldens for B | inline | done
 - B3 | S8,S9 | commit B + PR B, CI green, merge sequence | inline | pending
 
 ## Log
@@ -48,3 +48,5 @@ L5: 2026-12-26 Re-run at head 2b5a307: acceptance/parity/web/arm64 green both ru
 L6: 2026-12-27 PR A merged (7fbea22), batch 4 style pair sequence repeated. PR B code complete on feat/parallax-motes from new main: ParallaxMotes model (closed-form layer drift via shifted sampling, motes wrap with edge fade, MAX_MOTES=100 mirroring flow-field cap, 41 points/layer), card with gradient ridge fills + soft motes, resolver + inline dispatch clamped identically, engine spec appended at list end under the same bounded exception, counts 87->88, PLAN bg row + motion-core/preset-contract docs. Goldens pending CI generation (temporary workflow, same method as A); existing 261 goldens must stay byte-identical.
 
 L6: 2026-12-27 That format tripped ktlint `Unexpected newline before '.'` (963:41): the `.coerceIn` chain must attach to the closing-paren line. Reformatted to `).coerceIn(...)`; semantics unchanged.
+
+L7: 2026-12-26 PR B goldens generated in CI (run 52039810424): all 261 existing goldens byte-identical in the artifact, 3 parallax-motes PNGs taken from it, temporary workflow deleted in the same commit. Cost bound: <=4 layers x 41 surface samples + <=100 mote positions per frame, hash-only motes.
