@@ -11,10 +11,10 @@ import kotlin.test.assertTrue
 
 class CardRegistryTest {
     @Test
-    fun `registry carries the 87 cards across eight categories`() {
-        assertEquals(87, CardRegistry.specs.size)
+    fun `registry carries the 88 cards across eight categories`() {
+        assertEquals(88, CardRegistry.specs.size)
         assertEquals(
-            87,
+            88,
             CardRegistry.specs
                 .map { it.id }
                 .toSet()
@@ -160,7 +160,7 @@ class CardRegistryTest {
 
     @Test
     fun `every spec carries description suggested duration and preview`() {
-        assertEquals(87, CardRegistry.specs.size)
+        assertEquals(88, CardRegistry.specs.size)
         for (spec in CardRegistry.specs) {
             assertTrue(spec.description.isNotBlank(), spec.id)
             assertTrue(
@@ -398,5 +398,38 @@ class CardRegistryTest {
         assertTrue(layersEdge.isEmpty(), "$layersEdge")
         val amplitudeUnder = errorsOf(liquidCue(mapOf("amplitude" to CardParamValue.FloatValue(-0.1f))))
         assertTrue(amplitudeUnder.any { it.message.contains("amplitude") }, "$amplitudeUnder")
+    }
+
+    @Test
+    fun parallaxMotesSpecDeclaresBoundedTypedParams() {
+        val spec =
+            CardRegistry.find("bg/parallax-motes") ?: throw AssertionError("missing bg/parallax-motes spec")
+        assertEquals("bg", spec.category)
+        assertEquals(listOf("seed", "layers", "motes", "drift", "speed"), spec.params.map { it.name })
+        assertEquals(ParamType.INT, spec.params[2].type)
+        assertEquals(0.0, spec.params[2].min)
+        assertEquals(100.0, spec.params[2].max)
+        assertEquals(1.0, spec.params[1].min)
+        assertEquals(4.0, spec.params[1].max)
+        assertEquals(2.0, spec.params[3].max)
+        assertTrue(!spec.overlaySafe, "bg/parallax-motes is an opaque background, not overlay-safe")
+        assertEquals(setOf("seed", "layers", "motes", "drift", "speed"), spec.previewParams.keys)
+    }
+
+    @Test
+    fun parallaxMotesValidationEdges() {
+        fun parallaxCue(params: Map<String, CardParamValue>): SceneCue =
+            cue(onScreen = "bg/parallax-motes", onText = "", frames = 0..89, cardParams = params)
+
+        val motesOver = errorsOf(parallaxCue(mapOf("motes" to CardParamValue.IntValue(101))))
+        assertTrue(motesOver.any { it.message.contains("motes") }, "$motesOver")
+        val motesEdge = errorsOf(parallaxCue(mapOf("motes" to CardParamValue.IntValue(100))))
+        assertTrue(motesEdge.isEmpty(), "$motesEdge")
+        val driftOver = errorsOf(parallaxCue(mapOf("drift" to CardParamValue.FloatValue(2.1f))))
+        assertTrue(driftOver.any { it.message.contains("drift") }, "$driftOver")
+        val driftEdge = errorsOf(parallaxCue(mapOf("drift" to CardParamValue.FloatValue(2f))))
+        assertTrue(driftEdge.isEmpty(), "$driftEdge")
+        val layersOver = errorsOf(parallaxCue(mapOf("layers" to CardParamValue.IntValue(5))))
+        assertTrue(layersOver.any { it.message.contains("layers") }, "$layersOver")
     }
 }

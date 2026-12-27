@@ -20,7 +20,7 @@ data class CardMeta(
 )
 
 /**
- * Maps each of the 87 card ids (§13.9) to its `@Composable`.
+ * Maps each of the 88 card ids (§13.9) to its `@Composable`.
  *
  * Dispatch reads parameters from the cue's `onText`: structured text
  * uses `|` segments (and `:` inside a segment); plain text falls back
@@ -84,6 +84,7 @@ object CardRegistry {
             "bg/vignette-breathe",
             "bg/flow-field",
             "bg/liquid-waves",
+            "bg/parallax-motes",
             "camera/pan-right",
             "camera/tilt-rise",
             "camera/focus-in",
@@ -155,7 +156,7 @@ object CardRegistry {
             )
         }
 
-    // 87-branch dispatch table: length/complexity are inherent to the
+    // 88-branch dispatch table: length/complexity are inherent to the
     // registry shape (previously carried in the detekt baseline).
     @Suppress("LongMethod", "CyclomaticComplexMethod", "LongParameterList")
     @Composable
@@ -960,6 +961,54 @@ object CardRegistry {
                                         typedAmplitude ?: params["amplitude"]?.toFloatOrNull()
                                             ?: LiquidWaves.DEFAULT_AMPLITUDE
                                     ).coerceIn(LiquidWaves.MIN_AMPLITUDE, LiquidWaves.MAX_AMPLITUDE),
+                            ),
+                        palette = palette,
+                        phase = phase,
+                    )
+                }
+
+                "bg/parallax-motes" -> {
+                    val typedSeed =
+                        when (cue.params["seed"]?.kind) {
+                            "int" -> cue.params["seed"]?.intValue?.toLong()
+                            else -> null
+                        }
+                    val typedLayers =
+                        when (cue.params["layers"]?.kind) {
+                            "int" -> cue.params["layers"]?.intValue
+                            else -> null
+                        }
+                    val typedMotes =
+                        when (cue.params["motes"]?.kind) {
+                            "int" -> cue.params["motes"]?.intValue
+                            else -> null
+                        }
+                    val typedDrift =
+                        when (cue.params["drift"]?.kind) {
+                            "float" -> cue.params["drift"]?.floatValue
+                            else -> null
+                        }
+                    val typedSpeed =
+                        when (cue.params["speed"]?.kind) {
+                            "float" -> cue.params["speed"]?.floatValue
+                            else -> null
+                        }
+                    ParallaxMotesCard(
+                        params =
+                            ParallaxParams(
+                                seed = typedSeed ?: params["seed"]?.toLongOrNull() ?: ParallaxMotes.DEFAULT_SEED,
+                                layers =
+                                    (typedLayers ?: params["layers"]?.toIntOrNull() ?: ParallaxMotes.DEFAULT_LAYERS)
+                                        .coerceIn(1, ParallaxMotes.MAX_LAYERS),
+                                motes =
+                                    (typedMotes ?: params["motes"]?.toIntOrNull() ?: ParallaxMotes.DEFAULT_MOTES)
+                                        .coerceIn(0, ParallaxMotes.MAX_MOTES),
+                                drift =
+                                    (typedDrift ?: params["drift"]?.toFloatOrNull() ?: ParallaxMotes.DEFAULT_DRIFT)
+                                        .coerceIn(ParallaxMotes.MIN_DRIFT, ParallaxMotes.MAX_DRIFT),
+                                speed =
+                                    (typedSpeed ?: params["speed"]?.toFloatOrNull() ?: ParallaxMotes.DEFAULT_SPEED)
+                                        .coerceIn(ParallaxMotes.MIN_SPEED, ParallaxMotes.MAX_SPEED),
                             ),
                         palette = palette,
                         phase = phase,

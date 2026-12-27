@@ -266,5 +266,32 @@ internal object CardParamResolvers {
         return LiquidParams(seed = seed, level = level, layers = layers, speed = speed, amplitude = amplitude)
     }
 
+    /**
+     * Pure `bg/parallax-motes` parameter resolution (§4.3 precedence:
+     * typed -> legacy `|params:` -> hardcoded default), clamped to
+     * the declared ranges. Mirrored inline by the registry dispatch.
+     */
+    internal fun resolveParallaxMotes(
+        cue: SceneCue,
+        params: Map<String, String>,
+    ): ParallaxParams {
+        val seed =
+            typedInt(cue, "seed")?.toLong()
+                ?: params["seed"]?.toLongOrNull() ?: ParallaxMotes.DEFAULT_SEED
+        val layers =
+            (typedInt(cue, "layers") ?: params["layers"]?.toIntOrNull() ?: ParallaxMotes.DEFAULT_LAYERS)
+                .coerceIn(1, ParallaxMotes.MAX_LAYERS)
+        val motes =
+            (typedInt(cue, "motes") ?: params["motes"]?.toIntOrNull() ?: ParallaxMotes.DEFAULT_MOTES)
+                .coerceIn(ZERO_INT, ParallaxMotes.MAX_MOTES)
+        val drift =
+            (typedFloat(cue, "drift") ?: params["drift"]?.toFloatOrNull() ?: ParallaxMotes.DEFAULT_DRIFT)
+                .coerceIn(ParallaxMotes.MIN_DRIFT, ParallaxMotes.MAX_DRIFT)
+        val speed =
+            (typedFloat(cue, "speed") ?: params["speed"]?.toFloatOrNull() ?: ParallaxMotes.DEFAULT_SPEED)
+                .coerceIn(ParallaxMotes.MIN_SPEED, ParallaxMotes.MAX_SPEED)
+        return ParallaxParams(seed = seed, layers = layers, motes = motes, drift = drift, speed = speed)
+    }
+
     private const val ZERO_INT: Int = 0
 }
