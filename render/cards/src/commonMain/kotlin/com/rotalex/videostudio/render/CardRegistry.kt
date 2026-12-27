@@ -959,8 +959,7 @@ object CardRegistry {
                                     (
                                         typedAmplitude ?: params["amplitude"]?.toFloatOrNull()
                                             ?: LiquidWaves.DEFAULT_AMPLITUDE
-                                    )
-                                        .coerceIn(LiquidWaves.MIN_AMPLITUDE, LiquidWaves.MAX_AMPLITUDE),
+                                    ).coerceIn(LiquidWaves.MIN_AMPLITUDE, LiquidWaves.MAX_AMPLITUDE),
                             ),
                         palette = palette,
                         phase = phase,

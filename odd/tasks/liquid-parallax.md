@@ -44,3 +44,5 @@ L3: 2026-12-26 PR A code complete: LiquidWaves model (springSoft level ease from
 L4: 2026-12-26 Acceptance green on both runs at head 6f29081; builds failed only on detekt `MaxLineLength` (CardRegistry.kt:959, dispatch amplitude chain >120). Wrapped the chain; semantics and pixels unchanged, goldens untouched.
 
 L5: 2026-12-26 Re-run at head 2b5a307: acceptance/parity/web/arm64 green both runs; builds failed on ktlint `Missing newline before ")"` (CardRegistry.kt:960) in the wrapped amplitude chain. Reformatted to opening/closing-paren-on-own-line style; semantics unchanged.
+
+L6: 2026-12-27 That format tripped ktlint `Unexpected newline before '.'` (963:41): the `.coerceIn` chain must attach to the closing-paren line. Reformatted to `).coerceIn(...)`; semantics unchanged.
