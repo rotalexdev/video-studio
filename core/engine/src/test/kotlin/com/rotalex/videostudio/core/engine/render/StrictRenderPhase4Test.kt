@@ -207,9 +207,10 @@ class StrictRenderPhase4Test {
                 maxParallelChunks = { 2 },
                 inFlightBudgetBytes = { Long.MAX_VALUE / 4 },
                 splitThresholdMs = { 0L },
+                minSplitFrames = { 30 },
             )
         val outcome =
-            service(stub, seams).renderVideo(request(narration, temp.resolve("pkg-split"), chunkSize = 120))
+            service(stub, seams).renderVideo(request(narration, temp.resolve("pkg-split"), chunkSize = 60))
 
         assertEquals(240, outcome.assembled.size)
         val dirs = stub.renderOutputDirs()

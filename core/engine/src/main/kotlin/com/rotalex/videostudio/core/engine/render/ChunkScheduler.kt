@@ -106,11 +106,16 @@ class ChunkScheduler(
             state.tryStartNext(renderPool, ioPool)
             val nextId = state.expectedOrder[state.assembleIndex]
             val outcome = state.awaitOutcome(nextId)
-            if (outcome != null && (outcome.error == null || state.retryOrThrow(outcome))) {
-                onAssembled(outcome)
-                state.release(outcome)
-                outcomes += outcome
-                state.maybeSplitAfter(outcome)
+            if (outcome != null) {
+                if (outcome.error == null) {
+                    onAssembled(outcome)
+                    state.release(outcome)
+                    outcomes += outcome
+                    state.maybeSplitAfter(outcome)
+                } else {
+                    // Requeues within the retry budget or throws the failure.
+                    state.retryOrThrow(outcome)
+                }
             }
         }
         return outcomes

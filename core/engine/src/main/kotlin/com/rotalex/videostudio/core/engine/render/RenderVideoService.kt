@@ -69,6 +69,7 @@ data class RenderSeams(
     val inFlightBudgetBytes: () -> Long = { DEFAULT_IN_FLIGHT_BUDGET_BYTES },
     val ioParallelChunks: () -> Int = { 2 },
     val splitThresholdMs: () -> Long = { DEFAULT_SPLIT_THRESHOLD_MS },
+    val minSplitFrames: () -> Int = { MIN_SPLIT_FRAMES },
     val cancellationRequested: () -> Boolean = { false },
 )
 
@@ -542,7 +543,7 @@ class RenderVideoService(
                         budgetBytes = seams.inFlightBudgetBytes(),
                         bytesPerFrame = width.toLong() * height * 4L * INTERMEDIATE_FACTOR,
                         splitThresholdMs = seams.splitThresholdMs(),
-                        minSplitFrames = MIN_SPLIT_FRAMES,
+                        minSplitFrames = seams.minSplitFrames(),
                     ),
                 isCancelled = { isRenderCancelled() },
             )
