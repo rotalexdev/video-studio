@@ -227,7 +227,7 @@ class PresetContractTest {
     @Test
     fun renderMetadataMatchesEngineWindowsAndOverlayFlags() {
         val engineSpecs = com.rotalex.videostudio.core.engine.render.CardRegistry.specs
-        assertEquals(86, engineSpecs.size)
+        assertEquals(87, engineSpecs.size)
         for (spec in engineSpecs) {
             val meta = assertNotNull(CardRegistry.metadata[spec.id], "missing render metadata")
             assertEquals(spec.enterWindowS.toFloat(), meta.enterWindowS, 0f, spec.id)
