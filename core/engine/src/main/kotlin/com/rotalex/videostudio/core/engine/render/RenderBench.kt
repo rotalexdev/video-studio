@@ -203,13 +203,13 @@ class RenderBench(
             rtf = (wallMs / 1000.0) / fixture.durationS,
             stages = instrumentation.stages,
             chunks =
-                instrumentation.chunks.mapIndexed { index, timing ->
-                    val frameCount = result.chunks[index].frameCount
+                instrumentation.chunks.map { timing ->
+                    // pngCount is the executed unit's frame count (split halves included).
                     BenchChunkSample(
                         chunkIndex = timing.chunkIndex,
-                        frameCount = frameCount,
+                        frameCount = timing.pngCount,
                         durationMs = timing.durationMs,
-                        msPerFrame = timing.durationMs.toDouble() / frameCount,
+                        msPerFrame = timing.durationMs.toDouble() / timing.pngCount,
                         attempts = timing.attempts,
                         pngBytes = timing.pngBytes,
                     )
