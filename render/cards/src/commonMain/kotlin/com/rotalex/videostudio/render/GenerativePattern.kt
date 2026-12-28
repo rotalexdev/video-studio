@@ -323,13 +323,18 @@ internal object GenerativePattern {
     private const val ONE: Int = 1
     private const val TWO_INT: Int = 2
     private const val THREE_INT: Int = 3
-    private const val LINE_COMPONENTS: Int = 4
-    private const val DOT_COMPONENTS: Int = 3
+    /** Floats per line mark (x1, y1, x2, y2). */
+    const val LINE_COMPONENTS: Int = 4
+
+    /** Offset of the second endpoint inside a line mark. */
+    const val LINE_END_OFFSET: Int = 2
+
+    /** Floats per halftone dot (x, y, radius). */
+    const val DOT_COMPONENTS: Int = 3
     private const val DEGREES_IN_CIRCLE: Double = 180.0
     private const val HALF: Double = 0.5
     private const val TWO: Double = 2.0
     private const val NEGATIVE_HALF: Double = -0.5
-    private const val HASH_STRIDE: Int = 8
     private const val CH_JITTER: Int = 0
     private const val MOIRE_SPACING_BASE: Double = 1.0
     private const val MOIRE_SPACING_RATIO: Double = 1.6

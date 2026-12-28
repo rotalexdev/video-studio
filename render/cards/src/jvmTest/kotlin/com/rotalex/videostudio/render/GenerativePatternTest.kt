@@ -76,7 +76,7 @@ class GenerativePatternTest {
             GenerativePattern.markCount(maxed.mode, maxed.density) <= GenerativePattern.MAX_MARKS,
             "mark count exceeds declared cap",
         )
-        assertEquals(0, GenerativePattern.markCount(GenerativeMode.GRID, 0))
+        assertEquals(0, GenerativePattern.markCount(GenerativeMode.MOIRE, 0))
     }
 
     @Test

@@ -425,7 +425,8 @@ fun GenerativePatternCard(
     palette: CardPalette = CardPalette.Default,
 ) {
     val marks = GenerativePattern.marks(params, phase)
-    val alpha = if (params.mode == GenerativeMode.HALFTONE) GenerativePattern.DOT_ALPHA else GenerativePattern.LINE_ALPHA
+    val alpha =
+        if (params.mode == GenerativeMode.HALFTONE) GenerativePattern.DOT_ALPHA else GenerativePattern.LINE_ALPHA
     Box(modifier = Modifier.fillMaxSize().background(palette.bg)) {
         Canvas(modifier = Modifier.fillMaxSize()) {
             if (params.mode == GenerativeMode.HALFTONE) {
@@ -436,19 +437,24 @@ fun GenerativePatternCard(
                         radius = marks[index + 2].dp.toPx(),
                         center = Offset(marks[index] * size.width, marks[index + 1] * size.height),
                     )
-                    index += 3
+                    index += GenerativePattern.DOT_COMPONENTS
                 }
             } else {
                 val strokeWidth = GenerativePattern.LINE_WIDTH_DP.dp.toPx()
                 var index = 0
                 while (index < marks.size) {
+                    val next = index + GenerativePattern.LINE_COMPONENTS
                     drawLine(
                         color = palette.accent.copy(alpha = alpha),
                         start = Offset(marks[index] * size.width, marks[index + 1] * size.height),
-                        end = Offset(marks[index + 2] * size.width, marks[index + 3] * size.height),
+                        end =
+                            Offset(
+                                marks[index + GenerativePattern.LINE_END_OFFSET] * size.width,
+                                marks[index + GenerativePattern.LINE_END_OFFSET + 1] * size.height,
+                            ),
                         strokeWidth = strokeWidth,
                     )
-                    index += 4
+                    index = next
                 }
             }
         }

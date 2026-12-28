@@ -61,4 +61,6 @@ L11: 2026-12-26 Visual check of the strengthened moiré still read as near-unifo
 
 L13: 2026-12-28 Build failed only on my own JVM tests (acceptance green): (1) intra-step phases 0.30/0.34 straddle a 12-step boundary (fix: 0.26/0.33, same step); (2) halftone mark components are 3 floats/mark, test expected ×4 (fix: ×3); (3) grid buffer short by one segment per axis because columns/rows loops are inclusive (columns+1 lines) while sized columns+rows (fix: +(columns+rows+2) buffer; markCount already declared the inclusive count).
 
+L14: 2026-12-28 Next CI layer: detekt on the card block (MaxLineLength on the alpha line, MagicNumber strides) plus my markCount(GRID,0) assert (grid at density 0 still draws its border lines — count is 5, not 0; moiré is the mode that empties). Card strides now use the public LINE/DOT_COMPONENTS constants, alpha line wrapped, HASH_STRIDE removed, assert retargeted to MOIRE.
+
 L12: 2026-12-26 Final moiré regeneration (run 52281176909) succeeded; artifact re-verified (264 existing byte-identical) and the golden now shows a readable interference beat. PNGs taken from the artifact, temporary workflow deleted in the same commit. PR A opened on this head.
