@@ -70,24 +70,18 @@ jobs:
         env:
           FAST_COMPOSE_BIN: ${{ github.workspace }}/tools/fast-compose/bin/fast-compose
         run: |
-          for level in 1 2 4; do
-            cli/build/install/cli/bin/cli bench render \
-              --fixture W15 \
-              --chunk-size 120 \
-              --parallelism "$level" \
-              --out "$RUNNER_TEMP/bench-p$level" \
-              --write-baseline "$RUNNER_TEMP/bench-p$level/render-baseline.json"
-          done
-          ls -la "$RUNNER_TEMP/bench-p1" "$RUNNER_TEMP/bench-p2" "$RUNNER_TEMP/bench-p4"
+          cli/build/install/cli/bin/cli bench render \
+            --fixture W5 \
+            --chunk-size 120 \
+            --parallelism 1 \
+            --out "$RUNNER_TEMP/bench-out" \
+            --write-baseline "$RUNNER_TEMP/bench-out/render-baseline.json"
+          ls -la "$RUNNER_TEMP/bench-out" "$RUNNER_TEMP/bench-out/work/W5-c120-r1"
       - name: Upload bench artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: render-bench-parallelism
+          name: render-bench-video
           path: |
-            ${{ runner.temp }}/bench-p1/render-bench.json
-            ${{ runner.temp }}/bench-p1/render-bench.csv
-            ${{ runner.temp }}/bench-p2/render-bench.json
-            ${{ runner.temp }}/bench-p2/render-bench.csv
-            ${{ runner.temp }}/bench-p4/render-bench.json
-            ${{ runner.temp }}/bench-p4/render-bench.csv
+            ${{ runner.temp }}/bench-out/work/W5-c120-r1/render.mp4
+            ${{ runner.temp }}/bench-out/render-bench.json
           if-no-files-found: error
