@@ -1011,7 +1011,7 @@ internal val CARD_SPECS: List<CardSpec> =
                 mapOf(
                     "seed" to CardParamValue.IntValue(7),
                     "mode" to CardParamValue.Text("moire"),
-                    "density" to CardParamValue.IntValue(18),
+                    "density" to CardParamValue.IntValue(28),
                     "speed" to CardParamValue.FloatValue(1f),
                     "steps" to CardParamValue.IntValue(12),
                 ),
