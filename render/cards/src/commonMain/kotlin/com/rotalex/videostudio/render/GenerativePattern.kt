@@ -305,9 +305,11 @@ internal object GenerativePattern {
         return out
     }
 
-    private fun gridAxes(density: Int): Pair<Int, Int> =
-        (ONE + density).coerceAtMost(MAX_COLUMNS) to
-            (TWO_INT + density / TWO_INT).coerceAtMost(MAX_ROWS)
+    private fun gridAxes(density: Int): Pair<Int, Int> {
+        val columns = (ONE + density).coerceAtMost(MAX_COLUMNS)
+        val rows = (TWO_INT + density / TWO_INT).coerceAtMost(MAX_ROWS)
+        return columns to rows
+    }
 
 
 
