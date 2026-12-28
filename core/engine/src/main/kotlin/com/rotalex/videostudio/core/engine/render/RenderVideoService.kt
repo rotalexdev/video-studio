@@ -63,6 +63,8 @@ data class RenderSeams(
     val presetAbiVersion: () -> Int = { ChunkCacheVersions.PRESET_ABI },
     val chunkSeed: () -> String = { ChunkCacheVersions.SEED },
     val encoderConfigLabel: () -> String? = { null },
+    /** Encode path (Phase 5); SEQUENCE until measurement picks a winner. */
+    val encodePath: () -> EncodePath = { EncodePath.SEQUENCE },
     /** Scheduler (Phase 4): hard cap on concurrent chunk renders; 1 keeps the sequential path. */
     val maxParallelChunks: () -> Int = { 1 },
     /** In-flight byte budget for chunk reservations (Phase 4). */
@@ -86,6 +88,7 @@ private data class ParallelRenderResult(
     val assembled: List<com.rotalex.videostudio.core.domain.AssembledFrame>,
     val timings: List<RenderChunkTiming>,
     val assembleMs: Long = 0,
+    val segmentEntries: List<Triple<FrameChunk, Path, ResumeKeyFactors>> = emptyList(),
 )
 
 private data class ChunkKeyContext(
@@ -271,17 +274,20 @@ class RenderVideoService(
             }
             val generateMs = elapsedMs(generateStart)
             val chunkTimings = mutableListOf<RenderChunkTiming>()
+            val segmentEntries = mutableListOf<Triple<FrameChunk, Path, ResumeKeyFactors>>()
             val fastComposeStart = System.nanoTime()
             val assembled: List<com.rotalex.videostudio.core.domain.AssembledFrame>
             val assembleMs: Long
             if (seams.maxParallelChunks() <= 1) {
                 val sequential = renderChunksSequential(context, chunks, framesDir, resumable, factorsByChunk)
                 chunkTimings += sequential.timings
+                segmentEntries += sequential.segmentEntries
                 assembled = sequential.assembled
                 assembleMs = sequential.assembleMs
             } else {
                 val parallelResult = renderChunksParallel(context, chunks, framesDir, resumable, factorsByChunk)
                 chunkTimings += parallelResult.timings
+                segmentEntries += parallelResult.segmentEntries
                 assembled = parallelResult.assembled
                 // Assembly is interleaved with rendering on the scheduler callbacks; folded into fastCompose stage.
                 assembleMs = 0
@@ -290,7 +296,21 @@ class RenderVideoService(
 
             val output = req.packageDir.resolve("render.mp4")
             val ffmpegStart = System.nanoTime()
-            val encode = encoder.encode(framesDir, req.narrationWav, output)
+            val encode =
+                when (seams.encodePath()) {
+                    EncodePath.SEQUENCE -> encoder.encode(framesDir, req.narrationWav, output)
+                    EncodePath.STREAM_RGBA ->
+                        encoder.encodeStreaming(framesDir, req.narrationWav, output, RawPipeFormat.RGBA)
+                    EncodePath.STREAM_NV12 ->
+                        encoder.encodeStreaming(framesDir, req.narrationWav, output, RawPipeFormat.NV12)
+                    EncodePath.SEGMENTS ->
+                        encoder.encodeSegments(
+                            segmentUnitsOf(context, segmentEntries),
+                            req.narrationWav,
+                            output,
+                            contentCache,
+                        )
+                }
             val ffmpegMs = elapsedMs(ffmpegStart)
 
             val qaStart = System.nanoTime()
@@ -347,6 +367,41 @@ class RenderVideoService(
         }
     }
 
+    /** Canonical key inputs for one chunk (Phase 3 factors + Phase 5 encoder label). */
+    private fun chunkKeyInputs(
+        context: ChunkRenderContext,
+        chunk: FrameChunk,
+        factors: ResumeKeyFactors,
+    ): ChunkKeyInputs {
+        val req = context.req
+        return ChunkKeyInputs(
+            irSha256 = ChunkIrBuilder.sha256(ChunkIrBuilder.irFor(context.plan, chunk)),
+            themeSha256 = context.themeSha,
+            cardSourcesSha256 = factors.cardSourcesSha256,
+            binarySha256 = factors.binarySha256,
+            fontsSha256 = factors.fontsSha256,
+            width = context.sizeWidth * req.density,
+            height = context.sizeHeight * req.density,
+            fpsRational = "${context.plan.fps}/1",
+            seed = seams.chunkSeed(),
+            engineVersion = seams.engineVersion(),
+            presetAbiVersion = seams.presetAbiVersion(),
+            encoderConfig = seams.encoderConfigLabel(),
+        )
+    }
+
+    /** Segment units for the SEGMENTS encode path, keyed exactly like the CAS entries. */
+    private fun segmentUnitsOf(
+        context: ChunkRenderContext,
+        entries: List<Triple<FrameChunk, Path, ResumeKeyFactors>>,
+    ): List<SegmentUnit> {
+        val label = seams.encoderConfigLabel() ?: encoder.encoderLabel()
+        return entries.map { (chunk, dir, factors) ->
+            val inputs = chunkKeyInputs(context, chunk, factors)
+            SegmentUnit(key = ChunkKeys.compute(inputs), encoderLabel = label, chunkDir = dir)
+        }
+    }
+
     /**
      * Renders one chunk or reuses it from the content cache
      * (Phase 3): pin, clean, materialize on a verified hit,
@@ -359,25 +414,7 @@ class RenderVideoService(
         chunkDir: Path,
         factors: ResumeKeyFactors,
     ): RenderChunkTiming {
-        val req = context.req
-        val width = context.sizeWidth * req.density
-        val height = context.sizeHeight * req.density
-        val irSha = ChunkIrBuilder.sha256(ChunkIrBuilder.irFor(context.plan, chunk))
-        val inputs =
-            ChunkKeyInputs(
-                irSha256 = irSha,
-                themeSha256 = context.themeSha,
-                cardSourcesSha256 = factors.cardSourcesSha256,
-                binarySha256 = factors.binarySha256,
-                fontsSha256 = factors.fontsSha256,
-                width = width,
-                height = height,
-                fpsRational = "${context.plan.fps}/1",
-                seed = seams.chunkSeed(),
-                engineVersion = seams.engineVersion(),
-                presetAbiVersion = seams.presetAbiVersion(),
-                encoderConfig = seams.encoderConfigLabel(),
-            )
+        val inputs = chunkKeyInputs(context, chunk, factors)
         val key = ChunkKeys.compute(inputs)
         val cache = contentCache
         cache?.pin(key)
@@ -516,8 +553,12 @@ class RenderVideoService(
             assembled = assembled,
             timings = timings,
             assembleMs = elapsedMs(assembleStart),
+            segmentEntries =
+                sources.map { (chunk, dir) -> Triple(chunk, dir, factorsByChunk.getValue(chunk.index)) },
         )
     }
+
+    private fun chunkDirNameOf(chunk: FrameChunk): String = String.format(Locale.ROOT, "chunk-%03d", chunk.index)
 
     /**
      * Parallel chunk phase (Phase 4): units run on the render/IO
@@ -572,12 +613,19 @@ class RenderVideoService(
             }
         val entries = mutableListOf<com.rotalex.videostudio.core.domain.AssembledFrame>()
         val timings = mutableListOf<RenderChunkTiming>()
+        val segmentEntries = mutableListOf<Triple<FrameChunk, Path, ResumeKeyFactors>>()
         scheduler.run(units) { outcome ->
             timings += requireNotNull(outcome.value) { "no timing for ${outcome.unit.id}" }
-            entries += parts.assembler.assembleChunk(outcome.unit.chunk, framesDir.resolve(outcome.unit.id), framesDir)
+            val unitDir = framesDir.resolve(outcome.unit.id)
+            entries += parts.assembler.assembleChunk(outcome.unit.chunk, unitDir, framesDir)
+            val factors =
+                factorsByChunk[outcome.unit.chunk.index]
+                    ?.takeIf { outcome.unit.id == chunkDirNameOf(outcome.unit.chunk) }
+                    ?: factorsForUnit(context, outcome.unit)
+            segmentEntries += Triple(outcome.unit.chunk, unitDir, factors)
         }
         val assembled = parts.assembler.writeIndex(entries, framesDir)
-        return ParallelRenderResult(assembled = assembled, timings = timings)
+        return ParallelRenderResult(assembled = assembled, timings = timings, segmentEntries = segmentEntries)
     }
 
     /**

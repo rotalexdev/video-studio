@@ -277,6 +277,52 @@ class ChunkContentCache(
         return true
     }
 
+    /** Verified encoded segment for [key] under [encoderLabel], or null on miss/corruption. */
+    fun getSegment(
+        key: String,
+        encoderLabel: String,
+    ): Path? {
+        val segment = segmentPath(key, encoderLabel)
+        if (!Files.isRegularFile(segment)) return null
+        val sidecar = segmentPath(key, encoderLabel).resolveSibling(segmentFileName(encoderLabel) + ".sha256")
+        val expected = runCatching { Files.readString(sidecar) }.getOrNull()?.trim()
+        val valid =
+            expected != null &&
+                sha256Hex(Files.readAllBytes(segment)) == expected &&
+                Files.size(segment) > 0
+        if (!valid) {
+            Files.deleteIfExists(segment)
+            Files.deleteIfExists(sidecar)
+            return null
+        }
+        return segment
+    }
+
+    /** Stores [source] as the encoded segment of [key] under [encoderLabel]; returns the stored path. */
+    fun putSegment(
+        key: String,
+        encoderLabel: String,
+        source: Path,
+    ): Path {
+        val dest = segmentPath(key, encoderLabel)
+        Files.createDirectories(dest.parent)
+        val temp = dest.resolveSibling(dest.fileName.toString() + ".tmp-" + stagingId())
+        Files.copy(source, temp, StandardCopyOption.REPLACE_EXISTING)
+        moveAtomic(temp, dest)
+        val sidecar = dest.resolveSibling(dest.fileName.toString() + ".sha256")
+        val sidecarTemp = dest.resolveSibling(dest.fileName.toString() + ".sha256.tmp-" + stagingId())
+        Files.writeString(sidecarTemp, sha256Hex(Files.readAllBytes(dest)) + "\n")
+        moveAtomic(sidecarTemp, sidecar)
+        return dest
+    }
+
+    private fun segmentFileName(encoderLabel: String): String = "segment-" + sha256Hex(encoderLabel.encodeToByteArray()).take(12) + ".mp4"
+
+    private fun segmentPath(
+        key: String,
+        encoderLabel: String,
+    ): Path = chunkDir(key).resolve(segmentFileName(encoderLabel))
+
     fun pin(key: String) {
         Files.createDirectories(root.resolve(PINS_DIR))
         runCatching { Files.createFile(pinPath(key)) }

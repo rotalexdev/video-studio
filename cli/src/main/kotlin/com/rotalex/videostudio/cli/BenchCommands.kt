@@ -12,6 +12,7 @@ import com.github.ajalt.clikt.parameters.types.path
 import com.rotalex.videostudio.core.data.Workspace
 import com.rotalex.videostudio.core.domain.RenderBenchReport
 import com.rotalex.videostudio.core.engine.render.BenchFixtures
+import com.rotalex.videostudio.core.engine.render.EncodePath
 import com.rotalex.videostudio.core.engine.render.RenderBench
 import com.rotalex.videostudio.core.engine.render.RenderBenchBaselineDeriver
 import com.rotalex.videostudio.core.engine.render.RenderBenchConfig
@@ -29,6 +30,13 @@ private const val CHUNK_LARGE: Int = 240
 private val FIXTURES: Set<String> = setOf("W5", "W15", "W45", "all")
 private const val MAX_BENCH_PARALLELISM: Int = 4
 private val PARALLELISM_LEVELS: Set<Int> = setOf(1, 2, MAX_BENCH_PARALLELISM)
+private val ENCODE_PATHS: Map<String, EncodePath> =
+    mapOf(
+        "sequence" to EncodePath.SEQUENCE,
+        "stream-rgba" to EncodePath.STREAM_RGBA,
+        "stream-nv12" to EncodePath.STREAM_NV12,
+        "segments" to EncodePath.SEGMENTS,
+    )
 
 class BenchCommand : CliktCommand(name = "bench") {
     override fun help(context: Context): String = "Benchmark harnesses: measured baselines per fingerprint."
@@ -58,6 +66,9 @@ class RenderBenchCommand(
         .default(0)
     private val density by option("--density").int().help("Render density (baseline 4).").default(DEFAULT_DENSITY)
     private val parallelism by option("--parallelism").int().help("Chunk parallelism: 1, 2 or 4.").default(1)
+    private val encodePath by option("--encode-path")
+        .help("Encode path: sequence, stream-rgba, stream-nv12 or segments.")
+        .default("sequence")
     private val out by option("--out").path().help("Report output directory.")
     private val writeBaseline by option("--write-baseline").path().help("Also write the derived baseline JSON here.")
     private val json by option("--json").flag()
@@ -71,6 +82,11 @@ class RenderBenchCommand(
             echo("Unknown parallelism: $parallelism (expected 1, 2 or 4)")
             throw ProgramResult(BENCH_EXIT_ERROR)
         }
+        val resolvedEncodePath =
+            ENCODE_PATHS[encodePath] ?: run {
+                echo("Unknown encode path: $encodePath (expected sequence, stream-rgba, stream-nv12 or segments)")
+                throw ProgramResult(BENCH_EXIT_ERROR)
+            }
         val payload = workspaceRoot()
         val outDir = out ?: payload.resolve("bench-out")
         val config =
@@ -79,6 +95,7 @@ class RenderBenchCommand(
                 chunkSizes = { fixtureId -> chunkSizesFor(fixtureId) },
                 density = density,
                 parallelism = parallelism,
+                encodePath = resolvedEncodePath,
                 workspaceRoot = payload,
                 workDir = outDir.resolve("work"),
             )
