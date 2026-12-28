@@ -46,3 +46,5 @@ L2: 2026-12-26 PR A code complete: GenerativePattern model (quantizedPhase/stepI
 L3: 2026-12-27 Detekt/ktlint layer on new code fixed in code before first push: named constants for strides/offsets/halves, writeRotated via segment array (LongParameterList), gridMarks seed param dropped (UnusedParameter), alphaFor inlined into card+test and columns/rows merged into gridAxes (TooManyFunctions 12->10), long test line wrapped. Local detekt+ktlint CLIs clean on the new files.
 
 L4: 2026-12-27 First CI generation run failed at compileKotlinJvm: in `gridAxes` the infix `to` bound tighter than the parenthesized second operand, reading `(columns to rowsExpr) * ...` shapes as Pair.times errors (GenerativePattern.kt:293/297). Rewritten with explicit locals + return; semantics identical.
+
+L5: 2026-12-28 Second generation run failed at the same lines: real cause was type inference in halftoneMarks — `if (columns <= 1) HALF(Double) else Float` infers Number, breaking `u * DOT_FREQ` and FloatArray stores (293/297/298). The earlier infix diagnosis was wrong. u/v now explicitly typed Float via HALF.toFloat().

@@ -286,8 +286,8 @@ internal object GenerativePattern {
         while (row < rows) {
             var col = ZERO_INT
             while (col < columns) {
-                val u = if (columns <= ONE) HALF else col.toFloat() / (columns - ONE).toFloat()
-                val v = if (rows <= ONE) HALF else row.toFloat() / (rows - ONE).toFloat()
+                val u: Float = if (columns <= ONE) HALF.toFloat() else col.toFloat() / (columns - ONE).toFloat()
+                val v: Float = if (rows <= ONE) HALF.toFloat() else row.toFloat() / (rows - ONE).toFloat()
                 val field =
                     Noise
                         .noise2(seed, u * DOT_FREQ, v * DOT_FREQ + time)
