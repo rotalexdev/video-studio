@@ -332,10 +332,10 @@ internal object GenerativePattern {
     private const val HASH_STRIDE: Int = 8
     private const val CH_JITTER: Int = 0
     private const val MOIRE_SPACING_BASE: Double = 1.0
-    private const val MOIRE_SPACING_RATIO: Double = 1.35
+    private const val MOIRE_SPACING_RATIO: Double = 1.6
     private const val MOIRE_JITTER_SPAN: Double = 0.12
     private const val MOIRE_BASE_ANGLE: Double = 0.3
-    private const val MOIRE_ANGLE_OFFSET: Double = 0.38
+    private const val MOIRE_ANGLE_OFFSET: Double = 0.65
     private const val MOIRE_ROTATE_STEP: Double = 0.02
     private const val TIME_STEP: Double = 0.35
 }
