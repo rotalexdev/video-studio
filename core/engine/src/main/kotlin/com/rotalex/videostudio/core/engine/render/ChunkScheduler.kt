@@ -144,6 +144,8 @@ class ChunkScheduler(
         var assembledCount: Int = 0
         var retriesUsed: Int = 0
         private var inFlightBytes: Long = 0
+        private var renderRunning: Int = 0
+        private var ioRunning: Int = 0
 
         init {
             units.forEach { unit -> pending += Entry(unit, reservationFor(unit.chunk)) }
@@ -154,16 +156,32 @@ class ChunkScheduler(
             ioPool: ExecutorService,
         ) {
             lock.withLock {
-                while (pending.isNotEmpty()) {
-                    val next = pending.first()
-                    if (inFlightBytes > 0 && inFlightBytes + next.reservationBytes > config.budgetBytes) break
-                    pending.removeAt(0)
-                    inFlightBytes += next.reservationBytes
-                    val pool = if (next.unit.pool == ChunkPool.RENDER) renderPool else ioPool
-                    pool.execute { runEntry(next) }
+                var progressed = true
+                while (progressed && pending.isNotEmpty()) {
+                    progressed = false
+                    val index =
+                        pending.indexOfFirst { entry ->
+                            poolHasCapacity(entry.unit.pool) &&
+                                (inFlightBytes == 0L || inFlightBytes + entry.reservationBytes <= config.budgetBytes)
+                        }
+                    if (index >= 0) {
+                        val next = pending.removeAt(index)
+                        inFlightBytes += next.reservationBytes
+                        if (next.unit.pool == ChunkPool.RENDER) renderRunning++ else ioRunning++
+                        val pool = if (next.unit.pool == ChunkPool.RENDER) renderPool else ioPool
+                        pool.execute { runEntry(next) }
+                        progressed = true
+                    }
                 }
             }
         }
+
+        private fun poolHasCapacity(pool: ChunkPool): Boolean =
+            if (pool == ChunkPool.RENDER) {
+                renderRunning < config.maxParallel
+            } else {
+                ioRunning < config.ioParallel
+            }
 
         fun awaitOutcome(id: String): ScheduledOutcome<T>? =
             lock.withLock {
@@ -252,6 +270,7 @@ class ChunkScheduler(
                     ScheduledOutcome(entry.unit, null, error, elapsedMs(startNs))
                 }
             lock.withLock {
+                if (entry.unit.pool == ChunkPool.RENDER) renderRunning-- else ioRunning--
                 results[entry.unit.id] = outcome
                 completed.signalAll()
             }
