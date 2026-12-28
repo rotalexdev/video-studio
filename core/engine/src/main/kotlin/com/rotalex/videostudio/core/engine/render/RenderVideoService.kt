@@ -139,7 +139,7 @@ private data class InstrumentationInputs(
  * Phase 4 adds the parallel scheduler wiring; the class stays the
  * single orchestrator for render/resume/cache hooks by design.
  */
-@Suppress("TooManyFunctions")
+@Suppress("TooManyFunctions", "LargeClass")
 class RenderVideoService(
     private val fastCompose: FastComposeRunner,
     private val encoder: FfmpegEncoder,

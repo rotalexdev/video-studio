@@ -283,9 +283,13 @@ class ChunkContentCache(
         encoderLabel: String,
     ): Path? {
         val segment = segmentPath(key, encoderLabel)
-        if (!Files.isRegularFile(segment)) return null
-        val sidecar = segmentPath(key, encoderLabel).resolveSibling(segmentFileName(encoderLabel) + ".sha256")
-        val expected = runCatching { Files.readString(sidecar) }.getOrNull()?.trim()
+        val sidecar = segment.resolveSibling(segment.fileName.toString() + ".sha256")
+        val expected =
+            if (Files.isRegularFile(segment)) {
+                runCatching { Files.readString(sidecar) }.getOrNull()?.trim()
+            } else {
+                null
+            }
         val valid =
             expected != null &&
                 sha256Hex(Files.readAllBytes(segment)) == expected &&
@@ -293,9 +297,8 @@ class ChunkContentCache(
         if (!valid) {
             Files.deleteIfExists(segment)
             Files.deleteIfExists(sidecar)
-            return null
         }
-        return segment
+        return if (valid) segment else null
     }
 
     /** Stores [source] as the encoded segment of [key] under [encoderLabel]; returns the stored path. */
@@ -316,7 +319,10 @@ class ChunkContentCache(
         return dest
     }
 
-    private fun segmentFileName(encoderLabel: String): String = "segment-" + sha256Hex(encoderLabel.encodeToByteArray()).take(12) + ".mp4"
+    private fun segmentFileName(encoderLabel: String): String {
+        val digest = sha256Hex(encoderLabel.encodeToByteArray()).take(SEGMENT_HASH_PREFIX_CHARS)
+        return "segment-$digest.mp4"
+    }
 
     private fun segmentPath(
         key: String,
@@ -480,5 +486,6 @@ class ChunkContentCache(
         private const val PINS_DIR: String = "pins"
         private const val TMP_DIR: String = "tmp"
         private const val MANIFEST_FILE: String = "manifest.json"
+        private const val SEGMENT_HASH_PREFIX_CHARS: Int = 12
     }
 }
