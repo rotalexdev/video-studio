@@ -88,7 +88,7 @@ class ProceduralSynthTest {
     fun silentPatternRendersActualSilence() {
         val silent = ProceduralSynth.PRESETS.getValue("pulse").copy(noteProbability = 0f)
         val mix = FloatArray(ProceduralSynth.SAMPLE_RATE / 4 * 2)
-        ProceduralSynth.renderMusicForTest(mix, silent, seed = 7L, tempoBpm = 120.0, frames = mix.size / 2)
+        ProceduralSynth.renderMusic(mix, silent, seed = 7L, tempoBpm = 120.0, frames = mix.size / 2)
         assertTrue(mix.all { it == 0f })
     }
 
