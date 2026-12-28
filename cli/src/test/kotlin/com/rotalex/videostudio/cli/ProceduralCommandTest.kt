@@ -116,7 +116,7 @@ class ProceduralCommandTest {
                 ),
             )
         assertEquals(0, forced.statusCode, forced.stdout + forced.stderr)
-        assertTrue(Files.readString(out) != "sentinel")
+        assertFalse(Files.readAllBytes(out).contentEquals("sentinel".toByteArray(Charsets.UTF_8)))
         assertEquals(44L + 24000L * 4L, Files.size(out))
     }
 }
