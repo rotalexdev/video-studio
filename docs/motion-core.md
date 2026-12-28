@@ -159,6 +159,27 @@ simulation state between frames.
   no splash, foam, or fluid simulation. Layers share one level;
   per-layer fill differs only by the fixed `LAYER_FILL_STEP`.
 
+## Parallax motes (`bg/parallax-motes`)
+
+`ParallaxMotes.kt` — depth without 3D: 1-4 gradient ridge layers
+whose sampling coordinates drift at per-layer speeds, plus
+seeded ambient motes that slowly rise and sway. Layer offsets
+and mote positions are closed-form functions of
+(params, index, phase): motes wrap through a fractional cycle
+with edge fading (no popping), layers wrap seamlessly through
+the periodic shape, and frame 0 is fully composed.
+Chunk-invariant by construction.
+
+- **Params**: `seed` (int), `layers` 1..4, `motes` 0..100,
+  `drift` 0..2, `speed` 0.1..3. Typed -> legacy -> default,
+  clamped identically in production validation and the resolver.
+- **Cost**: at most 4 layers x 41 surface samples plus 100 mote
+  positions (hash lookups only) per frame — inside the same
+  interpreter budget discipline as `bg/flow-field`.
+- **Limits**: ridges are one sine plus one noise term; motes are
+  soft discs with sinusoidal sway only (no physics, no blur
+  beyond alpha).
+
 ## Scope note
 
 No existing card was migrated to this core in the task that

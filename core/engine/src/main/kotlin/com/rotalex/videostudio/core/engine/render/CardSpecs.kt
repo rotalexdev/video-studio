@@ -9,7 +9,7 @@ import com.rotalex.videostudio.core.domain.ParamSpec
 import com.rotalex.videostudio.core.domain.ParamType
 
 /**
- * The 87 rendered card specifications with v2 metadata
+ * The 88 rendered card specifications with v2 metadata
  * (descriptions, suggested durations, preview examples, schemas
  * for the migrated sample set). This is a declarative data table:
  * its numbers are durations and percentages, hence the file-level
@@ -945,6 +945,59 @@ internal val CARD_SPECS: List<CardSpec> =
                         description = "Wave height in canvas fraction, 0..0.15.",
                         min = 0.0,
                         max = 0.15,
+                    ),
+                ),
+        ),
+        spec(
+            id = "bg/parallax-motes",
+            category = "bg",
+            text = false,
+            description = "Parallax silhouette layers with drifting ambient motes.",
+            suggestedDurationS = 3.0,
+            previewParams =
+                mapOf(
+                    "seed" to CardParamValue.IntValue(7),
+                    "layers" to CardParamValue.IntValue(3),
+                    "motes" to CardParamValue.IntValue(40),
+                    "drift" to CardParamValue.FloatValue(1f),
+                    "speed" to CardParamValue.FloatValue(1f),
+                ),
+            params =
+                listOf(
+                    ParamSpec(
+                        name = "seed",
+                        type = ParamType.INT,
+                        description = "Scene seed, 0..1000000.",
+                        min = 0.0,
+                        max = 1000000.0,
+                    ),
+                    ParamSpec(
+                        name = "layers",
+                        type = ParamType.INT,
+                        description = "Silhouette layers, 1..4.",
+                        min = 1.0,
+                        max = 4.0,
+                    ),
+                    ParamSpec(
+                        name = "motes",
+                        type = ParamType.INT,
+                        description = "Ambient mote particles, 0..100.",
+                        min = 0.0,
+                        max = 100.0,
+                    ),
+                    ParamSpec(
+                        name = "drift",
+                        type = ParamType.FLOAT,
+                        description = "Parallax drift multiplier, 0..2.",
+                        min = 0.0,
+                        max = 2.0,
+                    ),
+                    ParamSpec(
+                        name = "speed",
+                        type = ParamType.FLOAT,
+                        description = "Motion speed, 0.1..3.0.",
+                        min = 0.1,
+                        max = 3.0,
                     ),
                 ),
         ),

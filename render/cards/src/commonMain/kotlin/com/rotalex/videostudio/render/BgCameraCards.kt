@@ -1,3 +1,5 @@
+@file:Suppress("TooManyFunctions")
+
 package com.rotalex.videostudio.render
 
 import androidx.compose.foundation.Canvas
@@ -364,6 +366,52 @@ fun LiquidWavesCard(
                 path.close()
                 drawPath(path = path, color = palette.accent.copy(alpha = alpha))
                 layer++
+            }
+        }
+    }
+}
+
+@Suppress("FunctionNaming", "ktlint:standard:function-naming")
+@Composable
+fun ParallaxMotesCard(
+    params: ParallaxParams,
+    phase: Float = 1f,
+    palette: CardPalette = CardPalette.Default,
+) {
+    val layers = params.layers.coerceIn(1, ParallaxMotes.MAX_LAYERS)
+    Box(modifier = Modifier.fillMaxSize().background(palette.bg)) {
+        Canvas(modifier = Modifier.fillMaxSize()) {
+            var layer = 0
+            while (layer < layers) {
+                val points = ParallaxMotes.layerPoints(params, layer, phase)
+                val alphaFraction = if (layers <= 1) 1f else layer.toFloat() / (layers - 1).toFloat()
+                val topAlpha =
+                    ParallaxMotes.BACK_ALPHA + (ParallaxMotes.FRONT_ALPHA - ParallaxMotes.BACK_ALPHA) * alphaFraction
+                val role = if (layer < layers - 1) palette.muted else palette.accent
+                val brush =
+                    Brush.verticalGradient(
+                        colors = listOf(role.copy(alpha = topAlpha), palette.panel),
+                        startY = 0f,
+                        endY = size.height,
+                    )
+                val path = Path()
+                path.moveTo(0f, size.height)
+                var index = 0
+                while (index < points.size) {
+                    path.lineTo(points[index] * size.width, points[index + 1] * size.height)
+                    index += 2
+                }
+                path.lineTo(size.width, size.height)
+                path.close()
+                drawPath(path = path, brush = brush)
+                layer++
+            }
+            for (mote in ParallaxMotes.motes(params, phase)) {
+                drawCircle(
+                    color = palette.accent.copy(alpha = mote.alpha),
+                    radius = mote.radiusDp.dp.toPx(),
+                    center = Offset(mote.x * size.width, mote.y * size.height),
+                )
             }
         }
     }

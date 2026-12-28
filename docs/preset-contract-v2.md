@@ -124,7 +124,7 @@ The render side mirrors only what frame rendering needs:
 windows Float, `overlaySafe`), parity-tested against the
 engine specs.
 
-### Migrated sample set (7 cards)
+### Migrated sample set (8 cards)
 
 | Card | Schema | Duration bounds |
 |---|---|---|
@@ -135,6 +135,7 @@ engine specs.
 | `transition/flip-reveal` | `front: TEXT`, `back: TEXT` | 0.8–6.0s |
 | `bg/flow-field` | `seed: INT 0..1000000`, `density: INT 0..100`, `scale: FLOAT 0.25..4`, `speed: FLOAT 0.1..3` | — |
 | `bg/liquid-waves` | `seed: INT 0..1000000`, `level: FLOAT 0..1`, `layers: INT 1..4`, `speed: FLOAT 0.1..3`, `amplitude: FLOAT 0..0.15` | — |
+| `bg/parallax-motes` | `seed: INT 0..1000000`, `layers: INT 1..4`, `motes: INT 0..100`, `drift: FLOAT 0..2`, `speed: FLOAT 0.1..3` | — |
 
 All other cards keep empty schemas and full legacy tolerance.
 
