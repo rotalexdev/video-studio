@@ -1055,9 +1055,10 @@ object CardRegistry {
                                     GenerativeMode.fromWire(typedMode ?: params["mode"])
                                         ?: GenerativePattern.DEFAULT_MODE,
                                 density =
-                                    (typedDensity ?: params["density"]?.toIntOrNull()
-                                        ?: GenerativePattern.DEFAULT_DENSITY)
-                                        .coerceIn(0, GenerativePattern.MAX_DENSITY),
+                                    (
+                                        typedDensity ?: params["density"]?.toIntOrNull()
+                                            ?: GenerativePattern.DEFAULT_DENSITY
+                                    ).coerceIn(0, GenerativePattern.MAX_DENSITY),
                                 speed =
                                     (typedSpeed ?: legacySpeed ?: GenerativePattern.DEFAULT_SPEED)
                                         .coerceIn(GenerativePattern.MIN_SPEED, GenerativePattern.MAX_SPEED),
