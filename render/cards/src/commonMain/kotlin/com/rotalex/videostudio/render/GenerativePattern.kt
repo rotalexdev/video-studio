@@ -240,7 +240,7 @@ internal object GenerativePattern {
         step: Int,
     ): FloatArray {
         val (columns, rows) = gridAxes(density)
-        val out = FloatArray((columns + rows) * LINE_COMPONENTS)
+        val out = FloatArray((columns + rows + TWO_INT) * LINE_COMPONENTS)
         val rotation = step * GRID_ROTATE_STEP * PI / DEGREES_IN_CIRCLE
         val cosR = cos(rotation)
         val sinR = sin(rotation)

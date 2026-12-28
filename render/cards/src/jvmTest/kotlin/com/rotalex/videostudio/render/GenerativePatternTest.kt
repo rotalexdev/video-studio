@@ -19,8 +19,8 @@ class GenerativePatternTest {
     @Test
     fun sameStepSamePixelsAdjacentStepDiffers() {
         val steps = 12
-        val phaseA = 0.30f
-        val phaseB = 0.34f
+        val phaseA = 0.26f
+        val phaseB = 0.33f
         assertEquals(
             GenerativePattern.quantizedPhase(phaseA, steps),
             GenerativePattern.quantizedPhase(phaseB, steps),
@@ -71,7 +71,7 @@ class GenerativePatternTest {
                 steps = GenerativePattern.MAX_STEPS,
             )
         val marks = GenerativePattern.marks(maxed, 0.5f)
-        assertEquals(GenerativePattern.markCount(maxed.mode, maxed.density) * 4, marks.size)
+        assertEquals(GenerativePattern.markCount(maxed.mode, maxed.density) * 3, marks.size)
         assertTrue(
             GenerativePattern.markCount(maxed.mode, maxed.density) <= GenerativePattern.MAX_MARKS,
             "mark count exceeds declared cap",

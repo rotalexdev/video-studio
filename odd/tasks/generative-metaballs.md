@@ -59,4 +59,6 @@ L10: 2026-12-26 First true-moire golden read too subtle at default density 18 (a
 
 L11: 2026-12-26 Visual check of the strengthened moiré still read as near-uniform crosshatch at default density (beat wavelength too long). Angle offset raised to 0.65 rad and spacing ratio to 1.6; one more CI regeneration, then the look ships as-is (declared subtle in docs if still quiet).
 
+L13: 2026-12-28 Build failed only on my own JVM tests (acceptance green): (1) intra-step phases 0.30/0.34 straddle a 12-step boundary (fix: 0.26/0.33, same step); (2) halftone mark components are 3 floats/mark, test expected ×4 (fix: ×3); (3) grid buffer short by one segment per axis because columns/rows loops are inclusive (columns+1 lines) while sized columns+rows (fix: +(columns+rows+2) buffer; markCount already declared the inclusive count).
+
 L12: 2026-12-26 Final moiré regeneration (run 52281176909) succeeded; artifact re-verified (264 existing byte-identical) and the golden now shows a readable interference beat. PNGs taken from the artifact, temporary workflow deleted in the same commit. PR A opened on this head.
