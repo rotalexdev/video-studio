@@ -332,7 +332,7 @@ class FfmpegEncoder(
                         val target =
                             cache?.let { Files.createTempFile("segment-", ".mp4") }
                                 ?: Files.createTempFile("segment-", ".mp4")
-                        temporaries += target
+                        temporaries.add(target)
                         encodeSegment(unit.chunkDir, target)
                         cache?.putSegment(unit.key, unit.encoderLabel, target) ?: target
                     }

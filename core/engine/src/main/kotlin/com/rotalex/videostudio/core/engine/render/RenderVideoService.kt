@@ -421,7 +421,13 @@ class RenderVideoService(
         try {
             ensureFramesFile(context, chunk, chunkDir)
             ChunkResumeStore.cleanForRender(chunkDir)
-            val hit = cache?.materialize(key, chunkDir, width, height)
+            val hit =
+                cache?.materialize(
+                    key,
+                    chunkDir,
+                    context.sizeWidth * context.req.density,
+                    context.sizeHeight * context.req.density,
+                )
             return if (hit != null) {
                 writeResumeFromManifest(chunkDir, hit)
                 RenderChunkTiming(
