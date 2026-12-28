@@ -23,7 +23,9 @@ class StrictRenderPhase4Test {
     @TempDir
     lateinit var temp: Path
 
-    private inner class ScriptedRunner : CommandRunner {
+    private inner class ScriptedRunner(
+        var delayMs: Long = 0,
+    ) : CommandRunner {
         val commands = Collections.synchronizedList(mutableListOf<List<String>>())
 
         override fun run(command: List<String>): CommandOutcome {
@@ -53,6 +55,7 @@ class StrictRenderPhase4Test {
                 .map { Path.of(it[it.indexOf("-o") + 1]).fileName.toString() }
 
         private fun renderChunk(command: List<String>): CommandOutcome {
+            if (delayMs > 0) Thread.sleep(delayMs)
             val outDir = Path.of(command[command.indexOf("-o") + 1])
             Files.createDirectories(outDir)
             val framesText = Files.readString(Path.of(command[2]))
@@ -199,7 +202,7 @@ class StrictRenderPhase4Test {
     @Test
     fun `expensive chunks split adaptively under parallelism`() {
         val narration = narration()
-        val stub = ScriptedRunner()
+        val stub = ScriptedRunner(delayMs = 30)
         val seams =
             RenderSeams(
                 cardSourcesHash = { "cards-v1" },
