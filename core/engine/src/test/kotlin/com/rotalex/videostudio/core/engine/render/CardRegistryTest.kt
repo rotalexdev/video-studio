@@ -11,10 +11,10 @@ import kotlin.test.assertTrue
 
 class CardRegistryTest {
     @Test
-    fun `registry carries the 88 cards across eight categories`() {
-        assertEquals(88, CardRegistry.specs.size)
+    fun `registry carries the 89 cards across eight categories`() {
+        assertEquals(89, CardRegistry.specs.size)
         assertEquals(
-            88,
+            89,
             CardRegistry.specs
                 .map { it.id }
                 .toSet()
@@ -160,7 +160,7 @@ class CardRegistryTest {
 
     @Test
     fun `every spec carries description suggested duration and preview`() {
-        assertEquals(88, CardRegistry.specs.size)
+        assertEquals(89, CardRegistry.specs.size)
         for (spec in CardRegistry.specs) {
             assertTrue(spec.description.isNotBlank(), spec.id)
             assertTrue(
@@ -431,5 +431,43 @@ class CardRegistryTest {
         assertTrue(driftEdge.isEmpty(), "$driftEdge")
         val layersOver = errorsOf(parallaxCue(mapOf("layers" to CardParamValue.IntValue(5))))
         assertTrue(layersOver.any { it.message.contains("layers") }, "$layersOver")
+    }
+
+    @Test
+    fun generativePatternSpecDeclaresBoundedTypedParams() {
+        val spec =
+            CardRegistry.find("bg/generative-pattern")
+                ?: throw AssertionError("missing bg/generative-pattern spec")
+        assertEquals("bg", spec.category)
+        assertEquals(listOf("seed", "mode", "density", "speed", "steps"), spec.params.map { it.name })
+        assertEquals(ParamType.TEXT, spec.params[1].type)
+        assertEquals(listOf("moire", "grid", "halftone"), spec.params[1].allowedValues)
+        assertEquals(0.0, spec.params[2].min)
+        assertEquals(40.0, spec.params[2].max)
+        assertEquals(1.0, spec.params[4].min)
+        assertEquals(24.0, spec.params[4].max)
+        assertTrue(!spec.overlaySafe, "bg/generative-pattern is an opaque background, not overlay-safe")
+        assertEquals(setOf("seed", "mode", "density", "speed", "steps"), spec.previewParams.keys)
+    }
+
+    @Test
+    fun generativePatternValidationEdges() {
+        fun generativeCue(params: Map<String, CardParamValue>): SceneCue =
+            cue(onScreen = "bg/generative-pattern", onText = "", frames = 0..89, cardParams = params)
+
+        val badMode = errorsOf(generativeCue(mapOf("mode" to CardParamValue.Text("bogus"))))
+        assertTrue(badMode.any { it.message.contains("mode") }, "$badMode")
+        val goodMode = errorsOf(generativeCue(mapOf("mode" to CardParamValue.Text("halftone"))))
+        assertTrue(goodMode.isEmpty(), "$goodMode")
+        val densityOver = errorsOf(generativeCue(mapOf("density" to CardParamValue.IntValue(41))))
+        assertTrue(densityOver.any { it.message.contains("density") }, "$densityOver")
+        val densityEdge = errorsOf(generativeCue(mapOf("density" to CardParamValue.IntValue(40))))
+        assertTrue(densityEdge.isEmpty(), "$densityEdge")
+        val stepsOver = errorsOf(generativeCue(mapOf("steps" to CardParamValue.IntValue(25))))
+        assertTrue(stepsOver.any { it.message.contains("steps") }, "$stepsOver")
+        val stepsEdge = errorsOf(generativeCue(mapOf("steps" to CardParamValue.IntValue(24))))
+        assertTrue(stepsEdge.isEmpty(), "$stepsEdge")
+        val negativeSeed = errorsOf(generativeCue(mapOf("seed" to CardParamValue.IntValue(-1))))
+        assertTrue(negativeSeed.any { it.message.contains("seed") }, "$negativeSeed")
     }
 }

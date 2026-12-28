@@ -9,7 +9,7 @@ import com.rotalex.videostudio.core.domain.ParamSpec
 import com.rotalex.videostudio.core.domain.ParamType
 
 /**
- * The 88 rendered card specifications with v2 metadata
+ * The 89 rendered card specifications with v2 metadata
  * (descriptions, suggested durations, preview examples, schemas
  * for the migrated sample set). This is a declarative data table:
  * its numbers are durations and percentages, hence the file-level
@@ -998,6 +998,58 @@ internal val CARD_SPECS: List<CardSpec> =
                         description = "Motion speed, 0.1..3.0.",
                         min = 0.1,
                         max = 3.0,
+                    ),
+                ),
+        ),
+        spec(
+            id = "bg/generative-pattern",
+            category = "bg",
+            text = false,
+            description = "Stepped moire, grid or halftone pattern in quantized time.",
+            suggestedDurationS = 3.0,
+            previewParams =
+                mapOf(
+                    "seed" to CardParamValue.IntValue(7),
+                    "mode" to CardParamValue.Text("moire"),
+                    "density" to CardParamValue.IntValue(18),
+                    "speed" to CardParamValue.FloatValue(1f),
+                    "steps" to CardParamValue.IntValue(12),
+                ),
+            params =
+                listOf(
+                    ParamSpec(
+                        name = "seed",
+                        type = ParamType.INT,
+                        description = "Pattern seed, 0..1000000.",
+                        min = 0.0,
+                        max = 1000000.0,
+                    ),
+                    ParamSpec(
+                        name = "mode",
+                        type = ParamType.TEXT,
+                        description = "Pattern mode.",
+                        allowedValues = listOf("moire", "grid", "halftone"),
+                    ),
+                    ParamSpec(
+                        name = "density",
+                        type = ParamType.INT,
+                        description = "Pattern density, 0..40 marks parameter.",
+                        min = 0.0,
+                        max = 40.0,
+                    ),
+                    ParamSpec(
+                        name = "speed",
+                        type = ParamType.FLOAT,
+                        description = "Step advance speed, 0.1..3.0.",
+                        min = 0.1,
+                        max = 3.0,
+                    ),
+                    ParamSpec(
+                        name = "steps",
+                        type = ParamType.INT,
+                        description = "Quantization steps per beat, 1..24.",
+                        min = 1.0,
+                        max = 24.0,
                     ),
                 ),
         ),

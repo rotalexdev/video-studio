@@ -626,7 +626,7 @@ ffmpeg -y -framerate 30 -i frames/%05d.png -i narration.wav \
 
 | Category | Cards |
 |---|---|
-| `bg` (3) | `bg/quiet-stage`, `bg/liquid-waves`, `bg/parallax-motes` |
+| `bg` (4) | `bg/quiet-stage`, `bg/liquid-waves`, `bg/parallax-motes`, `bg/generative-pattern` |
 | `camera` (1) | `camera/slow-push` |
 | `data` (8) | `data/bar-rise`, `data/counter-roll`, `data/progress-ring`, `data/slider-stat`, `data/sparkline-metric`, `data/stat-card`, `data/step-line`, `data/unit-grid` |
 | `emphasis` (4) | `emphasis/hand-circle`, `emphasis/highlight-sweep`, `emphasis/spotlight-dim`, `emphasis/strike-swap` |

@@ -1,0 +1,46 @@
+# Batch 10: bg/generative-pattern (idea 8) then bg/metaballs (idea 9)
+
+Branch A: create from `origin/main` per PR; B rebases on A. Lane: `render/cards/` + card docs, with bounded exception (owner-approved again 2026-12-26): append-only entry in `core/engine/.../render/CardSpecs.kt` + count asserts in engine `CardRegistryTest`. Never `ChunkResume`/`RenderLock`/`RenderVideoService`, pipeline logic, `bench/`, `cli/`, `studio/`, core engine audio. Test runner = CI (no local Gradle per owner); light ktlint/detekt CLI on changed/new files only; goldens generated in CI via temporary workflow (deleted before squash), same proven method as batches 4/9.
+
+## Specs
+
+S1: PR A `bg/generative-pattern`: animated moire/grid/halftone background with quantized time (phase quantized to N steps per beat, stepped jumps never smooth drift), palette-driven, low contrast behind text (alpha bounded).
+
+S2: Typed params from birth: `seed`, `mode` enum (`moire`|`grid`|`halftone`, allowedValues in ParamSpec), `density` (bounded), `speed`, `steps` (quantization steps per beat, bounded, default 12). Schema with ranges; legacy resolver clamped identically in schema+resolver+dispatch+model; edge tests both ends + invalid mode falls back to default.
+
+S3: Pure function of quantized phase: same step = same pixels for every phase inside the step (tested: two phases in one step byte-identical points, adjacent step different); frame 0 composed (marks visible); chunk-invariance tested.
+
+S4: Cost bound declared and tested: total marks per frame capped by density bound; halftone worst case columns x rows within watchdog order of magnitude; max-params golden inside budget via CI acceptance. If max params exceed budget, lower caps in this PR.
+
+S5: Goldens: new card at 3 phases (covering all three modes via the previewParams examples is impossible in one golden per phase — default mode moire gets the 3 phase goldens; grid/halftone covered by model tests); all 88 existing goldens byte-identical. Registry 88 -> 89; metadata/ParamSpec complete; docs + PLAN row updated (bg row only).
+
+S6: NaN/seed hygiene (do not repeat #180/#182 minors): legacy float params that parse to NaN/Infinity fall back to default (tested); legacy seed clamped/normalized identically in every route (tested: negative/huge legacy seed resolves like the typed clamp).
+
+S7: PR B `bg/metaballs`: seeded blobs on closed-form paths, fused by scalar field threshold (marching squares over bounded grid, Canvas Path per contour); merge/split as they pass; no physics state.
+
+S8: Typed params: `seed`, `balls` (<=8), `radius`, `speed`, `threshold`; schema ranges; legacy clamped identically, edge tests; NaN/seed hygiene per S6.
+
+S9: Pure function of phase; blob paths closed-form (periodic oscillation), no popping at 0/1 seam (declared + tested); frame 0 composed (blobs fused somewhere); chunk-invariance tested. Cost bound declared: grid cells x balls field evaluations capped (exact product at max stated); contour segments bounded; max-params golden in budget, or coarser grid shipped with honest doc limit in this PR. Registry 89 -> 90; existing goldens intact.
+
+S10: No deferrals, no new `@Ignore`, no deleting/renaming/replacing named tests. No file-wide `@file:Suppress` for new code. Baselines must not grow. No new dependencies. `skills/card-3d-motion/` stays deleted; rootLibs untouched.
+
+S11: Delivery: subject-only conventional commits, empty PR bodies, branches never deleted; final report audits main line by line per item (file:line + test name + CI result).
+
+## Tasks
+
+- A1 | S2,S3,S6 | GenerativePattern model + RED tests | inline | done
+- A2 | S1,S2 | card + dispatch + resolver | inline | done
+- A3 | S2,S5 | engine spec append + counts + PLAN row + docs | inline | done
+- A4 | S4,S5 | goldens via CI generation + cost evidence | inline | in progress
+- A5 | S4,S8,S10 | commit A + PR A, CI green on exact head | inline | pending
+- B1 | S8,S9 | metaballs model + marching squares + RED tests | inline | pending
+- B2 | S8,S9 | card + dispatch + resolver + spec/docs | inline | pending
+- B3 | S9,S10 | goldens via CI + PR B, CI green, merge sequence | inline | pending
+
+## Log
+
+L1: 2026-12-26 Owner batch-10 prompt: ideas 8 then 9 as two sequential PRs from main, B rebases on A; verified base main @05d4de4 (idea 38 merged #183). Same lane-vs-parity conflict as batch 9 verified again (PresetContractTest 88-count + registryIdsMatchEngineSpecs); owner re-approved the bounded CardSpecs exception.
+
+L2: 2026-12-26 PR A code complete: GenerativePattern model (quantizedPhase/stepIndex discrete grid, moire line families, rotated grid, halftone dots; markCount capped at 400 with halftone worst case 20x20), card + inline dispatch + resolver (finite-only floats with NaN/Inf -> default, seed normalized 0..1000000 in every route, invalid mode -> default), engine spec append with mode allowedValues, counts 88->89, PLAN bg row, motion-core section + preset-contract row. RED tests written first (intra-step byte-identity per mode, adjacent-step change, frame-0 composed, mark cap, both-edge clamps typed+legacy, NaN/Inf legacy, seed hygiene). Goldens pending CI generation (temporary workflow); existing 264 must stay byte-identical.
+
+L3: 2026-12-27 Detekt/ktlint layer on new code fixed in code before first push: named constants for strides/offsets/halves, writeRotated via segment array (LongParameterList), gridMarks seed param dropped (UnusedParameter), alphaFor inlined into card+test and columns/rows merged into gridAxes (TooManyFunctions 12->10), long test line wrapped. Local detekt+ktlint CLIs clean on the new files.

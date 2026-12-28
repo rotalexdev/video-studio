@@ -60,6 +60,7 @@ class CardModuleTest {
         "bg/flow-field",
         "bg/liquid-waves",
         "bg/parallax-motes",
+        "bg/generative-pattern",
         "camera/pan-right",
         "camera/tilt-rise",
         "camera/focus-in",
@@ -101,7 +102,7 @@ class CardModuleTest {
     )
 
     @Test
-    fun registryCoversExactlyThe88Cards() {
+    fun registryCoversExactlyThe89Cards() {
         assertEquals(expectedIds, CardRegistry.ids)
     }
 

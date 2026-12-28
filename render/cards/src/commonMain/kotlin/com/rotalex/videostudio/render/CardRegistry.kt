@@ -20,7 +20,7 @@ data class CardMeta(
 )
 
 /**
- * Maps each of the 88 card ids (§13.9) to its `@Composable`.
+ * Maps each of the 89 card ids (§13.9) to its `@Composable`.
  *
  * Dispatch reads parameters from the cue's `onText`: structured text
  * uses `|` segments (and `:` inside a segment); plain text falls back
@@ -85,6 +85,7 @@ object CardRegistry {
             "bg/flow-field",
             "bg/liquid-waves",
             "bg/parallax-motes",
+            "bg/generative-pattern",
             "camera/pan-right",
             "camera/tilt-rise",
             "camera/focus-in",
@@ -156,7 +157,7 @@ object CardRegistry {
             )
         }
 
-    // 88-branch dispatch table: length/complexity are inherent to the
+    // 89-branch dispatch table: length/complexity are inherent to the
     // registry shape (previously carried in the detekt baseline).
     @Suppress("LongMethod", "CyclomaticComplexMethod", "LongParameterList")
     @Composable
@@ -1009,6 +1010,60 @@ object CardRegistry {
                                 speed =
                                     (typedSpeed ?: params["speed"]?.toFloatOrNull() ?: ParallaxMotes.DEFAULT_SPEED)
                                         .coerceIn(ParallaxMotes.MIN_SPEED, ParallaxMotes.MAX_SPEED),
+                            ),
+                        palette = palette,
+                        phase = phase,
+                    )
+                }
+
+                "bg/generative-pattern" -> {
+                    val typedSeed =
+                        when (cue.params["seed"]?.kind) {
+                            "int" -> cue.params["seed"]?.intValue?.toLong()
+                            else -> null
+                        }
+                    val typedMode =
+                        when (cue.params["mode"]?.kind) {
+                            "text" -> cue.params["mode"]?.textValue?.takeIf { it.isNotEmpty() }
+                            else -> null
+                        }
+                    val typedDensity =
+                        when (cue.params["density"]?.kind) {
+                            "int" -> cue.params["density"]?.intValue
+                            else -> null
+                        }
+                    val typedSpeed =
+                        when (cue.params["speed"]?.kind) {
+                            "float" -> cue.params["speed"]?.floatValue
+                            else -> null
+                        }
+                    val typedSteps =
+                        when (cue.params["steps"]?.kind) {
+                            "int" -> cue.params["steps"]?.intValue
+                            else -> null
+                        }
+                    val legacySpeed = params["speed"]?.toFloatOrNull()?.takeIf { it.isFinite() }
+                    GenerativePatternCard(
+                        params =
+                            GenerativeParams(
+                                seed =
+                                    (typedSeed ?: params["seed"]?.toLongOrNull()
+                                        ?: GenerativePattern.DEFAULT_SEED)
+                                        .coerceIn(0L, GenerativePattern.MAX_SEED),
+                                mode =
+                                    GenerativeMode.fromWire(typedMode ?: params["mode"])
+                                        ?: GenerativePattern.DEFAULT_MODE,
+                                density =
+                                    (typedDensity ?: params["density"]?.toIntOrNull()
+                                        ?: GenerativePattern.DEFAULT_DENSITY)
+                                        .coerceIn(0, GenerativePattern.MAX_DENSITY),
+                                speed =
+                                    (typedSpeed ?: legacySpeed ?: GenerativePattern.DEFAULT_SPEED)
+                                        .coerceIn(GenerativePattern.MIN_SPEED, GenerativePattern.MAX_SPEED),
+                                steps =
+                                    (typedSteps ?: params["steps"]?.toIntOrNull()
+                                        ?: GenerativePattern.DEFAULT_STEPS)
+                                        .coerceIn(1, GenerativePattern.MAX_STEPS),
                             ),
                         palette = palette,
                         phase = phase,
