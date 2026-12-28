@@ -486,15 +486,15 @@ private data class ProceduralReport(
 )
 
 class AudioProceduralCommand : CliktCommand(name = "procedural") {
-    override fun help(context: Context): String =
-        "Synthesize a deterministic seeded procedural music/SFX WAV bed (offline, no provider)."
+    override fun help(context: Context): String = "Synthesize a deterministic seeded procedural music/SFX WAV bed (offline, no provider)."
 
     private val preset by option("--preset")
         .required()
         .help("Preset name: pulse, arp, pad, sfx-sweep, sfx-blip, sfx-noise.")
     private val seed by option("--seed").long().help("Random seed for synthesis (default 7).")
     private val tempo by option("--tempo").double().help("Tempo in BPM (preset default when omitted).")
-    private val duration by option("--duration").double()
+    private val duration by option("--duration")
+        .double()
         .help("Duration in seconds (preset default when omitted, max 300).")
     private val out by option("--out").path().required().help("Output WAV path.")
     private val force by option("--force").flag().help("Overwrite the output file if it exists.")
@@ -505,8 +505,9 @@ class AudioProceduralCommand : CliktCommand(name = "procedural") {
             echo("Output file already exists: $out (use --force to overwrite)")
             throw ProgramResult(EXIT_USER_ERROR)
         }
-        val result = try {
-            ProceduralSynth.render(
+        val result =
+            try {
+                ProceduralSynth.render(
                 presetName = preset,
                 seed = seed ?: ProceduralSynth.DEFAULT_SEED,
                 tempoBpm = tempo,
@@ -519,8 +520,13 @@ class AudioProceduralCommand : CliktCommand(name = "procedural") {
         Files.write(out, result.wavBytes)
         if (json) {
             val stats = WavAnalyzer().analyzeBytes(result.wavBytes)
+            val reportJson =
+                Json {
+                    prettyPrint = true
+                    encodeDefaults = true
+                }
             echo(
-                Json { prettyPrint = true; encodeDefaults = true }.encodeToString(
+                reportJson.encodeToString(
                     ProceduralReport(
                         seed = result.seed,
                         preset = result.preset,

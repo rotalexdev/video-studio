@@ -1,5 +1,6 @@
 package com.rotalex.videostudio.core.engine.audio.procedural
 
+import com.rotalex.videostudio.core.engine.audio.sha256Hex
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import kotlin.math.PI
