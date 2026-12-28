@@ -486,7 +486,7 @@ private data class ProceduralReport(
 )
 
 class AudioProceduralCommand : CliktCommand(name = "procedural") {
-    override fun help(context: Context): String = "Synthesize a deterministic seeded procedural music/SFX WAV bed (offline, no provider)."
+    override fun help(context: Context): String = "Synthesize a deterministic seeded procedural WAV bed (offline)."
 
     private val preset by option("--preset")
         .required()
