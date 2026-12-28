@@ -173,6 +173,7 @@ object ManualInventory {
             "audio asr" to "Transcribe audio (ASR).",
             "audio bench" to "Benchmark audio providers locally.",
             "audio align" to "Word-level alignment with forced alignment.",
+            "audio procedural" to "Synthesize a deterministic seeded procedural music/SFX WAV bed (offline).",
             "qa audio" to "Audio QA: silence, clipping, levels (T28).",
             "voice list" to "List voice profiles.",
             "voice show" to "Show one voice profile.",
