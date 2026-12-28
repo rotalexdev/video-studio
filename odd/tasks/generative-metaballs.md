@@ -58,3 +58,5 @@ L9: 2026-12-26 Visual check of the CI moiré golden showed a radial fan (both li
 L10: 2026-12-26 First true-moire golden read too subtle at default density 18 (angle offset 0.22, spacing ratio 1.15). Default density raised to 28, spacing ratio 1.35, angle offset 0.38 for a readable beat within the same caps (max density 40, 400-mark bound unchanged); spec previewParams updated to match. Regenerated in CI again (264 existing verified byte-identical in that artifact too).
 
 L11: 2026-12-26 Visual check of the strengthened moiré still read as near-uniform crosshatch at default density (beat wavelength too long). Angle offset raised to 0.65 rad and spacing ratio to 1.6; one more CI regeneration, then the look ships as-is (declared subtle in docs if still quiet).
+
+L12: 2026-12-26 Final moiré regeneration (run 52281176909) succeeded; artifact re-verified (264 existing byte-identical) and the golden now shows a readable interference beat. PNGs taken from the artifact, temporary workflow deleted in the same commit. PR A opened on this head.
