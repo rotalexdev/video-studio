@@ -768,6 +768,7 @@ class RenderVideoService(
 private const val AUDIO_TOLERANCE_S: Double = 0.2
 
 private const val DEFAULT_IN_FLIGHT_BUDGET_BYTES: Long = 4L * 1024 * 1024 * 1024
+
 /**
  * Splitting is opt-in (Phase 4 measurement): Phase 2 proved pixel hashes differ
  * across chunk partitions, so adaptive splitting — which changes the partition —
