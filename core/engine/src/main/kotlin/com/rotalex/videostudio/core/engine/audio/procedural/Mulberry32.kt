@@ -9,7 +9,9 @@ package com.rotalex.videostudio.core.engine.audio.procedural
  * parameters). This is a uniformity generator for synthesis, not
  * a cryptographic or statistically certified source.
  */
-class Mulberry32(seed: Long) {
+class Mulberry32(
+    seed: Long,
+) {
     private var state: Int = seed.toInt()
 
     /** Next value in [0, 1). */
@@ -27,13 +29,17 @@ class Mulberry32(seed: Long) {
     private fun nextBits(): Int {
         state += INCREMENT
         var t = state
-        t = (t xor (t ushr 15)) * (t or 1)
-        t += (t xor (t ushr 7)) * (t or 61)
-        return t xor (t ushr 14)
+        t = (t xor (t ushr SHIFT_FIRST)) * (t or 1)
+        t += (t xor (t ushr SHIFT_SECOND)) * (t or SECOND_OR)
+        return t xor (t ushr SHIFT_OUTPUT)
     }
 
     private companion object {
         const val INCREMENT: Int = -1640531527
+        const val SHIFT_FIRST: Int = 15
+        const val SHIFT_SECOND: Int = 7
+        const val SECOND_OR: Int = 61
+        const val SHIFT_OUTPUT: Int = 14
         const val UNSIGNED_MASK: Long = 4294967295L
         const val TWO_POW_32_FLOAT: Float = 4294967296f
     }

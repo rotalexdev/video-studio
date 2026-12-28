@@ -139,7 +139,14 @@ class ProceduralSynthTest {
                 freqEndHz = null,
             )
         val filtered = ProceduralVoices.renderNote(base, 440.0, seed = 7L, sampleCount = 48000, sampleRate = 48000)
-        val raw = ProceduralVoices.renderNote(base.copy(filterCutoffHz = 200000.0), 440.0, seed = 7L, sampleCount = 48000, sampleRate = 48000)
+        val raw =
+            ProceduralVoices.renderNote(
+                base.copy(filterCutoffHz = 200000.0),
+                440.0,
+                seed = 7L,
+                sampleCount = 48000,
+                sampleRate = 48000,
+            )
         val filteredRms = rmsOf(buffer = filtered, from = 0, count = 48000)
         val rawRms = rmsOf(buffer = raw, from = 0, count = 48000)
         assertTrue(filteredRms < rawRms * 0.8, "filtered $filteredRms vs raw $rawRms")

@@ -93,6 +93,7 @@ object ProceduralSynth {
     /** Default seed when the caller does not supply one (CLI default). */
     const val DEFAULT_SEED: Long = 7L
 
+    @Suppress("MagicNumber")
     private val MINOR_PENTATONIC: List<Int> = listOf(0, 3, 5, 7, 10)
     private val SINGLE_NOTE: List<Int> = listOf(0)
 
@@ -252,7 +253,7 @@ object ProceduralSynth {
         tempoBpm: Double,
         stepsPerBeat: Int,
     ): Int {
-        val samplesPerStep = SAMPLE_RATE * 60.0 / (tempoBpm * stepsPerBeat.toDouble())
+        val samplesPerStep = SAMPLE_RATE * SECONDS_PER_MINUTE / (tempoBpm * stepsPerBeat.toDouble())
         return (step.toDouble() * samplesPerStep).roundToInt()
     }
 
@@ -272,23 +273,21 @@ object ProceduralSynth {
         val resolved = preset(presetName)
         val tempo = tempoBpm ?: resolved.defaultTempoBpm
         val duration = durationS ?: resolved.defaultDurationS
-        if (!tempo.isFinite() || !duration.isFinite()) {
-            throw ProceduralException(
-                ProceduralRejection.NON_FINITE_PARAMETER,
-                "tempo and duration must be finite (tempo=$tempoBpm, duration=$durationS)",
-            )
-        }
-        if (duration <= ZERO || duration > MAX_DURATION_S) {
-            throw ProceduralException(
-                ProceduralRejection.DURATION_OUT_OF_RANGE,
-                "duration $duration outside (0, $MAX_DURATION_S] seconds",
-            )
-        }
-        if (tempo < MIN_BPM || tempo > MAX_BPM) {
-            throw ProceduralException(
-                ProceduralRejection.TEMPO_OUT_OF_RANGE,
-                "tempo $tempo outside [$MIN_BPM, $MAX_BPM] BPM",
-            )
+        val rejection: Pair<ProceduralRejection, String>? =
+            when {
+                !tempo.isFinite() || !duration.isFinite() ->
+                    ProceduralRejection.NON_FINITE_PARAMETER to
+                        "tempo and duration must be finite (tempo=$tempoBpm, duration=$durationS)"
+                duration <= ZERO || duration > MAX_DURATION_S ->
+                    ProceduralRejection.DURATION_OUT_OF_RANGE to
+                        "duration $duration outside (0, $MAX_DURATION_S] seconds"
+                tempo < MIN_BPM || tempo > MAX_BPM ->
+                    ProceduralRejection.TEMPO_OUT_OF_RANGE to
+                        "tempo $tempo outside [$MIN_BPM, $MAX_BPM] BPM"
+                else -> null
+            }
+        if (rejection != null) {
+            throw ProceduralException(rejection.first, rejection.second)
         }
         val frames = (duration * SAMPLE_RATE.toDouble()).roundToInt()
         if (frames < 1) {
@@ -321,7 +320,7 @@ object ProceduralSynth {
         tempoBpm: Double,
         frames: Int,
     ) {
-        val samplesPerStep = SAMPLE_RATE * 60.0 / (tempoBpm * preset.stepsPerBeat.toDouble())
+        val samplesPerStep = SAMPLE_RATE * SECONDS_PER_MINUTE / (tempoBpm * preset.stepsPerBeat.toDouble())
         val rng = Mulberry32(seed)
         var step = ZERO_INT
         while (true) {
@@ -332,7 +331,7 @@ object ProceduralSynth {
                 val degree = rng.nextInt(degreeCount)
                 val midi =
                     preset.rootMidi + preset.scale[degree % preset.scale.size] +
-                        12 * (degree / preset.scale.size)
+                        OCTAVE_SEMITONES * (degree / preset.scale.size)
                 val lengthSamples =
                     (preset.noteLengthBeats.toDouble() * samplesPerStep).roundToInt().coerceAtLeast(1)
                 val noteSeed = seed xor (step.toLong() * NOTE_SEED_MULTIPLIER)
@@ -379,8 +378,10 @@ object ProceduralSynth {
             freqEndHz = preset.sweepEndMidi?.let { midiFreq(it) },
         )
 
-    private fun midiFreq(midi: Int): Double = 440.0 * 2.0.pow((midi - 69).toDouble() / 12.0)
+    private fun midiFreq(midi: Int): Double =
+        CONCERT_PITCH_HZ * TWO.pow((midi - CONCERT_PITCH_MIDI).toDouble() / OCTAVE_SEMITONES.toDouble())
 
+    @Suppress("LongParameterList")
     private fun mixBuffer(
         mix: FloatArray,
         buffer: DoubleArray,
@@ -407,7 +408,7 @@ object ProceduralSynth {
         var index = ZERO_INT
         while (index < fade) {
             val progress = index.toDouble() / fade.toDouble()
-            val gain = 0.5 - 0.5 * cos(PI * progress)
+            val gain = HALF - HALF * cos(PI * progress)
             val headFrame = index
             val tailFrame = frames - 1 - index
             mix[headFrame * CHANNELS] = (mix[headFrame * CHANNELS] * gain).toFloat()
@@ -438,10 +439,10 @@ object ProceduralSynth {
         val dataSize = frames * CHANNELS * BYTES_PER_SAMPLE
         val buffer = ByteBuffer.allocate(HEADER_SIZE + dataSize).order(ByteOrder.LITTLE_ENDIAN)
         buffer.put("RIFF".toByteArray(Charsets.US_ASCII))
-        buffer.putInt(36 + dataSize)
+        buffer.putInt(RIFF_SIZE_OFFSET + dataSize)
         buffer.put("WAVE".toByteArray(Charsets.US_ASCII))
         buffer.put("fmt ".toByteArray(Charsets.US_ASCII))
-        buffer.putInt(16)
+        buffer.putInt(FMT_CHUNK_SIZE)
         buffer.putShort(1)
         buffer.putShort(CHANNELS.toShort())
         buffer.putInt(SAMPLE_RATE)
@@ -466,6 +467,14 @@ object ProceduralSynth {
     private const val BITS_PER_SAMPLE: Int = 16
     private const val HEADER_SIZE: Int = 44
     private const val PCM_SCALE: Double = 32767.0
+    private const val SECONDS_PER_MINUTE: Double = 60.0
+    private const val OCTAVE_SEMITONES: Int = 12
+    private const val CONCERT_PITCH_HZ: Double = 440.0
+    private const val CONCERT_PITCH_MIDI: Int = 69
+    private const val TWO: Double = 2.0
+    private const val HALF: Double = 0.5
+    private const val RIFF_SIZE_OFFSET: Int = 36
+    private const val FMT_CHUNK_SIZE: Int = 16
     private const val FADE_SAMPLES: Int = 480
     private const val QUARTER_DIVISOR: Int = 4
     private const val NOTE_SEED_MULTIPLIER: Long = -7046029254386353131L

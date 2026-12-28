@@ -5,7 +5,11 @@ import kotlin.math.exp
 import kotlin.math.pow
 import kotlin.math.sin
 
-/** Oscillator shapes. Square/saw use PolyBLEP anti-aliasing (declared approach); triangle is naive piecewise (inherently low aliasing). */
+/**
+ * Oscillator shapes. Square/saw use PolyBLEP anti-aliasing
+ * (declared approach); triangle is naive piecewise (inherently
+ * low aliasing).
+ */
 enum class Waveform { SINE, TRIANGLE, SQUARE, SAW }
 
 /** Voice families rendered by [ProceduralVoices.renderNote]. */
@@ -37,6 +41,7 @@ internal data class VoiceSpec(
  * [Mulberry32] stream seeded per note). No hidden state survives a
  * call — a fresh render rebuilds every stream from the seed.
  */
+@Suppress("TooManyFunctions")
 internal object ProceduralVoices {
     /**
      * One oscillator sample at normalized phase [phase01] in [0, 1)
@@ -94,7 +99,6 @@ internal object ProceduralVoices {
      * shaped by the spec envelope and gain. Pure function of its
      * inputs — identical inputs render identical buffers.
      */
-    @Suppress("LongParameterList")
     fun renderNote(
         spec: VoiceSpec,
         freqHz: Double,
@@ -102,64 +106,118 @@ internal object ProceduralVoices {
         sampleCount: Int,
         sampleRate: Int,
     ): DoubleArray {
-        val buffer = DoubleArray(sampleCount)
-        if (sampleCount <= 0) return buffer
-        val sweepFactor =
-            if (spec.freqEndHz != null && spec.freqEndHz != freqHz) {
-                (spec.freqEndHz / freqHz).pow(1.0 / sampleCount.toDouble())
-            } else {
-                1.0
+        if (sampleCount <= 0) return DoubleArray(sampleCount)
+        val raw =
+            when (spec.kind) {
+                VoiceKind.OSCILLATOR -> renderOscillator(spec, freqHz, sampleCount, sampleRate)
+                VoiceKind.FM -> renderFm(spec, freqHz, sampleCount, sampleRate)
+                VoiceKind.PLUCK -> renderPluck(freqHz, seed, sampleCount, sampleRate)
+                VoiceKind.NOISE -> renderNoise(spec, seed, sampleCount, sampleRate)
             }
+        val buffer = DoubleArray(sampleCount)
+        var index = ZERO_INT
+        while (index < sampleCount) {
+            val envelope = envelopeValue(index, sampleCount, spec.envelope, sampleRate)
+            buffer[index] = raw[index] * envelope * spec.gain
+            index++
+        }
+        return buffer
+    }
+
+    private fun sweepFactorOf(
+        spec: VoiceSpec,
+        freqHz: Double,
+        sampleCount: Int,
+    ): Double =
+        if (spec.freqEndHz != null && spec.freqEndHz != freqHz) {
+            (spec.freqEndHz / freqHz).pow(1.0 / sampleCount.toDouble())
+        } else {
+            1.0
+        }
+
+    private fun renderOscillator(
+        spec: VoiceSpec,
+        freqHz: Double,
+        sampleCount: Int,
+        sampleRate: Int,
+    ): DoubleArray {
+        val buffer = DoubleArray(sampleCount)
+        val sweepFactor = sweepFactorOf(spec, freqHz, sampleCount)
         var freq = freqHz
         var phase01 = ZERO
-        var carrierPhase = ZERO
-        var modulatorPhase = ZERO
-        val noise = if (spec.kind == VoiceKind.NOISE || spec.kind == VoiceKind.PLUCK) Mulberry32(seed) else null
-        val filterAlpha =
-            if (spec.kind == VoiceKind.NOISE) {
-                1.0 - exp(-TWO_PI * spec.filterCutoffHz / sampleRate.toDouble())
-            } else {
-                ZERO
-            }
-        var filtered = ZERO
-        val delayLength =
-            if (spec.kind == VoiceKind.PLUCK) {
-                (sampleRate.toDouble() / freqHz).toInt().coerceAtLeast(MIN_DELAY_SAMPLES)
-            } else {
-                ZERO_INT
-            }
-        val delay = DoubleArray(delayLength)
-        if (spec.kind == VoiceKind.PLUCK && noise != null) {
-            var fill = ZERO_INT
-            while (fill < delayLength) {
-                delay[fill] = noise.nextFloat().toDouble() * TWO - 1.0
-                fill++
-            }
-        }
         var index = ZERO_INT
         while (index < sampleCount) {
             val dt = freq / sampleRate.toDouble()
-            val sample =
-                when (spec.kind) {
-                    VoiceKind.OSCILLATOR -> oscillatorSample(spec.waveform, phase01, dt)
-                    VoiceKind.FM -> {
-                        val carrier = sin(carrierPhase + spec.fmIndex * sin(modulatorPhase))
-                        carrierPhase += TWO_PI * dt
-                        modulatorPhase += TWO_PI * dt * spec.fmRatio
-                        carrier
-                    }
-                    VoiceKind.PLUCK -> pluckSample(delay, index % delayLength)
-                    VoiceKind.NOISE -> {
-                        val white = (noise?.nextFloat()?.toDouble() ?: ZERO) * TWO - 1.0
-                        filtered += filterAlpha * (white - filtered)
-                        filtered
-                    }
-                }
+            buffer[index] = oscillatorSample(spec.waveform, phase01, dt)
             phase01 += dt
             if (phase01 >= ONE) phase01 -= phase01.toInt().toDouble()
             freq *= sweepFactor
-            val envelope = envelopeValue(index, sampleCount, spec.envelope, sampleRate)
-            buffer[index] = sample * envelope * spec.gain
+            index++
+        }
+        return buffer
+    }
+
+    private fun renderFm(
+        spec: VoiceSpec,
+        freqHz: Double,
+        sampleCount: Int,
+        sampleRate: Int,
+    ): DoubleArray {
+        val buffer = DoubleArray(sampleCount)
+        val sweepFactor = sweepFactorOf(spec, freqHz, sampleCount)
+        var freq = freqHz
+        var carrierPhase = ZERO
+        var modulatorPhase = ZERO
+        var index = ZERO_INT
+        while (index < sampleCount) {
+            val dt = freq / sampleRate.toDouble()
+            buffer[index] = sin(carrierPhase + spec.fmIndex * sin(modulatorPhase))
+            carrierPhase += TWO_PI * dt
+            modulatorPhase += TWO_PI * dt * spec.fmRatio
+            freq *= sweepFactor
+            index++
+        }
+        return buffer
+    }
+
+    private fun renderPluck(
+        freqHz: Double,
+        seed: Long,
+        sampleCount: Int,
+        sampleRate: Int,
+    ): DoubleArray {
+        val delayLength = (sampleRate.toDouble() / freqHz).toInt().coerceAtLeast(MIN_DELAY_SAMPLES)
+        val delay = DoubleArray(delayLength)
+        val noise = Mulberry32(seed)
+        var fill = ZERO_INT
+        while (fill < delayLength) {
+            delay[fill] = noise.nextFloat().toDouble() * TWO - 1.0
+            fill++
+        }
+        val buffer = DoubleArray(sampleCount)
+        var index = ZERO_INT
+        while (index < sampleCount) {
+            buffer[index] = pluckSample(delay, index % delayLength)
+            index++
+        }
+        return buffer
+    }
+
+    private fun renderNoise(
+        spec: VoiceSpec,
+        seed: Long,
+        sampleCount: Int,
+        sampleRate: Int,
+    ): DoubleArray {
+        val buffer = DoubleArray(sampleCount)
+        val noise = Mulberry32(seed)
+        val alpha = 1.0 - exp(-TWO_PI * spec.filterCutoffHz / sampleRate.toDouble())
+        var filtered = ZERO
+        var index = ZERO_INT
+        while (index < sampleCount) {
+            val white = noise.nextFloat().toDouble() * TWO - 1.0
+            filtered += alpha * (white - filtered)
+            buffer[index] = filtered
             index++
         }
         return buffer
@@ -177,7 +235,7 @@ internal object ProceduralVoices {
 
     private fun triangle(phase01: Double): Double {
         val wrapped = fract01(phase01 + HALF)
-        return 1.0 - 4.0 * abs(wrapped - HALF)
+        return 1.0 - TRIANGLE_SLOPE * abs(wrapped - HALF)
     }
 
     private fun square(
@@ -220,4 +278,5 @@ internal object ProceduralVoices {
     private const val TWO: Double = 2.0
     private const val TWO_PI: Double = 6.283185307179586
     private const val MIN_DELAY_SAMPLES: Int = 2
+    private const val TRIANGLE_SLOPE: Double = 4.0
 }

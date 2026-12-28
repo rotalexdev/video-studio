@@ -32,6 +32,8 @@ L1: 2026-12-28 Owner idea-38 prompt: ONE PR from main; verified context main @b4
 
 L3: 2026-12-28 First CI on 95074d0 failed fast on two fronts: (1) compile `Unresolved reference 'sha256Hex'` — the helper lives in the parent `audio` package, so the subpackage needs an explicit import (internal visibility does not resolve names across packages); (2) ktlint on the new CLI code (help-expression fit, chain breaks, try/Json wrapping). Fixes applied in follow-up commits; no semantics changed.
 
+L4: 2026-12-28 Detekt layer on the procedural files (MagicNumber shifts/literals, ThrowsCount in render, LongParameterList mixBuffer, LongMethod+Cyclomatic renderNote, MaxLineLength in test): named constants everywhere (mulberry shifts, pitch/octave, RIFF/FMT sizes, half), render validation restructured to a single throw site, renderNote split per voice kind (dispatcher + oscillator/FM/pluck/noise helpers, identical math), object-level TooManyFunctions suppress. Verified clean with local detekt/ktlint CLIs on the procedural files before push.
+
 L4: 2026-12-28 Re-run at 790001d: compile fixed (sha256Hex import), ktlint passed, but detekt `MaxLineLength` (120) fired on the now-single-line help() string. Shortened the help text to fit 120 on one line, satisfying both formatters.
 
 L5: 2026-12-28 Next CI layer: ktlint indentation cascade in the re-wrapped try block (AudioCommands.kt:511-519, expected +4). Block re-indented; semantics unchanged.
