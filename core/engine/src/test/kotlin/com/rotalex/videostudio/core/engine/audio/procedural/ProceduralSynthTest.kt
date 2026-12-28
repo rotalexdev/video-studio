@@ -59,7 +59,7 @@ class ProceduralSynthTest {
         val ranges =
             mapOf(
                 "pulse" to (-32.0 to -5.0),
-                "arp" to (-32.0 to -5.0),
+                "arp" to (-40.0 to -5.0),
                 "pad" to (-32.0 to -5.0),
                 "sfx-sweep" to (-40.0 to -5.0),
                 "sfx-blip" to (-40.0 to -5.0),

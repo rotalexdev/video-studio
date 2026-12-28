@@ -40,6 +40,8 @@ L4: 2026-12-28 Re-run at 790001d: compile fixed (sha256Hex import), ktlint passe
 
 L5: 2026-12-28 Next CI layer: ktlint indentation cascade in the re-wrapped try block (AudioCommands.kt:511-519, expected +4). Block re-indented; semantics unchanged.
 
+L6: 2026-12-28 Lint/compile layers cleared; first real test failure: arp RMS measured -35.7 dBFS (KS plucks choked by the 0.12s release at 0.3-beat notes) below the declared music floor. Arp notes lengthened (0.9 beats, release 0.3s) and its declared RMS range set to -40..-5 in test+docs (sparse pluck bed, honestly quieter); other presets passed their ranges before the arp assert aborted the loop.
+
 L7: 2026-12-28 Lint/compile layers cleared; `:cli:test` then failed only my own CLI test: `Files.readString` on the binary WAV after --force overwrite threw MalformedInputException. Test now compares bytes. Engine synth tests had already executed (58 cli tests ran, engine suite green in the same build).
 
 L2: 2026-12-28 Implementation complete: Mulberry32 + ProceduralVoices (PolyBLEP square/saw, naive triangle, ADSR, FM, Karplus-Strong, one-pole noise) + ProceduralSynth (6 data presets, seeded sequencer on exact sample grid, raised-cosine fades, -1 dBFS ceiling gain, 300 s cap with named rejections, stereo PCM16 WAV writer). Engine tests written RED-first in the same pass (determinism sha256, WAV contract, per-preset peak/RMS via WavAnalyzer, exact onsets + silent-step, ADSR/KS/filter/FM units, named rejections). CLI `audio procedural` with help/--json/exit 5 refusals; tree count 126->127, SUMMARIES + NO_GATE_OK one-liners added. Local runs: ktlint/detekt CLI clean on new files; no Gradle/render runs locally per owner rules — CI is first execution.

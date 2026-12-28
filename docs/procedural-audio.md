@@ -47,8 +47,8 @@ boundaries at `round(step * samplesPerStep)`. Output is stereo
 count, raised-cosine head/tail fades (no clicks), and the
 -1 dBFS ceiling applied as final gain.
 
-Declared RMS gates (WavAnalyzer, dBFS): music presets
--32..-5, SFX presets -40..-5.
+Declared RMS gates (WavAnalyzer, dBFS): pulse/pad
+-32..-5, arp (sparse pluck) -40..-5, SFX presets -40..-5.
 
 ## Caps and rejections
 
