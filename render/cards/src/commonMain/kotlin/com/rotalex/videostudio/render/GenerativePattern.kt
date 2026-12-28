@@ -317,12 +317,11 @@ internal object GenerativePattern {
         return columns to rows
     }
 
-
-
     private const val ZERO_INT: Int = 0
     private const val ONE: Int = 1
     private const val TWO_INT: Int = 2
     private const val THREE_INT: Int = 3
+
     /** Floats per line mark (x1, y1, x2, y2). */
     const val LINE_COMPONENTS: Int = 4
 

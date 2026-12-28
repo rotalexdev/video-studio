@@ -65,4 +65,6 @@ L14: 2026-12-28 Next CI layer: detekt on the card block (MaxLineLength on the al
 
 L15: 2026-12-28 Next CI layer: ktlint `Missing newline after "("` / `before ")"` on the wrapped seed expression in dispatch (CardRegistry.kt:1050-1051). Reformatted to opening/closing-paren-on-own-line with `.coerceIn` attached; semantics unchanged.
 
+L16: 2026-12-28 Next ktlint layer in GenerativePattern.kt constants tail: needless blank lines (320) and declaration spacing (326) left by the gridAxes splice. Constants block normalized; semantics unchanged.
+
 L12: 2026-12-26 Final moiré regeneration (run 52281176909) succeeded; artifact re-verified (264 existing byte-identical) and the golden now shows a readable interference beat. PNGs taken from the artifact, temporary workflow deleted in the same commit. PR A opened on this head.
