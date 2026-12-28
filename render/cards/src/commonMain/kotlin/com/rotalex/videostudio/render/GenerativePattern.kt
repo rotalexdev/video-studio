@@ -290,7 +290,7 @@ internal object GenerativePattern {
                 val v: Float = if (rows <= ONE) HALF.toFloat() else row.toFloat() / (rows - ONE).toFloat()
                 val field =
                     Noise
-                        .noise2(seed, u * DOT_FREQ, v * DOT_FREQ + time)
+                        .noise2(seed, (u * DOT_FREQ).toFloat(), (v * DOT_FREQ + time).toFloat())
                         .toDouble()
                 val share = DOT_MIN_SHARE + DOT_MODULATION * (HALF + HALF * field)
                 val radius = if (field > NEGATIVE_HALF) DOT_RADIUS_DP * share else DOT_RADIUS_DP * DOT_MIN_SHARE
