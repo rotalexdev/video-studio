@@ -197,36 +197,42 @@ internal object GenerativePattern {
         step: Int,
     ): FloatArray {
         val out = FloatArray(density * LINE_COMPONENTS * TWO_INT)
+        val jitter = SeededRandom.hash01(seed, CH_JITTER).toDouble()
+        val spacingA = MOIRE_SPACING_BASE * (1.0 + MOIRE_STEP_GAIN * step) + jitter * MOIRE_JITTER_SPAN
+        val spacingB = spacingA * MOIRE_SPACING_RATIO
+        val angleA = MOIRE_BASE_ANGLE + step * MOIRE_ROTATE_STEP
+        val angleB = angleA + MOIRE_ANGLE_OFFSET
         var index = ZERO_INT
-        var pair = ZERO_INT
-        while (pair < density) {
-            val jitter = SeededRandom.hash01(seed, pair * HASH_STRIDE + CH_JITTER).toDouble()
-            val scaleA = MOIRE_SCALE_BASE + MOIRE_STEP_GAIN * step + jitter * MOIRE_JITTER_SPAN
-            val scaleB = scaleA * MOIRE_SCALE_RATIO
-            val angleA = pair * MOIRE_ANGLE_STEP + step * MOIRE_ROTATE_STEP
-            val angleB = angleA + MOIRE_ANGLE_OFFSET
-            writeLineFamily(out, index, scaleA, angleA)
+        var line = ZERO_INT
+        while (line < density) {
+            val atA = (line + ONE).toDouble() / (density + ONE).toDouble()
+            writeOffsetLine(out, index, spacingA, angleA, atA)
             index += LINE_COMPONENTS
-            writeLineFamily(out, index, scaleB, angleB)
+            val atB = (line + ONE).toDouble() / (density + ONE).toDouble()
+            writeOffsetLine(out, index, spacingB, angleB, atB)
             index += LINE_COMPONENTS
-            pair++
+            line++
         }
         return out
     }
 
-    private fun writeLineFamily(
+    private fun writeOffsetLine(
         out: FloatArray,
         offset: Int,
-        scale: Double,
+        spacing: Double,
         angleRad: Double,
+        at: Double,
     ) {
         val reach = sqrt(TWO) * HALF
-        val dx = cos(angleRad) * reach * scale
-        val dy = sin(angleRad) * reach * scale
-        out[offset] = (HALF - dx).toFloat()
-        out[offset + ONE] = (HALF - dy).toFloat()
-        out[offset + TWO_INT] = (HALF + dx).toFloat()
-        out[offset + THREE_INT] = (HALF + dy).toFloat()
+        val dirX = cos(angleRad)
+        val dirY = sin(angleRad)
+        val shift = (at - HALF) * spacing
+        val centerX = HALF - dirY * shift
+        val centerY = HALF + dirX * shift
+        out[offset] = (centerX - dirX * reach).toFloat()
+        out[offset + ONE] = (centerY - dirY * reach).toFloat()
+        out[offset + TWO_INT] = (centerX + dirX * reach).toFloat()
+        out[offset + THREE_INT] = (centerY + dirY * reach).toFloat()
     }
 
     private fun gridMarks(
@@ -325,11 +331,11 @@ internal object GenerativePattern {
     private const val NEGATIVE_HALF: Double = -0.5
     private const val HASH_STRIDE: Int = 8
     private const val CH_JITTER: Int = 0
-    private const val MOIRE_SCALE_BASE: Double = 0.55
-    private const val MOIRE_SCALE_RATIO: Double = 1.18
-    private const val MOIRE_JITTER_SPAN: Double = 0.25
-    private const val MOIRE_ANGLE_STEP: Double = 0.11
-    private const val MOIRE_ANGLE_OFFSET: Double = 0.35
+    private const val MOIRE_SPACING_BASE: Double = 1.0
+    private const val MOIRE_SPACING_RATIO: Double = 1.15
+    private const val MOIRE_JITTER_SPAN: Double = 0.12
+    private const val MOIRE_BASE_ANGLE: Double = 0.3
+    private const val MOIRE_ANGLE_OFFSET: Double = 0.22
     private const val MOIRE_ROTATE_STEP: Double = 0.02
     private const val TIME_STEP: Double = 0.35
 }
