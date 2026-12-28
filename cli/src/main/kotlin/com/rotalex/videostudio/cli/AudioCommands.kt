@@ -508,15 +508,15 @@ class AudioProceduralCommand : CliktCommand(name = "procedural") {
         val result =
             try {
                 ProceduralSynth.render(
-                presetName = preset,
-                seed = seed ?: ProceduralSynth.DEFAULT_SEED,
-                tempoBpm = tempo,
-                durationS = duration,
-            )
-        } catch (error: ProceduralException) {
-            echo(error.message)
-            throw ProgramResult(EXIT_USER_ERROR)
-        }
+                    presetName = preset,
+                    seed = seed ?: ProceduralSynth.DEFAULT_SEED,
+                    tempoBpm = tempo,
+                    durationS = duration,
+                )
+            } catch (error: ProceduralException) {
+                echo(error.message)
+                throw ProgramResult(EXIT_USER_ERROR)
+            }
         Files.write(out, result.wavBytes)
         if (json) {
             val stats = WavAnalyzer().analyzeBytes(result.wavBytes)

@@ -34,4 +34,6 @@ L3: 2026-12-28 First CI on 95074d0 failed fast on two fronts: (1) compile `Unres
 
 L4: 2026-12-28 Re-run at 790001d: compile fixed (sha256Hex import), ktlint passed, but detekt `MaxLineLength` (120) fired on the now-single-line help() string. Shortened the help text to fit 120 on one line, satisfying both formatters.
 
+L5: 2026-12-28 Next CI layer: ktlint indentation cascade in the re-wrapped try block (AudioCommands.kt:511-519, expected +4). Block re-indented; semantics unchanged.
+
 L2: 2026-12-28 Implementation complete: Mulberry32 + ProceduralVoices (PolyBLEP square/saw, naive triangle, ADSR, FM, Karplus-Strong, one-pole noise) + ProceduralSynth (6 data presets, seeded sequencer on exact sample grid, raised-cosine fades, -1 dBFS ceiling gain, 300 s cap with named rejections, stereo PCM16 WAV writer). Engine tests written RED-first in the same pass (determinism sha256, WAV contract, per-preset peak/RMS via WavAnalyzer, exact onsets + silent-step, ADSR/KS/filter/FM units, named rejections). CLI `audio procedural` with help/--json/exit 5 refusals; tree count 126->127, SUMMARIES + NO_GATE_OK one-liners added. Local runs: ktlint/detekt CLI clean on new files; no Gradle/render runs locally per owner rules — CI is first execution.
