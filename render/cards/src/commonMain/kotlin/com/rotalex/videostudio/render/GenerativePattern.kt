@@ -196,7 +196,7 @@ internal object GenerativePattern {
         density: Int,
         step: Int,
     ): FloatArray {
-        val out = FloatArray(density * LINE_COMPONENTS)
+        val out = FloatArray(density * LINE_COMPONENTS * TWO_INT)
         var index = ZERO_INT
         var pair = ZERO_INT
         while (pair < density) {

@@ -50,3 +50,5 @@ L4: 2026-12-27 First CI generation run failed at compileKotlinJvm: in `gridAxes`
 L5: 2026-12-28 Second generation run failed at the same lines: real cause was type inference in halftoneMarks — `if (columns <= 1) HALF(Double) else Float` infers Number, breaking `u * DOT_FREQ` and FloatArray stores (293/297/298). The earlier infix diagnosis was wrong. u/v now explicitly typed Float via HALF.toFloat().
 
 L6: 2026-12-28 Third generation failed at :293 again: with u/v Float, `u * DOT_FREQ` (Double) no longer matches `Noise.noise2(Long, Float, Float)` (and overload resolution picked the table variant). Coordinates now convert with explicit `toFloat()` at the noise2 boundary. The Number-inference fix from L5 stands for the FloatArray stores.
+
+L8: 2026-12-27 Fourth generation finally compiled and ran the golden gate: moire preview threw IndexOutOfBounds (index 72, length 72) at writeLineFamily — the moire buffer was sized density*4 but each pair writes two line families (density*8). Buffer size fixed; moire markCount already declared density*2 marks, unchanged.
