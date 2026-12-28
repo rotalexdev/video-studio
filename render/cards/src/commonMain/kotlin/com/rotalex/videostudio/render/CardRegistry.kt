@@ -1063,9 +1063,10 @@ object CardRegistry {
                                     (typedSpeed ?: legacySpeed ?: GenerativePattern.DEFAULT_SPEED)
                                         .coerceIn(GenerativePattern.MIN_SPEED, GenerativePattern.MAX_SPEED),
                                 steps =
-                                    (typedSteps ?: params["steps"]?.toIntOrNull()
-                                        ?: GenerativePattern.DEFAULT_STEPS)
-                                        .coerceIn(1, GenerativePattern.MAX_STEPS),
+                                    (
+                                        typedSteps ?: params["steps"]?.toIntOrNull()
+                                            ?: GenerativePattern.DEFAULT_STEPS
+                                    ).coerceIn(1, GenerativePattern.MAX_STEPS),
                             ),
                         palette = palette,
                         phase = phase,
