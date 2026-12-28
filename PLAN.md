@@ -612,6 +612,12 @@ ffmpeg -y -framerate 30 -i frames/%05d.png -i narration.wav \
 - Blobs are individual PNGs content-addressed by sha256 (`blobs/<hh>/<sha>`); chunk manifests reference them, so identical PNGs are stored once and an already-valid chunk is never rewritten (early cutoff). Writes are temp+rename; reads verify size, sha256 and IHDR dimensions — corruption evicts and misses.
 - Quota (default 2 GiB) with LRU eviction by manifest mtime, pinning for in-flight chunks, and GC from live manifests (unpinned non-live chunks and orphan blobs are collected). Editing one beat re-renders only chunks whose IR changed (its own chunk plus boundary neighbours whose crossfade context changed); the final assembled hash after an edit must equal a clean render's.
 
+### 13.8d Scheduler (Phase 4)
+
+- Chunks run in parallel on separate pools (render = fast-compose processes, cache I/O = resumable/CAS materialization; encode stays a later phase on the calling thread). In-flight work is bounded by bytes, not task count: a chunk reserves `frames × w×h×4 × 2` (chunk + assembled copies) before starting; reservations release only when the chunk is assembled in order, so the reorder window toward the encoder is budget-bounded and the earliest pending chunk stays critical-path first. A single chunk always progresses even if its reservation exceeds the budget.
+- Adaptive splitting (opt-in, disabled by default): a chunk slower than the threshold can split the next unstarted large chunk into halves (own dirs/keys, assembled by global frame index). It defaults off because Phase 2 measured that pixel hashes differ across chunk partitions — splitting changes boundary pixels versus the sequential partition, so enabling it is a deliberate quality-visible choice, not a free speedup. Transient render failures retry within a per-job attempt budget (`FastComposeRunner` attempts).
+- Real cancellation: `RenderVideoService.requestCancel()` / seam polling stops scheduling and interrupts in-flight renders (`ProcessCommandRunner` destroys the child process on interrupt); studio jobs map it to `JobCancelledException` via the spec's `jobId`. Parallelism 1 (default in tests) keeps the exact sequential Phase 1–3 path.
+
 ### 13.9 Cards (35)
 
 | Category | Cards |
@@ -636,7 +642,8 @@ Each card has a `CardSpec` (id, category, parameters, text slots, minimum/maximu
 ### 13.11 Performance
 
 - Measured baseline (strict-engine Phase 2, `bench/render-baseline.json`): GitHub Actions run 51930504787 (2026-12-26, https://github.com/rotalexdev/video-studio/actions/runs/51930504787) on AMD EPYC 9V74 / 16 GB / Temurin 21.0.13.1, fast-compose sha256 `d03f60a1…01b4b`, ffmpeg 8.0.1. Medians at density 4: W5 (150f, chunk 120) 50.7 s ≈ 3.0 fps; W15 (450f) 143.7 s @120 / 135.8 s @240 / 157.9 s @60 ≈ 2.9–3.3 fps; W45 (1350f, chunk 120) 428.7 s ≈ 3.2 fps (RTF ≈ 9.5). Peak process-tree RSS ≈1.0 GB in every configuration; disk ≈140–155 KB/frame (write amplification ≈52–63× the MP4). The previously recorded claims (120 frames = 109 s, 4.9 GB RSS, ~5 GB/chunk, 1030 frames ≈ 16–18 min) were never measured and are withdrawn: on this fingerprint 120 frames take ≈40 s and 1030 frames ≈5.5 min. Correctness hashes are deterministic per fixture+chunk-size but differ across chunk sizes (pixel-level chunk invariance does not hold; source-level does) — one hash per configuration is recorded in the baseline.
-- Optimize later (Phases 3–5: content cache, scheduler parallelism, measured encode path; `--density 3` for draft).
+- Parallelism measured (Phase 4, run 52235364108, W15/chunk 120, Intel Xeon Platinum 8573C runner, swap 3.2 GB present): p1 median 143.1 s / 1.01 GB peak RSS; p2 97.5 s (**1.47×**, efficiency 0.73, 1.76 GB); p4 97.1 s (**1.47×**, efficiency 0.37, 1.80 GB) — identical correctness hash `dae123b63048…` at every level (the Phase 2 baseline hash). With adaptive splitting force-enabled (run 52224701718) p4 reached 73.8 s median but the hash changed (`efb6a1e40cf6…`): splitting trades boundary pixels for speed, so it stays opt-in (§13.8d). Beyond p2 the serial encode/assembly tail dominates; RSS grows roughly linearly per concurrent fast-compose process (~0.8 GB each).
+- Optimize later (Phases 5–7: measured encode path, audio clock/ABI/conformance, cost budget; `--density 3` for draft).
 - Modes: `--draft` (720×1280, density 3), `--final` (1080×1920, density 4).
 - Do not use `./gradlew clean` to force freshness; use `fast-compose` with `--force` only if freshness fails and document it.
 

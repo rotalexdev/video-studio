@@ -28,6 +28,7 @@ object BenchFingerprintCollector {
         return BenchFingerprint(
             cpuModel = cpuModel(),
             ramBytes = ramBytes(),
+            swapBytes = swapBytes(),
             filesystem = fsType(sampleRoot),
             kernel = "${System.getProperty("os.name")} ${System.getProperty("os.version")}",
             jdkVersion = System.getProperty("java.version") ?: "unknown",
@@ -67,6 +68,19 @@ object BenchFingerprintCollector {
             }
         val kb = line?.split(Regex("\\s+"))?.getOrNull(1)?.toLongOrNull() ?: 0
         return kb * KB_TO_BYTES
+    }
+
+    private fun swapBytes(): Long = memInfoKb("SwapTotal:") * KB_TO_BYTES
+
+    private fun memInfoKb(key: String): Long {
+        val meminfo = Path.of("/proc/meminfo")
+        val line =
+            if (Files.isRegularFile(meminfo)) {
+                Files.readString(meminfo).lineSequence().firstOrNull { it.startsWith(key) }
+            } else {
+                null
+            }
+        return line?.split(Regex("\\s+"))?.getOrNull(1)?.toLongOrNull() ?: 0
     }
 
     private fun fsType(dir: Path): String = runCatching { Files.getFileStore(dir).type() }.getOrNull() ?: "unknown"

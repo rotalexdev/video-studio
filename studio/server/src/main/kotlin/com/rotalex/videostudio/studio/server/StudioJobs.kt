@@ -110,6 +110,8 @@ data class RenderSpec(
     val chunkSize: Int? = null,
     val density: Int? = null,
     val target: String = "local",
+    /** Owning job id for cancellation wiring (Phase 4); empty for pre-submission specs. */
+    val jobId: String = "",
 )
 
 /**
@@ -513,6 +515,7 @@ class JobService(
             chunkSize = chunkSize,
             density = density,
             target = target,
+            jobId = id,
         )
     }
 

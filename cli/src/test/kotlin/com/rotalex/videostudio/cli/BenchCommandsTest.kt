@@ -151,6 +151,22 @@ class BenchCommandsTest {
     }
 
     @Test
+    fun `parallelism level reaches the bench config`() {
+        val result = command().test("--fixture W15 --parallelism 4 --out ${temp.resolve("bench-out")}")
+
+        assertEquals(0, result.statusCode)
+        assertEquals(4, captured?.parallelism)
+    }
+
+    @Test
+    fun `unknown parallelism level exits 5`() {
+        val result = command().test("--parallelism 3")
+
+        assertEquals(5, result.statusCode)
+        assertTrue(result.stdout.contains("Unknown parallelism"), result.stdout)
+    }
+
+    @Test
     fun `missing binaries fail explicit with exit 1`() {
         val failing =
             RenderBenchCommand(

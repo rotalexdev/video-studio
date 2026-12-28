@@ -7,6 +7,7 @@ import com.rotalex.videostudio.core.domain.TtsResult
 import java.nio.file.Files
 import java.nio.file.Path
 import java.util.Locale
+import java.util.concurrent.CancellationException
 import java.util.concurrent.TimeUnit
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
@@ -34,6 +35,8 @@ fun interface CommandRunner {
 /**
  * [CommandRunner] backed by [ProcessBuilder], streaming output through
  * temp files so a chatty child cannot deadlock on a full pipe buffer.
+ * Interrupting the calling thread destroys the child process and
+ * surfaces as [CancellationException] (strict-engine Phase 4).
  */
 class ProcessCommandRunner(private val timeoutSeconds: Long = 120) : CommandRunner {
     override fun run(command: List<String>): CommandOutcome {
@@ -44,7 +47,16 @@ class ProcessCommandRunner(private val timeoutSeconds: Long = 120) : CommandRunn
                 .redirectOutput(stdoutFile.toFile())
                 .redirectError(stderrFile.toFile())
                 .start()
-            if (!process.waitFor(timeoutSeconds, TimeUnit.SECONDS)) {
+            val finished =
+                try {
+                    process.waitFor(timeoutSeconds, TimeUnit.SECONDS)
+                } catch (error: InterruptedException) {
+                    // Real cancellation (strict-engine Phase 4): never leak the child.
+                    process.destroyForcibly()
+                    Thread.currentThread().interrupt()
+                    throw CancellationException("command interrupted: ${command.firstOrNull()}")
+                }
+            if (!finished) {
                 process.destroyForcibly()
                 throw IllegalStateException(
                     "command timed out after ${timeoutSeconds}s: ${command.firstOrNull()}",
