@@ -1047,9 +1047,10 @@ object CardRegistry {
                         params =
                             GenerativeParams(
                                 seed =
-                                    (typedSeed ?: params["seed"]?.toLongOrNull()
-                                        ?: GenerativePattern.DEFAULT_SEED)
-                                        .coerceIn(0L, GenerativePattern.MAX_SEED),
+                                    (
+                                        typedSeed ?: params["seed"]?.toLongOrNull()
+                                            ?: GenerativePattern.DEFAULT_SEED
+                                    ).coerceIn(0L, GenerativePattern.MAX_SEED),
                                 mode =
                                     GenerativeMode.fromWire(typedMode ?: params["mode"])
                                         ?: GenerativePattern.DEFAULT_MODE,

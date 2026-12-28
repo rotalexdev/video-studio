@@ -63,4 +63,6 @@ L13: 2026-12-28 Build failed only on my own JVM tests (acceptance green): (1) in
 
 L14: 2026-12-28 Next CI layer: detekt on the card block (MaxLineLength on the alpha line, MagicNumber strides) plus my markCount(GRID,0) assert (grid at density 0 still draws its border lines — count is 5, not 0; moiré is the mode that empties). Card strides now use the public LINE/DOT_COMPONENTS constants, alpha line wrapped, HASH_STRIDE removed, assert retargeted to MOIRE.
 
+L15: 2026-12-28 Next CI layer: ktlint `Missing newline after "("` / `before ")"` on the wrapped seed expression in dispatch (CardRegistry.kt:1050-1051). Reformatted to opening/closing-paren-on-own-line with `.coerceIn` attached; semantics unchanged.
+
 L12: 2026-12-26 Final moiré regeneration (run 52281176909) succeeded; artifact re-verified (264 existing byte-identical) and the golden now shows a readable interference beat. PNGs taken from the artifact, temporary workflow deleted in the same commit. PR A opened on this head.
