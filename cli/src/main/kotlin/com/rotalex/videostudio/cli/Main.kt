@@ -84,6 +84,7 @@ fun videoStudioRoot(): CliktCommand {
         AudioAsrCommand(),
         AudioBenchCommand(),
         AudioAlignCommand(),
+        AudioProceduralCommand(),
     )
     val render = RenderCommand().subcommands(
         RenderPlanCommand(),

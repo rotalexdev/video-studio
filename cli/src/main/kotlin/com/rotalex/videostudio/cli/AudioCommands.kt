@@ -10,6 +10,7 @@ import com.github.ajalt.clikt.parameters.options.option
 import com.github.ajalt.clikt.parameters.options.required
 import com.github.ajalt.clikt.parameters.types.double
 import com.github.ajalt.clikt.parameters.types.int
+import com.github.ajalt.clikt.parameters.types.long
 import com.github.ajalt.clikt.parameters.types.path
 import com.rotalex.videostudio.core.data.Workspace
 import com.rotalex.videostudio.core.domain.HardwareProfile
@@ -28,6 +29,9 @@ import com.rotalex.videostudio.core.domain.ModelInstallSpec
 import com.rotalex.videostudio.core.engine.audio.MockProvider
 import com.rotalex.videostudio.core.engine.audio.ModelInstaller
 import com.rotalex.videostudio.core.engine.audio.VoiceProfileLoader
+import com.rotalex.videostudio.core.engine.audio.WavAnalyzer
+import com.rotalex.videostudio.core.engine.audio.procedural.ProceduralException
+import com.rotalex.videostudio.core.engine.audio.procedural.ProceduralSynth
 import java.nio.file.Files
 import java.nio.file.Path
 import kotlinx.coroutines.runBlocking
@@ -467,5 +471,82 @@ class AudioAlignCommand : CliktCommand(name = "align") {
                 echo("$start-$end ${segment.text}")
             }
         }
+    }
+}
+
+@Serializable
+private data class ProceduralReport(
+    val seed: Long,
+    val preset: String,
+    val frames: Int,
+    val peakDbfs: Double,
+    val rmsDbfs: Double,
+    val sha256: String,
+    val out: String,
+)
+
+class AudioProceduralCommand : CliktCommand(name = "procedural") {
+    override fun help(context: Context): String = "Synthesize a deterministic seeded procedural WAV bed (offline)."
+
+    private val preset by option("--preset")
+        .required()
+        .help("Preset name: pulse, arp, pad, sfx-sweep, sfx-blip, sfx-noise.")
+    private val seed by option("--seed").long().help("Random seed for synthesis (default 7).")
+    private val tempo by option("--tempo").double().help("Tempo in BPM (preset default when omitted).")
+    private val duration by option("--duration")
+        .double()
+        .help("Duration in seconds (preset default when omitted, max 300).")
+    private val out by option("--out").path().required().help("Output WAV path.")
+    private val force by option("--force").flag().help("Overwrite the output file if it exists.")
+    private val json by option("--json").flag()
+
+    override fun run() {
+        if (Files.exists(out) && !force) {
+            echo("Output file already exists: $out (use --force to overwrite)")
+            throw ProgramResult(EXIT_USER_ERROR)
+        }
+        val result =
+            try {
+                ProceduralSynth.render(
+                    presetName = preset,
+                    seed = seed ?: ProceduralSynth.DEFAULT_SEED,
+                    tempoBpm = tempo,
+                    durationS = duration,
+                )
+            } catch (error: ProceduralException) {
+                echo(error.message)
+                throw ProgramResult(EXIT_USER_ERROR)
+            }
+        Files.write(out, result.wavBytes)
+        if (json) {
+            val stats = WavAnalyzer().analyzeBytes(result.wavBytes)
+            val reportJson =
+                Json {
+                    prettyPrint = true
+                    encodeDefaults = true
+                }
+            echo(
+                reportJson.encodeToString(
+                    ProceduralReport(
+                        seed = result.seed,
+                        preset = result.preset,
+                        frames = result.frames,
+                        peakDbfs = stats.peakDbfs,
+                        rmsDbfs = stats.rmsDbfs,
+                        sha256 = result.sha256,
+                        out = out.toString(),
+                    ),
+                ),
+            )
+        } else {
+            echo(
+                "wrote $out: preset=${result.preset} seed=${result.seed} " +
+                    "frames=${result.frames} sha256=${result.sha256}",
+            )
+        }
+    }
+
+    private companion object {
+        const val EXIT_USER_ERROR: Int = 5
     }
 }

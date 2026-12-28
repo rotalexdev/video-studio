@@ -528,6 +528,10 @@ interface VoicePort { suspend fun list(): List<VoiceProfile>; suspend fun test(i
 - Comparison with the plan (`farm.js`): frames per beat, hook <= 3 s.
 - `--gate` fails on: duration outside tolerance, clipping, excessive leading/trailing silence, wrong sample rate.
 
+### 12.7 Procedural synthesis (idea 38, delivered)
+
+- Seeded pure-Kotlin PCM beds beside TTS (`core/engine/.../audio/procedural/`): PolyBLEP square/saw, sine/triangle oscillators, ADSR, FM pair, Karplus-Strong pluck, one-pole filtered noise; mulberry32-seeded sequencer with exact sample-boundary onsets; presets `pulse`/`arp`/`pad` plus `sfx-sweep`/`sfx-blip`/`sfx-noise` one-shots as data. CLI `audio procedural` writes stereo 48 kHz WAV (exact frames, fades, -1 dBFS ceiling, 300 s cap, `--json` report with sha256). Same seed + params = byte-identical WAV. Not wired into the render pipeline yet — mixing into video is a later decision. See `docs/procedural-audio.md`.
+
 ---
 
 ## 13. Render
