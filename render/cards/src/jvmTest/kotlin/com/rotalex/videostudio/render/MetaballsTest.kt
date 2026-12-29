@@ -48,7 +48,7 @@ class MetaballsTest {
     fun seamIsContinuousNoPoppingAtPhaseWrap() {
         val end = Metaballs.field(defaults, 1f, 0.37f, 0.62f)
         val start = Metaballs.field(defaults, 0f, 0.37f, 0.62f)
-        assertEquals(start, end, 0.001)
+        assertEquals(start.toDouble(), end.toDouble(), 0.001)
         val nearEnd = Metaballs.field(defaults, 0.999f, 0.37f, 0.62f)
         assertTrue(abs(nearEnd - start) < 0.1, "field jump at seam: $nearEnd vs $start")
         val endContours = Metaballs.contours(defaults, 1f)

@@ -73,4 +73,6 @@ L14: 2026-12-27 Detekt layer on Metaballs.kt fixed pre-push via local CLI: radiu
 
 L15: 2026-12-29 First B generation failed at compile: interp() `(from + to) / TWO` mixes Float with the Double constant (same class of bug as generative halftone). Divisor converted via TWO.toFloat().
 
+L16: 2026-12-29 Second B generation failed at compileTestKotlinJvm: seam assert compared Float values with a Double tolerance overload. Test now compares via toDouble(); production code untouched.
+
 L12: 2026-12-26 Final moiré regeneration (run 52281176909) succeeded; artifact re-verified (264 existing byte-identical) and the golden now shows a readable interference beat. PNGs taken from the artifact, temporary workflow deleted in the same commit. PR A opened on this head.
