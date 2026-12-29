@@ -337,11 +337,15 @@ internal object Metaballs {
             }
             if (!matched) {
                 val grownChains = Array(chains.size + ONE) { FloatArray(ZERO_INT) }
-                copyChains(chains, chainCounts.size, grownChains)
+                copyArrays(chains, chainCounts.size, grownChains)
                 grownChains[chains.size] =
                     floatArrayOf(segment[ZERO_INT], segment[ONE], segment[TWO_INT], segment[THREE_INT])
                 val grownCounts = IntArray(chainCounts.size + ONE)
-                copyCounts(chainCounts, chainCounts.size, grownCounts)
+                var countCopy = ZERO_INT
+                while (countCopy < chainCounts.size) {
+                    grownCounts[countCopy] = chainCounts[countCopy]
+                    countCopy++
+                }
                 grownCounts[chainCounts.size] = FOUR_INT
                 chains = grownChains
                 chainCounts = grownCounts
@@ -361,22 +365,10 @@ internal object Metaballs {
         return result
     }
 
-    private fun copyChains(
+    private fun copyArrays(
         source: Array<FloatArray>,
         count: Int,
         target: Array<FloatArray>,
-    ) {
-        var index = ZERO_INT
-        while (index < count) {
-            target[index] = source[index]
-            index++
-        }
-    }
-
-    private fun copyCounts(
-        source: IntArray,
-        count: Int,
-        target: IntArray,
     ) {
         var index = ZERO_INT
         while (index < count) {
