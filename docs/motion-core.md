@@ -213,10 +213,11 @@ of (params, phase): chunk-invariant, frame 0 already fused.
   default, clamped identically in validation, resolver,
   dispatch and model; non-finite legacy floats fall back to
   defaults; seed normalized in every route.
-- **Cost**: 41x41 grid nodes x up to 8 balls = 13448 field
-  evaluations per frame worst case, contours capped at 4000
-  points — inside the interpreter budget by construction.
-- **Limits**: the grid is coarse by design (41 points/axis);
+- **Cost**: 33x33 grid nodes x up to 8 balls = 8712 field
+  evaluations per frame worst case (centers computed once per
+  frame, not per node), contours capped at 4000 points —
+  inside the interpreter budget by construction.
+- **Limits**: the grid is coarse by design (33 points/axis);
   contours are polygonal at that resolution and the field is
   squared-inverse falloff only (no per-blob noise warp).
 

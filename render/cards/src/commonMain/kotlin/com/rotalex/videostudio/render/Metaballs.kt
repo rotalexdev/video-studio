@@ -67,7 +67,7 @@ internal object Metaballs {
     const val DEFAULT_THRESHOLD: Float = 0.55f
 
     /** Marching-squares grid points per axis (cost bound, declared). */
-    const val GRID_POINTS: Int = 41
+    const val GRID_POINTS: Int = 33
 
     /** Marching-squares cells per axis. */
     const val GRID_CELLS: Int = GRID_POINTS - 1
@@ -173,16 +173,48 @@ internal object Metaballs {
         val count = params.balls.coerceIn(ZERO_INT, MAX_BALLS)
         val baseRadius = params.radius.coerceIn(MIN_RADIUS, MAX_RADIUS).toDouble()
         if (count <= ZERO_INT || baseRadius <= ZERO) return 0f
-        var sum = ZERO
+        val centers = ballCenters(params, phase, count)
+        return fieldAt(centers, baseRadius, x, y)
+    }
+
+    /**
+     * Centers and per-blob radii for one frame, computed once and
+     * reused by every grid sample: the expensive per-blob trig
+     * and hashing happens [MAX_BALLS] times per frame, never per
+     * grid node. Pure function of its inputs.
+     */
+    internal fun ballCenters(
+        params: MetaballsParams,
+        phase: Float,
+        count: Int,
+    ): FloatArray {
+        val out = FloatArray(count * THREE_INT)
         var index = ZERO_INT
         while (index < count) {
             val (cx, cy) = ballCenter(params, index, phase)
             val share =
                 RADIUS_SHARE_BASE +
                     RADIUS_SHARE_SPAN * SeededRandom.hash01(params.seed, index * HASH_STRIDE + CH_RADIUS).toDouble()
-            val radius = baseRadius * share
-            val dx = x.toDouble() - cx.toDouble()
-            val dy = y.toDouble() - cy.toDouble()
+            out[index * THREE_INT] = cx
+            out[index * THREE_INT + ONE] = cy
+            out[index * THREE_INT + TWO_INT] = share.toFloat()
+            index++
+        }
+        return out
+    }
+
+    private fun fieldAt(
+        centers: FloatArray,
+        baseRadius: Double,
+        x: Float,
+        y: Float,
+    ): Float {
+        var sum = ZERO
+        var index = ZERO_INT
+        while (index * THREE_INT < centers.size) {
+            val radius = baseRadius * centers[index * THREE_INT + TWO_INT].toDouble()
+            val dx = x.toDouble() - centers[index * THREE_INT].toDouble()
+            val dy = y.toDouble() - centers[index * THREE_INT + ONE].toDouble()
             sum += radius * radius / (dx * dx + dy * dy + EPSILON)
             index++
         }
@@ -201,6 +233,9 @@ internal object Metaballs {
         phase: Float,
     ): List<FloatArray> {
         val safeThreshold = params.threshold.coerceIn(MIN_THRESHOLD, MAX_THRESHOLD)
+        val count = params.balls.coerceIn(ZERO_INT, MAX_BALLS)
+        val baseRadius = params.radius.coerceIn(MIN_RADIUS, MAX_RADIUS).toDouble()
+        val centers = ballCenters(params, phase, count)
         val grid = FloatArray(GRID_POINTS * GRID_POINTS)
         var row = ZERO_INT
         while (row < GRID_POINTS) {
@@ -208,7 +243,7 @@ internal object Metaballs {
             while (col < GRID_POINTS) {
                 val x = col.toFloat() / (GRID_POINTS - ONE).toFloat()
                 val y = row.toFloat() / (GRID_POINTS - ONE).toFloat()
-                grid[row * GRID_POINTS + col] = field(params, phase, x, y)
+                grid[row * GRID_POINTS + col] = if (count <= ZERO_INT || baseRadius <= ZERO) 0f else fieldAt(centers, baseRadius, x, y)
                 col++
             }
             row++

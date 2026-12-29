@@ -75,4 +75,6 @@ L15: 2026-12-29 First B generation failed at compile: interp() `(from + to) / TW
 
 L16: 2026-12-29 Second B generation failed at compileTestKotlinJvm: seam assert compared Float values with a Double tolerance overload. Test now compares via toDouble(); production code untouched.
 
+L17: 2026-12-29 Generation reached the golden gate and tripped the stock 2s watchdog on Golden_bg_metaballs_p25: the field sampler recomputed ballCenter (9 hash01 + trig) per ball per node, ~15x the declared product. Restructured: centers+radii computed once per frame (ballCenters/fieldAt), grid 41->33 (MAX_FIELD_EVALUATIONS 8712), docs limit updated. Same field values, roughly 1/15 the interpreted work per frame.
+
 L12: 2026-12-26 Final moiré regeneration (run 52281176909) succeeded; artifact re-verified (264 existing byte-identical) and the golden now shows a readable interference beat. PNGs taken from the artifact, temporary workflow deleted in the same commit. PR A opened on this head.
