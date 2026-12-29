@@ -105,7 +105,7 @@ class ChunkScheduler(
             checkCancelled()
             state.tryStartNext(renderPool, ioPool)
             val nextId = state.expectedOrder[state.assembleIndex]
-            val outcome = state.awaitOutcome(nextId)
+            val outcome = state.awaitOutcome(nextId, renderPool, ioPool)
             if (outcome != null) {
                 if (outcome.error == null) {
                     onAssembled(outcome)
@@ -183,16 +183,26 @@ class ChunkScheduler(
                 ioRunning < config.ioParallel
             }
 
-        fun awaitOutcome(id: String): ScheduledOutcome<T>? =
-            lock.withLock {
-                val ready = results[id]
-                if (ready == null) {
-                    completed.await(AWAIT_POLL_MS, TimeUnit.MILLISECONDS)
-                    results[id]
-                } else {
-                    ready
+        fun awaitOutcome(
+            id: String,
+            renderPool: ExecutorService,
+            ioPool: ExecutorService,
+        ): ScheduledOutcome<T>? {
+            val ready =
+                lock.withLock {
+                    val current = results[id]
+                    if (current == null) {
+                        completed.await(AWAIT_POLL_MS, TimeUnit.MILLISECONDS)
+                        results[id]
+                    } else {
+                        current
+                    }
                 }
-            }
+            // A timed-out wait may have left free capacity unsubmitted (no completion
+            // signal will come for units that never started): submit more work now.
+            if (ready == null) tryStartNext(renderPool, ioPool)
+            return ready
+        }
 
         fun release(outcome: ScheduledOutcome<T>) {
             lock.withLock {

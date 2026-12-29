@@ -45,7 +45,9 @@ class ChunkSchedulerTest {
         // while unit 1 is still running, and assembly stays in order regardless.
         val releaseFirst = CountDownLatch(1)
         val firstRunning = CountDownLatch(1)
-        val secondExecuted = java.util.concurrent.atomic.AtomicBoolean(false)
+        val secondExecuted =
+            java.util.concurrent.atomic
+                .AtomicBoolean(false)
         val assembled = Collections.synchronizedList(mutableListOf<String>())
         val scheduler =
             ChunkScheduler(
