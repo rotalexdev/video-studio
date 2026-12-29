@@ -344,5 +344,52 @@ internal object CardParamResolvers {
         return GenerativeParams(seed = seed, mode = mode, density = density, speed = speed, steps = steps)
     }
 
+    /**
+     * Pure `bg/metaballs` parameter resolution (§4.3 precedence:
+     * typed -> legacy `|params:` -> hardcoded default), clamped to
+     * the declared ranges, non-finite legacy floats falling back
+     * to defaults, seed normalized in every route. Mirrored
+     * inline by the registry dispatch.
+     */
+    internal fun resolveMetaballs(
+        cue: SceneCue,
+        params: Map<String, String>,
+    ): MetaballsParams {
+        val seed =
+            normalizedSeed(
+                typedInt(cue, "seed")?.toLong() ?: params["seed"]?.toLongOrNull(),
+                Metaballs.DEFAULT_SEED,
+                GenerativePattern.MAX_SEED,
+            )
+        val balls =
+            (typedInt(cue, "balls") ?: params["balls"]?.toIntOrNull() ?: Metaballs.DEFAULT_BALLS)
+                .coerceIn(ZERO_INT, Metaballs.MAX_BALLS)
+        val radiusRaw =
+            typedFloat(cue, "radius")
+                ?: params["radius"]?.toFloatOrNull()?.takeIf { it.isFinite() }
+        val radius =
+            finiteOr(radiusRaw, Metaballs.DEFAULT_RADIUS)
+                .coerceIn(Metaballs.MIN_RADIUS, Metaballs.MAX_RADIUS)
+        val speedRaw =
+            typedFloat(cue, "speed")
+                ?: params["speed"]?.toFloatOrNull()?.takeIf { it.isFinite() }
+        val speed =
+            finiteOr(speedRaw, Metaballs.DEFAULT_SPEED)
+                .coerceIn(Metaballs.MIN_SPEED, Metaballs.MAX_SPEED)
+        val thresholdRaw =
+            typedFloat(cue, "threshold")
+                ?: params["threshold"]?.toFloatOrNull()?.takeIf { it.isFinite() }
+        val threshold =
+            finiteOr(thresholdRaw, Metaballs.DEFAULT_THRESHOLD)
+                .coerceIn(Metaballs.MIN_THRESHOLD, Metaballs.MAX_THRESHOLD)
+        return MetaballsParams(
+            seed = seed,
+            balls = balls,
+            radius = radius,
+            speed = speed,
+            threshold = threshold,
+        )
+    }
+
     private const val ZERO_INT: Int = 0
 }

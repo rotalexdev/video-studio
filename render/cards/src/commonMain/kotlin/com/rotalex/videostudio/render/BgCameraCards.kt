@@ -460,3 +460,35 @@ fun GenerativePatternCard(
         }
     }
 }
+
+@Suppress("FunctionNaming", "ktlint:standard:function-naming")
+@Composable
+fun MetaballsCard(
+    params: MetaballsParams,
+    phase: Float = 1f,
+    palette: CardPalette = CardPalette.Default,
+) {
+    val contours = Metaballs.contours(params, phase)
+    Box(modifier = Modifier.fillMaxSize().background(palette.bg)) {
+        Canvas(modifier = Modifier.fillMaxSize()) {
+            val brush =
+                Brush.verticalGradient(
+                    colors = listOf(palette.accent.copy(alpha = Metaballs.FILL_ALPHA_TOP), palette.panel),
+                    startY = 0f,
+                    endY = size.height,
+                )
+            for (contour in contours) {
+                if (contour.size < 4) continue
+                val path = Path()
+                path.moveTo(contour[0] * size.width, contour[1] * size.height)
+                var index = 2
+                while (index < contour.size) {
+                    path.lineTo(contour[index] * size.width, contour[index + 1] * size.height)
+                    index += 2
+                }
+                path.close()
+                drawPath(path = path, brush = brush)
+            }
+        }
+    }
+}

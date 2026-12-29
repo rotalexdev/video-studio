@@ -1,0 +1,375 @@
+package com.rotalex.videostudio.render
+
+import kotlin.math.sin
+
+/**
+ * Resolved `bg/metaballs` parameters (typed -> legacy -> default,
+ * see `CardParamResolvers.resolveMetaballs`).
+ */
+data class MetaballsParams(
+    val seed: Long,
+    val balls: Int,
+    val radius: Float,
+    val speed: Float,
+    val threshold: Float,
+)
+
+/**
+ * Pure metaballs model behind the `bg/metaballs` card: seeded
+ * blobs travel periodic closed-form paths (sinusoidal in phase,
+ * so phase 0 and phase 1 coincide exactly — no seam pop) and
+ * fuse through a scalar influence field thresholded by marching
+ * squares over a bounded grid. Every value is a pure function
+ * of (params, phase, position): no physics state, chunk
+ * invariance holds, and frame 0 is already fused somewhere.
+ *
+ * Cost per frame is capped by construction: the field is
+ * sampled once per grid node ([GRID_POINTS] x [GRID_POINTS]),
+ * each sample summing at most [MAX_BALLS] influences — at most
+ * [MAX_FIELD_EVALUATIONS] field evaluations (declared exact
+ * product), plus contour points capped at [MAX_CONTOUR_POINTS].
+ */
+internal object Metaballs {
+    /** Maximum simultaneous blobs accepted by `balls` (watchdog discipline). */
+    const val MAX_BALLS: Int = 8
+
+    /** Default blob count when no parameter is supplied. */
+    const val DEFAULT_BALLS: Int = 5
+
+    /** Default scene seed when no parameter is supplied. */
+    const val DEFAULT_SEED: Long = 7L
+
+    /** Minimum `radius` (unit-canvas influence radius) accepted. */
+    const val MIN_RADIUS: Float = 0f
+
+    /** Maximum `radius` (unit-canvas influence radius) accepted. */
+    const val MAX_RADIUS: Float = 0.35f
+
+    /** Default `radius` when no parameter is supplied. */
+    const val DEFAULT_RADIUS: Float = 0.16f
+
+    /** Minimum `speed` (path advance multiplier) accepted. */
+    const val MIN_SPEED: Float = 0.1f
+
+    /** Maximum `speed` (path advance multiplier) accepted. */
+    const val MAX_SPEED: Float = 3f
+
+    /** Default `speed` when no parameter is supplied. */
+    const val DEFAULT_SPEED: Float = 1f
+
+    /** Minimum `threshold` (field iso-level) accepted. */
+    const val MIN_THRESHOLD: Float = 0.05f
+
+    /** Maximum `threshold` (field iso-level) accepted. */
+    const val MAX_THRESHOLD: Float = 2.5f
+
+    /** Default `threshold` when no parameter is supplied. */
+    const val DEFAULT_THRESHOLD: Float = 0.55f
+
+    /** Marching-squares grid points per axis (cost bound, declared). */
+    const val GRID_POINTS: Int = 41
+
+    /** Marching-squares cells per axis. */
+    const val GRID_CELLS: Int = GRID_POINTS - 1
+
+    /** Worst-case field evaluations per frame: nodes x max balls. */
+    const val MAX_FIELD_EVALUATIONS: Int = GRID_POINTS * GRID_POINTS * MAX_BALLS
+
+    /** Contour point cap across all contours (declared bound). */
+    const val MAX_CONTOUR_POINTS: Int = 4000
+
+    /** Gradient top alpha of the fused fill. */
+    const val FILL_ALPHA_TOP: Float = 0.55f
+
+    /** Blob centers keep this margin from every canvas edge. */
+    const val CENTER_MARGIN: Double = 0.15
+
+    /** Blob path span inside the margin, in unit coordinates. */
+    const val PATH_SPAN: Double = 0.7
+
+    /** Minimum path orbit radius in unit coordinates. */
+    const val ORBIT_MIN: Double = 0.08
+
+    /** Extra orbit-radius range beyond [ORBIT_MIN]. */
+    const val ORBIT_SPAN: Double = 0.22
+
+    /** Minimum path cycles per cue (integer: seam-closed). */
+    const val CYCLES_MIN: Int = 1
+
+    /** Extra path cycles beyond [CYCLES_MIN] (integer: seam-closed). */
+    const val CYCLES_SPAN: Int = 2
+
+    /** Hash slots consumed per blob. */
+    const val HASH_STRIDE: Int = 16
+
+    /** Hash channel: orbit-1 x amplitude. */
+    const val CH_AX: Int = 0
+
+    /** Hash channel: orbit-1 y amplitude. */
+    const val CH_AY: Int = 1
+
+    /** Hash channel: orbit-2 x amplitude. */
+    const val CH_BX: Int = 2
+
+    /** Hash channel: orbit-2 y amplitude. */
+    const val CH_BY: Int = 3
+
+    /** Hash channel: anchor x. */
+    const val CH_ANCHOR_X: Int = 4
+
+    /** Hash channel: anchor y. */
+    const val CH_ANCHOR_Y: Int = 5
+
+    /** Hash channel: phase offset. */
+    const val CH_PHASE: Int = 6
+
+    /** Hash channel: radius share. */
+    const val CH_RADIUS: Int = 7
+
+    /** Hash channel: angular direction. */
+    const val CH_DIR: Int = 8
+
+    /**
+     * Center of blob [index] at cue-local [phase] in unit canvas
+     * coordinates: anchor plus two integer-cycle sinusoidal
+     * orbits, so the path is periodic by construction and
+     * phase 0/1 coincide exactly. Pure function of its inputs.
+     */
+    fun ballCenter(
+        params: MetaballsParams,
+        index: Int,
+        phase: Float,
+    ): Pair<Float, Float> {
+        val base = index * HASH_STRIDE
+        val anchorX = CENTER_MARGIN + PATH_SPAN * SeededRandom.hash01(params.seed, base + CH_ANCHOR_X).toDouble()
+        val anchorY = CENTER_MARGIN + PATH_SPAN * SeededRandom.hash01(params.seed, base + CH_ANCHOR_Y).toDouble()
+        val dir = if (SeededRandom.hash01(params.seed, base + CH_DIR) < HALF_FLOAT) -1.0 else ONE_D
+        val cycles = CYCLES_MIN + (SeededRandom.hash01(params.seed, base + CH_ANCHOR_X + ONE) * CYCLES_SPAN).toInt()
+        val phaseOffset = SeededRandom.hash01(params.seed, base + CH_PHASE).toDouble() * TWO_PI
+        val t = phase.toDouble() * params.speed.coerceIn(MIN_SPEED, MAX_SPEED).toDouble() * dir
+        val ax = ORBIT_MIN + ORBIT_SPAN * SeededRandom.hash01(params.seed, base + CH_AX).toDouble()
+        val ay = ORBIT_MIN + ORBIT_SPAN * SeededRandom.hash01(params.seed, base + CH_AY).toDouble()
+        val bx = ORBIT_MIN * HALF + ORBIT_SPAN * HALF * SeededRandom.hash01(params.seed, base + CH_BX).toDouble()
+        val by = ORBIT_MIN * HALF + ORBIT_SPAN * HALF * SeededRandom.hash01(params.seed, base + CH_BY).toDouble()
+        val angle1 = TWO_PI * t * cycles + phaseOffset
+        val angle2 = TWO_PI * t * (cycles + ONE) - phaseOffset
+        val x = anchorX + ax * sin(angle1) + bx * sin(angle2)
+        val y = anchorY + ay * sin(angle1 + PI_HALF) + by * sin(angle2 + PI_HALF)
+        return x.toFloat().coerceIn(0f, 1f) to y.toFloat().coerceIn(0f, 1f)
+    }
+
+    /**
+     * Scalar metaball field at unit position (x, y) and [phase]:
+     * sum over blobs of squared influence weights
+     * `(radius_i / distance)^2`. Pure function of its inputs;
+     * periodic in phase with the blob paths.
+     */
+    fun field(
+        params: MetaballsParams,
+        phase: Float,
+        x: Float,
+        y: Float,
+    ): Float {
+        val count = params.balls.coerceIn(ZERO_INT, MAX_BALLS)
+        val baseRadius = params.radius.coerceIn(MIN_RADIUS, MAX_RADIUS).toDouble()
+        if (count <= ZERO_INT || baseRadius <= ZERO) return 0f
+        var sum = ZERO
+        var index = ZERO_INT
+        while (index < count) {
+            val (cx, cy) = ballCenter(params, index, phase)
+            val share =
+                RADIUS_SHARE_BASE +
+                    RADIUS_SHARE_SPAN * SeededRandom.hash01(params.seed, index * HASH_STRIDE + CH_RADIUS).toDouble()
+            val radius = baseRadius * share
+            val dx = x.toDouble() - cx.toDouble()
+            val dy = y.toDouble() - cy.toDouble()
+            sum += radius * radius / (dx * dx + dy * dy + EPSILON)
+            index++
+        }
+        return sum.toFloat()
+    }
+
+    /**
+     * Marching-squares contours of the thresholded field at
+     * [phase]: each contour is a closed polyline of flattened
+     * x/y pairs in unit coordinates. Segments are stitched by
+     * quantized shared endpoints; total points across contours
+     * never exceed [MAX_CONTOUR_POINTS]. Pure function.
+     */
+    fun contours(
+        params: MetaballsParams,
+        phase: Float,
+    ): List<FloatArray> {
+        val safeThreshold = params.threshold.coerceIn(MIN_THRESHOLD, MAX_THRESHOLD)
+        val grid = FloatArray(GRID_POINTS * GRID_POINTS)
+        var row = ZERO_INT
+        while (row < GRID_POINTS) {
+            var col = ZERO_INT
+            while (col < GRID_POINTS) {
+                val x = col.toFloat() / (GRID_POINTS - ONE).toFloat()
+                val y = row.toFloat() / (GRID_POINTS - ONE).toFloat()
+                grid[row * GRID_POINTS + col] = field(params, phase, x, y)
+                col++
+            }
+            row++
+        }
+        val segments = mutableListOf<FloatArray>()
+        var cellRow = ZERO_INT
+        while (cellRow < GRID_CELLS) {
+            var cellCol = ZERO_INT
+            while (cellCol < GRID_CELLS) {
+                segments += cellSegments(grid, cellCol, cellRow, safeThreshold)
+                cellCol++
+            }
+            cellRow++
+        }
+        return stitch(segments)
+    }
+
+    private fun cellSegments(
+        grid: FloatArray,
+        col: Int,
+        row: Int,
+        threshold: Float,
+    ): List<FloatArray> {
+        val tl = grid[row * GRID_POINTS + col] >= threshold
+        val tr = grid[row * GRID_POINTS + col + ONE] >= threshold
+        val br = grid[(row + ONE) * GRID_POINTS + col + ONE] >= threshold
+        val bl = grid[(row + ONE) * GRID_POINTS + col] >= threshold
+        var mask = ZERO_INT
+        if (tl) mask = mask or BIT_TL
+        if (tr) mask = mask or BIT_TR
+        if (br) mask = mask or BIT_BR
+        if (bl) mask = mask or BIT_BL
+        val pairTable = CASE_SEGMENTS[mask] ?: return emptyList()
+        val x0 = col.toFloat() / (GRID_POINTS - ONE).toFloat()
+        val y0 = row.toFloat() / (GRID_POINTS - ONE).toFloat()
+        val x1 = (col + ONE).toFloat() / (GRID_POINTS - ONE).toFloat()
+        val y1 = (row + ONE).toFloat() / (GRID_POINTS - ONE).toFloat()
+        val vtl = grid[row * GRID_POINTS + col]
+        val vtr = grid[row * GRID_POINTS + col + ONE]
+        val vbr = grid[(row + ONE) * GRID_POINTS + col + ONE]
+        val vbl = grid[(row + ONE) * GRID_POINTS + col]
+        val edges =
+            floatArrayOf(
+                interp(x0, x1, vtl, vtr, threshold),
+                y0,
+                interp(y0, y1, vtr, vbr, threshold),
+                x1,
+                interp(x0, x1, vbl, vbr, threshold),
+                y1,
+                interp(y0, y1, vtl, vbl, threshold),
+                x0,
+            )
+        val segments = mutableListOf<FloatArray>()
+        var pairIndex = ZERO_INT
+        while (pairIndex < pairTable.size) {
+            val a = pairTable[pairIndex] * TWO_INT
+            val b = pairTable[pairIndex + ONE] * TWO_INT
+            segments += floatArrayOf(edges[a], edges[a + ONE], edges[b], edges[b + ONE])
+            pairIndex += TWO_INT
+        }
+        return segments
+    }
+
+    private fun interp(
+        from: Float,
+        to: Float,
+        valueFrom: Float,
+        valueTo: Float,
+        threshold: Float,
+    ): Float {
+        val range = valueTo - valueFrom
+        if (range == 0f) return (from + to) / TWO
+        val t = (threshold - valueFrom) / range
+        return from + t * (to - from)
+    }
+
+    private fun stitch(segments: List<FloatArray>): List<FloatArray> {
+        val chains = mutableListOf<MutableList<Float>>()
+        for (segment in segments) {
+            val startKey = endpointKey(segment[ZERO_INT], segment[ONE])
+            val endKey = endpointKey(segment[TWO_INT], segment[THREE_INT])
+            var matched = false
+            var chainIndex = ZERO_INT
+            while (chainIndex < chains.size && !matched) {
+                val chain = chains[chainIndex]
+                val headKey = endpointKey(chain[ZERO_INT], chain[ONE])
+                val tailKey = endpointKey(chain[chain.lastIndex - ONE], chain[chain.lastIndex])
+                if (tailKey == startKey) {
+                    chain += segment[TWO_INT]
+                    chain += segment[THREE_INT]
+                    matched = true
+                } else if (headKey == endKey) {
+                    chain.addAll(0, listOf(segment[ZERO_INT], segment[ONE]))
+                    matched = true
+                }
+                chainIndex++
+            }
+            if (!matched) {
+                chains += mutableListOf(segment[ZERO_INT], segment[ONE], segment[TWO_INT], segment[THREE_INT])
+            }
+        }
+        val result = mutableListOf<FloatArray>()
+        var total = ZERO_INT
+        for (chain in chains) {
+            val array = FloatArray(chain.size)
+            var index = ZERO_INT
+            while (index < chain.size) {
+                array[index] = chain[index]
+                index++
+            }
+            result += array
+            total += array.size / TWO_INT
+            if (total >= MAX_CONTOUR_POINTS) break
+        }
+        return result
+    }
+
+    private fun endpointKey(
+        x: Float,
+        y: Float,
+    ): Long = (x * KEY_SCALE).toLong() * KEY_STRIDE + (y * KEY_SCALE).toLong()
+
+    @Suppress("MagicNumber")
+    private val CASE_SEGMENTS: Map<Int, IntArray> =
+        mapOf(
+            0 to intArrayOf(),
+            1 to intArrayOf(3, 0),
+            2 to intArrayOf(0, 1),
+            3 to intArrayOf(3, 1),
+            4 to intArrayOf(1, 2),
+            5 to intArrayOf(3, 2, 0, 1),
+            6 to intArrayOf(0, 2),
+            7 to intArrayOf(3, 2),
+            8 to intArrayOf(2, 3),
+            9 to intArrayOf(0, 2),
+            10 to intArrayOf(3, 2, 0, 1),
+            11 to intArrayOf(1, 2),
+            12 to intArrayOf(3, 1),
+            13 to intArrayOf(0, 1),
+            14 to intArrayOf(3, 0),
+            15 to intArrayOf(),
+        )
+
+    private const val ZERO_INT: Int = 0
+    private const val ONE: Int = 1
+    private const val TWO_INT: Int = 2
+    private const val THREE_INT: Int = 3
+    private const val BIT_TL: Int = 1
+    private const val BIT_TR: Int = 2
+    private const val BIT_BR: Int = 4
+    private const val BIT_BL: Int = 8
+    private const val KEY_STRIDE: Long = 1000003L
+    private const val KEY_SCALE: Float = 4096f
+    private const val ZERO: Double = 0.0
+    private const val ONE_D: Double = 1.0
+    private const val HALF: Double = 0.5
+    private const val TWO: Double = 2.0
+    private const val TWO_PI: Double = 6.283185307179586
+    private const val PI_HALF: Double = 1.5707963267948966
+    private const val EPSILON: Double = 0.0000001
+    private const val RADIUS_SHARE_BASE: Double = 0.7
+    private const val RADIUS_SHARE_SPAN: Double = 0.6
+    private const val HALF_FLOAT: Float = 0.5f
+}

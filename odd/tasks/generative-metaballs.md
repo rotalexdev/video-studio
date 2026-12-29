@@ -33,8 +33,8 @@ S11: Delivery: subject-only conventional commits, empty PR bodies, branches neve
 - A3 | S2,S5 | engine spec append + counts + PLAN row + docs | inline | done
 - A4 | S4,S5 | goldens via CI generation + cost evidence | inline | in progress
 - A5 | S4,S8,S10 | commit A + PR A, CI green on exact head | inline | pending
-- B1 | S8,S9 | metaballs model + marching squares + RED tests | inline | pending
-- B2 | S8,S9 | card + dispatch + resolver + spec/docs | inline | pending
+- B1 | S8,S9 | metaballs model + marching squares + RED tests | inline | done
+- B2 | S8,S9 | card + dispatch + resolver + spec/docs | inline | done
 - B3 | S9,S10 | goldens via CI + PR B, CI green, merge sequence | inline | pending
 
 ## Log
@@ -66,5 +66,9 @@ L14: 2026-12-28 Next CI layer: detekt on the card block (MaxLineLength on the al
 L15: 2026-12-28 Next CI layer: ktlint `Missing newline after "("` / `before ")"` on the wrapped seed expression in dispatch (CardRegistry.kt:1050-1051). Reformatted to opening/closing-paren-on-own-line with `.coerceIn` attached; semantics unchanged.
 
 L16: 2026-12-28 Next ktlint layer in GenerativePattern.kt constants tail: needless blank lines (320) and declaration spacing (326) left by the gridAxes splice. Constants block normalized; semantics unchanged.
+
+L13: 2026-12-27 PR B code complete on feat/metaballs (rebased on merged A): Metaballs model (periodic integer-cycle orbits = seam-closed by construction, squared-inverse field, 16-case marching squares with quantized-endpoint stitching, 41x41 grid, MAX_FIELD_EVALUATIONS=13448, contours capped 4000 points), card with gradient fills, resolver+dispatch clamped identically with NaN/seed hygiene, engine spec appended, counts 89->90, PLAN bg row (5) + docs. RED tests first (purity, seam continuity incl. contour equality 0 vs 1, frame-0 fusion, centers in margin, cost bound product, both-edge clamps typed+legacy, NaN/Inf). Goldens pending CI generation; existing 267 must stay byte-identical.
+
+L14: 2026-12-27 Detekt layer on Metaballs.kt fixed pre-push via local CLI: radius share constants, single-jump stitch loop (while + matched flag instead of two breaks), CASE_SEGMENTS literals suppressed at the declaration (marching-squares topology table, not tuning values). Local detekt+ktlint clean on the new files.
 
 L12: 2026-12-26 Final moiré regeneration (run 52281176909) succeeded; artifact re-verified (264 existing byte-identical) and the golden now shows a readable interference beat. PNGs taken from the artifact, temporary workflow deleted in the same commit. PR A opened on this head.

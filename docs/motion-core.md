@@ -200,6 +200,26 @@ step renders identical pixels. Marks are low-alpha by design
 - **Limits**: halftone radius follows one noise field (no
   image sampling); moire is two line families only.
 
+## Metaballs (`bg/metaballs`)
+
+`Metaballs.kt` — seeded blobs on periodic closed-form paths
+(integer-cycle sinusoids, so phase 0 and 1 coincide exactly —
+no seam pop), fused by a scalar influence field thresholded
+with marching squares over a bounded 41x41 grid. Pure function
+of (params, phase): chunk-invariant, frame 0 already fused.
+
+- **Params**: `seed` 0..1000000, `balls` 0..8, `radius` 0..0.35,
+  `speed` 0.1..3, `threshold` 0.05..2.5. Typed -> legacy ->
+  default, clamped identically in validation, resolver,
+  dispatch and model; non-finite legacy floats fall back to
+  defaults; seed normalized in every route.
+- **Cost**: 41x41 grid nodes x up to 8 balls = 13448 field
+  evaluations per frame worst case, contours capped at 4000
+  points — inside the interpreter budget by construction.
+- **Limits**: the grid is coarse by design (41 points/axis);
+  contours are polygonal at that resolution and the field is
+  squared-inverse falloff only (no per-blob noise warp).
+
 ## Scope note
 
 No existing card was migrated to this core in the task that

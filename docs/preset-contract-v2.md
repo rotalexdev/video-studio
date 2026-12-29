@@ -124,7 +124,7 @@ The render side mirrors only what frame rendering needs:
 windows Float, `overlaySafe`), parity-tested against the
 engine specs.
 
-### Migrated sample set (9 cards)
+### Migrated sample set (10 cards)
 
 | Card | Schema | Duration bounds |
 |---|---|---|
@@ -137,6 +137,7 @@ engine specs.
 | `bg/liquid-waves` | `seed: INT 0..1000000`, `level: FLOAT 0..1`, `layers: INT 1..4`, `speed: FLOAT 0.1..3`, `amplitude: FLOAT 0..0.15` | — |
 | `bg/parallax-motes` | `seed: INT 0..1000000`, `layers: INT 1..4`, `motes: INT 0..100`, `drift: FLOAT 0..2`, `speed: FLOAT 0.1..3` | — |
 | `bg/generative-pattern` | `seed: INT 0..1000000`, `mode: TEXT` enum (`moire`/`grid`/`halftone`), `density: INT 0..40`, `speed: FLOAT 0.1..3`, `steps: INT 1..24` | — |
+| `bg/metaballs` | `seed: INT 0..1000000`, `balls: INT 0..8`, `radius: FLOAT 0..0.35`, `speed: FLOAT 0.1..3`, `threshold: FLOAT 0.05..2.5` | — |
 
 All other cards keep empty schemas and full legacy tolerance.
 

@@ -20,7 +20,7 @@ data class CardMeta(
 )
 
 /**
- * Maps each of the 89 card ids (§13.9) to its `@Composable`.
+ * Maps each of the 90 card ids (§13.9) to its `@Composable`.
  *
  * Dispatch reads parameters from the cue's `onText`: structured text
  * uses `|` segments (and `:` inside a segment); plain text falls back
@@ -86,6 +86,7 @@ object CardRegistry {
             "bg/liquid-waves",
             "bg/parallax-motes",
             "bg/generative-pattern",
+            "bg/metaballs",
             "camera/pan-right",
             "camera/tilt-rise",
             "camera/focus-in",
@@ -157,7 +158,7 @@ object CardRegistry {
             )
         }
 
-    // 89-branch dispatch table: length/complexity are inherent to the
+    // 90-branch dispatch table: length/complexity are inherent to the
     // registry shape (previously carried in the detekt baseline).
     @Suppress("LongMethod", "CyclomaticComplexMethod", "LongParameterList")
     @Composable
@@ -1067,6 +1068,63 @@ object CardRegistry {
                                         typedSteps ?: params["steps"]?.toIntOrNull()
                                             ?: GenerativePattern.DEFAULT_STEPS
                                     ).coerceIn(1, GenerativePattern.MAX_STEPS),
+                            ),
+                        palette = palette,
+                        phase = phase,
+                    )
+                }
+
+                "bg/metaballs" -> {
+                    val typedSeed =
+                        when (cue.params["seed"]?.kind) {
+                            "int" -> cue.params["seed"]?.intValue?.toLong()
+                            else -> null
+                        }
+                    val typedBalls =
+                        when (cue.params["balls"]?.kind) {
+                            "int" -> cue.params["balls"]?.intValue
+                            else -> null
+                        }
+                    val typedRadius =
+                        when (cue.params["radius"]?.kind) {
+                            "float" -> cue.params["radius"]?.floatValue
+                            else -> null
+                        }
+                    val typedSpeed =
+                        when (cue.params["speed"]?.kind) {
+                            "float" -> cue.params["speed"]?.floatValue
+                            else -> null
+                        }
+                    val typedThreshold =
+                        when (cue.params["threshold"]?.kind) {
+                            "float" -> cue.params["threshold"]?.floatValue
+                            else -> null
+                        }
+                    val legacyRadius = params["radius"]?.toFloatOrNull()?.takeIf { it.isFinite() }
+                    val legacySpeed = params["speed"]?.toFloatOrNull()?.takeIf { it.isFinite() }
+                    val legacyThreshold = params["threshold"]?.toFloatOrNull()?.takeIf { it.isFinite() }
+                    MetaballsCard(
+                        params =
+                            MetaballsParams(
+                                seed =
+                                    (
+                                        typedSeed ?: params["seed"]?.toLongOrNull()
+                                            ?: Metaballs.DEFAULT_SEED
+                                    ).coerceIn(0L, GenerativePattern.MAX_SEED),
+                                balls =
+                                    (
+                                        typedBalls ?: params["balls"]?.toIntOrNull()
+                                            ?: Metaballs.DEFAULT_BALLS
+                                    ).coerceIn(0, Metaballs.MAX_BALLS),
+                                radius =
+                                    (typedRadius ?: legacyRadius ?: Metaballs.DEFAULT_RADIUS)
+                                        .coerceIn(Metaballs.MIN_RADIUS, Metaballs.MAX_RADIUS),
+                                speed =
+                                    (typedSpeed ?: legacySpeed ?: Metaballs.DEFAULT_SPEED)
+                                        .coerceIn(Metaballs.MIN_SPEED, Metaballs.MAX_SPEED),
+                                threshold =
+                                    (typedThreshold ?: legacyThreshold ?: Metaballs.DEFAULT_THRESHOLD)
+                                        .coerceIn(Metaballs.MIN_THRESHOLD, Metaballs.MAX_THRESHOLD),
                             ),
                         palette = palette,
                         phase = phase,

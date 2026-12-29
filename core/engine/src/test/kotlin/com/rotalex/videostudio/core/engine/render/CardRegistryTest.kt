@@ -11,10 +11,10 @@ import kotlin.test.assertTrue
 
 class CardRegistryTest {
     @Test
-    fun `registry carries the 89 cards across eight categories`() {
-        assertEquals(89, CardRegistry.specs.size)
+    fun `registry carries the 90 cards across eight categories`() {
+        assertEquals(90, CardRegistry.specs.size)
         assertEquals(
-            89,
+            90,
             CardRegistry.specs
                 .map { it.id }
                 .toSet()
@@ -160,7 +160,7 @@ class CardRegistryTest {
 
     @Test
     fun `every spec carries description suggested duration and preview`() {
-        assertEquals(89, CardRegistry.specs.size)
+        assertEquals(90, CardRegistry.specs.size)
         for (spec in CardRegistry.specs) {
             assertTrue(spec.description.isNotBlank(), spec.id)
             assertTrue(
@@ -469,5 +469,38 @@ class CardRegistryTest {
         assertTrue(stepsEdge.isEmpty(), "$stepsEdge")
         val negativeSeed = errorsOf(generativeCue(mapOf("seed" to CardParamValue.IntValue(-1))))
         assertTrue(negativeSeed.any { it.message.contains("seed") }, "$negativeSeed")
+    }
+
+    @Test
+    fun metaballsSpecDeclaresBoundedTypedParams() {
+        val spec =
+            CardRegistry.find("bg/metaballs") ?: throw AssertionError("missing bg/metaballs spec")
+        assertEquals("bg", spec.category)
+        assertEquals(listOf("seed", "balls", "radius", "speed", "threshold"), spec.params.map { it.name })
+        assertEquals(ParamType.INT, spec.params[1].type)
+        assertEquals(0.0, spec.params[1].min)
+        assertEquals(8.0, spec.params[1].max)
+        assertEquals(0.35, spec.params[2].max)
+        assertEquals(0.05, spec.params[4].min)
+        assertEquals(2.5, spec.params[4].max)
+        assertTrue(!spec.overlaySafe, "bg/metaballs is an opaque background, not overlay-safe")
+        assertEquals(setOf("seed", "balls", "radius", "speed", "threshold"), spec.previewParams.keys)
+    }
+
+    @Test
+    fun metaballsValidationEdges() {
+        fun metaballsCue(params: Map<String, CardParamValue>): SceneCue =
+            cue(onScreen = "bg/metaballs", onText = "", frames = 0..89, cardParams = params)
+
+        val ballsOver = errorsOf(metaballsCue(mapOf("balls" to CardParamValue.IntValue(9))))
+        assertTrue(ballsOver.any { it.message.contains("balls") }, "$ballsOver")
+        val ballsEdge = errorsOf(metaballsCue(mapOf("balls" to CardParamValue.IntValue(8))))
+        assertTrue(ballsEdge.isEmpty(), "$ballsEdge")
+        val radiusOver = errorsOf(metaballsCue(mapOf("radius" to CardParamValue.FloatValue(0.36f))))
+        assertTrue(radiusOver.any { it.message.contains("radius") }, "$radiusOver")
+        val thresholdUnder = errorsOf(metaballsCue(mapOf("threshold" to CardParamValue.FloatValue(0.01f))))
+        assertTrue(thresholdUnder.any { it.message.contains("threshold") }, "$thresholdUnder")
+        val thresholdEdge = errorsOf(metaballsCue(mapOf("threshold" to CardParamValue.FloatValue(2.5f))))
+        assertTrue(thresholdEdge.isEmpty(), "$thresholdEdge")
     }
 }

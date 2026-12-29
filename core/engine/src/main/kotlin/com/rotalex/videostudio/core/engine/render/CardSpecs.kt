@@ -9,7 +9,7 @@ import com.rotalex.videostudio.core.domain.ParamSpec
 import com.rotalex.videostudio.core.domain.ParamType
 
 /**
- * The 89 rendered card specifications with v2 metadata
+ * The 90 rendered card specifications with v2 metadata
  * (descriptions, suggested durations, preview examples, schemas
  * for the migrated sample set). This is a declarative data table:
  * its numbers are durations and percentages, hence the file-level
@@ -1050,6 +1050,59 @@ internal val CARD_SPECS: List<CardSpec> =
                         description = "Quantization steps per beat, 1..24.",
                         min = 1.0,
                         max = 24.0,
+                    ),
+                ),
+        ),
+        spec(
+            id = "bg/metaballs",
+            category = "bg",
+            text = false,
+            description = "Gooey fused blobs over a thresholded scalar field.",
+            suggestedDurationS = 3.0,
+            previewParams =
+                mapOf(
+                    "seed" to CardParamValue.IntValue(7),
+                    "balls" to CardParamValue.IntValue(5),
+                    "radius" to CardParamValue.FloatValue(0.16f),
+                    "speed" to CardParamValue.FloatValue(1f),
+                    "threshold" to CardParamValue.FloatValue(0.55f),
+                ),
+            params =
+                listOf(
+                    ParamSpec(
+                        name = "seed",
+                        type = ParamType.INT,
+                        description = "Scene seed, 0..1000000.",
+                        min = 0.0,
+                        max = 1000000.0,
+                    ),
+                    ParamSpec(
+                        name = "balls",
+                        type = ParamType.INT,
+                        description = "Blob count, 0..8.",
+                        min = 0.0,
+                        max = 8.0,
+                    ),
+                    ParamSpec(
+                        name = "radius",
+                        type = ParamType.FLOAT,
+                        description = "Influence radius in canvas fraction, 0..0.35.",
+                        min = 0.0,
+                        max = 0.35,
+                    ),
+                    ParamSpec(
+                        name = "speed",
+                        type = ParamType.FLOAT,
+                        description = "Path advance speed, 0.1..3.0.",
+                        min = 0.1,
+                        max = 3.0,
+                    ),
+                    ParamSpec(
+                        name = "threshold",
+                        type = ParamType.FLOAT,
+                        description = "Fusion iso-level, 0.05..2.5.",
+                        min = 0.05,
+                        max = 2.5,
                     ),
                 ),
         ),
