@@ -180,6 +180,26 @@ Chunk-invariant by construction.
   soft discs with sinusoidal sway only (no physics, no blur
   beyond alpha).
 
+## Generative pattern (`bg/generative-pattern`)
+
+`GenerativePattern.kt` — moire, grid and halftone marks
+evaluated at a quantized phase (`steps` discrete jumps per
+beat), so the pattern advances in stepped jumps with a
+stop-motion feel, never smooth drift. Every phase inside one
+step renders identical pixels. Marks are low-alpha by design
+(<= 0.18), composed behind text; frame 0 is already patterned.
+
+- **Params**: `seed` 0..1000000, `mode` (`moire`|`grid`|
+  `halftone`), `density` 0..40, `speed` 0.1..3, `steps` 1..24
+  (default 12). Typed -> legacy -> default, clamped identically
+  in validation, resolver, dispatch and model; non-finite
+  legacy floats fall back to defaults; invalid modes fall back
+  to the default mode in the resolver.
+- **Cost**: at most `MAX_MARKS` (400) marks per frame — halftone
+  worst case 20x20 dots; grid and moire stay under the cap.
+- **Limits**: halftone radius follows one noise field (no
+  image sampling); moire is two line families only.
+
 ## Scope note
 
 No existing card was migrated to this core in the task that

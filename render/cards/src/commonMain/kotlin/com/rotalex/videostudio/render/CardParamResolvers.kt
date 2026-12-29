@@ -293,5 +293,56 @@ internal object CardParamResolvers {
         return ParallaxParams(seed = seed, layers = layers, motes = motes, drift = drift, speed = speed)
     }
 
+    /**
+     * Finite-only float: NaN/Infinity from a legacy string parse
+     * fall back to [fallback] instead of poisoning the clamp.
+     */
+    private fun finiteOr(
+        value: Float?,
+        fallback: Float,
+    ): Float = if (value != null && value.isFinite()) value else fallback
+
+    /** Seed normalized to 0..[max] in every route (typed and legacy alike). */
+    private fun normalizedSeed(
+        value: Long?,
+        fallback: Long,
+        max: Long,
+    ): Long = (value ?: fallback).coerceIn(0L, max)
+
+    /**
+     * Pure `bg/generative-pattern` parameter resolution (§4.3
+     * precedence: typed -> legacy `|params:` -> hardcoded
+     * default), clamped to the declared ranges, non-finite legacy
+     * floats falling back to defaults, seed normalized in every
+     * route. Mirrored inline by the registry dispatch.
+     */
+    internal fun resolveGenerative(
+        cue: SceneCue,
+        params: Map<String, String>,
+    ): GenerativeParams {
+        val seed =
+            normalizedSeed(
+                typedInt(cue, "seed")?.toLong() ?: params["seed"]?.toLongOrNull(),
+                GenerativePattern.DEFAULT_SEED,
+                GenerativePattern.MAX_SEED,
+            )
+        val mode =
+            GenerativeMode.fromWire(typedText(cue, "mode") ?: params["mode"])
+                ?: GenerativePattern.DEFAULT_MODE
+        val density =
+            (typedInt(cue, "density") ?: params["density"]?.toIntOrNull() ?: GenerativePattern.DEFAULT_DENSITY)
+                .coerceIn(ZERO_INT, GenerativePattern.MAX_DENSITY)
+        val speedRaw =
+            typedFloat(cue, "speed")
+                ?: params["speed"]?.toFloatOrNull()?.takeIf { it.isFinite() }
+        val speed =
+            finiteOr(speedRaw, GenerativePattern.DEFAULT_SPEED)
+                .coerceIn(GenerativePattern.MIN_SPEED, GenerativePattern.MAX_SPEED)
+        val steps =
+            (typedInt(cue, "steps") ?: params["steps"]?.toIntOrNull() ?: GenerativePattern.DEFAULT_STEPS)
+                .coerceIn(1, GenerativePattern.MAX_STEPS)
+        return GenerativeParams(seed = seed, mode = mode, density = density, speed = speed, steps = steps)
+    }
+
     private const val ZERO_INT: Int = 0
 }
