@@ -243,7 +243,8 @@ internal object Metaballs {
             while (col < GRID_POINTS) {
                 val x = col.toFloat() / (GRID_POINTS - ONE).toFloat()
                 val y = row.toFloat() / (GRID_POINTS - ONE).toFloat()
-                grid[row * GRID_POINTS + col] = if (count <= ZERO_INT || baseRadius <= ZERO) 0f else fieldAt(centers, baseRadius, x, y)
+                grid[row * GRID_POINTS + col] =
+                    if (count <= ZERO_INT || baseRadius <= ZERO) 0f else fieldAt(centers, baseRadius, x, y)
                 col++
             }
             row++
