@@ -73,6 +73,8 @@ L14: 2026-12-27 Detekt layer on Metaballs.kt fixed pre-push via local CLI: radiu
 
 L15: 2026-12-29 First B generation failed at compile: interp() `(from + to) / TWO` mixes Float with the Double constant (same class of bug as generative halftone). Divisor converted via TWO.toFloat().
 
+L16: 2026-12-29 Generation then hit interpreter stand-ins inside stitch (`'get' on Float has no binding` :326, `Float.get.lastIndex` :358, then lastIndex again after the index-loop rewrite): List.size/lastIndex over freshly built chains degrade in cold interpreted paths. stitch rewritten over explicit FloatArray chains with parallel IntArray counts — no size/lastIndex/addAll on hot collections, same contour semantics.
+
 L16: 2026-12-29 Second B generation failed at compileTestKotlinJvm: seam assert compared Float values with a Double tolerance overload. Test now compares via toDouble(); production code untouched.
 
 L17: 2026-12-29 Generation reached the golden gate and tripped the stock 2s watchdog on Golden_bg_metaballs_p25: the field sampler recomputed ballCenter (9 hash01 + trig) per ball per node, ~15x the declared product. Restructured: centers+radii computed once per frame (ballCenters/fieldAt), grid 41->33 (MAX_FIELD_EVALUATIONS 8712), docs limit updated. Same field values, roughly 1/15 the interpreted work per frame.

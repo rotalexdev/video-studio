@@ -322,7 +322,8 @@ internal object Metaballs {
     }
 
     private fun stitch(segments: List<FloatArray>): List<FloatArray> {
-        val chains = mutableListOf<MutableList<Float>>()
+        var chains = Array(ZERO_INT) { FloatArray(ZERO_INT) }
+        var chainCounts = IntArray(ZERO_INT)
         var segmentIndex = ZERO_INT
         while (segmentIndex < segments.size) {
             val segment = segments[segmentIndex]
@@ -330,38 +331,65 @@ internal object Metaballs {
             val endKey = endpointKey(segment[TWO_INT], segment[THREE_INT])
             var matched = false
             var chainIndex = ZERO_INT
-            while (chainIndex < chains.size && !matched) {
+            while (chainIndex < chainCounts.size && !matched) {
                 val chain = chains[chainIndex]
+                val count = chainCounts[chainIndex]
                 val headKey = endpointKey(chain[ZERO_INT], chain[ONE])
-                val tailKey = endpointKey(chain[chain.lastIndex - ONE], chain[chain.lastIndex])
+                val tailKey = endpointKey(chain[count - TWO_INT], chain[count - ONE])
                 if (tailKey == startKey) {
-                    chain += segment[TWO_INT]
-                    chain += segment[THREE_INT]
+                    val grown = FloatArray(count + TWO_INT)
+                    var copy = ZERO_INT
+                    while (copy < count) {
+                        grown[copy] = chain[copy]
+                        copy++
+                    }
+                    grown[count] = segment[TWO_INT]
+                    grown[count + ONE] = segment[THREE_INT]
+                    chains[chainIndex] = grown
+                    chainCounts[chainIndex] = count + TWO_INT
                     matched = true
                 } else if (headKey == endKey) {
-                    chain.addAll(0, listOf(segment[ZERO_INT], segment[ONE]))
+                    val grown = FloatArray(count + TWO_INT)
+                    grown[ZERO_INT] = segment[ZERO_INT]
+                    grown[ONE] = segment[ONE]
+                    var copy = ZERO_INT
+                    while (copy < count) {
+                        grown[copy + TWO_INT] = chain[copy]
+                        copy++
+                    }
+                    chains[chainIndex] = grown
+                    chainCounts[chainIndex] = count + TWO_INT
                     matched = true
                 }
                 chainIndex++
             }
             if (!matched) {
-                chains += mutableListOf(segment[ZERO_INT], segment[ONE], segment[TWO_INT], segment[THREE_INT])
+                val grownChains = Array(chains.size + ONE) { FloatArray(ZERO_INT) }
+                var copy = ZERO_INT
+                while (copy < chains.size) {
+                    grownChains[copy] = chains[copy]
+                    copy++
+                }
+                grownChains[chains.size] =
+                    floatArrayOf(segment[ZERO_INT], segment[ONE], segment[TWO_INT], segment[THREE_INT])
+                val grownCounts = IntArray(chainCounts.size + ONE)
+                copy = ZERO_INT
+                while (copy < chainCounts.size) {
+                    grownCounts[copy] = chainCounts[copy]
+                    copy++
+                }
+                grownCounts[chainCounts.size] = FOUR_INT
+                chains = grownChains
+                chainCounts = grownCounts
             }
             segmentIndex++
         }
         val result = mutableListOf<FloatArray>()
         var total = ZERO_INT
         var resultIndex = ZERO_INT
-        while (resultIndex < chains.size) {
-            val chain = chains[resultIndex]
-            val size = chain.lastIndex + ONE
-            val array = FloatArray(size)
-            var index = ZERO_INT
-            while (index < size) {
-                array[index] = chain[index]
-                index++
-            }
-            result += array
+        while (resultIndex < chainCounts.size) {
+            val size = chainCounts[resultIndex]
+            result += chains[resultIndex]
             total += size / TWO_INT
             if (total >= MAX_CONTOUR_POINTS) break
             resultIndex++
