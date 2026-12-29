@@ -77,6 +77,8 @@ L16: 2026-12-29 Generation then hit interpreter stand-ins inside stitch (`'get' 
 
 L17: 2026-12-29 Flattened-stitch generation failed at compile: `FOUR_INT` unresolved (appendChain used it; the constant was never declared in this file). Declared; no other change.
 
+L18: 2026-12-29 Next generation compiled and ran the gate, failing inside stitch: `Expected a number, found Array.to.second.size` at appendChain destructuring — Pair.second.size degrades when the pair is built and consumed in the same hot interpreted chunk. appendChain/Pair removed from the hot path: growth inlined in stitch with explicit copy helpers and parallel count array (no Pair, no .size on function-returned arrays).
+
 L16: 2026-12-29 Second B generation failed at compileTestKotlinJvm: seam assert compared Float values with a Double tolerance overload. Test now compares via toDouble(); production code untouched.
 
 L17: 2026-12-29 Generation reached the golden gate and tripped the stock 2s watchdog on Golden_bg_metaballs_p25: the field sampler recomputed ballCenter (9 hash01 + trig) per ball per node, ~15x the declared product. Restructured: centers+radii computed once per frame (ballCenters/fieldAt), grid 41->33 (MAX_FIELD_EVALUATIONS 8712), docs limit updated. Same field values, roughly 1/15 the interpreted work per frame.
