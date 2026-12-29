@@ -332,55 +332,13 @@ internal object Metaballs {
             var matched = false
             var chainIndex = ZERO_INT
             while (chainIndex < chainCounts.size && !matched) {
-                val chain = chains[chainIndex]
-                val count = chainCounts[chainIndex]
-                val headKey = endpointKey(chain[ZERO_INT], chain[ONE])
-                val tailKey = endpointKey(chain[count - TWO_INT], chain[count - ONE])
-                if (tailKey == startKey) {
-                    val grown = FloatArray(count + TWO_INT)
-                    var copy = ZERO_INT
-                    while (copy < count) {
-                        grown[copy] = chain[copy]
-                        copy++
-                    }
-                    grown[count] = segment[TWO_INT]
-                    grown[count + ONE] = segment[THREE_INT]
-                    chains[chainIndex] = grown
-                    chainCounts[chainIndex] = count + TWO_INT
-                    matched = true
-                } else if (headKey == endKey) {
-                    val grown = FloatArray(count + TWO_INT)
-                    grown[ZERO_INT] = segment[ZERO_INT]
-                    grown[ONE] = segment[ONE]
-                    var copy = ZERO_INT
-                    while (copy < count) {
-                        grown[copy + TWO_INT] = chain[copy]
-                        copy++
-                    }
-                    chains[chainIndex] = grown
-                    chainCounts[chainIndex] = count + TWO_INT
-                    matched = true
-                }
+                matched = tryAttach(chains, chainCounts, chainIndex, segment, startKey, endKey)
                 chainIndex++
             }
             if (!matched) {
-                val grownChains = Array(chains.size + ONE) { FloatArray(ZERO_INT) }
-                var copy = ZERO_INT
-                while (copy < chains.size) {
-                    grownChains[copy] = chains[copy]
-                    copy++
-                }
-                grownChains[chains.size] =
-                    floatArrayOf(segment[ZERO_INT], segment[ONE], segment[TWO_INT], segment[THREE_INT])
-                val grownCounts = IntArray(chainCounts.size + ONE)
-                copy = ZERO_INT
-                while (copy < chainCounts.size) {
-                    grownCounts[copy] = chainCounts[copy]
-                    copy++
-                }
-                grownCounts[chainCounts.size] = FOUR_INT
-                chains = grownChains
-                chainCounts = grownCounts
+                val appended = appendChain(chains, chainCounts, segment)
+                chains = appended.first
+                chainCounts = appended.second
             }
             segmentIndex++
         }
@@ -395,6 +353,70 @@ internal object Metaballs {
             resultIndex++
         }
         return result
+    }
+
+    private fun tryAttach(
+        chains: Array<FloatArray>,
+        chainCounts: IntArray,
+        chainIndex: Int,
+        segment: FloatArray,
+        startKey: Long,
+        endKey: Long,
+    ): Boolean {
+        val chain = chains[chainIndex]
+        val count = chainCounts[chainIndex]
+        val headKey = endpointKey(chain[ZERO_INT], chain[ONE])
+        val tailKey = endpointKey(chain[count - TWO_INT], chain[count - ONE])
+        if (tailKey == startKey) {
+            val grown = FloatArray(count + TWO_INT)
+            var copy = ZERO_INT
+            while (copy < count) {
+                grown[copy] = chain[copy]
+                copy++
+            }
+            grown[count] = segment[TWO_INT]
+            grown[count + ONE] = segment[THREE_INT]
+            chains[chainIndex] = grown
+            chainCounts[chainIndex] = count + TWO_INT
+            return true
+        }
+        if (headKey == endKey) {
+            val grown = FloatArray(count + TWO_INT)
+            grown[ZERO_INT] = segment[ZERO_INT]
+            grown[ONE] = segment[ONE]
+            var copy = ZERO_INT
+            while (copy < count) {
+                grown[copy + TWO_INT] = chain[copy]
+                copy++
+            }
+            chains[chainIndex] = grown
+            chainCounts[chainIndex] = count + TWO_INT
+            return true
+        }
+        return false
+    }
+
+    private fun appendChain(
+        chains: Array<FloatArray>,
+        chainCounts: IntArray,
+        segment: FloatArray,
+    ): Pair<Array<FloatArray>, IntArray> {
+        val grownChains = Array(chains.size + ONE) { FloatArray(ZERO_INT) }
+        var copy = ZERO_INT
+        while (copy < chains.size) {
+            grownChains[copy] = chains[copy]
+            copy++
+        }
+        grownChains[chains.size] =
+            floatArrayOf(segment[ZERO_INT], segment[ONE], segment[TWO_INT], segment[THREE_INT])
+        val grownCounts = IntArray(chainCounts.size + ONE)
+        copy = ZERO_INT
+        while (copy < chainCounts.size) {
+            grownCounts[copy] = chainCounts[copy]
+            copy++
+        }
+        grownCounts[chainCounts.size] = FOUR_INT
+        return grownChains to grownCounts
     }
 
     private fun endpointKey(
