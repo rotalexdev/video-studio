@@ -191,12 +191,12 @@ internal object Metaballs {
         val out = FloatArray(count * THREE_INT)
         var index = ZERO_INT
         while (index < count) {
-            val (cx, cy) = ballCenter(params, index, phase)
+            val center = ballCenter(params, index, phase)
             val share =
                 RADIUS_SHARE_BASE +
                     RADIUS_SHARE_SPAN * SeededRandom.hash01(params.seed, index * HASH_STRIDE + CH_RADIUS).toDouble()
-            out[index * THREE_INT] = cx
-            out[index * THREE_INT + ONE] = cy
+            out[index * THREE_INT] = center.first
+            out[index * THREE_INT + ONE] = center.second
             out[index * THREE_INT + TWO_INT] = share.toFloat()
             index++
         }
