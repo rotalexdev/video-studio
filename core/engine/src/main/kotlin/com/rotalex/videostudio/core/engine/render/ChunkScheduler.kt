@@ -167,7 +167,13 @@ class ChunkScheduler(
                 progressed = false
                 val index =
                     pending.indexOfFirst { entry ->
-                        poolHasCapacity(entry.unit.pool) &&
+                        val poolFree =
+                            if (entry.unit.pool == ChunkPool.RENDER) {
+                                renderRunning < config.maxParallel
+                            } else {
+                                ioRunning < config.ioParallel
+                            }
+                        poolFree &&
                             (inFlightBytes == 0L || inFlightBytes + entry.reservationBytes <= config.budgetBytes)
                     }
                 if (index >= 0) {
@@ -180,13 +186,6 @@ class ChunkScheduler(
                 }
             }
         }
-
-        private fun poolHasCapacity(pool: ChunkPool): Boolean =
-            if (pool == ChunkPool.RENDER) {
-                renderRunning < config.maxParallel
-            } else {
-                ioRunning < config.ioParallel
-            }
 
         fun awaitOutcome(
             id: String,
