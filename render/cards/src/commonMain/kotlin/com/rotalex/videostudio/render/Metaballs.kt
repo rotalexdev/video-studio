@@ -280,7 +280,7 @@ internal object Metaballs {
         threshold: Float,
     ): Float {
         val range = valueTo - valueFrom
-        if (range == 0f) return (from + to) / TWO
+        if (range == 0f) return (from + to) / TWO.toFloat()
         val t = (threshold - valueFrom) / range
         return from + t * (to - from)
     }
