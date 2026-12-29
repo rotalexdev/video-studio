@@ -83,6 +83,8 @@ L20: 2026-12-29 That regeneration still produced blank frames with zero interpre
 
 L21: 2026-12-29 Regeneration with center.first/second still produced blank frames (identical md5). Next suspect in the cold interpreted path: `CASE_SEGMENTS[mask] ?: return` over a Map — map get/elvis degrades silently to empty segments everywhere, matching the symptom (valid render, zero contours, zero findings). Table is now a plain Array<IntArray> indexed directly; no map, no elvis in the hot path.
 
+L22: 2026-12-29 That regeneration still produced identical blank frames. Next suspect: the card itself — `for (contour in contours)` iterates a List returned from a hot function; in the pinned interpreter that iteration can degrade to empty silently (flow-field's card uses index-while over its own arrays for this reason). Card loop converted to explicit index/count iteration; contours() return type unchanged. Regenerating again.
+
 L18: 2026-12-29 Next generation compiled and ran the gate, failing inside stitch: `Expected a number, found Array.to.second.size` at appendChain destructuring — Pair.second.size degrades when the pair is built and consumed in the same hot interpreted chunk. appendChain/Pair removed from the hot path: growth inlined in stitch with explicit copy helpers and parallel count array (no Pair, no .size on function-returned arrays).
 
 L16: 2026-12-29 Second B generation failed at compileTestKotlinJvm: seam assert compared Float values with a Double tolerance overload. Test now compares via toDouble(); production code untouched.

@@ -477,17 +477,21 @@ fun MetaballsCard(
                     startY = 0f,
                     endY = size.height,
                 )
-            for (contour in contours) {
-                if (contour.size < 4) continue
-                val path = Path()
-                path.moveTo(contour[0] * size.width, contour[1] * size.height)
-                var index = 2
-                while (index < contour.size) {
-                    path.lineTo(contour[index] * size.width, contour[index + 1] * size.height)
-                    index += 2
+            var contourIndex = 0
+            while (contourIndex < contours.size) {
+                val contour = contours[contourIndex]
+                if (contour.size >= 4) {
+                    val path = Path()
+                    path.moveTo(contour[0] * size.width, contour[1] * size.height)
+                    var index = 2
+                    while (index < contour.size) {
+                        path.lineTo(contour[index] * size.width, contour[index + 1] * size.height)
+                        index += 2
+                    }
+                    path.close()
+                    drawPath(path = path, brush = brush)
                 }
-                path.close()
-                drawPath(path = path, brush = brush)
+                contourIndex++
             }
         }
     }
