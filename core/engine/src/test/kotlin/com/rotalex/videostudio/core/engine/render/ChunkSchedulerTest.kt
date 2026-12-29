@@ -41,21 +41,25 @@ class ChunkSchedulerTest {
 
     @Test
     fun `byte budget blocks the second unit until the first assembles`() {
+        // Budget fits exactly one 1-frame unit (100 bytes): unit 2 must not execute
+        // while unit 1 is still running, and assembly stays in order regardless.
         val releaseFirst = CountDownLatch(1)
-        val secondStarted = CountDownLatch(1)
+        val firstRunning = CountDownLatch(1)
+        val secondExecuted = java.util.concurrent.atomic.AtomicBoolean(false)
         val assembled = Collections.synchronizedList(mutableListOf<String>())
         val scheduler =
             ChunkScheduler(
-                config(maxParallel = 4, budgetBytes = 150),
+                config(maxParallel = 4, budgetBytes = 100),
             )
         val units =
             listOf(
                 unit("chunk-000", 0, 1) {
-                    releaseFirst.await(5, TimeUnit.SECONDS)
+                    firstRunning.countDown()
+                    releaseFirst.await(8, TimeUnit.SECONDS)
                     "first"
                 },
                 unit("chunk-001", 1, 1) {
-                    secondStarted.countDown()
+                    secondExecuted.set(true)
                     "second"
                 },
             )
@@ -69,12 +73,15 @@ class ChunkSchedulerTest {
                 }
             }
         runner.start()
-        assertTrue(!secondStarted.await(400, TimeUnit.MILLISECONDS), "second unit must wait for budget")
+        assertTrue(firstRunning.await(5, TimeUnit.SECONDS), "first unit must start")
+        Thread.sleep(500)
+        assertEquals(false, secondExecuted.get(), "second unit must wait for budget")
 
         releaseFirst.countDown()
-        runner.join(5_000)
+        runner.join(8_000)
         assertNullError(failure[0])
         assertEquals(listOf("chunk-000", "chunk-001"), assembled.toList())
+        assertEquals(true, secondExecuted.get())
     }
 
     @Test
