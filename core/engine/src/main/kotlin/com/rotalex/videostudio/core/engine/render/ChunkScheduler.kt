@@ -155,23 +155,28 @@ class ChunkScheduler(
             renderPool: ExecutorService,
             ioPool: ExecutorService,
         ) {
-            lock.withLock {
-                var progressed = true
-                while (progressed && pending.isNotEmpty()) {
-                    progressed = false
-                    val index =
-                        pending.indexOfFirst { entry ->
-                            poolHasCapacity(entry.unit.pool) &&
-                                (inFlightBytes == 0L || inFlightBytes + entry.reservationBytes <= config.budgetBytes)
-                        }
-                    if (index >= 0) {
-                        val next = pending.removeAt(index)
-                        inFlightBytes += next.reservationBytes
-                        if (next.unit.pool == ChunkPool.RENDER) renderRunning++ else ioRunning++
-                        val pool = if (next.unit.pool == ChunkPool.RENDER) renderPool else ioPool
-                        pool.execute { runEntry(next) }
-                        progressed = true
+            lock.withLock { tryStartNextLocked(renderPool, ioPool) }
+        }
+
+        private fun tryStartNextLocked(
+            renderPool: ExecutorService,
+            ioPool: ExecutorService,
+        ) {
+            var progressed = true
+            while (progressed && pending.isNotEmpty()) {
+                progressed = false
+                val index =
+                    pending.indexOfFirst { entry ->
+                        poolHasCapacity(entry.unit.pool) &&
+                            (inFlightBytes == 0L || inFlightBytes + entry.reservationBytes <= config.budgetBytes)
                     }
+                if (index >= 0) {
+                    val next = pending.removeAt(index)
+                    inFlightBytes += next.reservationBytes
+                    if (next.unit.pool == ChunkPool.RENDER) renderRunning++ else ioRunning++
+                    val pool = if (next.unit.pool == ChunkPool.RENDER) renderPool else ioPool
+                    pool.execute { runEntry(next) }
+                    progressed = true
                 }
             }
         }
@@ -190,17 +195,16 @@ class ChunkScheduler(
         ): ScheduledOutcome<T>? {
             val ready =
                 lock.withLock {
-                    val current = results[id]
-                    if (current == null) {
+                    var current = results[id]
+                    while (current == null) {
                         completed.await(AWAIT_POLL_MS, TimeUnit.MILLISECONDS)
-                        results[id]
-                    } else {
-                        current
+                        current = results[id]
+                        // No completion signal will ever arrive for units that never
+                        // started: re-submit on every timeout so capacity cannot stall.
+                        if (current == null) tryStartNextLocked(renderPool, ioPool)
                     }
+                    current
                 }
-            // A timed-out wait may have left free capacity unsubmitted (no completion
-            // signal will come for units that never started): submit more work now.
-            if (ready == null) tryStartNext(renderPool, ioPool)
             return ready
         }
 
