@@ -198,9 +198,14 @@ class ChunkScheduler(
                     while (current == null) {
                         completed.await(AWAIT_POLL_MS, TimeUnit.MILLISECONDS)
                         current = results[id]
-                        // No completion signal will ever arrive for units that never
-                        // started: re-submit on every timeout so capacity cannot stall.
-                        if (current == null) tryStartNextLocked(renderPool, ioPool)
+                        if (current == null) {
+                            // Cancellation must break the wait promptly even while a unit runs:
+                            // the drive thread would otherwise sleep until that unit finishes.
+                            checkCancelled()
+                            // No completion signal will ever arrive for units that never
+                            // started: re-submit on every timeout so capacity cannot stall.
+                            tryStartNextLocked(renderPool, ioPool)
+                        }
                     }
                     current
                 }

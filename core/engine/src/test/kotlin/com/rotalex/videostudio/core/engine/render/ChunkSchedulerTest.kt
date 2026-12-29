@@ -226,6 +226,7 @@ class ChunkSchedulerTest {
         assertTrue(started.await(5, TimeUnit.SECONDS))
         cancelled.set(true)
         runner.join(5_000)
+        assertTrue(!runner.isAlive, "scheduler runner must stop promptly after cancellation")
 
         assertTrue(failure[0] is CancellationException, "${failure[0]}")
         assertEquals(false, laterStarted.get())
