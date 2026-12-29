@@ -79,6 +79,8 @@ L17: 2026-12-29 Flattened-stitch generation failed at compile: `FOUR_INT` unreso
 
 L19: 2026-12-29 Regeneration succeeded but produced blank metaball frames (identical 1549-byte PNGs, no interpreter findings) — the cold interpreted path destructures `ballCenter`'s Pair per blob (`val (cx, cy) = ...`) inside ballCenters, which degrades silently. ballCenters now reads center.first/second directly (no destructuring in the hot path); math unchanged. Regenerating again before accepting any golden.
 
+L20: 2026-12-29 That regeneration still produced blank frames with zero interpreter findings (successful render, empty contours). Probable cause: the hot path still crosses several interpreter-fragile idioms (List<FloatArray> segment collections built and consumed in the same chunk, Pair returns from ballCenter). contours/stitch rewritten over a flat FloatArray segment buffer with explicit counts and no Pair/List-of-arrays crossing function boundaries in the hot path. Regenerating again; blank PNGs are not accepted as goldens.
+
 L18: 2026-12-29 Next generation compiled and ran the gate, failing inside stitch: `Expected a number, found Array.to.second.size` at appendChain destructuring — Pair.second.size degrades when the pair is built and consumed in the same hot interpreted chunk. appendChain/Pair removed from the hot path: growth inlined in stitch with explicit copy helpers and parallel count array (no Pair, no .size on function-returned arrays).
 
 L16: 2026-12-29 Second B generation failed at compileTestKotlinJvm: seam assert compared Float values with a Double tolerance overload. Test now compares via toDouble(); production code untouched.
