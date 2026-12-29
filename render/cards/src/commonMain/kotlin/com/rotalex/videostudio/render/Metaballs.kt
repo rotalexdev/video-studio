@@ -322,7 +322,9 @@ internal object Metaballs {
 
     private fun stitch(segments: List<FloatArray>): List<FloatArray> {
         val chains = mutableListOf<MutableList<Float>>()
-        for (segment in segments) {
+        var segmentIndex = ZERO_INT
+        while (segmentIndex < segments.size) {
+            val segment = segments[segmentIndex]
             val startKey = endpointKey(segment[ZERO_INT], segment[ONE])
             val endKey = endpointKey(segment[TWO_INT], segment[THREE_INT])
             var matched = false
@@ -344,19 +346,24 @@ internal object Metaballs {
             if (!matched) {
                 chains += mutableListOf(segment[ZERO_INT], segment[ONE], segment[TWO_INT], segment[THREE_INT])
             }
+            segmentIndex++
         }
         val result = mutableListOf<FloatArray>()
         var total = ZERO_INT
-        for (chain in chains) {
-            val array = FloatArray(chain.size)
+        var resultIndex = ZERO_INT
+        while (resultIndex < chains.size) {
+            val chain = chains[resultIndex]
+            val size = chain.lastIndex + ONE
+            val array = FloatArray(size)
             var index = ZERO_INT
-            while (index < chain.size) {
+            while (index < size) {
                 array[index] = chain[index]
                 index++
             }
             result += array
-            total += array.size / TWO_INT
+            total += size / TWO_INT
             if (total >= MAX_CONTOUR_POINTS) break
+            resultIndex++
         }
         return result
     }

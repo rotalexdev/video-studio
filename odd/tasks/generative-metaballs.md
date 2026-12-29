@@ -77,4 +77,6 @@ L16: 2026-12-29 Second B generation failed at compileTestKotlinJvm: seam assert 
 
 L17: 2026-12-29 Generation reached the golden gate and tripped the stock 2s watchdog on Golden_bg_metaballs_p25: the field sampler recomputed ballCenter (9 hash01 + trig) per ball per node, ~15x the declared product. Restructured: centers+radii computed once per frame (ballCenters/fieldAt), grid 41->33 (MAX_FIELD_EVALUATIONS 8712), docs limit updated. Same field values, roughly 1/15 the interpreted work per frame.
 
+L18: 2026-12-29 Generation then reached the gate but the interpreter degraded `stitch` internals (`'get' on Float has no binding` at :326, `Expected a number, found Float.get.size` at :351): List.size/lastIndex over freshly built chains resolve to stand-ins in cold paths. stitch rewritten with explicit index counters and lastIndex-derived sizes only; contours/cartesian semantics unchanged.
+
 L12: 2026-12-26 Final moiré regeneration (run 52281176909) succeeded; artifact re-verified (264 existing byte-identical) and the golden now shows a readable interference beat. PNGs taken from the artifact, temporary workflow deleted in the same commit. PR A opened on this head.
