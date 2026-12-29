@@ -449,6 +449,7 @@ internal object Metaballs {
     private const val ONE: Int = 1
     private const val TWO_INT: Int = 2
     private const val THREE_INT: Int = 3
+    private const val FOUR_INT: Int = 4
     private const val BIT_TL: Int = 1
     private const val BIT_TR: Int = 2
     private const val BIT_BR: Int = 4
