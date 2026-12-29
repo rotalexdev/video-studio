@@ -293,7 +293,7 @@ internal object Metaballs {
         if (tr) mask = mask or BIT_TR
         if (br) mask = mask or BIT_BR
         if (bl) mask = mask or BIT_BL
-        val pairTable = CASE_SEGMENTS[mask] ?: return emptyList()
+        val pairTable = CASE_SEGMENTS[mask]
         val x0 = col.toFloat() / (GRID_POINTS - ONE).toFloat()
         val y0 = row.toFloat() / (GRID_POINTS - ONE).toFloat()
         val x1 = (col + ONE).toFloat() / (GRID_POINTS - ONE).toFloat()
@@ -442,24 +442,24 @@ internal object Metaballs {
     ): Long = (x * KEY_SCALE).toLong() * KEY_STRIDE + (y * KEY_SCALE).toLong()
 
     @Suppress("MagicNumber")
-    private val CASE_SEGMENTS: Map<Int, IntArray> =
-        mapOf(
-            0 to intArrayOf(),
-            1 to intArrayOf(3, 0),
-            2 to intArrayOf(0, 1),
-            3 to intArrayOf(3, 1),
-            4 to intArrayOf(1, 2),
-            5 to intArrayOf(3, 2, 0, 1),
-            6 to intArrayOf(0, 2),
-            7 to intArrayOf(3, 2),
-            8 to intArrayOf(2, 3),
-            9 to intArrayOf(0, 2),
-            10 to intArrayOf(3, 2, 0, 1),
-            11 to intArrayOf(1, 2),
-            12 to intArrayOf(3, 1),
-            13 to intArrayOf(0, 1),
-            14 to intArrayOf(3, 0),
-            15 to intArrayOf(),
+    private val CASE_SEGMENTS: Array<IntArray> =
+        arrayOf(
+            intArrayOf(),
+            intArrayOf(3, 0),
+            intArrayOf(0, 1),
+            intArrayOf(3, 1),
+            intArrayOf(1, 2),
+            intArrayOf(3, 2, 0, 1),
+            intArrayOf(0, 2),
+            intArrayOf(3, 2),
+            intArrayOf(2, 3),
+            intArrayOf(0, 2),
+            intArrayOf(3, 2, 0, 1),
+            intArrayOf(1, 2),
+            intArrayOf(3, 1),
+            intArrayOf(0, 1),
+            intArrayOf(3, 0),
+            intArrayOf(),
         )
 
     private const val ZERO_INT: Int = 0
