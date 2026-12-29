@@ -397,6 +397,7 @@ internal object Metaballs {
         val count = chainCounts[chainIndex]
         val headKey = endpointKey(chain[ZERO_INT], chain[ONE])
         val tailKey = endpointKey(chain[count - TWO_INT], chain[count - ONE])
+        var attached = false
         if (tailKey == startKey) {
             val grown = FloatArray(count + TWO_INT)
             var copy = ZERO_INT
@@ -408,9 +409,8 @@ internal object Metaballs {
             grown[count + ONE] = segment[THREE_INT]
             chains[chainIndex] = grown
             chainCounts[chainIndex] = count + TWO_INT
-            return true
-        }
-        if (headKey == endKey) {
+            attached = true
+        } else if (headKey == endKey) {
             val grown = FloatArray(count + TWO_INT)
             grown[ZERO_INT] = segment[ZERO_INT]
             grown[ONE] = segment[ONE]
@@ -421,9 +421,9 @@ internal object Metaballs {
             }
             chains[chainIndex] = grown
             chainCounts[chainIndex] = count + TWO_INT
-            return true
+            attached = true
         }
-        return false
+        return attached
     }
 
     private fun endpointKey(
