@@ -29,6 +29,7 @@ data class MetaballsParams(
  * [MAX_FIELD_EVALUATIONS] field evaluations (declared exact
  * product), plus contour points capped at [MAX_CONTOUR_POINTS].
  */
+@Suppress("TooManyFunctions")
 internal object Metaballs {
     /** Maximum simultaneous blobs accepted by `balls` (watchdog discipline). */
     const val MAX_BALLS: Int = 8
@@ -340,6 +341,7 @@ internal object Metaballs {
         return from + t * (to - from)
     }
 
+    @Suppress("LongMethod")
     private fun stitch(
         segments: FloatArray,
         segmentCount: Int,
@@ -347,7 +349,6 @@ internal object Metaballs {
         var points = FloatArray(ZERO_INT)
         var offsets = IntArray(ZERO_INT)
         var counts = IntArray(ZERO_INT)
-        var chainTotal = ZERO_INT
         var segmentIndex = ZERO_INT
         while (segmentIndex < segmentCount) {
             val base = segmentIndex * FOUR_INT
@@ -356,27 +357,10 @@ internal object Metaballs {
             var matched = false
             var chainIndex = ZERO_INT
             while (chainIndex < counts.size && !matched) {
-                val offset = offsets[chainIndex]
-                val count = counts[chainIndex]
-                val headKey = endpointKey(points[offset], points[offset + ONE])
-                val tailKey = endpointKey(points[offset + count - TWO_INT], points[offset + count - ONE])
-                if (tailKey == startKey) {
-                    val grown = FloatArray(points.size + TWO_INT)
-                    copyFloats(points, points.size, grown)
-                    grown[points.size] = segments[base + TWO_INT]
-                    grown[points.size + ONE] = segments[base + THREE_INT]
-                    points = grown
-                    counts[chainIndex] = count + TWO_INT
-                    matched = true
-                } else if (headKey == endKey) {
-                    val grown = FloatArray(points.size + TWO_INT)
-                    copyFloats(points, points.size, grown)
-                    grown[points.size] = segments[base]
-                    grown[points.size + ONE] = segments[base + ONE]
-                    points = grown
-                    counts[chainIndex] = count + TWO_INT
-                    matched = true
-                }
+                val holder = arrayOf(points)
+                matched =
+                    attachToChain(holder, offsets, counts, chainIndex, segments, base, startKey, endKey)
+                points = holder[ZERO_INT]
                 chainIndex++
             }
             if (!matched) {
@@ -387,10 +371,18 @@ internal object Metaballs {
                 grownPoints[points.size + TWO_INT] = segments[base + TWO_INT]
                 grownPoints[points.size + THREE_INT] = segments[base + THREE_INT]
                 val grownOffsets = IntArray(offsets.size + ONE)
-                copyInts(offsets, offsets.size, grownOffsets)
+                var offsetCopy = ZERO_INT
+                while (offsetCopy < offsets.size) {
+                    grownOffsets[offsetCopy] = offsets[offsetCopy]
+                    offsetCopy++
+                }
                 grownOffsets[offsets.size] = points.size
                 val grownCounts = IntArray(counts.size + ONE)
-                copyInts(counts, counts.size, grownCounts)
+                var countCopy = ZERO_INT
+                while (countCopy < counts.size) {
+                    grownCounts[countCopy] = counts[countCopy]
+                    countCopy++
+                }
                 grownCounts[counts.size] = FOUR_INT
                 points = grownPoints
                 offsets = grownOffsets
@@ -412,11 +404,47 @@ internal object Metaballs {
             }
             result += array
             total += size / TWO_INT
-            chainTotal = total
-            if (chainTotal >= MAX_CONTOUR_POINTS) break
+            if (total >= MAX_CONTOUR_POINTS) break
             resultIndex++
         }
         return result
+    }
+
+    @Suppress("LongParameterList")
+    private fun attachToChain(
+        holder: Array<FloatArray>,
+        offsets: IntArray,
+        counts: IntArray,
+        chainIndex: Int,
+        segments: FloatArray,
+        base: Int,
+        startKey: Long,
+        endKey: Long,
+    ): Boolean {
+        val points = holder[ZERO_INT]
+        val offset = offsets[chainIndex]
+        val count = counts[chainIndex]
+        val headKey = endpointKey(points[offset], points[offset + ONE])
+        val tailKey = endpointKey(points[offset + count - TWO_INT], points[offset + count - ONE])
+        var attached = false
+        if (tailKey == startKey) {
+            val grown = FloatArray(points.size + TWO_INT)
+            copyFloats(points, points.size, grown)
+            grown[points.size] = segments[base + TWO_INT]
+            grown[points.size + ONE] = segments[base + THREE_INT]
+            counts[chainIndex] = count + TWO_INT
+            attached = true
+            holder[ZERO_INT] = grown
+        } else if (headKey == endKey) {
+            val grown = FloatArray(points.size + TWO_INT)
+            copyFloats(points, points.size, grown)
+            grown[points.size] = segments[base]
+            grown[points.size + ONE] = segments[base + ONE]
+            counts[chainIndex] = count + TWO_INT
+            attached = true
+            holder[ZERO_INT] = grown
+        }
+        return attached
     }
 
     private fun copyFloats(
