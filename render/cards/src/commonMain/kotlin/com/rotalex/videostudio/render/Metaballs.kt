@@ -81,6 +81,9 @@ internal object Metaballs {
     /** Gradient top alpha of the fused fill. */
     const val FILL_ALPHA_TOP: Float = 0.55f
 
+    /** First contour point index after the moveTo start. */
+    const val FIRST_POINT_INDEX: Int = 2
+
     /** Blob centers keep this margin from every canvas edge. */
     const val CENTER_MARGIN: Double = 0.15
 

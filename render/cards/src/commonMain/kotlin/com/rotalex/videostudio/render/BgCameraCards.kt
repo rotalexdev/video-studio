@@ -483,7 +483,7 @@ fun MetaballsCard(
                 if (contour.size >= 4) {
                     val path = Path()
                     path.moveTo(contour[0] * size.width, contour[1] * size.height)
-                    var index = 2
+                    var index = Metaballs.FIRST_POINT_INDEX
                     while (index < contour.size) {
                         path.lineTo(contour[index] * size.width, contour[index + 1] * size.height)
                         index += 2
