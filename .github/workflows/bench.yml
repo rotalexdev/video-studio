@@ -5,6 +5,10 @@ name: bench
 # JSON/CSV as an artifact; a human commits bench/render-baseline.json
 # deliberately from a chosen run (visible diff in that PR).
 on:
+  # TEMPORARY (Phase 5 scheduler hang probe): push trigger on this branch
+  # only, removed before merge once the stall is diagnosed.
+  push:
+    branches: [feat/strict-engine-phase5]
   workflow_dispatch:
     inputs:
       fixture:
@@ -17,6 +21,25 @@ on:
         default: "0"
 
 jobs:
+  scheduler-probe:
+    if: github.event_name == 'push'
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Probe scheduler and phase5 tests
+        run: |
+          chmod +x gradlew
+          timeout 240 ./gradlew --no-configuration-cache :core:engine:test \
+            --tests "*ChunkSchedulerTest*" \
+            --tests "*StrictRenderPhase5Test*" \
+            --tests "*FfmpegPhase5Test*" \
+            --tests "*ProcessCommandRunnerInterruptTest*" \
+            --info 2>&1 | tail -n 120
   render-bench:
     runs-on: ubuntu-latest
     timeout-minutes: 330
