@@ -192,24 +192,27 @@ class ChunkScheduler(
             renderPool: ExecutorService,
             ioPool: ExecutorService,
         ): ScheduledOutcome<T>? {
-            val ready =
+            // Never hold the state lock across a wait: finishing workers need it to
+            // record results, so holding it here would deadlock against them. Poll
+            // with short lock holds instead, re-checking cancellation and capacity.
+            var current = lock.withLock { results[id] }
+            while (current == null) {
+                checkCancelled()
                 lock.withLock {
-                    var current = results[id]
-                    while (current == null) {
-                        completed.await(AWAIT_POLL_MS, TimeUnit.MILLISECONDS)
-                        current = results[id]
-                        if (current == null) {
-                            // Cancellation must break the wait promptly even while a unit runs:
-                            // the drive thread would otherwise sleep until that unit finishes.
-                            checkCancelled()
-                            // No completion signal will ever arrive for units that never
-                            // started: re-submit on every timeout so capacity cannot stall.
-                            tryStartNextLocked(renderPool, ioPool)
+                    tryStartNextLocked(renderPool, ioPool)
+                }
+                current =
+                    lock.withLock {
+                        val ready = results[id]
+                        if (ready == null) {
+                            completed.await(AWAIT_POLL_MS, TimeUnit.MILLISECONDS)
+                            results[id]
+                        } else {
+                            ready
                         }
                     }
-                    current
-                }
-            return ready
+            }
+            return current
         }
 
         fun release(outcome: ScheduledOutcome<T>) {
