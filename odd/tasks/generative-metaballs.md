@@ -85,6 +85,8 @@ L21: 2026-12-29 Regeneration with center.first/second still produced blank frame
 
 L22: 2026-12-29 That regeneration still produced identical blank frames. Next suspect: the card itself — `for (contour in contours)` iterates a List returned from a hot function; in the pinned interpreter that iteration can degrade to empty silently (flow-field's card uses index-while over its own arrays for this reason). Card loop converted to explicit index/count iteration; contours() return type unchanged. Regenerating again.
 
+L23: 2026-12-29 That regeneration (42c09af) still produced the identical blank md5 while the 267 existing stayed byte-identical: the for-loop was not the cause either. Adding a temporary in-tree diagnostic preview (centers as red discs, field value as green disc radius, first contour points as cyan dots) rendered standalone by the CI generation workflow to isolate which layer (centers/field/contours/draw) collapses in the interpreter. Diagnostic file deleted before merge.
+
 L18: 2026-12-29 Next generation compiled and ran the gate, failing inside stitch: `Expected a number, found Array.to.second.size` at appendChain destructuring — Pair.second.size degrades when the pair is built and consumed in the same hot interpreted chunk. appendChain/Pair removed from the hot path: growth inlined in stitch with explicit copy helpers and parallel count array (no Pair, no .size on function-returned arrays).
 
 L16: 2026-12-29 Second B generation failed at compileTestKotlinJvm: seam assert compared Float values with a Double tolerance overload. Test now compares via toDouble(); production code untouched.
