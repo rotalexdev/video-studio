@@ -482,7 +482,7 @@ fun MetaballsCard(
             while (contourIndex < contourData.counts.size) {
                 val offset = contourData.offsets[contourIndex]
                 val count = contourData.counts[contourIndex]
-                if (count >= Metaballs.LINE_COMPONENTS) {
+                if (count >= GenerativePattern.LINE_COMPONENTS) {
                     val end = offset + count
                     path.moveTo(contourData.points[offset] * size.width, contourData.points[offset + 1] * size.height)
                     var index = offset + Metaballs.FIRST_POINT_INDEX
