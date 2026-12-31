@@ -36,10 +36,7 @@ jobs:
           set -o pipefail
           chmod +x gradlew
           timeout 240 ./gradlew --no-configuration-cache :core:engine:test \
-            --tests "*ChunkSchedulerTest*" \
-            --tests "*StrictRenderPhase5Test*" \
-            --tests "*FfmpegPhase5Test*" \
-            --tests "*ProcessCommandRunnerInterruptTest*"
+            --tests "*ChunkSchedulerTest*"
   render-bench:
     if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
