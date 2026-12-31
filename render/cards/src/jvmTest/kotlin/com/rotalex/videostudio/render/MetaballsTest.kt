@@ -18,12 +18,12 @@ class MetaballsTest {
 
     @Test
     fun samePhaseTwiceGivesIdenticalFieldAndContours() {
-        val first = Metaballs.contours(defaults, 0.5f)
-        val second = Metaballs.contours(defaults, 0.5f)
-        assertEquals(first.size, second.size)
-        for (index in first.indices) {
-            assertTrue(first[index].contentEquals(second[index]), "contour $index")
-        }
+        val first = Metaballs.contourData(defaults, 0.5f)
+        val second = Metaballs.contourData(defaults, 0.5f)
+        assertEquals(first.pointCount, second.pointCount)
+        assertTrue(first.points.contentEquals(second.points))
+        assertTrue(first.offsets.contentEquals(second.offsets))
+        assertTrue(first.counts.contentEquals(second.counts))
         assertEquals(
             Metaballs.field(defaults, 0.5f, 0.37f, 0.62f),
             Metaballs.field(defaults, 0.5f, 0.37f, 0.62f),
@@ -33,15 +33,15 @@ class MetaballsTest {
 
     @Test
     fun callOrderDoesNotChangeFieldOrContours() {
-        val fresh = Metaballs.contours(defaults, 0.25f)
-        Metaballs.contours(defaults, 1f)
-        Metaballs.contours(defaults.copy(balls = Metaballs.MAX_BALLS), 0.6f)
+        val fresh = Metaballs.contourData(defaults, 0.25f)
+        Metaballs.contourData(defaults, 1f)
+        Metaballs.contourData(defaults.copy(balls = Metaballs.MAX_BALLS), 0.6f)
         Metaballs.field(defaults, 0.9f, 0.1f, 0.1f)
-        val after = Metaballs.contours(defaults, 0.25f)
-        assertEquals(fresh.size, after.size)
-        for (index in fresh.indices) {
-            assertTrue(fresh[index].contentEquals(after[index]), "contour $index")
-        }
+        val after = Metaballs.contourData(defaults, 0.25f)
+        assertEquals(fresh.pointCount, after.pointCount)
+        assertTrue(fresh.points.contentEquals(after.points))
+        assertTrue(fresh.offsets.contentEquals(after.offsets))
+        assertTrue(fresh.counts.contentEquals(after.counts))
     }
 
     @Test
@@ -51,18 +51,18 @@ class MetaballsTest {
         assertEquals(start.toDouble(), end.toDouble(), 0.001)
         val nearEnd = Metaballs.field(defaults, 0.999f, 0.37f, 0.62f)
         assertTrue(abs(nearEnd - start) < 0.1, "field jump at seam: $nearEnd vs $start")
-        val endContours = Metaballs.contours(defaults, 1f)
-        val startContours = Metaballs.contours(defaults, 0f)
-        assertEquals(startContours.size, endContours.size)
-        for (index in startContours.indices) {
-            assertTrue(startContours[index].contentEquals(endContours[index]), "seam contour $index")
-        }
+        val endContours = Metaballs.contourData(defaults, 1f)
+        val startContours = Metaballs.contourData(defaults, 0f)
+        assertEquals(startContours.pointCount, endContours.pointCount)
+        assertTrue(startContours.points.contentEquals(endContours.points))
+        assertTrue(startContours.offsets.contentEquals(endContours.offsets))
+        assertTrue(startContours.counts.contentEquals(endContours.counts))
     }
 
     @Test
     fun frameZeroIsFusedSomewhere() {
-        val contours = Metaballs.contours(defaults, 0f)
-        assertTrue(contours.isNotEmpty(), "no contour at frame 0")
+        val contours = Metaballs.contourData(defaults, 0f)
+        assertTrue(contours.pointCount > 0, "no contour at frame 0")
         var inside = 0
         var row = 0
         while (row < 9) {
@@ -117,11 +117,13 @@ class MetaballsTest {
                 speed = Metaballs.MAX_SPEED,
                 threshold = Metaballs.MIN_THRESHOLD,
             )
-        val contours = Metaballs.contours(maxed, 0.5f)
+        val contours = Metaballs.contourData(maxed, 0.5f)
         var totalPoints = 0
-        for (contour in contours) {
-            totalPoints += contour.size / 2
-            assertTrue(contour.size % 2 == 0, "odd contour size")
+        var contourIndex = 0
+        while (contourIndex < contours.counts.size) {
+            totalPoints += contours.counts[contourIndex] / 2
+            assertTrue(contours.counts[contourIndex] % 2 == 0, "odd contour size")
+            contourIndex++
         }
         assertTrue(totalPoints <= Metaballs.MAX_CONTOUR_POINTS, "contours $totalPoints over cap")
     }

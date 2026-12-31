@@ -15,6 +15,20 @@ data class MetaballsParams(
 )
 
 /**
+ * Flat contour data for one frame: [points] holds x/y pairs for
+ * every contour back to back; [offsets] and [counts] delimit
+ * each contour in floats. [pointCount] is the total point count.
+ */
+data class ContourData(
+    val points: FloatArray,
+    val offsets: IntArray,
+    val counts: IntArray,
+) {
+    /** Total contour points across all contours. */
+    val pointCount: Int = counts.sum()
+}
+
+/**
  * Pure metaballs model behind the `bg/metaballs` card: seeded
  * blobs travel periodic closed-form paths (sinusoidal in phase,
  * so phase 0 and phase 1 coincide exactly — no seam pop) and
@@ -144,6 +158,18 @@ internal object Metaballs {
         index: Int,
         phase: Float,
     ): Pair<Float, Float> {
+        val out = FloatArray(TWO_INT)
+        writeBallCenter(params, index, phase, out, ZERO_INT)
+        return out[ZERO_INT] to out[ONE]
+    }
+
+    private fun writeBallCenter(
+        params: MetaballsParams,
+        index: Int,
+        phase: Float,
+        out: FloatArray,
+        offset: Int,
+    ) {
         val base = index * HASH_STRIDE
         val anchorX = CENTER_MARGIN + PATH_SPAN * SeededRandom.hash01(params.seed, base + CH_ANCHOR_X).toDouble()
         val anchorY = CENTER_MARGIN + PATH_SPAN * SeededRandom.hash01(params.seed, base + CH_ANCHOR_Y).toDouble()
@@ -159,7 +185,8 @@ internal object Metaballs {
         val angle2 = TWO_PI * t * (cycles + ONE) - phaseOffset
         val x = anchorX + ax * sin(angle1) + bx * sin(angle2)
         val y = anchorY + ay * sin(angle1 + PI_HALF) + by * sin(angle2 + PI_HALF)
-        return x.toFloat().coerceIn(0f, 1f) to y.toFloat().coerceIn(0f, 1f)
+        out[offset] = x.toFloat().coerceIn(0f, 1f)
+        out[offset + ONE] = y.toFloat().coerceIn(0f, 1f)
     }
 
     /**
@@ -195,13 +222,12 @@ internal object Metaballs {
         val out = FloatArray(count * THREE_INT)
         var index = ZERO_INT
         while (index < count) {
-            val center = ballCenter(params, index, phase)
+            val base = index * THREE_INT
+            writeBallCenter(params, index, phase, out, base)
             val share =
                 RADIUS_SHARE_BASE +
                     RADIUS_SHARE_SPAN * SeededRandom.hash01(params.seed, index * HASH_STRIDE + CH_RADIUS).toDouble()
-            out[index * THREE_INT] = center.first
-            out[index * THREE_INT + ONE] = center.second
-            out[index * THREE_INT + TWO_INT] = share.toFloat()
+            out[base + TWO_INT] = share.toFloat()
             index++
         }
         return out
@@ -226,16 +252,16 @@ internal object Metaballs {
     }
 
     /**
-     * Marching-squares contours of the thresholded field at
-     * [phase]: each contour is a closed polyline of flattened
-     * x/y pairs in unit coordinates. Segments are stitched by
-     * quantized shared endpoints; total points across contours
-     * never exceed [MAX_CONTOUR_POINTS]. Pure function.
+     * Flat contour data at [phase]: [ContourData.points] holds x/y
+     * pairs for every contour back to back, [ContourData.offsets]
+     * and [ContourData.counts] delimit each contour in floats.
+     * Segments are stitched by quantized shared endpoints; total
+     * points never exceed [MAX_CONTOUR_POINTS]. Pure function.
      */
-    fun contours(
+    fun contourData(
         params: MetaballsParams,
         phase: Float,
-    ): List<FloatArray> {
+    ): ContourData {
         val safeThreshold = params.threshold.coerceIn(MIN_THRESHOLD, MAX_THRESHOLD)
         val count = params.balls.coerceIn(ZERO_INT, MAX_BALLS)
         val baseRadius = params.radius.coerceIn(MIN_RADIUS, MAX_RADIUS).toDouble()
@@ -253,51 +279,57 @@ internal object Metaballs {
             }
             row++
         }
-        val collected = mutableListOf<FloatArray>()
+        var segments = FloatArray(ZERO_INT)
+        var segmentCount = ZERO_INT
         var cellRow = ZERO_INT
         while (cellRow < GRID_CELLS) {
             var cellCol = ZERO_INT
             while (cellCol < GRID_CELLS) {
-                val cellResult = cellSegments(grid, cellCol, cellRow, safeThreshold)
-                var segIndex = ZERO_INT
-                while (segIndex < cellResult.size) {
-                    collected.add(cellResult[segIndex])
-                    segIndex++
-                }
+                val grown = appendCellSegments(segments, grid, cellCol, cellRow, safeThreshold)
+                segments = grown
+                segmentCount += cellSegmentCount(grid, cellCol, cellRow, safeThreshold)
                 cellCol++
             }
             cellRow++
         }
-        val segments = FloatArray(collected.size * FOUR_INT)
-        var segIndex = ZERO_INT
-        while (segIndex < collected.size) {
-            val segment = collected[segIndex]
-            val base = segIndex * FOUR_INT
-            segments[base] = segment[ZERO_INT]
-            segments[base + ONE] = segment[ONE]
-            segments[base + TWO_INT] = segment[TWO_INT]
-            segments[base + THREE_INT] = segment[THREE_INT]
-            segIndex++
-        }
-        return stitch(segments, collected.size)
+        return stitch(segments, segmentCount)
     }
 
-    private fun cellSegments(
+    private fun cellSegmentCount(
         grid: FloatArray,
         col: Int,
         row: Int,
         threshold: Float,
-    ): List<FloatArray> {
-        val tl = grid[row * GRID_POINTS + col] >= threshold
-        val tr = grid[row * GRID_POINTS + col + ONE] >= threshold
-        val br = grid[(row + ONE) * GRID_POINTS + col + ONE] >= threshold
-        val bl = grid[(row + ONE) * GRID_POINTS + col] >= threshold
+    ): Int {
         var mask = ZERO_INT
-        if (tl) mask = mask or BIT_TL
-        if (tr) mask = mask or BIT_TR
-        if (br) mask = mask or BIT_BR
-        if (bl) mask = mask or BIT_BL
-        val pairTable = CASE_SEGMENTS[mask]
+        if (grid[row * GRID_POINTS + col] >= threshold) mask = mask or BIT_TL
+        if (grid[row * GRID_POINTS + col + ONE] >= threshold) mask = mask or BIT_TR
+        if (grid[(row + ONE) * GRID_POINTS + col + ONE] >= threshold) mask = mask or BIT_BR
+        if (grid[(row + ONE) * GRID_POINTS + col] >= threshold) mask = mask or BIT_BL
+        return when (mask) {
+            ZERO_INT, FULL_MASK -> ZERO_INT
+            SADDLE_A, SADDLE_B -> TWO_INT
+            else -> ONE
+        }
+    }
+
+    @Suppress("LongParameterList")
+    private fun appendCellSegments(
+        segments: FloatArray,
+        grid: FloatArray,
+        col: Int,
+        row: Int,
+        threshold: Float,
+    ): FloatArray {
+        val added = cellSegmentCount(grid, col, row, threshold)
+        if (added <= ZERO_INT) return segments
+        val out = FloatArray(segments.size + added * FOUR_INT)
+        var copy = ZERO_INT
+        while (copy < segments.size) {
+            out[copy] = segments[copy]
+            copy++
+        }
+        val writeBase = segments.size
         val x0 = col.toFloat() / (GRID_POINTS - ONE).toFloat()
         val y0 = row.toFloat() / (GRID_POINTS - ONE).toFloat()
         val x1 = (col + ONE).toFloat() / (GRID_POINTS - ONE).toFloat()
@@ -306,26 +338,96 @@ internal object Metaballs {
         val vtr = grid[row * GRID_POINTS + col + ONE]
         val vbr = grid[(row + ONE) * GRID_POINTS + col + ONE]
         val vbl = grid[(row + ONE) * GRID_POINTS + col]
-        val edges =
-            floatArrayOf(
-                interp(x0, x1, vtl, vtr, threshold),
-                y0,
-                interp(y0, y1, vtr, vbr, threshold),
-                x1,
-                interp(x0, x1, vbl, vbr, threshold),
-                y1,
-                interp(y0, y1, vtl, vbl, threshold),
-                x0,
-            )
-        val segments = mutableListOf<FloatArray>()
-        var pairIndex = ZERO_INT
-        while (pairIndex < pairTable.size) {
-            val a = pairTable[pairIndex] * TWO_INT
-            val b = pairTable[pairIndex + ONE] * TWO_INT
-            segments += floatArrayOf(edges[a], edges[a + ONE], edges[b], edges[b + ONE])
-            pairIndex += TWO_INT
+        val topX = interp(x0, x1, vtl, vtr, threshold)
+        val rightY = interp(y0, y1, vtr, vbr, threshold)
+        val bottomX = interp(x0, x1, vbl, vbr, threshold)
+        val leftY = interp(y0, y1, vtl, vbl, threshold)
+        var mask = ZERO_INT
+        if (vtl >= threshold) mask = mask or BIT_TL
+        if (vtr >= threshold) mask = mask or BIT_TR
+        if (vbr >= threshold) mask = mask or BIT_BR
+        if (vbl >= threshold) mask = mask or BIT_BL
+        val edge0 = edgeIndex(mask, ZERO_INT)
+        val edge1 = edgeIndex(mask, ONE)
+        val edge2 = edgeIndex(mask, TWO_INT)
+        val edge3 = edgeIndex(mask, THREE_INT)
+
+        writeEdge(out, writeBase, edge0, x0, x1, y0, y1, topX, rightY, bottomX, leftY)
+        writeEdge(out, writeBase + FOUR_INT, edge1, x0, x1, y0, y1, topX, rightY, bottomX, leftY)
+        if (added > ONE) {
+            writeEdge(out, writeBase + FOUR_INT * TWO_INT, edge2, x0, x1, y0, y1, topX, rightY, bottomX, leftY)
+            writeEdge(out, writeBase + FOUR_INT * THREE_INT, edge3, x0, x1, y0, y1, topX, rightY, bottomX, leftY)
         }
-        return segments
+        return out
+    }
+
+    @Suppress("MagicNumber", "CyclomaticComplexMethod")
+    private fun edgeIndex(
+        mask: Int,
+        pairSlot: Int,
+    ): Int =
+        when (mask) {
+            BIT_TL -> if (pairSlot == ZERO_INT) THREE_INT else ZERO_INT
+            BIT_TR -> if (pairSlot == ZERO_INT) ZERO_INT else ONE
+            BIT_TL or BIT_TR -> if (pairSlot == ZERO_INT) THREE_INT else ONE
+            BIT_BR -> if (pairSlot == ZERO_INT) ONE else TWO_INT
+            BIT_TL or BIT_BR ->
+                when (pairSlot) {
+                    ZERO_INT -> THREE_INT
+                    ONE -> ZERO_INT
+                    TWO_INT -> ONE
+                    else -> TWO_INT
+                }
+            BIT_TR or BIT_BR -> if (pairSlot == ZERO_INT) ZERO_INT else TWO_INT
+            BIT_TL or BIT_TR or BIT_BR -> if (pairSlot == ZERO_INT) THREE_INT else TWO_INT
+            BIT_BL -> if (pairSlot == ZERO_INT) TWO_INT else THREE_INT
+            BIT_TL or BIT_BL -> if (pairSlot == ZERO_INT) ZERO_INT else TWO_INT
+            BIT_TR or BIT_BL ->
+                when (pairSlot) {
+                    ZERO_INT -> THREE_INT
+                    ONE -> ZERO_INT
+                    TWO_INT -> ONE
+                    else -> TWO_INT
+                }
+            BIT_TL or BIT_TR or BIT_BL -> if (pairSlot == ZERO_INT) ONE else TWO_INT
+            BIT_BR or BIT_BL -> if (pairSlot == ZERO_INT) THREE_INT else ONE
+            BIT_TL or BIT_BR or BIT_BL -> if (pairSlot == ZERO_INT) ZERO_INT else ONE
+            BIT_TL or BIT_TR or BIT_BR or BIT_BL -> if (pairSlot == ZERO_INT) THREE_INT else ZERO_INT
+            else -> ZERO_INT
+        }
+
+    @Suppress("LongParameterList")
+    private fun writeEdge(
+        out: FloatArray,
+        base: Int,
+        edge: Int,
+        x0: Float,
+        x1: Float,
+        y0: Float,
+        y1: Float,
+        topX: Float,
+        rightY: Float,
+        bottomX: Float,
+        leftY: Float,
+    ) {
+        when (edge) {
+            0 -> {
+                out[base] = topX
+                out[base + ONE] = y0
+            }
+            1 -> {
+                out[base] = x1
+                out[base + ONE] = rightY
+            }
+            2 -> {
+                out[base] = bottomX
+                out[base + ONE] = y1
+            }
+            else -> {
+                out[base] = x0
+                out[base + ONE] = leftY
+            }
+        }
     }
 
     private fun interp(
@@ -345,7 +447,7 @@ internal object Metaballs {
     private fun stitch(
         segments: FloatArray,
         segmentCount: Int,
-    ): List<FloatArray> {
+    ): ContourData {
         var points = FloatArray(ZERO_INT)
         var offsets = IntArray(ZERO_INT)
         var counts = IntArray(ZERO_INT)
@@ -390,24 +492,32 @@ internal object Metaballs {
             }
             segmentIndex++
         }
-        val result = mutableListOf<FloatArray>()
         var total = ZERO_INT
         var resultIndex = ZERO_INT
+        var usedChains = counts.size
         while (resultIndex < counts.size) {
-            val size = counts[resultIndex]
-            val offset = offsets[resultIndex]
-            val array = FloatArray(size)
-            var copy = ZERO_INT
-            while (copy < size) {
-                array[copy] = points[offset + copy]
-                copy++
+            total += counts[resultIndex] / TWO_INT
+            if (total >= MAX_CONTOUR_POINTS) {
+                usedChains = resultIndex + ONE
+                break
             }
-            result += array
-            total += size / TWO_INT
-            if (total >= MAX_CONTOUR_POINTS) break
             resultIndex++
         }
-        return result
+        if (usedChains < counts.size) {
+            val trimmedOffsets = IntArray(usedChains)
+            val trimmedCounts = IntArray(usedChains)
+            var copy = ZERO_INT
+            while (copy < usedChains) {
+                trimmedOffsets[copy] = offsets[copy]
+                trimmedCounts[copy] = counts[copy]
+                copy++
+            }
+            val usedPoints = offsets[usedChains - ONE] + counts[usedChains - ONE]
+            val trimmedPoints = FloatArray(usedPoints)
+            copyFloats(points, usedPoints, trimmedPoints)
+            return ContourData(points = trimmedPoints, offsets = trimmedOffsets, counts = trimmedCounts)
+        }
+        return ContourData(points = points, offsets = offsets, counts = counts)
     }
 
     @Suppress("LongParameterList")
@@ -464,27 +574,6 @@ internal object Metaballs {
         y: Float,
     ): Long = (x * KEY_SCALE).toLong() * KEY_STRIDE + (y * KEY_SCALE).toLong()
 
-    @Suppress("MagicNumber")
-    private val CASE_SEGMENTS: Array<IntArray> =
-        arrayOf(
-            intArrayOf(),
-            intArrayOf(3, 0),
-            intArrayOf(0, 1),
-            intArrayOf(3, 1),
-            intArrayOf(1, 2),
-            intArrayOf(3, 2, 0, 1),
-            intArrayOf(0, 2),
-            intArrayOf(3, 2),
-            intArrayOf(2, 3),
-            intArrayOf(0, 2),
-            intArrayOf(3, 2, 0, 1),
-            intArrayOf(1, 2),
-            intArrayOf(3, 1),
-            intArrayOf(0, 1),
-            intArrayOf(3, 0),
-            intArrayOf(),
-        )
-
     private const val ZERO_INT: Int = 0
     private const val ONE: Int = 1
     private const val TWO_INT: Int = 2
@@ -494,6 +583,9 @@ internal object Metaballs {
     private const val BIT_TR: Int = 2
     private const val BIT_BR: Int = 4
     private const val BIT_BL: Int = 8
+    private const val FULL_MASK: Int = BIT_TL or BIT_TR or BIT_BR or BIT_BL
+    private const val SADDLE_A: Int = BIT_TL or BIT_BR
+    private const val SADDLE_B: Int = BIT_TR or BIT_BL
     private const val KEY_STRIDE: Long = 1000003L
     private const val KEY_SCALE: Float = 4096f
     private const val ZERO: Double = 0.0

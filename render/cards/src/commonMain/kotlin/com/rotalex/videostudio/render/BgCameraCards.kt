@@ -468,7 +468,7 @@ fun MetaballsCard(
     phase: Float = 1f,
     palette: CardPalette = CardPalette.Default,
 ) {
-    val contours = Metaballs.contours(params, phase)
+    val contourData = Metaballs.contourData(params, phase)
     Box(modifier = Modifier.fillMaxSize().background(palette.bg)) {
         Canvas(modifier = Modifier.fillMaxSize()) {
             val brush =
@@ -479,14 +479,16 @@ fun MetaballsCard(
                 )
             val path = Path()
             var contourIndex = 0
-            while (contourIndex < contours.size) {
-                val contour = contours[contourIndex]
-                if (contour.size >= 4) {
-                    path.moveTo(contour[0] * size.width, contour[1] * size.height)
-                    var index = Metaballs.FIRST_POINT_INDEX
-                    while (index < contour.size) {
-                        path.lineTo(contour[index] * size.width, contour[index + 1] * size.height)
-                        index += 2
+            while (contourIndex < contourData.counts.size) {
+                val offset = contourData.offsets[contourIndex]
+                val count = contourData.counts[contourIndex]
+                if (count >= Metaballs.LINE_COMPONENTS) {
+                    val end = offset + count
+                    path.moveTo(contourData.points[offset] * size.width, contourData.points[offset + 1] * size.height)
+                    var index = offset + Metaballs.FIRST_POINT_INDEX
+                    while (index < end) {
+                        path.lineTo(contourData.points[index] * size.width, contourData.points[index + 1] * size.height)
+                        index += Metaballs.FIRST_POINT_INDEX
                     }
                     path.close()
                 }
