@@ -83,6 +83,8 @@ L20: 2026-12-29 That regeneration still produced blank frames with zero interpre
 
 L27: 2026-12-31 Flat-buffer generation failed at compileKotlinJvm: MetaballsCard referenced Metaballs.LINE_COMPONENTS, but that public constant lives on GenerativePattern (the contour point count threshold is four floats). Reference corrected to GenerativePattern.LINE_COMPONENTS; no semantics changed.
 
+L28: 2026-12-31 Flat-buffer generation then reached the interpreter and crashed for real: IndexOutOfBounds at writeEdge (index 4, length 4). Root cause in appendCellSegments: it always wrote four endpoints (two segments) but allocated only `added` segments, so single-segment cells overran the grown buffer. Writes now emit exactly the case's segment count (first pair always, second pair only for saddles).
+
 L26: 2026-12-30 Diagnostic preview isolated the remaining silent degradations: `'get' on Float has no binding` and `'Array' is not available in previews` in Metaballs.kt cold paths. Root-causes removed structurally: ballCenter Pair no longer destructured in hot paths (writeBallCenter into flat triples), contours() List<FloatArray> replaced by flat ContourData(points, offsets, counts) with explicit counts, CASE_SEGMENTS Array<IntArray> global replaced by scalar when(mask) edge selection, card consumes flat buffer by index. Diagnostic preview and workflow step removed. Regenerating again; blank PNGs still not accepted.
 
 L25: 2026-12-29 Flat-buffer regeneration still produced the identical blank md5 with zero interpreter findings. Remaining structural suspect: per-contour Path allocation in the card loop. Card drawing rewritten to one Path with moveTo subpaths (the liquid-waves pattern), one drawPath. Regenerating; blank PNGs still not accepted.

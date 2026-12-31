@@ -352,11 +352,9 @@ internal object Metaballs {
         val edge2 = edgeIndex(mask, TWO_INT)
         val edge3 = edgeIndex(mask, THREE_INT)
 
-        writeEdge(out, writeBase, edge0, x0, x1, y0, y1, topX, rightY, bottomX, leftY)
-        writeEdge(out, writeBase + FOUR_INT, edge1, x0, x1, y0, y1, topX, rightY, bottomX, leftY)
+        writeSegment(out, writeBase, edge0, edge1, x0, x1, y0, y1, topX, rightY, bottomX, leftY)
         if (added > ONE) {
-            writeEdge(out, writeBase + FOUR_INT * TWO_INT, edge2, x0, x1, y0, y1, topX, rightY, bottomX, leftY)
-            writeEdge(out, writeBase + FOUR_INT * THREE_INT, edge3, x0, x1, y0, y1, topX, rightY, bottomX, leftY)
+            writeSegment(out, writeBase + FOUR_INT, edge2, edge3, x0, x1, y0, y1, topX, rightY, bottomX, leftY)
         }
         return out
     }
@@ -397,7 +395,26 @@ internal object Metaballs {
         }
 
     @Suppress("LongParameterList")
-    private fun writeEdge(
+    private fun writeSegment(
+        out: FloatArray,
+        base: Int,
+        firstEdge: Int,
+        secondEdge: Int,
+        x0: Float,
+        x1: Float,
+        y0: Float,
+        y1: Float,
+        topX: Float,
+        rightY: Float,
+        bottomX: Float,
+        leftY: Float,
+    ) {
+        writePoint(out, base, firstEdge, x0, x1, y0, y1, topX, rightY, bottomX, leftY)
+        writePoint(out, base + TWO_INT, secondEdge, x0, x1, y0, y1, topX, rightY, bottomX, leftY)
+    }
+
+    @Suppress("LongParameterList")
+    private fun writePoint(
         out: FloatArray,
         base: Int,
         edge: Int,
