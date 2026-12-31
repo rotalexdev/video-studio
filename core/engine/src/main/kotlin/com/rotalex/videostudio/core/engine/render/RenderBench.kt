@@ -33,6 +33,8 @@ data class RenderBenchConfig(
     val workDir: Path,
     /** Chunk parallelism under measurement (Phase 4): 1, 2 or 4. */
     val parallelism: Int = 1,
+    /** Encode path under measurement (Phase 5). */
+    val encodePath: EncodePath = EncodePath.SEQUENCE,
 )
 
 private const val REPS_W45: Int = 3
@@ -97,7 +99,10 @@ class RenderBench(
     private val serviceProvider: (RenderBenchConfig) -> RenderVideoService = { config ->
         RenderVideoService(
             config.workspaceRoot,
-            RenderSeams(maxParallelChunks = { config.parallelism }),
+            RenderSeams(
+                maxParallelChunks = { config.parallelism },
+                encodePath = { config.encodePath },
+            ),
         )
     },
     private val ticker: () -> Long = { System.nanoTime() },

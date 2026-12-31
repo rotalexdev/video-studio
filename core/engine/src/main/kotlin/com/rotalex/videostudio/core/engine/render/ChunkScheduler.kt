@@ -105,7 +105,7 @@ class ChunkScheduler(
             checkCancelled()
             state.tryStartNext(renderPool, ioPool)
             val nextId = state.expectedOrder[state.assembleIndex]
-            val outcome = state.awaitOutcome(nextId)
+            val outcome = state.awaitOutcome(nextId, renderPool, ioPool)
             if (outcome != null) {
                 if (outcome.error == null) {
                     onAssembled(outcome)
@@ -155,44 +155,65 @@ class ChunkScheduler(
             renderPool: ExecutorService,
             ioPool: ExecutorService,
         ) {
-            lock.withLock {
-                var progressed = true
-                while (progressed && pending.isNotEmpty()) {
-                    progressed = false
-                    val index =
-                        pending.indexOfFirst { entry ->
-                            poolHasCapacity(entry.unit.pool) &&
-                                (inFlightBytes == 0L || inFlightBytes + entry.reservationBytes <= config.budgetBytes)
-                        }
-                    if (index >= 0) {
-                        val next = pending.removeAt(index)
-                        inFlightBytes += next.reservationBytes
-                        if (next.unit.pool == ChunkPool.RENDER) renderRunning++ else ioRunning++
-                        val pool = if (next.unit.pool == ChunkPool.RENDER) renderPool else ioPool
-                        pool.execute { runEntry(next) }
-                        progressed = true
+            lock.withLock { tryStartNextLocked(renderPool, ioPool) }
+        }
+
+        private fun tryStartNextLocked(
+            renderPool: ExecutorService,
+            ioPool: ExecutorService,
+        ) {
+            var progressed = true
+            while (progressed && pending.isNotEmpty()) {
+                progressed = false
+                val index =
+                    pending.indexOfFirst { entry ->
+                        val poolFree =
+                            if (entry.unit.pool == ChunkPool.RENDER) {
+                                renderRunning < config.maxParallel
+                            } else {
+                                ioRunning < config.ioParallel
+                            }
+                        poolFree &&
+                            (inFlightBytes == 0L || inFlightBytes + entry.reservationBytes <= config.budgetBytes)
                     }
+                if (index >= 0) {
+                    val next = pending.removeAt(index)
+                    inFlightBytes += next.reservationBytes
+                    if (next.unit.pool == ChunkPool.RENDER) renderRunning++ else ioRunning++
+                    val pool = if (next.unit.pool == ChunkPool.RENDER) renderPool else ioPool
+                    pool.execute { runEntry(next) }
+                    progressed = true
                 }
             }
         }
 
-        private fun poolHasCapacity(pool: ChunkPool): Boolean =
-            if (pool == ChunkPool.RENDER) {
-                renderRunning < config.maxParallel
-            } else {
-                ioRunning < config.ioParallel
-            }
-
-        fun awaitOutcome(id: String): ScheduledOutcome<T>? =
-            lock.withLock {
-                val ready = results[id]
-                if (ready == null) {
-                    completed.await(AWAIT_POLL_MS, TimeUnit.MILLISECONDS)
-                    results[id]
-                } else {
-                    ready
+        fun awaitOutcome(
+            id: String,
+            renderPool: ExecutorService,
+            ioPool: ExecutorService,
+        ): ScheduledOutcome<T>? {
+            // Never hold the state lock across a wait: finishing workers need it to
+            // record results, so holding it here would deadlock against them. Poll
+            // with short lock holds instead, re-checking cancellation and capacity.
+            var current = lock.withLock { results[id] }
+            while (current == null) {
+                checkCancelled()
+                lock.withLock {
+                    tryStartNextLocked(renderPool, ioPool)
                 }
+                current =
+                    lock.withLock {
+                        val ready = results[id]
+                        if (ready == null) {
+                            completed.await(AWAIT_POLL_MS, TimeUnit.MILLISECONDS)
+                            results[id]
+                        } else {
+                            ready
+                        }
+                    }
             }
+            return current
+        }
 
         fun release(outcome: ScheduledOutcome<T>) {
             lock.withLock {
