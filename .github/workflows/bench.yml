@@ -33,14 +33,15 @@ jobs:
           java-version: '21'
       - name: Probe scheduler and phase5 tests
         run: |
+          set -o pipefail
           chmod +x gradlew
           timeout 240 ./gradlew --no-configuration-cache :core:engine:test \
             --tests "*ChunkSchedulerTest*" \
             --tests "*StrictRenderPhase5Test*" \
             --tests "*FfmpegPhase5Test*" \
-            --tests "*ProcessCommandRunnerInterruptTest*" \
-            --info 2>&1 | tail -n 120
+            --tests "*ProcessCommandRunnerInterruptTest*"
   render-bench:
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     timeout-minutes: 330
     steps:
